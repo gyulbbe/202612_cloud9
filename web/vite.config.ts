@@ -15,6 +15,6 @@ export default defineConfig({
     },
   },
   server: { port: 5177, fs: { allow: ['..'] } },
-  build: { target: 'es2022', chunkSizeWarningLimit: 700 },
+  build: { target: 'es2022', chunkSizeWarningLimit: 700, license: { fileName: 'licenses/libraries.txt' } },
   test: { environment: 'node', include: ['src/**/*.test.ts'] },
 })

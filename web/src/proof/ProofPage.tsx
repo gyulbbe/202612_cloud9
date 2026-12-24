@@ -132,7 +132,19 @@ export function ProofPage({ index }: { index: Index }) {
           </p>
           <p className="text-ink-2 mt-10 max-w-3xl text-sm">
             Match data by GRID. © GRID eSports GmbH and Riot Games. A fan-made project for the Cloud9 x JetBrains hackathon, not endorsed by Riot Games, Cloud9, JetBrains or
-            GRID. Floor plans are drawn from where players walked, not from game files.
+            GRID. Floor plans are drawn from where players walked, not from game files. Licenses:{' '}
+            <a href="./licenses/libraries.txt" className="underline">
+              libraries
+            </a>
+            ,{' '}
+            <a href="./licenses/kotlin.txt" className="underline">
+              Kotlin
+            </a>
+            ,{' '}
+            <a href="./licenses/archivo.txt" className="underline">
+              typeface
+            </a>
+            .
           </p>
         </div>
       </section>

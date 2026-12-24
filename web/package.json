@@ -11,7 +11,8 @@
     "test": "vitest run",
     "demo-data": "node tools/demo-data.mjs",
     "tour": "node tools/tour.mjs",
-    "match-day": "node tools/match-day.mjs"
+    "match-day": "node tools/match-day.mjs",
+    "publish-demo": "npm run build && node tools/publish.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
