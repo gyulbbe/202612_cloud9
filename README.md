@@ -4,7 +4,7 @@
 
 [Open the demo](https://gyulbbe.github.io/202612_cloud9/) · [Does it work?](https://gyulbbe.github.io/202612_cloud9/#/proof) · [Methodology](docs/METHODOLOGY.md) · [Built with JetBrains tools](AI_SHOWCASE.md)
 
-![The evening before NRG play Cloud9: 903 uses of utility by NRG defending on Haven gather into two things they will do again if s0m picks Viper, and one worth a look](docs/images/again.webp)
+![The evening before NRG play Cloud9: 899 uses of utility by NRG defending on Haven gather into two things they will do again if s0m picks Viper, and one worth a look](docs/images/again.webp)
 
 A scouting report says "they do this 75% of the time". Next match, it is 61%. We replayed 491 professional VALORANT matches to see how much of a scouting report survives. On 25 of the 37 questions we asked about every team, percentages counted from film predicted the next match *worse* than assuming the opponent is an average team.
 
@@ -14,9 +14,9 @@ Built for Cloud9's VALORANT and Game Changers coaches, for the Cloud9 x JetBrain
 
 ## What a coach does with it
 
-**The evening before.** Pick the opponent. It opens on the map and side with most to say. Hundreds of dots of film gather into a handful of spots: who puts what where, how likely it is tomorrow if they pick that agent, and how often everybody else does it. Where running into a setup early has a proven price, the brief opens with it: "Worst site to hit before 0:35: C, −9 points of win chance if tex picks Cypher." Then it plans your evening: "Watch 6 of their 65 rounds first: 8 of 92 minutes." They lost those with the habits on the map, and the list says which site the attack got onto and when. Open a habit for all its rounds. Ask for a pistol round, an eco or a full buy and the percentages follow. Print it: one sheet per map and side.
+**The evening before.** Pick the opponent. It opens on the map and side with most to say. Hundreds of dots of film gather into a handful of spots: who puts what where, how likely it is tomorrow if they pick that agent, how often everybody else does it, and how attacks did against it: "With it, attacks won 4 of 10 on A, 0 of 5 on B, 4 of 7 on C." Where running into a setup early has a proven price, the brief opens with it: "Worst site to hit in the first 35 seconds: C, −9 points of win chance if tex picks Cypher." Then it plans your evening: "Watch 6 of their 65 rounds first: 7 of 84 minutes." They lost those with the habits on the map, and the list says which site the attack got onto and when. Open a habit for all its rounds. Ask for a pistol round, an eco or a full buy and the percentages follow. Print it: one sheet per map and side.
 
-**During the match.** After a round, tap its number and say which habits you saw. It all fits on the screen of a phone. The forecast follows: five rounds without FlyQuest Red's Viper wall take it from 71% to 30%.
+**During the match.** Say who is on which agent, and the habits of an agent that stayed home step aside. After a round, tap its number and say which habits you saw, or tap once for none of them. It all fits on the screen of a phone. The forecast follows: five rounds without FlyQuest Red's Viper wall take it from 71% to 30%.
 
 **Afterward.** Replay the match round by round and see what we said against what they did. Nine briefs on opponents of Cloud9 and Cloud9 GC had a habit that got its chance. They expected 24 sightings each and were off by 2 on average. [All nine are listed](https://gyulbbe.github.io/202612_cloud9/#/proof), the good days and the bad.
 
@@ -32,7 +32,7 @@ Often there is nothing to say. Most of what a team does is what every team does,
 | **Who holds the Operator repeats, where does not** | The Operator heatmap says next to nothing about the next match. |
 | **Money matters, losing does not** | The same habits show up in 56% of full buys and 35% of ecos. After a lost round teams repeat them about as often as after a won one. |
 | **Early attacks into Cypher win less often** | Attacks that reach a site in the first 35 seconds win 16 percentage points less often with Cypher set up on it (95% range: 11 to 21). For Killjoy, Vyse, Chamber and Deadlock we could not prove a difference. |
-| **Openings give the site away** | Which site they attack does not repeat, but their opening utility tells you while it happens. |
+| **Openings give the site away** | Which site they attack does not repeat, but their opening utility tells you while it happens. A Gekko flash from A Pipes on Icebox: the round goes to A 79% of the time, not the usual 55%. |
 | **Where to go instead, the data does not say** | We tested two ways to pick the site to attack: where they should stand thin, and where the same setup fell before. Neither passed. So a brief shows the rounds they lost with a setup and leaves the plan to the coach. |
 
 How each of these was measured, and what we do not claim: [Methodology](docs/METHODOLOGY.md). The main tables: [Results](docs/results/README.md).
@@ -91,8 +91,8 @@ flowchart LR
 |---|---|
 | Kotlin tests | The engine's run on the JVM and again in JavaScript. The pipeline's use a made-up league, because match data never enters this repository. Two of them turn the future upside down and check that no forecast moves. |
 | Web tests | What goes on a brief and how it is graded. |
-| `npm run match-day` | Does what a coach does on a match day and checks that the screen answers. Also [on every push](.github/workflows/check.yml), against the published data. |
-| `npm run tour` | Opens every view of the app and looks for errors, odd text, marks off the map, accessibility violations and briefs that do not fit on one sheet of paper. |
+| `npm run match-day` | Does what a coach does on a match day and checks that the screen answers. Also [on GitHub](.github/workflows/check.yml), for every push to `main` and every pull request, against the published data. |
+| `npm run tour` | Opens every view of the app and looks for errors, odd text, marks off the map and briefs that do not fit on one sheet of paper. Every fiftieth view also gets an accessibility audit. |
 | `node tools/inspect.mjs <IDEA>` | IntelliJ IDEA reads the whole project without opening a window. |
 
 The last three need Google Chrome or IntelliJ IDEA on your machine.
@@ -101,6 +101,6 @@ The last three need Google Chrome or IntelliJ IDEA on your machine.
 
 The code is under the [MIT license](LICENSE).
 
-Match data by [GRID](https://grid.gg). © GRID eSports GmbH and Riot Games. Ability supplements © 2026 Cloud9 Esports, Inc. The raw data is not part of this repository, and a commit hook keeps it out. The published demo shows aggregates and round marks for matches of Cloud9, Cloud9 GC and their opponents. Callout names come from [valorant-api.com](https://valorant-api.com). The typeface is [Archivo](https://github.com/Omnibus-Type/Archivo), under the SIL Open Font License.
+Match data by [GRID](https://grid.gg). © GRID eSports GmbH and Riot Games. Ability supplements © 2026 Cloud9 Esports, Inc. The raw data is not part of this repository. A [commit hook](.githooks/pre-commit) helps to keep it that way: `git config core.hooksPath .githooks` turns it on. The published demo shows aggregates and round marks for matches of Cloud9, Cloud9 GC and their opponents. Callout names come from [valorant-api.com](https://valorant-api.com). The typeface is [Archivo](https://github.com/Omnibus-Type/Archivo), under the SIL Open Font License.
 
 Déjà Vu is a hackathon entry. It is not made or endorsed by Cloud9, JetBrains, GRID or Riot Games. Déjà Vu isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.

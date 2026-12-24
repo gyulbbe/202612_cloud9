@@ -18,9 +18,11 @@ This page explains how a match feed becomes a percentage, how we know the percen
 
 ## 1. From feed to rounds
 
-The source is the GRID event feed of 857 professional VALORANT matches, January 2025 to September 2026. After leaving out the matches GRID marked as invalid, 817 remain: 1,983 maps, 40,591 rounds, 160 teams, 1.34 million abilities used.
+The source is the GRID event feed of 857 professional VALORANT matches, January 2025 to September 2026. After leaving out the matches GRID marked as invalid, 817 remain: 1,983 maps, 40,591 rounds, 160 teams, 1.33 million abilities used.
 
 The feed is a log, not a table. Officials replay rounds, and GRID then takes events back one at a time (`player-!used-ability`, `game-!started-round`). Counting those would report utility that, for the match, never happened. The reader keeps every fact in a draft of its round and removes it when the feed does: 443 rounds, 5,840 abilities and 1,183 kills were taken back this way, and each of them had its original. 33 rounds had no complete record and were left out.
+
+It also runs on after the end. A round is decided when the last player falls, the spike goes off or is defused, or the clock runs out, but the feed closes it seven seconds later. What players throw and where they run in between answers nothing about the next match. So a round ends for us when it is won, and 9,904 abilities used after that are left out.
 
 Where a player stood and looked at the moment of a cast comes from the hackathon's ability supplement. It was missing for 6,588 of 1.41 million casts; those use the position in the event itself.
 
@@ -28,7 +30,7 @@ Code: [`SeriesReader`](../pipeline/src/main/kotlin/dejavu/feed/SeriesReader.kt),
 
 ## 2. What counts as the same thing
 
-"They trip A Main" is only a habit if two trips in A Main are the same trip. For every map, side, agent and ability we look for **spots**: the densest circle of 3 m (2 m for plants), then the next densest among what is left, until only one-offs remain. There is no number of clusters to choose, and a one-off stays a one-off. A use belongs to a spot when it is within 4.8 m of its center. (With circles of 2 m or 4 m the forecasts come out nearly the same, see [section 9](#9-what-we-chose-by-hand).)
+"They trip A Main" is only a habit if two trips in A Main are the same trip. For every map, side, agent and ability we look for **spots**: the densest circle of 3 m (2 m for plants), then the next densest among what is left, until only one-offs remain. There is no number of clusters to choose, and a one-off stays a one-off. The search stops when the next circle would hold fewer than 12 uses, less than 0.4% of them all (3% for plants), or after 60 spots. A use belongs to a spot when it is within 4.8 m of its center, and a plant within 3.2 m. (With circles of 2 m or 4 m the forecasts come out nearly the same, see [section 9](#9-what-we-chose-by-hand).)
 
 Three details matter:
 
@@ -52,9 +54,9 @@ $$p = \frac{s\,q + \sum_m w_m r_m}{s + \sum_m w_m}$$
 
 The number of times it shows up in the next match then follows a Beta-binomial distribution around $p$. It is wider the less film there is and the more the habit switches on and off between matches. That gives the "6–11 of 11 rounds" on the brief.
 
-**Example.** s0m's Viper wall, NRG defending on Haven, seen from the evening of August 28, 2025. The league walls from there in 10% of rounds. For this wall the model had learned $s = 2$, $\kappa = 32$, $h = 60$ days.
+**Example.** s0m's Viper wall, NRG defending on Haven, before the match on August 29, 2025. The league walls from there in 10% of rounds. For this wall the model had learned $s = 2$, $\kappa = 32$, $h = 60$ days.
 
-| Match | On film | Days ago | Worth |
+| Match | On film | Days before | Worth |
 |---|---:|---:|---:|
 | Aug 15 | 11 of 12 | 14 | 7.7 rounds |
 | Aug 2 | 11 of 13 | 27 | 7.0 rounds |
@@ -71,11 +73,11 @@ Code: [`HabitModel`](../engine/src/commonMain/kotlin/dejavu/engine/Habit.kt), wi
 Most forecasts say nothing a coach does not know. These rules decide what is printed, and none of them looks at the match being forecast.
 
 - **The agent has to be likely.** Nearly every habit belongs to an agent. It is printed when the player is at least 20% likely to pick that agent on the map, and the brief shows the chance: "on Viper, which they pick 60% of the time". The percentage next to the habit is for the rounds in which they did.
-- **Numbered habits are their own.** A habit is numbered when it is at least 30% likely *and* clearly above the league: one and a half times as often or, from 50% up, 15 points more. *Lock* starts at 70%, *Likely* at 50%, *Lean* is the rest. Only habits above 50% count in the headline "2 things NRG will do again". If they will rather not pick the agent, the headline does not promise anything: "1 thing to expect from FURIA defending on Bind, if adverso picks Viper".
+- **Numbered habits are their own.** A habit is numbered when it is at least 30% likely *and* clearly above the league: one and a half times as often or, from 50% up, 15 points more. *Lock* starts at 70%, *Likely* at 50%, *Lean* is the rest. Only what stands at 50% or more counts in the headline "2 things NRG will do again". The headline goes by the number on the screen, so it changes with the kind of round and during the match. If they will rather not pick the agent, the headline does not promise anything: "1 thing to expect from FURIA defending on Bind, if adverso picks Viper".
 - **Film follows the player.** A habit belongs to a player, so matches for a former team count too. The brief names that team.
-- **How the rounds ended is counted, not forecast.** Next to a habit stands "They lost 8 of 26 rounds with it". Open it, and those eight are outlined in the list for the VOD, with the sites the attacks went to. They were lost with the setup, not necessarily because of it: they show a coach where to look. Why they do not tell where to go is in [section 7](#two-hunches-that-did-not-pass).
+- **How the rounds ended is counted, not forecast.** Next to a habit stands "With it, attacks won 4 of 10 on A, 0 of 5 on B, 4 of 7 on C". Open it, and those eight rounds are outlined in the list for the VOD. They were lost with the setup, not necessarily because of it: they show a coach where to look. Why they do not tell where to go is in [section 7](#two-hunches-that-did-not-pass).
 - **It says why it disagrees with film.** Little film, or film that is older than this kind of habit keeps: the brief names the reason next to both numbers.
-- **What to watch first.** A brief picks up to six rounds for the VOD out of those they lost with a numbered habit on the map. It takes them one after the other, always the round that adds most: a habit counts by how likely it is, and half, a third and so on once it has been shown. Of two that add the same, the newer one. The list also says where the attack got onto a site and after how many seconds. The minutes next to it ("8 of 92 minutes") are time played, from the barriers dropping to the end of the round. ([`watchList`](../web/src/brief/watch.ts))
+- **What to watch first.** A brief picks up to six rounds for the VOD out of those they lost with a numbered habit on the map. It takes them one after the other, always the round that adds most: a habit counts by how likely it is, less in old film, just as in the forecast, and half, a third and so on once it has been shown. Of two that add the same, the newer one. The list also says which site the attack got onto, and what the clock showed. The minutes next to it ("7 of 84 minutes") are time played, from the barriers dropping until the round is won. ([`watchList`](../web/src/brief/watch.ts))
 - **The rest is sorted, not hidden.** What is just as likely but common goes under "every team does this here". If film says 35% or more and the forecast is at least a quarter lower, the brief lists it under "Looks like a habit, isn't".
 
 On many maps nothing sets an opponent apart. Then the brief says that, and where there is more to say.
@@ -109,10 +111,10 @@ The range printed next to a habit ("6–11 of 11 rounds") is meant to hold at le
 | Where defenders place setup utility | 5.9% ± 0.5 | 2.3% ± 0.7 |
 | Where attackers use opening utility | 5.4% ± 0.5 | 1.7% ± 0.6 |
 | Where they plant on a site | 5.1% ± 0.7 | −3.4% ± 1.8 |
-| Which site a defender guards at 0:00 | 5.1% ± 0.6 | 0.7% ± 1.0 |
-| … at 0:45 | 0.4% ± 0.1 | −4.1% ± 0.6 |
+| Which site a defender guards at the start | 5.1% ± 0.6 | 0.7% ± 1.0 |
+| … 45 seconds in | 0.5% ± 0.2 | −4.2% ± 0.6 |
 | Who holds the Operator on defense | 4.8% ± 1.2 | 0.2% ± 2.2 |
-| Where their Operator holds at 0:20 | 0.2% ± 0.1 | −5.9% ± 1.0 |
+| Where their Operator holds 20 seconds in | 0.2% ± 0.1 | −5.9% ± 1.0 |
 | How fast they attack | 0.2% ± 0.2 | −4.0% ± 0.7 |
 | Which site they attack | 0.1% ± 0.1 | −2.9% ± 0.6 |
 
@@ -125,7 +127,7 @@ Two findings shaped the product:
 
 ## 7. What to do about it
 
-Knowing that their Cypher will be on C is only useful if it matters. So we priced it: when attackers hit a site (three of them within 20 m of its center), do they win less often if this utility stands there than if they hit the same site while it stands elsewhere? We ask separately for hits before and after 0:35.
+Knowing that their Cypher will be on C is only useful if it matters. So we priced it: when attackers hit a site (three of them within 20 m of its center), do they win less often if this utility stands there than if they hit the same site while it stands elsewhere? We ask separately for hits in the first 35 seconds and for later ones.
 
 - **Like with like.** Only attacks on the same site of the same map are compared. Defenders like to set up on sites that are hard to attack anyway; without this step the setup would get the blame.
 - **Full buys only**, so money does not decide the round.
@@ -133,7 +135,7 @@ Knowing that their Cypher will be on C is only useful if it matters. So we price
 - **Rounds of one map are not independent**, so errors are clustered by map played.
 - **38 questions were asked at once.** An answer counts as proven only if it survives a Benjamini-Hochberg correction for all of them *and* holds in both halves of the calendar.
 
-What survived is Cypher, and only early: **−16 points** of win probability (−21 to −11; first half −15, second half −17). Attacks into the setup won 55% of 1,252 rounds, attacks elsewhere 67% of 1,031; the gap of −16 is the one that remains when sites are compared with themselves. After 0:35 the gap is −4 and no longer proven.
+What survived is Cypher, and only early: **−16 points** of win probability (−21 to −11; first half −15, second half −17). Attacks into the setup won 55% of 1,252 rounds, attacks elsewhere 67% of 1,030; the gap of −16 is the one that remains when sites are compared with themselves. After 35 seconds the gap is −4 and no longer proven.
 
 The brief takes the price for its map, which is what the rounds on that map say, steadied by those on all others, and multiplies it with the chance that the setup is there. Before Cloud9 played Leviatán the price for Haven stood at 14 points and tex was 64% likely to set up on C, so the map said "−9 pts early" on C. Like every number on the map, that is for the rounds in which they brought the agent. The chance of that is printed next to it.
 
@@ -154,8 +156,8 @@ A price says where not to go. A coach would rather know where to go, so we tried
 
 | Attacking the site that | Points | Interval | Halves of the calendar | Rounds |
 |---|---:|---:|---:|---:|
-| this team should guard less than others do, by the forecast for 0:05 | −1 | −4 to +3 | +3, −5 | 3,616 |
-| was won more often than usual in earlier matches while the same utility was up | +4 | +1 to +7 | +5, +3 | 4,458 |
+| this team should guard less than others do, by the forecast for 5 seconds in | −1 | −4 to +2 | +3, −5 | 3,613 |
+| was won more often than usual in earlier matches while the same utility was up | +4 | +1 to +7 | +5, +3 | 4,455 |
 
 The first is nothing. The second points the right way, but with 40 questions on the table luck alone produces about one like it, and in the later half of the calendar it cannot be told from zero. By the rule we hold every other answer to, it is not proven. So the brief outlines the rounds they lost with a setup and does not say where to go. The one site it names is the worst one to hit early, where the price above is proven.
 
@@ -163,7 +165,7 @@ Code: [`Hunches`](../pipeline/src/main/kotlin/dejavu/answer/Hunches.kt).
 
 ### Tells
 
-Where a team attacks does not repeat, but what they open with gives it away. Which site the round goes to after a given piece of opening utility is learned league-wide and removes 14% of the error of the plain site split on matches it had not seen. The brief shows it only when it moves a site by ten points or more.
+Where a team attacks does not repeat, but what they open with gives it away. Which site the round goes to after a given piece of opening utility is learned league-wide and removes 14% of the error of the plain site split on matches it had not seen. The brief shows it only when it moves a site by ten points or more. Traps and cameras are left out, however much they give away: a tell is only worth something to those who can see it.
 
 Code: [`Answers`](../pipeline/src/main/kotlin/dejavu/answer/Answers.kt), [`Advice`](../pipeline/src/main/kotlin/dejavu/answer/Advice.kt), [`Tells`](../pipeline/src/main/kotlin/dejavu/answer/Tells.kt).
 
@@ -201,17 +203,17 @@ Most numbers in the model are learned from earlier matches. These are not. We pi
 | Choice | Ours | Moved |
 |---|---|---|
 | Two uses are the same spot | circles of 3 m | 2 m: said 51%, happened 51%. 4 m: said 51%, happened 53%. (3 m: 50% and 52%) |
-| An attack is early | before 0:35 | The price of a Cypher setup is −18 for 0:25, −16 for 0:30, −15 for 0:40 and −14 for 0:45 |
+| An attack is early | in the first 35 seconds | The price of a Cypher setup is −18 for 25 seconds, −16 for 30, −15 for 40 and −14 for 45 |
 | A full buy | 18,000 credits of equipment on the team | −15 from 15,000, −17 from 20,000 and −17 from 22,000 |
-| An eco | below 10,000 credits | Below 8,000: said 34%, happened 31%. Below 12,000: 40% and 38%. (10,000: 38% and 35%) |
+| An eco | below 10,000 credits | Below 8,000: said 34%, happened 31%. Below 12,000: 40% and 38%. (10,000: 38% and 35%. Measured by moving [`Round.ECO`](../pipeline/src/main/kotlin/dejavu/model/Rounds.kt) and exporting again) |
 | Lock, Likely, Lean | 70%, 50%, 30% | Names for parts of one scale. The forecast is right all along it ([chart](https://gyulbbe.github.io/202612_cloud9/#/proof)) |
-| Setup ends | 0:15 | Utility after 0:15 is graded as a tendency of its own: it does not repeat (0.1%) |
-| Enough film | 8 rounds of the player on the agent; 4 for plants and pistol buys; 1 map for picks | Below that we show what an average team does |
+| Setup ends | 15 seconds into the round | What is used later is graded as a tendency of its own: it does not repeat (0.1%) |
+| Enough film | 8 rounds of the player on the agent; 4 for plants and pistol buys; 1 map for picks | Below that there is no forecast |
 
 ## 10. What we do not claim
 
 - **The −16 points are an association, not an experiment.** Comparing a site with itself removes the obvious explanation, not every one: with a Cypher setup there may also be more defenders there.
-- **New line-ups are strangers.** With fewer than 8 rounds of film on a player and agent, the brief shows what an average team does on the map and says that this is all it is.
+- **New line-ups are strangers.** With fewer than 8 rounds of film of a player on an agent there is no forecast for their utility, and the brief does not list what is missing. Only when it has nothing at all to say about a side does it show what an average team does there, and says that this is all it is.
 - **Old film fades.** The demo prepares a *next* match only for teams that played in the last 180 days of the data. For the 2025 Americas teams it ends in August 2025, and we prefer no page to a confident one about a roster that no longer exists.
 - **Playing the same opponent twice changes them.** The model does not know that they know.
 - **The feed has no sound, no crosshair and no comms.** Nothing here is about aim or calls.

@@ -9,7 +9,7 @@ flowchart LR
   agent["an agent<br/>writes code"] --> kotlin["Kotlin<br/>one engine, graded on the JVM,<br/>running in the browser"]
   kotlin --> idea["IntelliJ IDEA<br/>reads everything,<br/>reports as text"]
   idea -- remarks --> agent
-  idea --> qodana["Qodana<br/>same profile,<br/>on every push"]
+  idea --> qodana["Qodana<br/>same profile,<br/>on GitHub"]
   qodana -- "check fails" --> agent
 ```
 
@@ -22,7 +22,7 @@ The forecast is a [Kotlin Multiplatform module](engine/src/commonMain/kotlin/dej
 | JVM | runs the backtest: 491 matches, 37 kinds of habits, forecasts made in calendar order |
 | JavaScript | runs in the coach's browser and moves the forecast with every round |
 
-The TypeScript side gets [typed declarations](engine/src/jsMain/kotlin/dejavu/engine) from the compiler. There is no second implementation that could drift, and [the same tests](engine/src/commonTest/kotlin/dejavu/engine) run on both targets on every push.
+The TypeScript side gets [typed declarations](engine/src/jsMain/kotlin/dejavu/engine) from the compiler. There is no second implementation that could drift, and [the same tests](engine/src/commonTest/kotlin/dejavu/engine) run on both targets for every push to `main`.
 
 What that is worth showed when we taught the forecast about money. It is [one Kotlin file](engine/src/commonMain/kotlin/dejavu/engine/Budget.kt). On the JVM the backtest said whether it helps: on ecos the briefs had said 50% where 35% came true, and now they say 38%. The same file, compiled to JavaScript, moves the numbers when a coach asks for an eco. Nobody had to write it again.
 
@@ -39,7 +39,7 @@ KotlinUnusedImport (2)
   pipeline/src/main/kotlin/dejavu/habit/Film.kt:6  Unused import directive
 ```
 
-All tests were green when it first ran. It still had 249 remarks:
+All tests were green when it first ran. It still had 249 remarks ([what we changed](https://github.com/gyulbbe/202612_cloud9/commit/8433ea7)):
 
 | What the IDE saw | What we did |
 |---|---|
@@ -47,9 +47,28 @@ All tests were green when it first ran. It still had 249 remarks:
 | Functions, parameters and imports nobody used, left behind by earlier ideas | Deleted |
 | Two kinds of English: `defence` in one file, `center` in the next (Grazie) | American English in more than 40 files, including the JSON keys and the addresses of the app |
 | 85 "unused" fields in the classes we export | Right from Kotlin's side: TypeScript reads them. They live in [one file](pipeline/src/main/kotlin/dejavu/export/Dto.kt) now, which says so |
-| 100 unknown words: Killjoy, trapwire, boombot | [A dictionary](.idea/dictionaries/project.xml), so the next person's IDE knows the game |
+| 100 remarks about unknown words: Killjoy, trapwire, boombot | [A dictionary](.idea/dictionaries/project.xml), so the next person's IDE knows the game |
 
-We run it before every push. The largest change since then touched more than 70 files and came back with 20 remarks, among them an unused import and two pointless `await`s. Today it has nothing to report.
+[`AGENTS.md`](AGENTS.md) makes it part of "done" for every agent that works here. The largest change since then touched 77 files and came back with 20 remarks, among them an unused import and two pointless `await`s. Today it has nothing to report.
+
+### One loop, start to finish
+
+1. **A question.** An agent that had never seen the app was asked to prepare for a match with it, as an assistant coach would. It stumbled over "worst site to hit before 0:35". The clock in the game runs backward, so to a coach that says the opposite of what we meant.
+2. **The change.** "In the first 35 seconds", everywhere. While looking at the clock, the agent that builds found something worse: the feed closes a round seven seconds after it is won, and those seconds counted as film. The change touched [40 files](https://github.com/gyulbbe/202612_cloud9/commit/5c0b06b), and all tests were green.
+3. **What the IDE says about it:**
+
+   ```
+   JSCommentMatchesSignature (2)
+     web/src/brief/watch.ts:29  Parameter habits is not described in JSDoc
+     web/src/brief/watch.ts:29  Parameter film is not described in JSDoc
+   JSUnresolvedReference (1)
+     web/tools/match-day.mjs:89  Unresolved variable selectedOptions
+   3 findings
+   ```
+
+4. **The answer** is [a commit of its own](https://github.com/gyulbbe/202612_cloud9/commit/0dda53d). Then the same command again: `Nothing to report`.
+
+These three are small. But no test looks at them, and the next reader, person or agent, takes a comment at its word.
 
 ### The bug behind the warning
 
@@ -57,9 +76,15 @@ The best find came from following up. After replacing the vulnerable libraries w
 
 It was not the libraries. Exporting twice in a row *without* any change gave different files too, 18 of them that time. Briefs are computed on many threads, and habits with equal percentages were listed in whatever order the threads finished. No test had noticed, because every single brief was correct. Now they are sorted, and two exports are byte for byte the same ([commit](https://github.com/gyulbbe/202612_cloud9/commit/56aeb2a)).
 
-## Qodana: the same reviewer on every push
+## Qodana: the same reviewer on GitHub
 
-[Qodana](qodana.yaml) runs the Kotlin inspections from the same profile [on GitHub](.github/workflows/qodana.yml) and fails the check at the first remark. The desk and the pull request go by one file. The linter we use there reads Kotlin only, so the TypeScript side is inspected on the desk.
+[Qodana](qodana.yaml) runs the Kotlin inspections from the same profile [on GitHub](.github/workflows/qodana.yml), for every push to `main` and every pull request, and fails the check at the first remark. The desk and the pull request go by one file. The linter we use there reads Kotlin only, so the TypeScript side is inspected on the desk.
+
+## Reviewers who have never seen it
+
+Whoever built something knows what every label is supposed to mean. So nine times an agent that knew nothing about the project went through all of it: as a judge, as a Kotlin engineer, as an assistant coach with two hours before a match, or as a fact-checker who compares every number in these texts with the data. They read and do not write. What they report goes through the loop above.
+
+The clock was one find. Another: the brief told coaches what a hidden trap gives away "when you see it". The other side never sees it. Now [traps give no tell](https://github.com/gyulbbe/202612_cloud9/commit/5c0b06b).
 
 ## The project opens ready to run
 
