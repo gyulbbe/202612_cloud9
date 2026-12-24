@@ -17,6 +17,8 @@ class IndexDto(
     /** The teams this tool works for. Everybody else is an opponent. */
     val home: List<String>,
     val teams: List<TeamDto>,
+    /** Everybody who shows up in somebody's film. */
+    val names: Map<String, String>,
     /** Matches that can be replayed with the brief as it would have been the evening before. */
     val fixtures: List<MatchDto>,
     /** How often our words came true, league-wide. */
@@ -48,7 +50,7 @@ class Export(private val film: Film, private val out: Path) {
         teams.toList().parMap { write("upcoming/$it.json", b.upcoming(it)) }
         val r = record.get()
         write("record.json", r)
-        write("index.json", IndexDto(HOME, teams.map(::team).sortedByDescending { it.last }, fixtures.map(::dto), r.words, r.filmSays))
+        write("index.json", IndexDto(HOME, teams.map(::team).sortedByDescending { it.last }, names, fixtures.map(::dto), r.words, r.filmSays))
     }
 
     private fun dto(match: Int): MatchDto = film.matches[match].let { m ->

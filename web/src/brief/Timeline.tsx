@@ -10,12 +10,14 @@ interface Props {
   sheet: MapSheet
   team: string
   attacking: boolean
+  /** Promise and outcome over all maps and both sides. */
+  whole: { expected: number; seen: number }
 }
 
 const BEAT = 1100
 
 /** From the evening before to the last round of the side. Dragging through it is replaying the match. */
-export function Timeline({ rounds, round, onRound, habits, sheet, team, attacking }: Props) {
+export function Timeline({ rounds, round, onRound, habits, sheet, team, attacking, whole }: Props) {
   const [playing, setPlaying] = useState(false)
   const last = rounds.length
 
@@ -49,6 +51,12 @@ export function Timeline({ rounds, round, onRound, habits, sheet, team, attackin
         {round > 0 && soFar.count > 0 && (
           <p className="text-[15px]">
             We said <b className="font-extrabold">{Math.round(soFar.expected)}</b>, they did it <b className="font-extrabold">{soFar.seen}</b> times
+            {round === last && (
+              <span className="text-ink-2">
+                {' '}
+                · whole match {Math.round(whole.expected)} and {whole.seen}
+              </span>
+            )}
           </p>
         )}
       </div>
@@ -74,7 +82,7 @@ export function Timeline({ rounds, round, onRound, habits, sheet, team, attackin
         >
           Before
         </button>
-        <ol className="grid flex-1 auto-cols-fr grid-flow-col gap-1">
+        <ol className="grid flex-1 auto-cols-[minmax(30px,1fr)] grid-flow-col gap-1 overflow-x-auto">
           {rounds.map((r, i) => {
             const seen = habits.filter((h) => h.kind === 'theirs' && h.spot.actual?.[i] === '1').length
             const past = i < round

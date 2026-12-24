@@ -18,7 +18,8 @@ export interface Habit {
 
 /** Habits that set this team apart come first; what everybody does on this map is worth one line, not a slot. */
 function kindOf(s: Spot): Kind {
-  if (s.verdict === 'TRAP') return 'trap'
+  // Film says a lot, the forecast says little. If the two agree it is no trap, just something everybody does.
+  if (s.verdict === 'TRAP') return s.p <= 0.75 * s.film ? 'trap' : 'standard'
   if (s.family === 'plant-spot') return 'plant'
   return s.p >= 1.5 * s.league || s.p - s.league >= 0.15 ? 'theirs' : 'standard'
 }
@@ -38,7 +39,7 @@ export function habitsOf(brief: Brief, map: MapBrief, side: Side): Habit[] {
         kind,
         spot,
         who: names.get(spot.player) ?? 'Unknown',
-        what: spot.family === 'plant-spot' ? `plant on ${spot.what}` : `${agentName(spot.agent)} ${abilityLingo(spot.what)}`,
+        what: spot.family === 'plant-spot' ? `plants on ${spot.what}` : `${agentName(spot.agent)} ${abilityLingo(spot.what)}`,
         number: kind === 'theirs' ? ++number : 0,
       }
     })
@@ -99,4 +100,17 @@ export function grade(habits: Habit[], played: number): { expected: number; seen
     count++
   }
   return { expected, seen, count }
+}
+
+/** The same for every map and both sides of a match. */
+export function gradeMatch(brief: Brief): { expected: number; seen: number } {
+  const total = { expected: 0, seen: 0 }
+  for (const map of brief.maps) {
+    for (const side of ['defence', 'attack'] as const) {
+      const g = grade(habitsOf(brief, map, side), Infinity)
+      total.expected += g.expected
+      total.seen += g.seen
+    }
+  }
+  return total
 }

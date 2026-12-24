@@ -24,7 +24,7 @@ export function App() {
     [setHash],
   )
 
-  return view.page === 'proof' ? <ProofPage /> : <BriefPage index={index} maps={maps} view={view} go={go} />
+  return view.page === 'proof' ? <ProofPage index={index} /> : <BriefPage index={index} maps={maps} view={view} go={go} />
 }
 
 /** Fills the gaps of an address with sensible defaults. */

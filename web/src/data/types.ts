@@ -22,6 +22,8 @@ export interface Team {
 export interface Index {
   home: string[]
   teams: Team[]
+  /** Everybody who shows up in somebody's film. */
+  names: Record<string, string>
   fixtures: MatchRef[]
   words: WordRecord[]
   /** What counting film calls "70 to 80%", and how often that happened in the next match. */
@@ -37,6 +39,8 @@ export interface Person {
 export interface Tape {
   match: number
   rounds: string
+  /** Number of the first round, for habits that belong to a side of a map. */
+  from?: number
 }
 
 export interface Tell {

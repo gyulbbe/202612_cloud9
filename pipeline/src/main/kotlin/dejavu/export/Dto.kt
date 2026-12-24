@@ -11,9 +11,12 @@ class MatchDto(val id: String, val date: String, val event: String, val teams: L
 @Serializable
 class PersonDto(val id: String, val name: String)
 
-/** One earlier match: which one, and what happened in each round of it. */
+/**
+ * One earlier match: which one, and one character per round.
+ * Where a habit belongs to a side of a map, [from] is the number of the first round, so a coach can find it on the VOD.
+ */
 @Serializable
-class TapeDto(val match: Int, val rounds: String)
+class TapeDto(val match: Int, val rounds: String, val from: Int? = null)
 
 /** Something that happens at one spot: a trip, a wall, a plant. */
 @Serializable

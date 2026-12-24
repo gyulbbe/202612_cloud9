@@ -8,6 +8,29 @@ interface Props {
   now?: number
 }
 
+/** The same squares with the round numbers in them, to find the moment on the VOD. */
+export function NumberedSquares({ rounds, from }: { rounds: string; from: number }) {
+  return (
+    <span className="inline-flex flex-wrap gap-0.5">
+      {[...rounds].map(
+        (c, i) =>
+          // Rounds on the other side of the map are left out; the numbers tell.
+          c !== '-' && (
+            <span
+              key={i}
+              title={`Round ${from + i}: ${c === '1' ? 'yes' : 'no'}`}
+              className={`grid h-[18px] w-[19px] place-items-center rounded-[4px] text-[11px] leading-none font-semibold tabular-nums ${
+                c === '1' ? 'bg-echo text-cloud' : 'bg-line text-ink-2'
+              }`}
+            >
+              {from + i}
+            </span>
+          ),
+      )}
+    </span>
+  )
+}
+
 /** One square per round, so the size of the sample is never hidden behind a percentage. */
 export function Squares({ rounds, ahead = 0, size = 'small', now }: Props) {
   const box = size === 'big' ? 'size-[13px] rounded-[3px]' : 'size-[7px] rounded-[2px]'

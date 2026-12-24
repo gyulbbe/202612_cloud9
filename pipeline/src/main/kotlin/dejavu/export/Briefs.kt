@@ -138,7 +138,7 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
                 x = at.screenX, y = at.screenY,
                 p = r3(f.probability), league = r3(f.league), certainty = r3(f.certainty), rounds = f.evidenceRounds, matches = f.evidenceMatches,
                 film = r3(p.filmRates[h]), verdict = if (trap) "TRAP" else f.verdict.name,
-                tape = tape(p.past, reel) { line, r -> if (line.shows(h, r)) '1' else '0' },
+                tape = tape(p, reel) { line, r -> if (line.shows(h, r)) '1' else '0' },
                 actual = actual(p) { line, r -> if (line.shows(h, r)) '1' else '0' },
                 tell = if (key.family != Families.SETUP_ATTACK.id) null else tells.getValue(editionOf.getValue(match).learnUntil).tells[key to h]
                     ?.let { t -> TellDto(t.sites.map(::r3), t.base.map(::r3), t.rounds, r3(t.information)) },
@@ -155,12 +155,18 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
             family = p.pool.key.family, player = p.line.who, agent = p.pool.key.agent, side = p.pool.key.side?.name?.lowercase(),
             options = order.map { OptionDto(p.pool.habits[it].label, r3(p.forecasts[it].probability), r3(p.league[it]), r3(p.filmRates[it])) },
             certainty = r3(f.certainty), rounds = f.evidenceRounds, matches = f.evidenceMatches,
-            tape = tape(p.past, reel, ::mark), actual = actual(p, ::mark),
+            tape = tape(p, reel, ::mark), actual = actual(p, ::mark),
         )
     }
 
-    private fun tape(past: List<Line>, reel: Reel, mark: (Line, Int) -> Char): List<TapeDto> =
-        past.takeLast(TAPE).reversed().map { line -> TapeDto(reel.index(line.match), String(CharArray(line.rounds.size) { mark(line, it) })) }
+    private fun tape(p: Preview, reel: Reel, mark: (Line, Int) -> Char): List<TapeDto> = p.past.takeLast(TAPE).reversed().map { line ->
+        if (p.pool.key.map == null) return@map TapeDto(reel.index(line.match), String(CharArray(line.rounds.size) { mark(line, it) }))
+        val from = line.numbers.first()
+        // In overtime sides alternate, so there are gaps to fill.
+        val marks = CharArray(line.numbers.last() - from + 1) { '-' }
+        line.numbers.forEachIndexed { i, n -> marks[n - from] = mark(line, i) }
+        TapeDto(reel.index(line.match), String(marks), from)
+    }
 
     /**
      * What happened in the match itself, one character for every round the team played on this side of the map, so that

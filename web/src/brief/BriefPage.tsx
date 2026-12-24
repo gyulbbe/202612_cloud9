@@ -12,7 +12,7 @@ import { Header } from './Header'
 import { Lineup } from './Lineup'
 import { useMarks } from './live'
 import { MapStage } from './MapStage'
-import { habitsOf, lineupOf, roundsOf } from './model'
+import { gradeMatch, habitsOf, lineupOf, roundsOf } from './model'
 import { MinorHabits } from './MinorHabits'
 import { SetupCard } from './SetupCard'
 import { costsOf, setupsOf } from './setups'
@@ -60,6 +60,8 @@ export function BriefPage({ index, maps, view, go }: Props) {
   const happened = useMemo(() => new Set(played ? habits.filter((h) => h.spot.actual?.[played - 1] === '1').map((h) => h.key) : []), [habits, played])
 
   const theirs = habits.filter((h) => h.kind === 'theirs')
+  const whole = useMemo(() => gradeMatch(brief), [brief])
+  const ours = index.home.includes(brief.team)
   const to = (part: Partial<View>) => {
     setOpen(null)
     setSpotlight(undefined)
@@ -112,6 +114,7 @@ export function BriefPage({ index, maps, view, go }: Props) {
               sheet={sheet}
               team={team.name}
               attacking={view.side === 'attack'}
+              whole={whole}
             />
           )}
         </div>
@@ -137,7 +140,7 @@ export function BriefPage({ index, maps, view, go }: Props) {
           </>
         ) : (
           <>
-            <Title count={theirs.length} team={team} map={sheet.name} side={view.side} />
+            <Title count={theirs.length} team={team} map={sheet.name} side={view.side} ours={ours} />
             {theirs.length ? (
               <>
                 {!fixture && (
@@ -154,7 +157,7 @@ export function BriefPage({ index, maps, view, go }: Props) {
                   <HabitList
                     habits={theirs}
                     brief={brief}
-                    teams={teams}
+                    names={index.names}
                     forecasts={forecasts}
                     active={active}
                     onActive={setActive}
@@ -190,8 +193,15 @@ export function BriefPage({ index, maps, view, go }: Props) {
   )
 }
 
-function Title({ count, team, map, side, did = false }: { count: number; team: Team; map: string; side: Side; did?: boolean }) {
-  const things = did ? `${count.toLocaleString('en')} things ${team.name} did` : count === 0 ? `Nothing ${team.name} will surely do again` : `${count} ${count === 1 ? 'thing' : 'things'} ${team.name} will do again`
+function Title({ count, team, map, side, did = false, ours = false }: { count: number; team: Team; map: string; side: Side; did?: boolean; ours?: boolean }) {
+  const n = `${count.toLocaleString('en')} ${count === 1 ? 'thing' : 'things'}`
+  const things = did
+    ? `${n} ${team.name} did`
+    : ours
+      ? `${count ? n : 'Nothing'} ${team.name} gives away`
+      : count
+        ? `${n} ${team.name} will do again`
+        : `No habit of ${team.name}'s will carry over`
   return (
     <h1 className="text-[clamp(26px,2.3vw,38px)] leading-[1.05] font-extrabold text-balance font-stretch-[110%]">
       {things} {side === 'defence' ? 'defending' : 'attacking'} on {map}

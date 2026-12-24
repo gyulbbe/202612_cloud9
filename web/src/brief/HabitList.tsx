@@ -1,16 +1,17 @@
 import { useEffect, useRef } from 'react'
-import type { Brief, Team } from '../data/types'
-import { longDate, percent } from '../data/words'
-import { expected, type LiveForecast } from '../engine'
+import type { Brief, Verdict } from '../data/types'
+import { percent, shortDate } from '../data/words'
+import { asked, expected, verdictOf, type LiveForecast } from '../engine'
 import { ChanceBar } from '../ui/Chance'
-import { Squares } from '../ui/Squares'
+import { NumberedSquares, Squares } from '../ui/Squares'
 import type { Marks } from './live'
 import type { Habit } from './model'
 
 interface Props {
   habits: Habit[]
   brief: Brief
-  teams: Map<string, Team>
+  /** Team names by id. */
+  names: Record<string, string>
   forecasts: Map<string, LiveForecast>
   active: string | null
   onActive: (key: string | null) => void
@@ -32,6 +33,9 @@ export function HabitList(p: Props) {
     </ol>
   )
 }
+
+/** What we call a chance. The proof page grades each of these words. */
+const WORDS: Partial<Record<Verdict, string>> = { LOCK: 'Lock', LIKELY: 'Likely', LEAN: 'Lean' }
 
 function Row({ habit, ...p }: { habit: Habit } & Props) {
   const ref = useRef<HTMLLIElement>(null)
@@ -74,9 +78,12 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
           <span className="text-ink-2 block text-sm">{spot.place}</span>
         </span>
         <span className="text-right leading-none">
-          <span className="block text-[28px] font-extrabold font-stretch-expanded">{percent(forecast.probability)}</span>
+          <span className="flex items-baseline justify-end gap-2">
+            <span className="text-sm font-semibold">{WORDS[verdictOf(forecast)]}</span>
+            <span className="text-[28px] font-extrabold font-stretch-expanded">{percent(forecast.probability)}</span>
+          </span>
           <span className="text-ink-2 mt-1 block text-[13px]">
-            {left > 0 && p.total > 0 ? expected(forecast, left) + (p.played ? ' to come' : ' rounds') : p.total === 0 ? expected(forecast, 12) + ' rounds' : 'side over'}
+            {p.total === 0 ? `${expected(forecast, 12)} rounds` : left === 0 ? 'side over' : left <= 2 ? `${left} to come` : `${expected(forecast, left)} ${p.played ? 'to come' : 'rounds'}`}
           </span>
         </span>
         <span className="col-span-2 col-start-2 mt-2">
@@ -86,14 +93,14 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
           {p.played > 0 && spot.actual ? (
             <Squares rounds={today} ahead={spot.actual.length - today.length} size="big" now={p.played - 1} />
           ) : (
-            spot.tape.slice(0, 3).map((t) => <Squares key={t.match} rounds={t.rounds} />)
+            spot.tape.slice(0, 3).map((t) => <Squares key={t.match} rounds={asked(t.rounds)} />)
           )}
           <span className="text-ink-2 ml-auto text-[13px]">league {percent(forecast.league)}</span>
           {p.played > 0 && !spot.actual && <span className="text-ink-2 text-[13px]">Did not play {habit.what.split(' ')[0]} this time</span>}
         </span>
       </button>
       {p.marks && <Tracker habit={habit} marks={p.marks} />}
-      {isOpen && <Evidence habit={habit} brief={p.brief} teams={p.teams} />}
+      {isOpen && <Evidence habit={habit} brief={p.brief} names={p.names} />}
     </li>
   )
 }
@@ -120,9 +127,9 @@ function Tracker({ habit, marks }: { habit: Habit; marks: Marks }) {
   )
 }
 
-function Evidence({ habit, brief, teams }: { habit: Habit; brief: Brief; teams: Map<string, Team> }) {
+function Evidence({ habit, brief, names }: { habit: Habit; brief: Brief; names: Record<string, string> }) {
   const { spot } = habit
-  const opponent = (ids: string[]) => ids.map((id) => id !== brief.team && (teams.get(id)?.name ?? 'another team')).find(Boolean)
+  const opponent = (ids: string[]) => ids.filter((id) => id !== brief.team).map((id) => names[id])[0]
   const thin = spot.matches <= 4
   return (
     <div className="animate-rise text-ink-2 pb-4 pl-[42px] text-sm">
@@ -137,7 +144,7 @@ function Evidence({ habit, brief, teams }: { habit: Habit; brief: Brief; teams: 
         </p>
       )}
       <table className="mt-3 w-full">
-        <caption className="sr-only">Every earlier match with this player, agent, map and side</caption>
+        <caption className="text-ink mb-1 text-left font-semibold">Rounds to look up on the VOD</caption>
         <tbody>
           {spot.tape.map((t) => {
             const m = brief.film[t.match]!
@@ -145,14 +152,14 @@ function Evidence({ habit, brief, teams }: { habit: Habit; brief: Brief; teams: 
             return (
               <tr key={t.match}>
                 <th scope="row" className="py-1 pr-3 text-left font-normal whitespace-nowrap">
-                  {longDate(m.date)}
+                  {shortDate(m.date)}
                 </th>
-                <td className="max-w-40 truncate py-1 pr-3">v {opponent(m.teams)}</td>
+                <td className="max-w-28 truncate py-1 pr-3">v {opponent(m.teams)}</td>
                 <td className="py-1 pr-3">
-                  <Squares rounds={t.rounds} />
+                  <NumberedSquares rounds={t.rounds} from={t.from ?? 1} />
                 </td>
                 <td className="text-ink py-1 text-right whitespace-nowrap tabular-nums">
-                  {seen} of {t.rounds.length}
+                  {seen} of {asked(t.rounds).length}
                 </td>
               </tr>
             )
