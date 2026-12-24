@@ -2,7 +2,7 @@
 
 Déjà Vu was built by one person directing AI agents. Most of the code was written by Claude Code, an agent that works in a terminal. That makes one question more important than any other: *how do you know that what the agent wrote is right?*
 
-JetBrains tools are the answer at every step. Each step below has a commit or a file you can open.
+For the forecast, the answer is the backtest and the tests: it is graded on matches it has not seen. For the code, the answer is JetBrains tools. One language carries the forecast from the backtest to the coach's screen, and an IDE reads everything the agent writes. Each step below has a commit or a file you can open.
 
 ```mermaid
 flowchart LR
@@ -13,7 +13,7 @@ flowchart LR
   qodana -- "check fails" --> agent
 ```
 
-## Kotlin: the number on the screen is the number we graded
+## Kotlin: the code on the screen is the code we graded
 
 The forecast is a [Kotlin Multiplatform module](engine/src/commonMain/kotlin/dejavu/engine) without a single dependency. Gradle builds it twice:
 
@@ -45,7 +45,7 @@ All tests were green when it first ran. It still had 249 remarks:
 |---|---|
 | **18 known vulnerabilities** in jackson-core, zstd-jni and kotlinx-serialization | Newer versions of all three, and Kotlin 2.4.21, which the last one needed |
 | Functions, parameters and imports nobody used, left behind by earlier ideas | Deleted |
-| Two kinds of English: `defence` in one file, `center` in the next (Grazie) | American English in 47 files, including the JSON keys and the addresses of the app |
+| Two kinds of English: `defence` in one file, `center` in the next (Grazie) | American English in more than 40 files, including the JSON keys and the addresses of the app |
 | 85 "unused" fields in the classes we export | Right from Kotlin's side: TypeScript reads them. They live in [one file](pipeline/src/main/kotlin/dejavu/export/Dto.kt) now, which says so |
 | 100 unknown words: Killjoy, trapwire, boombot | [A dictionary](.idea/dictionaries/project.xml), so the next person's IDE knows the game |
 
@@ -65,7 +65,7 @@ It was not the libraries. Exporting twice in a row *without* any change gave dif
 
 Clone it, open the folder in IntelliJ IDEA, and these are in the run menu ([`.run`](.run)):
 
-- **All Kotlin tests**
+- **All Kotlin tests**, on the JVM. CI also runs the engine's in JavaScript
 - **Pipeline study**: does knowing the player beat assuming they are average? The table behind the whole product
 - **Pipeline export**
 - **Engine for the browser**, **Web app**, **Web tests**

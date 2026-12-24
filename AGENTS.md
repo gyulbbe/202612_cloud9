@@ -19,7 +19,7 @@ Inside `pipeline`, packages build on each other in this order: `model`, `feed`, 
 ## Commands
 
 ```sh
-./gradlew :engine:jvmTest :pipeline:test                    # Kotlin tests
+./gradlew :engine:jvmTest :pipeline:test                    # Kotlin tests; CI also runs :engine:jsNodeTest
 ./gradlew :engine:jsNodeProductionLibraryDistribution       # the engine for the web app
 cd web && npm run typecheck && npm test && npm run build
 npm run dev                                                 # then, in a second terminal:
