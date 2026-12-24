@@ -5,7 +5,7 @@ import { abilityLingo, agentName, percent, placeLine } from '../data/words'
 export function Standard({ rows, map }: { rows: Default[]; map: string }) {
   const agents = [...new Set(rows.map((r) => r.agent))]
   return (
-    <section className="mt-6">
+    <section className="mt-6 break-inside-avoid">
       <h2 className="text-xl font-extrabold">What an average team does on {map}</h2>
       {agents.map((agent) => (
         <div key={agent} className="mt-3 text-sm">

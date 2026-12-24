@@ -5,7 +5,7 @@ import type { LineupRow } from './model'
 /** Five players, one line each: who they play, where they stand, what they buy. A narrow panel has no room for a column each. */
 export function Lineup({ rows, sheet, defending }: { rows: LineupRow[]; sheet: MapSheet; defending: boolean }) {
   return (
-    <section className="@container mt-7">
+    <section className="@container mt-7 break-inside-avoid">
       <h2 className="text-xl font-extrabold">Who plays what</h2>
       <table className="mt-2 w-full text-sm">
         <thead>

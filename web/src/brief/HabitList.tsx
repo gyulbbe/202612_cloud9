@@ -76,7 +76,7 @@ export function Legend() {
 /** They brought another agent, so the habit never gets its chance. */
 function Off({ habit }: { habit: Habit }) {
   return (
-    <li className="text-ink-2 grid grid-cols-[30px_minmax(0,1fr)_auto] items-start gap-x-3 py-3">
+    <li className="text-ink-2 grid break-inside-avoid grid-cols-[30px_minmax(0,1fr)_auto] items-start gap-x-3 py-3">
       <span className="border-line mt-0.5 grid size-[30px] place-items-center rounded-full border-[2.5px] text-sm font-extrabold">{habit.number}</span>
       <span className="min-w-0">
         <span className="block text-[17px] leading-tight">
@@ -117,7 +117,7 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
       ref={ref}
       onPointerEnter={() => p.onActive(habit.key)}
       onPointerLeave={() => p.onActive()}
-      className={`relative isolate before:absolute before:-inset-x-3 before:inset-y-1 before:-z-10 before:rounded-lg before:transition-colors ${isActive ? 'before:bg-sky-soft/60' : ''}`}
+      className={`relative isolate break-inside-avoid before:absolute before:-inset-x-3 before:inset-y-1 before:-z-10 before:rounded-lg before:transition-colors ${isActive ? 'before:bg-sky-soft/60' : ''}`}
     >
       <button
         type="button"

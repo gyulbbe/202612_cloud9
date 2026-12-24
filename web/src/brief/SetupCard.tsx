@@ -27,7 +27,7 @@ export function SetupCard({ setups, sheet, trial, at }: { setups: Setup[]; sheet
   if (!setups.length) return null
   const warns = worstOf(costsOf(setups) ?? []) !== undefined
   return (
-    <section ref={at} className="mt-7 scroll-mt-5">
+    <section ref={at} className="mt-7 scroll-mt-5 break-inside-avoid">
       <h2 className="text-xl font-extrabold">{setups.some((s) => s.price && holds(s.price)) ? 'Where not to run early' : 'Where they set up'}</h2>
       {setups.map((s) => (
         <div key={s.who + s.agent} className="mt-3">

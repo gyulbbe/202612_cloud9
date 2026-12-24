@@ -156,7 +156,7 @@ export function BriefPage({ index, maps, view, go }: Props) {
 
   return (
     <div className="flex min-h-full flex-col lg:h-full lg:flex-row print:h-auto print:flex-row">
-      <main className="bg-sky relative flex flex-col lg:min-w-0 lg:flex-1 print:w-[52%] print:bg-transparent">
+      <main className="bg-sky relative flex flex-col lg:min-w-0 lg:flex-1 print:w-[44%] print:bg-transparent">
         <Header index={index} teams={teams} view={here} fixture={fixture} brief={brief} onChange={to} />
         <div className="relative min-h-[78vw] flex-1 sm:min-h-[560px] lg:min-h-0 print:h-[158mm] print:min-h-0 print:flex-none">
           <div className="absolute inset-x-3 inset-y-2 lg:inset-x-6 print:inset-0">
@@ -224,7 +224,7 @@ export function BriefPage({ index, maps, view, go }: Props) {
         </div>
       </main>
 
-      <aside ref={sheetOfPaper} className="bg-cloud w-full px-5 py-5 lg:w-[clamp(430px,37vw,620px)] lg:overflow-y-auto lg:px-7 lg:py-6 print:w-[48%] print:overflow-visible print:py-0 print:pr-0 print:[zoom:var(--print,0.66)]">
+      <aside ref={sheetOfPaper} className="bg-cloud w-full px-5 py-5 lg:w-[clamp(430px,37vw,620px)] lg:overflow-y-auto lg:px-7 lg:py-6 print:w-[56%] print:columns-2 print:gap-x-8 print:overflow-visible print:py-0 print:pr-0 print:[zoom:var(--print,0.66)]">
         {view.mode === 'did' ? (
           <>
             <Title>{map.played ? filmTitle(filter.layer, onFilm, player || team.name, side, sheet.name) : briefTitle({ own: [], sure: [], doubt: [], team: team.name, ours, seen: false, side, map: sheet.name })}</Title>
@@ -285,7 +285,7 @@ export function BriefPage({ index, maps, view, go }: Props) {
                 <Legend />
                 {sure.length > 0 && <div className="mt-1">{list(sure)}</div>}
                 {sure.length > 0 && lean.length > 0 && (
-                  <div className="mt-5 flex flex-wrap items-baseline gap-x-2">
+                  <div className="mt-5 flex break-after-avoid flex-wrap items-baseline gap-x-2">
                     <h2 className="text-xl font-extrabold">Worth a look</h2>
                     <p className="text-ink-2 text-sm">
                       {begun ? 'under 50% the evening before' : money === undefined ? `less than half the time, but clearly ${ours ? 'our' : 'their'} own` : 'under 50% over all kinds of rounds'}
@@ -302,7 +302,7 @@ export function BriefPage({ index, maps, view, go }: Props) {
             <MinorHabits habits={habits.filter((h) => !off.has(h.key))} forecasts={shown} onActive={onActive} />
             <SetupCard setups={setups} sheet={sheet} trial={index.trial} at={price} />
             <Lineup rows={lineup} sheet={sheet} defending={side === 'defense'} />
-            <p className="text-ink-2 border-line mt-7 border-t pt-4 text-[13px]">
+            <p className="text-ink-2 border-line mt-7 break-inside-avoid border-t pt-4 text-[13px]">
               {index.words.map((w) => `${capital(w.word.toLowerCase())}: said ${percent(w.said)}, came true ${percent(w.was)}`).join('. ')}. Graded on{' '}
               {index.words.reduce((n, w) => n + w.habits, 0).toLocaleString('en')} habits.{' '}
               <a href="#/proof" className="text-ink font-semibold underline print:hidden">
@@ -319,7 +319,7 @@ export function BriefPage({ index, maps, view, go }: Props) {
 const bring = (section: RefObject<HTMLElement | null>) => section.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
 
 function Title({ children }: { children: string }) {
-  return <h1 className="text-[clamp(26px,2.3vw,38px)] leading-[1.05] font-extrabold text-balance font-stretch-[110%]">{children}</h1>
+  return <h1 className="text-[clamp(26px,2.3vw,38px)] leading-[1.05] font-extrabold text-balance font-stretch-[110%] [column-span:all] print:mb-3">{children}</h1>
 }
 
 /** What the headline hangs on, and what it was taken from. */

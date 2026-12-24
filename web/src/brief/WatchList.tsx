@@ -21,7 +21,7 @@ interface Props {
 export function WatchList({ clips, of, forecasts, versus, ours, onActive, at }: Props) {
   if (!clips.length) return null
   return (
-    <section ref={at} className="mt-6 scroll-mt-5">
+    <section ref={at} className="mt-6 scroll-mt-5 break-inside-avoid">
       <h2 className="text-xl font-extrabold">{ours ? 'What they will watch' : 'Watch these first'}</h2>
       <p className="text-ink-2 text-sm">
         {of > clips.length && `From the ${of} `}
