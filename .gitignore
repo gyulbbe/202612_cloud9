@@ -1,0 +1,47 @@
+# --- GRID data must never be committed (licence) -----------------------------
+stl-hackathon-2026-grid-starter/
+data-cache/
+*.zst
+*.jsonl
+*.parquet
+*.npy
+*.npz
+*.bin
+*.sqlite
+*.duckdb
+*.duckdb.wal
+series.csv
+# The demo site is built from derived aggregates and published separately.
+web/public/data/
+
+# --- build output ------------------------------------------------------------
+.gradle/
+build/
+.kotlin/
+node_modules/
+dist/
+*.tsbuildinfo
+kotlin-js-store/
+
+# --- IDE: share what helps, keep the personal part local ----------------------
+.idea/workspace.xml
+.idea/usage.statistics.xml
+.idea/tasks.xml
+.idea/shelf/
+.idea/dictionaries/
+.idea/caches/
+.idea/httpRequests/
+.idea/dataSources/
+.idea/dataSources.local.xml
+.idea/libraries/
+.idea/modules/
+.idea/AugmentWebviewStateStore.xml
+*.iws
+
+# --- local only ---------------------------------------------------------------
+submission/
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db

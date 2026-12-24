@@ -1,0 +1,16 @@
+#!/bin/sh
+# Refuse to commit GRID data or anything that looks like a dump of it.
+bad=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '\.(zst|jsonl|parquet|npy|npz|bin|sqlite|duckdb)$|(^|/)series\.csv$|(^|/)data-cache/|stl-hackathon-2026-grid-starter|web/public/data/')
+if [ -n "$bad" ]; then
+  echo "Blocked: these files look like licensed match data:" >&2
+  echo "$bad" >&2
+  exit 1
+fi
+big=$(git diff --cached --name-only --diff-filter=ACMR -z | while IFS= read -r -d '' f; do
+  [ -f "$f" ] && s=$(wc -c < "$f") && [ "$s" -gt 3000000 ] && echo "$f ($s bytes)"; done)
+if [ -n "$big" ]; then
+  echo "Blocked: files over 3 MB need a second look:" >&2
+  echo "$big" >&2
+  exit 1
+fi
+exit 0

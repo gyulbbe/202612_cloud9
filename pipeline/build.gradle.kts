@@ -1,0 +1,31 @@
+plugins {
+    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.serialization)
+    application
+}
+
+kotlin {
+    jvmToolchain(21)
+}
+
+dependencies {
+    implementation(project(":engine"))
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.jackson.core)
+    implementation(libs.zstd.jni)
+    testImplementation(kotlin("test"))
+}
+
+application {
+    mainClass = "dejavu.MainKt"
+    applicationDefaultJvmArgs = listOf("-Xmx10g", "-XX:+UseParallelGC", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8")
+}
+
+tasks.named<JavaExec>("run") {
+    // `./gradlew :pipeline:run --args="study"` works from the repository root
+    workingDir = rootDir
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
