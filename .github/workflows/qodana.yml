@@ -23,3 +23,5 @@ jobs:
         with:
           args: --linter qodana-jvm-community
           upload-result: true
+          # The cache leaves out .kotlin, and without it the linter no longer finds the standard library of the shared code.
+          use-caches: false
