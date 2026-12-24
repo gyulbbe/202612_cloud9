@@ -61,6 +61,8 @@ export interface Tape {
   from?: number
   /** For utility: the site each round was about, "x" for none, as a capital letter when the attackers won. */
   attack?: string
+  /** For numbered habits: the second at which the attack was on that site. */
+  hit?: (number | null)[]
   /** Whom the player played for, when it was another team. */
   team?: string
 }

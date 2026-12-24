@@ -14,7 +14,7 @@ Built for Cloud9's VALORANT and Game Changers coaches, for the Cloud9 x JetBrain
 
 ## What a coach does with it
 
-**The evening before.** Pick the opponent. It opens on the map and side with most to say. Hundreds of dots of film gather into a handful of spots: who puts what where, how likely it is tomorrow if they pick that agent, and how often everybody else does it. Next to each habit stands how often they lost with it: "They lost 8 of 26 rounds with it." Open it, and those eight are outlined in the list of rounds to look up on the VOD. Where running into a setup early has a proven price, the brief opens with it: "Worst site to hit before 0:35: C, −9 points of win chance if tex picks Cypher." Ask for a pistol round, an eco or a full buy and the percentages follow. Print it: one sheet per map and side.
+**The evening before.** Pick the opponent. It opens on the map and side with most to say. Hundreds of dots of film gather into a handful of spots: who puts what where, how likely it is tomorrow if they pick that agent, and how often everybody else does it. Where running into a setup early has a proven price, the brief opens with it: "Worst site to hit before 0:35: C, −9 points of win chance if tex picks Cypher." Then it plans your evening: "Watch 6 of their 65 rounds first." They lost those with the habits on the map, and the list says which site the attack got onto and when. Open a habit for all its rounds. Ask for a pistol round, an eco or a full buy and the percentages follow. Print it: one sheet per map and side.
 
 **During the match.** After a round, tap its number and say which habits you saw. It all fits on the screen of a phone. The forecast follows, and by round five you have a good idea whether they came with something new.
 

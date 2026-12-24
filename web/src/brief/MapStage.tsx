@@ -17,8 +17,9 @@ interface Props {
   gathered: boolean
   heat: boolean
   spotlight?: { player: string; what: string }
-  active: string | null
-  onActive: (key: string | null) => void
+  /** Everything else steps back. */
+  active: readonly string[]
+  onActive: (...keys: string[]) => void
   /** Win probability an early attack gives up per site, when there is proof. */
   costs?: number[]
   /** Habits that showed up in the round on screen. */
@@ -33,6 +34,7 @@ const RING = 4.5
 /** The floor plan, drawn from where players walked, with the film or the forecast on top. */
 export function MapStage(p: Props) {
   const { sheet, habits, gathered } = p
+  const stepsBack = (key: string) => p.active.length > 0 && !p.active.includes(key)
   const [ref, stage] = useStage(sheet.box)
   const floor = useFloor(sheet)
   // Glyphs keep their size on a laptop and shrink with the map on a phone.
@@ -97,13 +99,12 @@ export function MapStage(p: Props) {
               {glyphs.map(({ habit: h, fromX, fromY }) => {
                 const length = WALL_LENGTH[h.spot.what]
                 if (length === undefined || h.spot.aim === undefined) return null
-                const dim = p.active && p.active !== h.key
                 return (
                   <line
                     key={h.key}
                     x2={length * stage.scale}
                     transform={`translate(${fromX} ${fromY}) rotate(${h.spot.aim})`}
-                    className={`stroke-echo transition-opacity ${dim ? 'opacity-10' : 'opacity-40'}`}
+                    className={`stroke-echo transition-opacity ${stepsBack(h.key) ? 'opacity-10' : 'opacity-40'}`}
                     strokeWidth={6 * size}
                   />
                 )
@@ -146,7 +147,7 @@ export function MapStage(p: Props) {
                     <circle cx={fromX} cy={fromY} r={3} className={habit.kind === 'plant' ? 'fill-ink' : 'fill-echo'} />
                   </>
                 )}
-                {p.active === habit.key && <TellArrow habit={habit} sheet={sheet} from={[x, y]} at={stage.at} />}
+                {p.active.length === 1 && p.active[0] === habit.key && <TellArrow habit={habit} sheet={sheet} from={[x, y]} at={stage.at} />}
               </g>
             ))}
             {glyphs.map(({ habit, x, y }) => (
@@ -154,9 +155,9 @@ export function MapStage(p: Props) {
                 key={habit.key}
                 data-mark={habit.key}
                 transform={`translate(${x} ${y}) scale(${size})`}
-                className={`cursor-pointer transition-opacity duration-200 ${p.active && p.active !== habit.key ? 'opacity-35' : ''}`}
+                className={`cursor-pointer transition-opacity duration-200 ${stepsBack(habit.key) ? 'opacity-35' : ''}`}
                 onPointerEnter={() => p.onActive(habit.key)}
-                onPointerLeave={() => p.onActive(null)}
+                onPointerLeave={() => p.onActive()}
               >
                 {p.happened.has(habit.key) && <circle key={p.round} r={20} className="fill-echo/60 animate-ripple" />}
                 {habit.kind === 'plant' ? (

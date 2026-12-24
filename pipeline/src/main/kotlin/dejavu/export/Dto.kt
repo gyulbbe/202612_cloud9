@@ -25,6 +25,8 @@ class TapeDto(
     val from: Int? = null,
     /** For utility: the site each of these rounds was about, "x" for none, as a capital letter when the attackers won. */
     val attack: String? = null,
+    /** For numbered habits: the second at which the attack was on that site. */
+    val hit: List<Int?>? = null,
     /** Whom the player played for, when it was another team. */
     val team: String? = null,
 )

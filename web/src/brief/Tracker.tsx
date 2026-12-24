@@ -13,7 +13,7 @@ interface Props {
   marks: Marks
   /** This is our own team. */
   ours: boolean
-  onActive: (key: string | null) => void
+  onActive: (...keys: string[]) => void
 }
 
 /** Where a coach says, round by round, what just happened. All of it fits on the screen of a phone. */
@@ -60,7 +60,7 @@ export function Tracker({ habits, forecasts, marks, ours, onActive }: Props) {
       {round !== undefined && (
         <ul className="animate-rise @container grid gap-x-8 gap-y-1 sm:grid-cols-2">
           {habits.map((h) => (
-            <li key={h.key} onPointerEnter={() => onActive(h.key)} onPointerLeave={() => onActive(null)} className="flex min-h-10 items-center gap-2.5">
+            <li key={h.key} onPointerEnter={() => onActive(h.key)} onPointerLeave={() => onActive()} className="flex min-h-10 items-center gap-2.5">
               <NumberMark number={h.number} forecast={forecasts.get(h.key)!} look="size-6 border-2 text-xs" />
               <span className="min-w-0 flex-1 text-sm leading-tight">
                 <b className="font-bold">{h.who}</b> {h.what} {whereOf(h)}

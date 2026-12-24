@@ -1,14 +1,14 @@
-import { use, useEffect, useMemo, useRef, useState } from 'react'
+import { use, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { load } from '../data/load'
 import type { Brief, Fixture, Index, MapBrief, MapSheet, Reel } from '../data/types'
 import type { View } from '../data/view'
 import { capital, count, percent } from '../data/words'
 import { after, inRoundsWith, MONEY, PISTOL } from '../engine'
 import { Segmented } from '../ui/Segmented'
-import { dotsOf, EVERYTHING, type FilmFilter } from './film'
+import { dotsOf, EVERYTHING, sampleOf, type FilmFilter } from './film'
 import { FilmPanel } from './FilmPanel'
-import { HabitList, Legend } from './HabitList'
-import { borrowed, briefTitle, condition, filmTitle, unseen } from './headline'
+import { HabitList, Legend, type Versus } from './HabitList'
+import { borrowed, briefTitle, condition, filmTitle, unseen, watchFirst } from './headline'
 import { FilmKey, Key } from './Key'
 import { Header } from './Header'
 import { Lineup } from './Lineup'
@@ -22,6 +22,8 @@ import { costsOf, setupsOf } from './setups'
 import { Standard } from './Standard'
 import { Timeline } from './Timeline'
 import { Tracker } from './Tracker'
+import { watchList } from './watch'
+import { WatchList } from './WatchList'
 
 interface Props {
   index: Index
@@ -65,7 +67,8 @@ export function BriefPage({ index, maps, view, go }: Props) {
   const reel = useReel(brief.team, map.map)
   const [filter, setFilter] = useState<FilmFilter>(EVERYTHING)
   const [spotlight, setSpotlight] = useState<{ player: string; what: string }>()
-  const [active, setActive] = useState<string | null>(null)
+  const [active, setActive] = useState<readonly string[]>([])
+  const onActive = useCallback((...keys: string[]) => setActive(keys), [])
   const [open, setOpen] = useState<string | null>(null)
   const intro = useIntro(view.mode === 'again' && view.round === 0, reel !== undefined)
   const gathered = view.mode === 'again' && !intro
@@ -83,9 +86,14 @@ export function BriefPage({ index, maps, view, go }: Props) {
   const whole = index.scores.find((s) => s.match === view.match && s.team === brief.team)
   const ours = index.home.includes(brief.team)
   const onFilm = dots.reduce((n, d) => n + d.n, 0)
+  /** Rounds of this side on film. */
+  const onSide = reel ? sampleOf(reel, side, EVERYTHING, before).rounds : 0
   const elsewhere = map.played ? undefined : borrowed(own, index.names)
   const player = filter.player && reel?.players.find((p) => p.id === filter.player)?.name
   const price = useRef<HTMLElement>(null)
+  const clips = useMemo(() => watchList(habits.filter((h) => h.kind === 'own'), brief.film), [habits, brief])
+  const watch = useRef<HTMLElement>(null)
+  const versus: Versus = (ids, other) => `${other ? `${index.names[other]} ` : ''}v ${index.names[ids.find((id) => id !== (other ?? brief.team))!]}`
   /** Nothing newer is known about one of our own teams. */
   const latest = fixture && index.home.find((id) => index.fixtures.findLast((f) => f.teams.includes(id))?.id === fixture.match.id)
   const to = (part: Partial<View>) => {
@@ -101,12 +109,12 @@ export function BriefPage({ index, maps, view, go }: Props) {
       brief={brief}
       map={map}
       day={day}
-      names={index.names}
+      versus={versus}
       forecasts={forecasts}
       shown={shown}
       money={money}
       active={active}
-      onActive={setActive}
+      onActive={onActive}
       open={open}
       onOpen={setOpen}
       played={played}
@@ -135,8 +143,8 @@ export function BriefPage({ index, maps, view, go }: Props) {
               gathered={gathered}
               heat={view.mode === 'did' && filter.layer === 'operator'}
               spotlight={view.mode === 'did' ? spotlight : undefined}
-              active={active ?? open}
-              onActive={setActive}
+              active={active.length || !open ? active : [open]}
+              onActive={onActive}
               costs={costs}
               happened={happened}
               round={played}
@@ -174,7 +182,7 @@ export function BriefPage({ index, maps, view, go }: Props) {
             />
           )}
           {!fixture && own.length > 0 && view.mode === 'again' && (
-            <Tracker key={`${map.map}/${side}`} habits={own} forecasts={shown} marks={marks} ours={ours} onActive={setActive} />
+            <Tracker key={`${map.map}/${side}`} habits={own} forecasts={shown} marks={marks} ours={ours} onActive={onActive} />
           )}
           {/* The film has no rounds to walk through. The room stays, so that neither the map nor the switch above jumps. */}
           {(fixture ?? own.length > 0) && view.mode === 'did' && <div className="hidden h-[94px] lg:block" />}
@@ -214,7 +222,15 @@ export function BriefPage({ index, maps, view, go }: Props) {
                 {unseen(team.name, sheet.name)} This is film of {elsewhere}.
               </p>
             )}
-            <WorstEarly setups={setups} sheet={sheet} onWhy={() => price.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })} />
+            <WorstEarly setups={setups} sheet={sheet} onWhy={() => bring(price)} />
+            {clips.length > 0 && (
+              <p className="mt-1.5 text-[15px] print:hidden">
+                {watchFirst(clips.length, onSide, ours)}{' '}
+                <button type="button" onClick={() => bring(watch)} className="font-semibold underline">
+                  Show {clips.length === 1 ? 'it' : 'them'}
+                </button>
+              </p>
+            )}
             {own.length ? (
               <>
                 <div className="mt-3 print:hidden">
@@ -235,12 +251,13 @@ export function BriefPage({ index, maps, view, go }: Props) {
                   </div>
                 )}
                 {lean.length > 0 && <div className="mt-1">{list(lean)}</div>}
+                <WatchList clips={clips} forecasts={shown} versus={versus} ours={ours} onActive={onActive} at={watch} />
               </>
             ) : (
               <Silence brief={brief} map={map} name={sheet.name} team={team.name} ours={ours} spots={habits.length} onChange={to} />
             )}
             {defaults && <Standard rows={defaults} map={sheet.name} />}
-            <MinorHabits habits={habits} forecasts={shown} onActive={setActive} />
+            <MinorHabits habits={habits} forecasts={shown} onActive={onActive} />
             <SetupCard setups={setups} sheet={sheet} at={price} />
             <Lineup rows={lineup} sheet={sheet} defending={side === 'defense'} />
             <p className="text-ink-2 border-line mt-7 border-t pt-4 text-[13px]">
@@ -256,6 +273,8 @@ export function BriefPage({ index, maps, view, go }: Props) {
     </div>
   )
 }
+
+const bring = (section: RefObject<HTMLElement | null>) => section.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
 
 function Title({ children }: { children: string }) {
   return <h1 className="text-[clamp(26px,2.3vw,38px)] leading-[1.05] font-extrabold text-balance font-stretch-[110%]">{children}</h1>

@@ -3,6 +3,7 @@ package dejavu.export
 import dejavu.answer.AnswerBook
 import dejavu.answer.TellBook
 import dejavu.answer.Tempo
+import dejavu.answer.attackedAt
 import dejavu.answer.attackedSite
 import dejavu.engine.Budget
 import dejavu.engine.Money
@@ -161,7 +162,7 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
                 x = at.screenX, y = at.screenY, aim = used.aim(), second = used.second(),
                 p = r3(f.probability), league = r3(f.league), certainty = r3(f.certainty), rounds = f.evidenceRounds, matches = f.evidenceMatches,
                 film = r3(p.filmRates[h]), fades = p.temperament.halfLifeDays.toInt(), kind = kind.id, verdict = f.verdict.name,
-                tape = tape(p, reel) { line, r -> if (line.shows(h, r)) '1' else '0' },
+                tape = tape(p, reel, timed = kind == Kind.OWN) { line, r -> if (line.shows(h, r)) '1' else '0' },
                 actual = actual(p) { line, r -> if (line.shows(h, r)) '1' else '0' },
                 tell = if (key.family != Families.SETUP_ATTACK.id) null else tells.getValue(editionOf.getValue(match).learnUntil).tells[key to h]
                     ?.let { t -> TellDto(t.sites.map(::r3), t.base.map(::r3), t.rounds, r3(t.information)) },
@@ -179,11 +180,11 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
             family = p.pool.key.family, player = p.line.who, agent = p.pool.key.agent, pick = pick?.let(::r3), side = p.pool.key.side?.name?.lowercase(),
             options = order.map { OptionDto(p.pool.habits[it].label, r3(p.forecasts[it].probability), r3(p.league[it]), r3(p.filmRates[it])) },
             certainty = r3(f.certainty), rounds = f.evidenceRounds, matches = f.evidenceMatches,
-            tape = tape(p, reel, ::mark), actual = actual(p, ::mark),
+            tape = tape(p, reel, mark = ::mark), actual = actual(p, ::mark),
         )
     }
 
-    private fun tape(p: Preview, reel: Reel, mark: (Line, Int) -> Char): List<TapeDto> = p.past.takeLast(TAPE).reversed().map { line ->
+    private fun tape(p: Preview, reel: Reel, timed: Boolean = false, mark: (Line, Int) -> Char): List<TapeDto> = p.past.takeLast(TAPE).reversed().map { line ->
         val other = rosters.team(line.who, line.match).takeIf { it != reel.team }
         if (p.pool.key.map == null) return@map TapeDto(reel.index(line.match), String(CharArray(line.rounds.size) { mark(line, it) }), team = other)
         val from = line.numbers.first()
@@ -191,7 +192,8 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
         fun strip(of: (Int) -> Char) = CharArray(line.numbers.last() - from + 1) { '-' }.also { marks -> line.numbers.forEachIndexed { i, n -> marks[n - from] = of(i) } }.concatToString()
         val clips = rounds.getValue(line.match).filter { it.game.map == p.pool.key.map }.associateBy { it.round.number }
         val attack = if (p.pool.key.ability == null) null else strip { clips.getValue(line.numbers[it]).attack() }
-        TapeDto(reel.index(line.match), strip { mark(line, it) }, from, attack, other)
+        val hit = if (timed) (from..line.numbers.last()).map { n -> if (n in line.numbers) clips.getValue(n).attackedAt() else null } else null
+        TapeDto(reel.index(line.match), strip { mark(line, it) }, from, attack, hit, other)
     }
 
     /** Where the attack went, "x" when it never got onto a site, as a capital letter when it won the round. */

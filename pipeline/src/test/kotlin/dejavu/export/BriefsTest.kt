@@ -91,6 +91,7 @@ class BriefsTest {
         val expected = (0..3).map { FIXTURE - 1 + it }.map { n -> "abc"[n % 3].let { if (n % 2 == 0) it.uppercaseChar() else it } }
         assertEquals(expected.joinToString(""), latest.attack)
         assertEquals(latest.rounds.length, latest.attack?.length)
+        assertEquals(latest.rounds.map { 0 }, latest.hit)
         assertEquals(-10, trip.second)
     }
 

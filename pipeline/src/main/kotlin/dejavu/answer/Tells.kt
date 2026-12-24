@@ -11,6 +11,9 @@ import kotlin.math.ln
 /** The site a round was about: where the spike went down, or else where the attackers showed up in numbers. */
 fun Clip.attackedSite(): Int? = round.plant?.let { sheet.nearestSite(it.at) } ?: hit?.site
 
+/** The second at which they got onto that site. When they showed up in numbers at another one first, all we know is the plant. */
+fun Clip.attackedAt(): Int? = hit?.takeIf { it.site == attackedSite() }?.time ?: round.plant?.time?.toInt()
+
 /** What the league does after opening utility lands on one spot. */
 class Tell(val key: PoolKey, val at: Point, val counts: IntArray, val base: DoubleArray, steadiness: Double) {
     val rounds: Int = counts.sum()

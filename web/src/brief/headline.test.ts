@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Spot } from '../data/types'
 import { brief, map, spot } from '../test/made-up'
-import { borrowed, briefTitle, condition, filmTitle } from './headline'
+import { borrowed, briefTitle, condition, filmTitle, watchFirst } from './headline'
 import { habitsOf } from './model'
 
 const habits = (...spots: Partial<Spot>[]) => {
@@ -39,6 +39,12 @@ describe('the headline', () => {
     expect(filmTitle('utility', 903, 'NRG', 'defense', 'Haven')).toBe('903 things NRG did defending on Haven')
     expect(filmTitle('kills', 1, 's0m', 'attack', 'Haven')).toBe('Where s0m got 1 kill attacking on Haven')
   })
+})
+
+it('says how much of the film to start with', () => {
+  expect(watchFirst(6, 65, false)).toBe('Watch 6 of their 65 rounds first.')
+  expect(watchFirst(6, 65, true)).toBe('They will watch 6 of our 65 rounds first.')
+  expect(watchFirst(1, 0, false)).toBe('Watch 1 round first.')
 })
 
 it('names the teams that film of the players comes from', () => {

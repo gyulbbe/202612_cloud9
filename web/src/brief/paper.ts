@@ -13,13 +13,16 @@ export function useOneSheet() {
     const fit = () => {
       const el = ref.current
       if (!el) return
-      // The browser asks before it lays out the page for printing, so we try the paper on for size.
-      let size = 0.68
+      // The browser asks before it lays out the page for printing, so we try the paper on for size, without what stays off it.
+      const leftOut = [...el.querySelectorAll<HTMLElement>('.print\\:hidden')]
+      for (const e of leftOut) e.hidden = true
+      let size = 0.86
       do {
         size -= 0.02
         el.style.cssText = `position:absolute;height:auto;padding-block:0;width:${BRIEF.width / size}px`
       } while (size > 0.4 && el.scrollHeight * size > BRIEF.height)
       el.style.cssText = `--print:${size.toFixed(2)}`
+      for (const e of leftOut) e.hidden = false
     }
     window.addEventListener('beforeprint', fit)
     return () => window.removeEventListener('beforeprint', fit)
@@ -27,8 +30,11 @@ export function useOneSheet() {
   return ref
 }
 
+/** Room for marks that lie on the edge of the map. */
+const EDGE = 12
+
 /** On paper the picture shrinks as a whole, sky included. This is how much larger the map can be without it. */
 export function enlarged(stage: Stage, box: MapSheet['box']): number {
   const shrunk = Math.min(MAP.width / stage.width, MAP.height / stage.height) * stage.scale
-  return Math.min(MAP.width / (box[2] * shrunk), MAP.height / (box[3] * shrunk))
+  return Math.min((MAP.width - 2 * EDGE) / (box[2] * shrunk), (MAP.height - 2 * EDGE) / (box[3] * shrunk))
 }

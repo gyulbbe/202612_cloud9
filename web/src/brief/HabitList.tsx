@@ -9,21 +9,23 @@ import { fateOf, leadsTo, lostIn, SAFE_PICK, whereOf, type Fate, type Habit } fr
 import { NumberMark } from './NumberMark'
 import { Cost } from './SetupCard'
 
+/** Whom they played in a match between two teams: "v NRG", or "KRÜ Esports v NRG" for film from another team. */
+export type Versus = (teams: string[], other?: string) => string
+
 interface Props {
   habits: Habit[]
   brief: Brief
   map: MapBrief
   /** The day of the match, or the last day of the data for a match that is still to come. */
   day: string
-  /** Team names by id. */
-  names: Record<string, string>
+  versus: Versus
   /** After the rounds played so far, for any round to come. */
   forecasts: Map<string, LiveForecast>
   /** The same for the kind of round the coach asks about. */
   shown: Map<string, LiveForecast>
   money?: number
-  active: string | null
-  onActive: (key: string | null) => void
+  active: readonly string[]
+  onActive: (...keys: string[]) => void
   open: string | null
   onOpen: (key: string | null) => void
   /** Rounds of this side that have been played, of the total. Zero before the match. */
@@ -76,7 +78,7 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
   const { spot } = habit
   const forecast = p.shown.get(habit.key)!
   const isOpen = p.open === habit.key
-  const isActive = p.active === habit.key
+  const isActive = p.active.includes(habit.key)
   /** By hand, a side has twelve rounds and the marks say which of them are over. */
   const total = p.total || HALF
   const today = p.marks ? p.marks.of(habit.key).replace(/\.+$/, '').replaceAll('.', '-') : (spot.actual?.slice(0, p.played) ?? '')
@@ -100,7 +102,7 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
     <li
       ref={ref}
       onPointerEnter={() => p.onActive(habit.key)}
-      onPointerLeave={() => p.onActive(null)}
+      onPointerLeave={() => p.onActive()}
       className={`relative isolate before:absolute before:-inset-x-3 before:inset-y-1 before:-z-10 before:rounded-lg before:transition-colors ${isActive ? 'before:bg-sky-soft/60' : ''}`}
     >
       <button
@@ -108,7 +110,7 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
         aria-expanded={isOpen}
         onClick={() => p.onOpen(isOpen ? null : habit.key)}
         onFocus={() => p.onActive(habit.key)}
-        onBlur={() => p.onActive(null)}
+        onBlur={() => p.onActive()}
         className="grid w-full grid-cols-[30px_minmax(0,1fr)_auto] items-start gap-x-3 py-3 text-left"
       >
         <NumberMark number={habit.number} forecast={forecast} look="mt-0.5 size-[30px] border-[2.5px] text-sm" />
@@ -140,7 +142,7 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
           </span>
         </span>
       </button>
-      {isOpen && <Evidence habit={habit} brief={p.brief} map={p.map} day={p.day} names={p.names} forecast={p.forecasts.get(habit.key)!} ours={p.ours} sites={p.sites} />}
+      {isOpen && <Evidence habit={habit} brief={p.brief} map={p.map} day={p.day} versus={p.versus} forecast={p.forecasts.get(habit.key)!} ours={p.ours} sites={p.sites} />}
     </li>
   )
 }
@@ -187,21 +189,19 @@ interface EvidenceProps {
   brief: Brief
   map: MapBrief
   day: string
-  names: Record<string, string>
+  versus: Versus
   forecast: LiveForecast
   ours: boolean
   sites: string[]
 }
 
-function Evidence({ habit: { spot }, brief, map, day, names, forecast, ours, sites }: EvidenceProps) {
+function Evidence({ habit: { spot }, brief, map, day, versus, forecast, ours, sites }: EvidenceProps) {
   const price = map.prices.find((p) => p.subject === spot.what)
   const lead = leadsTo(spot.tell)
   const fate = fateOf(spot, sites)
   const defending = spot.family === 'defense-setup'
-  /** "v NRG", or "KRÜ Esports v NRG" for film from another team. */
-  const versus = (ids: string[], other?: string) => `${other ? `${names[other]} ` : ''}v ${names[ids.find((id) => id !== (other ?? brief.team))!]}`
   return (
-    <div className="animate-rise text-ink-2 space-y-3 pb-4 pl-[42px] text-sm">
+    <div className="animate-rise text-ink-2 space-y-3 pb-4 pl-[42px] text-sm print:hidden">
       <p>
         Film says {percent(spot.film)}, from {count(spot.rounds, 'round')} {spot.agent && `on ${agentName(spot.agent)}`}. We said {percent(spot.p)}: <Reason spot={spot} age={daysBetween(brief.film[spot.tape[0]!.match]!.date, day)} />
       </p>

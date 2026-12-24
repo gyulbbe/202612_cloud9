@@ -74,6 +74,9 @@ await Promise.all(Array.from({ length: 5 }, async () => {
     seen.marks += found.marks
     found.out.forEach(report)
     if (isPrinted(here)) {
+      // Whatever is open on the screen, the sheet is the same.
+      const habit = page.locator('aside ol > li button[aria-expanded=false]').first()
+      if (await habit.count()) await habit.click()
       const sheets = (await page.pdf({ preferCSSPageSize: true })).toString('latin1').match(/\/Type\s*\/Page\b/g).length
       if (sheets !== 1) report(`takes ${sheets} sheets of paper`)
       seen.sheets++

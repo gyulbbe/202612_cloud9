@@ -75,6 +75,7 @@ Most forecasts say nothing a coach does not know. These rules decide what is pri
 - **Film follows the player.** A habit belongs to a player, so matches for a former team count too. The brief names that team.
 - **How the rounds ended is counted, not forecast.** Next to a habit stands "They lost 8 of 26 rounds with it". Open it, and those eight are outlined in the list for the VOD, with the sites the attacks went to. They were lost with the setup, not necessarily because of it: they show a coach where to look. Why they do not tell where to go is in [section 7](#two-hunches-that-did-not-pass).
 - **It says why it disagrees with film.** Little film, or film that is older than this kind of habit keeps: the brief names the reason next to both numbers.
+- **What to watch first.** A brief picks up to six rounds for the VOD out of those they lost with a numbered habit on the map. It takes them one after the other, always the round that adds most: a habit counts by how likely it is, and half, a third and so on once it has been shown. Of two that add the same, the newer one. The list also says where the attack got onto a site and after how many seconds. ([`watchList`](../web/src/brief/watch.ts))
 - **The rest is sorted, not hidden.** What is just as likely but common goes under "every team does this here". If film says 35% or more and the forecast is at least a quarter lower, the brief lists it under "Looks like a habit, isn't".
 
 On many maps nothing sets an opponent apart. Then the brief says that, and where there is more to say.

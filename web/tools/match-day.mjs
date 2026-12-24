@@ -32,6 +32,16 @@ await step('the rounds they lost with it are outlined, as many as the row says',
   assert.deepEqual([1, 2].map((i) => parts.reduce((n, p) => n + Number(p[i]), 0)), [Number(lost), Number(rounds)])
 })
 
+await step('a few rounds are picked to watch first, all of them lost', async () => {
+  const [, some, all] = (await page.getByText(/^Watch \d+ of their \d+ rounds first/).innerText()).match(/(\d+) of their (\d+)/).map(Number)
+  assert.ok(some < all / 5, `${some} of ${all} is not a few`)
+  await page.getByRole('button', { name: 'Show them' }).click()
+  const picked = await page.locator('table', { hasText: 'Habits' }).locator('tbody tr').evaluateAll((rows) => rows.map((r) => [...r.querySelectorAll('td')].slice(0, 2).map((c) => c.innerText)))
+  assert.equal(picked.length, some)
+  const lost = await page.locator('[title^="Round"].outline-ink').allInnerTexts()
+  for (const [round, habits] of picked) if (habits.startsWith('1')) assert.ok(lost.includes(round), `round ${round} was not lost with the first habit`)
+})
+
 await step('the headline leads to all the film, and back', async () => {
   await page.getByRole('button', { name: 'See them all, with filters' }).click()
   await page.getByLabel('Patch').waitFor()

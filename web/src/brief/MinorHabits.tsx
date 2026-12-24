@@ -3,12 +3,12 @@ import type { LiveForecast } from '../engine'
 import { whereOf, type Habit } from './model'
 
 /** Plants, look-alikes and what everybody does: worth a line each. */
-export function MinorHabits({ habits, forecasts, onActive }: { habits: Habit[]; forecasts: Map<string, LiveForecast>; onActive: (key: string | null) => void }) {
+export function MinorHabits({ habits, forecasts, onActive }: { habits: Habit[]; forecasts: Map<string, LiveForecast>; onActive: (...keys: string[]) => void }) {
   const plants = habits.filter((h) => h.kind === 'plant')
   const traps = habits.filter((h) => h.kind === 'trap')
   const standard = habits.filter((h) => h.kind === 'standard')
   const line = (h: Habit, note: string) => (
-    <li key={h.key} onPointerEnter={() => onActive(h.key)} onPointerLeave={() => onActive(null)} className="flex justify-between gap-4 py-1">
+    <li key={h.key} onPointerEnter={() => onActive(h.key)} onPointerLeave={() => onActive()} className="flex justify-between gap-4 py-1">
       <span>
         <b className="font-bold">{h.who}</b> {h.what} {whereOf(h)}
       </span>
@@ -31,7 +31,7 @@ export function MinorHabits({ habits, forecasts, onActive }: { habits: Habit[]; 
       )}
       {standard.length > 0 && (
         // Paper cannot be unfolded.
-        <details className="print:not-open:hidden">
+        <details className="print:hidden">
           <summary className="cursor-pointer font-semibold">
             {standard.length} {habits.some((h) => h.kind === 'own') ? 'more' : standard.length === 1 ? 'thing' : 'things'} that every team does here
           </summary>
