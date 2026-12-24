@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { brief, fixture, map, spot } from '../test/made-up'
-import { grade, gradeMatch, habitsOf, leadsTo, roundsOf } from './model'
+import { grade, habitsOf, leadsTo, mapOf, roundsOf } from './model'
 
 const habits = (...spots: ReturnType<typeof spot>[]) => {
   const m = map({ defense: { spots, choices: [] } })
@@ -33,6 +33,14 @@ describe('what goes on the brief', () => {
   })
 })
 
+it('opens the map with most to say about them, unless the address names one', () => {
+  const quiet = map({ map: 'abyss', defense: { spots: [], choices: [] } })
+  const team = brief({ maps: [quiet, map()] })
+  expect(mapOf(team, '', 'defense').map).toBe('haven')
+  expect(mapOf(team, 'abyss', 'defense').map).toBe('abyss')
+  expect(mapOf(team, 'atlantis', 'attack').map).toBe('abyss')
+})
+
 describe('how it is graded', () => {
   it('compares what was promised with what happened, up to the round we are in', () => {
     const list = habits(spot({ p: 0.75, actual: '1101' }), spot({ p: 0.5, x: 5, actual: '0--1' }))
@@ -43,11 +51,6 @@ describe('how it is graded', () => {
   it('never takes credit for a warning', () => {
     expect(grade(habits(spot({ verdict: 'TRAP', p: 0.2, film: 0.8, actual: '0000' })), 4).count).toBe(0)
     expect(grade(habits(spot({ verdict: 'TRAP', p: 0.28, film: 0.3, actual: '1111' })), 4).count).toBe(0)
-  })
-
-  it('adds up both sides of every map', () => {
-    const m = map({ attack: { spots: [spot({ p: 0.5, actual: '10' })], choices: [] }, defense: { spots: [spot({ p: 1, actual: '11' })], choices: [] } })
-    expect(gradeMatch(brief({ maps: [m, m] }))).toEqual({ expected: 6, seen: 6 })
   })
 })
 

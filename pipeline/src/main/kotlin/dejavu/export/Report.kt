@@ -4,7 +4,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 /** The league-wide record as a page of tables, so that every number we quote can be looked up and regenerated. */
-class Report(private val r: RecordDto, private val home: List<String>, private val names: Map<String, String>) {
+class Report(private val r: RecordDto, private val scores: List<ScoreDto>, private val home: List<String>, private val names: Map<String, String>) {
     fun markdown(): String = buildString {
         appendLine("# Results")
         appendLine()
@@ -53,6 +53,15 @@ class Report(private val r: RecordDto, private val home: List<String>, private v
         appendLine()
         table("Date", "Match", "Habits printed", "We said", "It happened")
         for (g in r.grades.filter { g -> g.match.teams.any { it in home } }) row(g.match.date, g.match.teams.joinToString(" v ") { names.getValue(it) }, "${g.habits}", "${g.expected.roundToInt()}", "${g.actual}")
+
+        val opponents = scores.filter { it.team !in home }
+        appendLine()
+        appendLine("## Briefs on their opponents")
+        appendLine()
+        appendLine("The same for one team only. ${opponents.size} briefs, ${opponents.sumOf { it.expected }.roundToInt()} expected, ${opponents.sumOf { it.actual }} seen.")
+        appendLine()
+        table("Date", "Opponent", "We said", "They did")
+        for (s in opponents) row(r.grades.first { it.match.id == s.match }.match.date, names.getValue(s.team), "${s.expected.roundToInt()}", "${s.actual}")
     }
 
     private fun StringBuilder.table(vararg head: String) {

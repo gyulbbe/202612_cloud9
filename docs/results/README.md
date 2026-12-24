@@ -138,3 +138,22 @@ How often the printed habits of both teams should have shown up, and how often t
 | 2026-08-17 | Cloud9 GC v SEN Otters | 12 | 57 | 64 |
 | 2026-09-01 | SwimTrek Blue v Cloud9 GC | 3 | 7 | 11 |
 | 2026-09-02 | Cloud9 GC v HIMMERS | 7 | 33 | 31 |
+
+## Briefs on their opponents
+
+The same for one team only. 12 briefs, 431 expected, 437 seen.
+
+| Date | Opponent | We said | They did |
+|---|---:|---:|---:|
+| 2025-07-27 | Evil Geniuses | 40 | 38 |
+| 2025-08-02 | Sentinels | 28 | 29 |
+| 2025-08-08 | 2GAME eSports | 3 | 3 |
+| 2025-08-17 | G2 Esports | 17 | 17 |
+| 2025-08-21 | Leviatán Esports | 68 | 71 |
+| 2025-08-22 | Sentinels | 99 | 94 |
+| 2025-08-24 | 100 Thieves | 46 | 46 |
+| 2025-08-29 | NRG | 69 | 69 |
+| 2026-07-20 | FlyQuest Red | 54 | 63 |
+| 2026-07-27 | The Spiders | 2 | 3 |
+| 2026-08-03 | :3 | 2 | 3 |
+| 2026-08-17 | SEN Otters | 1 | 1 |

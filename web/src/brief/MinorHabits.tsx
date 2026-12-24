@@ -20,13 +20,13 @@ export function MinorHabits({ habits, forecasts, onActive }: { habits: Habit[]; 
       {plants.length > 0 && (
         <section>
           <h2 className="text-xl font-extrabold">Where the spike goes down</h2>
-          <ul className="mt-1.5">{plants.slice(0, 5).map((h) => line(h, `${percent(forecasts.get(h.key)!.probability)} of their plants there`))}</ul>
+          <ul className="mt-1.5">{plants.slice(0, 5).map((h) => line(h, `${forecasts.get(h.key)!.percent}% of their plants there`))}</ul>
         </section>
       )}
       {traps.length > 0 && (
         <section>
           <h2 className="text-xl font-extrabold">Looks like a habit, isn’t</h2>
-          <ul className="mt-1.5">{traps.slice(0, 4).map((h) => line(h, `film ${percent(h.spot.film)}, expect ${percent(forecasts.get(h.key)!.probability)}`))}</ul>
+          <ul className="mt-1.5">{traps.slice(0, 4).map((h) => line(h, `film ${percent(h.spot.film)}, expect ${forecasts.get(h.key)!.percent}%`))}</ul>
         </section>
       )}
       {standard.length > 0 && (
@@ -34,7 +34,7 @@ export function MinorHabits({ habits, forecasts, onActive }: { habits: Habit[]; 
           <summary className="cursor-pointer font-semibold">
             {standard.length} {habits.some((h) => h.kind === 'theirs') ? 'more' : standard.length === 1 ? 'thing' : 'things'} that every team does here
           </summary>
-          <ul className="mt-1.5">{standard.map((h) => line(h, `${percent(forecasts.get(h.key)!.probability)}, league ${percent(h.spot.league)}`))}</ul>
+          <ul className="mt-1.5">{standard.map((h) => line(h, `${forecasts.get(h.key)!.percent}%, league ${percent(h.spot.league)}`))}</ul>
         </details>
       )}
     </div>

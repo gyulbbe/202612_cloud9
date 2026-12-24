@@ -98,6 +98,17 @@ class HabitModelTest {
     }
 
     @Test
+    fun thePrintedPercentNeverContradictsTheWordNextToIt() {
+        fun printed(p: Double) = Forecast(p, 0.1, 5.0, 0, 0).percent
+        assertEquals(79, printed(0.786))
+        assertEquals(69, printed(0.696), "70% would be a lock")
+        assertEquals(70, printed(0.704))
+        assertEquals(49, printed(0.499), "50% would be likely")
+        assertEquals(29, printed(0.298), "30% would be on the list")
+        for (i in 0..1000) Forecast(i / 1000.0, 0.1, 5.0, 0, 0).let { assertEquals(it.verdict, Verdict.of(it.percent / 100.0, 0.1), "$i") }
+    }
+
+    @Test
     fun surpriseIsZeroWhenThePlayerIsJustLikeTheLeague() {
         near(0.0, Forecast(0.4, 0.4, 5.0, 0, 0).surprise(), 1e-12)
         assertTrue(Forecast(0.6, 0.1, 5.0, 0, 0).surprise() > Forecast(0.3, 0.1, 5.0, 0, 0).surprise())

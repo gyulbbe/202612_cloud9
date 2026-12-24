@@ -11,6 +11,7 @@ public class LiveForecast internal constructor(private val inner: Forecast) {
     public val evidenceRounds: Int get() = inner.evidenceRounds
     public val evidenceMatches: Int get() = inner.evidenceMatches
     public val verdict: String get() = inner.verdict.name
+    public val percent: Int get() = inner.percent
     public val surprise: Double get() = inner.surprise()
 
     public fun afterSeeing(seen: Int, rounds: Int): LiveForecast = LiveForecast(inner.afterSeeing(seen, rounds))

@@ -45,6 +45,12 @@ export function habitsOf(brief: Brief, map: MapBrief, side: Side): Habit[] {
     })
 }
 
+/** The map to open. If the address does not name one, start where there is most to say about them. */
+export function mapOf(brief: Brief, asked: string, side: Side): MapBrief {
+  const much = (m: MapBrief) => habitsOf(brief, m, side).filter((h) => h.kind === 'theirs').length
+  return brief.maps.find((m) => m.map === asked) ?? brief.maps.toSorted((a, b) => much(b) - much(a))[0]!
+}
+
 /** The site this gives away, when it moves the odds by enough to act on. */
 export function leadsTo(tell?: Tell) {
   if (!tell) return undefined
@@ -108,17 +114,4 @@ export function grade(habits: Habit[], played: number): { expected: number; seen
     count++
   }
   return { expected, seen, count }
-}
-
-/** The same for every map and both sides of a match. */
-export function gradeMatch(brief: Brief): { expected: number; seen: number } {
-  const total = { expected: 0, seen: 0 }
-  for (const map of brief.maps) {
-    for (const side of ['defense', 'attack'] as const) {
-      const g = grade(habitsOf(brief, map, side), Infinity)
-      total.expected += g.expected
-      total.seen += g.seen
-    }
-  }
-  return total
 }

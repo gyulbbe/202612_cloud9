@@ -88,14 +88,14 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
         <span className="text-right leading-none">
           <span className="flex items-baseline justify-end gap-2">
             <span className="text-sm font-semibold">{WORDS[verdictOf(forecast)]}</span>
-            <span className="text-[28px] font-extrabold font-stretch-expanded">{percent(forecast.probability)}</span>
+            <span className="text-[28px] font-extrabold font-stretch-expanded">{forecast.percent}%</span>
           </span>
           <span className="text-ink-2 mt-1 block text-[13px]">
             {p.total === 0 ? `${expected(forecast, 12)} rounds` : left === 0 ? 'side over' : left <= 2 ? `${left} to come` : `${expected(forecast, left)} ${p.played ? 'to come' : 'rounds'}`}
           </span>
         </span>
         <span className="col-span-2 col-start-2 mt-2">
-          <ChanceBar p={forecast.probability} league={forecast.league} />
+          <ChanceBar p={forecast.percent / 100} league={forecast.league} />
         </span>
         <span className="col-span-2 col-start-2 mt-2 flex min-h-4 flex-wrap items-center gap-x-2 gap-y-1">
           {p.played > 0 && spot.actual ? (

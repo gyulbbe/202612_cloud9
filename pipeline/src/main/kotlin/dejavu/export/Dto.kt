@@ -270,6 +270,10 @@ class RecordDto(
 @Serializable
 class TeamDto(val id: String, val name: String, val matches: Int, val maps: List<String>, val last: String)
 
+/** What one brief promised for a match that has been played, over all maps and both sides, and what happened. */
+@Serializable
+class ScoreDto(val match: String, val team: String, val expected: Double, val actual: Int)
+
 @Serializable
 class IndexDto(
     /** The teams this tool works for. Everybody else is an opponent. */
@@ -279,6 +283,7 @@ class IndexDto(
     val names: Map<String, String>,
     /** Matches that can be replayed with the brief as it would have been the evening before. */
     val fixtures: List<MatchDto>,
+    val scores: List<ScoreDto>,
     /** How often our words came true, league-wide. */
     val words: List<WordDto>,
     /** What counting film calls "70 to 80 %", and how often that happened in the next match. */

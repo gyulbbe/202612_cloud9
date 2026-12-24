@@ -148,7 +148,7 @@ export function MapStage(p: Props) {
                   <Echo number={habit.number} rings={ringsOf(habit)} chance={p.forecasts.get(habit.key)!.probability} aim={habit.spot.aim} />
                 )}
                 <circle r={24} className="fill-transparent">
-                  <title>{`${habit.who}, ${habit.what}, ${habit.spot.place}: ${percent(p.forecasts.get(habit.key)!.probability)}`}</title>
+                  <title>{`${habit.who}, ${habit.what}, ${habit.spot.place}: ${p.forecasts.get(habit.key)!.percent}%`}</title>
                 </circle>
               </g>
             ))}

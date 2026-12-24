@@ -29,13 +29,13 @@ class Export(private val film: Film, private val out: Path, private val results:
         write("maps.json", Maps.of(film))
         teams.toList().parMap { team -> Reels.of(film, rosters, team, ::dto).forEach { write("reel/$team/${it.map}.json", it) } }
         val b = briefs.get()
-        fixtures.parMap { write("fixture/${film.matches[it].id}.json", b.fixture(it)) }
+        val scores = fixtures.parMap { m -> b.fixture(m).also { write("fixture/${it.match.id}.json", it) }.scores() }.flatten()
         teams.toList().parMap { write("upcoming/$it.json", b.upcoming(it)) }
         val r = record.get()
         write("record.json", r)
         Files.createDirectories(results)
-        Files.writeString(results.resolve("README.md"), Report(r, HOME, names).markdown())
-        write("index.json", IndexDto(HOME, teams.map(::team).sortedByDescending { it.last }, names, fixtures.map(::dto), r.words, r.filmSays))
+        Files.writeString(results.resolve("README.md"), Report(r, scores, HOME, names).markdown())
+        write("index.json", IndexDto(HOME, teams.map(::team).sortedByDescending { it.last }, names, fixtures.map(::dto), scores, r.words, r.filmSays))
         // Lets people without the match data copy the demo's aggregates: see web/tools/demo-data.mjs.
         write("files.json", written.toList())
     }

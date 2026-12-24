@@ -60,14 +60,14 @@ export function Header({ index, teams, view, fixture, brief, onChange }: Props) 
         </nav>
       </div>
       <p className="hidden text-lg font-bold print:block">
-        {name(brief.team)} · {capital(view.map || brief.maps[0]!.map)} · {view.side}
+        {name(brief.team)} · {capital(view.map)} · {view.side}
         {fixture ? ` · ${longDate(fixture.match.date)}` : ' · next match'}
       </p>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 print:hidden">
         <Segmented
           label="Map"
           onSky
-          value={view.map || brief.maps[0]!.map}
+          value={view.map}
           onChange={(map) => onChange({ map })}
           options={brief.maps.map((m) => ({ value: m.map, label: capital(m.map) }))}
         />

@@ -2,6 +2,7 @@ package dejavu.engine
 
 import kotlin.math.ln
 import kotlin.math.pow
+import kotlin.math.roundToInt
 
 /** What we saw of a habit in one earlier match: it showed up in [seen] of [rounds] rounds, [ageDays] days ago. */
 public data class MatchTally(val seen: Int, val rounds: Int, val ageDays: Double) {
@@ -70,6 +71,13 @@ public data class Forecast(
 
     public val verdict: Verdict
         get() = Verdict.of(probability, league)
+
+    /** The whole number to print. 69.6% is "Likely 69%": rounded up it would contradict the word next to it. */
+    public val percent: Int
+        get() {
+            val nearest = (probability * 100).roundToInt()
+            return if (Verdict.of(nearest / 100.0, league) == verdict) nearest else (probability * 100).toInt()
+        }
 }
 
 /** How a coach should treat a forecast. The cut-offs are fixed here so the brief and the backtest can never disagree. */

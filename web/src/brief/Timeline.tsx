@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { MapSheet } from '../data/types'
+import type { MapSheet, Score } from '../data/types'
 import { grade, type Habit, type SideRound } from './model'
 
 interface Props {
@@ -11,7 +11,7 @@ interface Props {
   team: string
   attacking: boolean
   /** Promise and outcome over all maps and both sides. */
-  whole: { expected: number; seen: number }
+  whole?: Score
 }
 
 const BEAT = 1100
@@ -58,10 +58,10 @@ export function Timeline({ rounds, round, onRound, habits, sheet, team, attackin
         {round > 0 && soFar.count > 0 && (
           <p className="text-[15px]">
             We said <b className="font-extrabold">{Math.round(soFar.expected)}</b>, they did it <b className="font-extrabold">{soFar.seen}</b> times
-            {round === last && (
+            {round === last && whole && (
               <span className="text-ink-2">
                 {' '}
-                · whole match {Math.round(whole.expected)} and {whole.seen}
+                · whole match {Math.round(whole.expected)} and {whole.actual}
               </span>
             )}
           </p>

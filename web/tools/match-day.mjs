@@ -77,6 +77,17 @@ await step('during the next match, squares move the forecast and survive a reloa
   assert.equal(await chance(), start)
 })
 
+await step('the proof page lists every brief, and what it says is what the replay shows', async () => {
+  await page.goto(`${site}#/proof`)
+  const row = page.getByRole('row').filter({ has: page.getByRole('link', { name: 'Leviatán Esports' }) })
+  await row.waitFor()
+  const [said, did] = (await row.getByRole('cell').allInnerTexts()).slice(-2)
+  await row.getByRole('link').click()
+  await page.getByText('The evening before').waitFor()
+  await page.getByRole('button', { name: /^Round \d+, / }).last().click()
+  assert.ok((await page.getByText(/We said/).innerText()).endsWith(`whole match ${said} and ${did}`))
+})
+
 await step('a broken link still ends up somewhere useful', async () => {
   await page.goto(`${site}#/brief/nonsense/0/atlantis/up?round=banana`)
   await page.waitForFunction(() => /will do again|gives away|Nothing certain/.test(document.querySelector('h1')?.innerText.replace(/\s+/g, ' ') ?? ''))

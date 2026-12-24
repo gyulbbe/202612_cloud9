@@ -4,6 +4,7 @@ import type { Index, LeagueRecord } from '../data/types'
 import { longDate, percent } from '../data/words'
 import { Wordmark } from '../ui/Wordmark'
 import { Answers } from './Answers'
+import { Briefs } from './Briefs'
 import { Fade } from './Fade'
 import { Honesty } from './Honesty'
 import { Matches } from './Matches'
@@ -18,6 +19,8 @@ export function ProofPage({ index }: { index: Index }) {
   const worse = r.families.filter((f) => f.film < 0).length
   const family = (id: string) => r.families.find((f) => f.id === id)!
   const best = r.answers.find((a) => a.proven)!
+  const opponents = index.scores.filter((s) => !index.home.includes(s.team))
+  const sum = (key: 'expected' | 'actual') => Math.round(opponents.reduce((n, s) => n + s[key], 0))
   const n = (v: number) => v.toLocaleString('en')
   const pts = (v: number) => Math.abs(v * 100).toFixed(0)
 
@@ -57,6 +60,13 @@ export function ProofPage({ index }: { index: Index }) {
         <p>
           We replayed the calendar. Before each of {r.grades.length} professional matches the tool wrote down what both teams would do again, knowing only the matches before
           it. Then we counted. Every dot is one match.
+        </p>
+      </Claim>
+
+      <Claim title={`Cloud9's opponents: we said ${sum('expected')} times. They did it ${sum('actual')} times.`} chart={<Briefs scores={opponents} index={index} />}>
+        <p>
+          All {opponents.length} briefs on opponents of Cloud9 and Cloud9 GC that said something we could check, the good days and the bad. Open one and play the match against it,
+          round by round.
         </p>
       </Claim>
 

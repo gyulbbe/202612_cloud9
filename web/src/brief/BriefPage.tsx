@@ -13,7 +13,7 @@ import { Header } from './Header'
 import { Lineup } from './Lineup'
 import { useMarks } from './live'
 import { MapStage } from './MapStage'
-import { gradeMatch, habitsOf, lineupOf, roundsOf } from './model'
+import { habitsOf, lineupOf, mapOf, roundsOf } from './model'
 import { MinorHabits } from './MinorHabits'
 import { SetupCard } from './SetupCard'
 import { costsOf, setupsOf } from './setups'
@@ -36,7 +36,7 @@ export function BriefPage({ index, maps, view, go }: Props) {
   const teams = useMemo(() => new Map(index.teams.map((t) => [t.id, t])), [index])
   const fixture = view.match === 'next' ? undefined : use(load<Fixture>(`fixture/${view.match}.json`))
   const brief = fixture ? fixture.briefs.find((b) => b.team === view.team)! : use(load<Brief>(`upcoming/${view.team}.json`))
-  const map = brief.maps.find((m) => m.map === view.map) ?? brief.maps[0]!
+  const map = useMemo(() => mapOf(brief, view.map, view.side), [brief, view.map, view.side])
   const sheet = maps.find((m) => m.id === map.map)!
   const team = teams.get(brief.team)!
   const before = fixture?.match.date
@@ -65,20 +65,20 @@ export function BriefPage({ index, maps, view, go }: Props) {
 
   const theirs = habits.filter((h) => h.kind === 'theirs')
   const defaults = theirs.length || !map[view.side].defaults?.length ? undefined : map[view.side].defaults
-  const whole = useMemo(() => gradeMatch(brief), [brief])
+  const whole = index.scores.find((s) => s.match === view.match && s.team === brief.team)
   const ours = index.home.includes(brief.team)
   const faded = !fixture && Date.parse(index.teams[0]!.last) - Date.parse(team.last) > HALF_A_YEAR
   const to = (part: Partial<View>) => {
     setOpen(null)
     setSpotlight(undefined)
     setFilter(EVERYTHING)
-    go({ ...view, round: 0, ...part })
+    go({ ...view, map: map.map, round: 0, ...part })
   }
 
   return (
     <div className="flex min-h-full flex-col lg:h-full lg:flex-row print:h-auto print:flex-row">
       <main className="bg-sky relative flex flex-col lg:min-w-0 lg:flex-1 print:w-[52%] print:bg-transparent">
-        <Header index={index} teams={teams} view={view} fixture={fixture} brief={brief} onChange={to} />
+        <Header index={index} teams={teams} view={{ ...view, map: map.map }} fixture={fixture} brief={brief} onChange={to} />
         {/* A few map tabs leave the middle of the header free for the top of the map. A full row of them does not. */}
         <div
           className={`relative min-h-[78vw] flex-1 sm:min-h-[560px] lg:min-h-0 print:mt-0 print:h-[158mm] print:min-h-0 print:flex-none ${brief.maps.length <= 4 ? 'lg:-mt-12' : ''}`}

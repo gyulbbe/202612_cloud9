@@ -19,12 +19,21 @@ export interface Team {
   last: string
 }
 
+/** What one brief promised for a match that has been played, over all maps and both sides, and what happened. */
+export interface Score {
+  match: string
+  team: string
+  expected: number
+  actual: number
+}
+
 export interface Index {
   home: string[]
   teams: Team[]
   /** Everybody who shows up in somebody's film. */
   names: Record<string, string>
   fixtures: MatchRef[]
+  scores: Score[]
   words: WordRecord[]
   /** What counting film calls "70 to 80%", and how often that happened in the next match. */
   filmSays: Bin
