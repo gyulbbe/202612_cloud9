@@ -16,7 +16,7 @@ export interface FilmFilter {
 export const EVERYTHING: FilmFilter = { layer: 'utility', player: '', what: '', comp: '', patch: '', bands: [true, true, true] }
 
 export interface Dot {
-  /** Centimetres on the map. */
+  /** Centimeters on the map. */
   x: number
   y: number
   n: number
@@ -46,7 +46,7 @@ export function dotsOf(reel: Reel, side: Side, filter: FilmFilter, habits: Habit
     const player = reel.players[c.player[i]!]!.id
     const what = reel.names[c.what[i]!]!
     if ((filter.player && filter.player !== player) || (filter.what && filter.what !== what)) continue
-    // Counts are per square metre. A fixed offset inside the metre keeps them from lining up like graph paper.
+    // Counts are per square meter. A fixed offset inside the meter keeps them from lining up like graph paper.
     const x = (c.x[i]! + scatter(i)) * 100
     const y = (c.y[i]! + scatter(i + 7919)) * 100
     const habit = c.band[i] === 0 && filter.layer === 'utility' ? habits.findIndex((h) => belongs(h, player, what, x, y)) : -1
@@ -55,7 +55,7 @@ export function dotsOf(reel: Reel, side: Side, filter: FilmFilter, habits: Habit
   return dots
 }
 
-/** The pipeline counts a use to a spot within 4.8 m of its centre. */
+/** The pipeline counts a use to a spot within 4.8 m of its center. */
 const REACH = 480
 const belongs = (h: Habit, player: string, what: string, x: number, y: number) =>
   h.kind !== 'trap' && h.spot.player === player && h.spot.what === what && Math.hypot(h.spot.x - x, h.spot.y - y) < REACH

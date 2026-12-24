@@ -106,7 +106,7 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
             val spots = SPOTS.flatMap { f -> previews(f).filter { it.here() }.flatMap { spots(it, match, reel) } }.sortedByDescending { it.p }
             return SideDto(
                 spots = spots,
-                choices = SITES.flatMap { f -> previews(f).filter { it.here() }.map { choice(it, match, reel) } },
+                choices = SITES.flatMap { f -> previews(f).filter { it.here() }.map { choice(it, reel) } },
                 defaults = if (spots.any { it.verdict != "TRAP" && it.family != Families.PLANTS.id }) null else defaults.getValue(editionOf.getValue(match).learnUntil).of(map, side),
             )
         }
@@ -114,14 +114,14 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
             MapBriefDto(
                 map = map,
                 played = film.matches.take(match).count { m -> m.games.any { it.map == map } && m.teams.any { it.id == team } },
-                lineup = previews(Families.AGENTS).filter { it.pool.key.map == map }.map { choice(it, match, reel) },
+                lineup = previews(Families.AGENTS).filter { it.pool.key.map == map }.map { choice(it, reel) },
                 attack = side(map, Side.ATTACK),
-                defence = side(map, Side.DEFENCE),
+                defense = side(map, Side.DEFENSE),
                 prices = prices(map, match),
             )
         }
-        val pistols = previews(Families.PISTOLS).map { choice(it, match, reel) }
-        val operators = (previews(Families.OPERATOR_ATTACK) + previews(Families.OPERATOR_DEFENCE)).map { choice(it, match, reel) }
+        val pistols = previews(Families.PISTOLS).map { choice(it, reel) }
+        val operators = (previews(Families.OPERATOR_ATTACK) + previews(Families.OPERATOR_DEFENSE)).map { choice(it, reel) }
         // Comes last: everything above adds the matches it refers to.
         return BriefDto(team, roster.map { PersonDto(it, rosters.name(it)) }, reel.matches.map(dto), briefs, pistols, operators)
     }
@@ -152,7 +152,7 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
         }
     }
 
-    private fun choice(p: Preview, match: Int, reel: Reel): ChoiceDto {
+    private fun choice(p: Preview, reel: Reel): ChoiceDto {
         val order = p.pool.habits.indices.sortedByDescending { p.forecasts[it].probability }
             .let { o -> if (p.pool.key.family in SITES.map { it.id }) o.sorted() else o.filter { p.forecasts[it].probability >= 0.05 }.take(5).ifEmpty { o.take(1) } }
         fun mark(line: Line, r: Int): Char = order.indexOfFirst { line.shows(it, r) }.let { if (it < 0) '.' else '0' + it }
@@ -197,10 +197,10 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
     }
 
     companion object {
-        val SETUPS = listOf(Families.SETUP_DEFENCE, Families.SETUP_ATTACK)
+        val SETUPS = listOf(Families.SETUP_DEFENSE, Families.SETUP_ATTACK)
         val SPOTS = SETUPS + Families.PLANTS
         val SITES = listOf(Families.SETUP_SITE, Families.GUARDS)
-        val CHOICES = SITES + listOf(Families.AGENTS, Families.PISTOLS, Families.OPERATOR_ATTACK, Families.OPERATOR_DEFENCE)
+        val CHOICES = SITES + listOf(Families.AGENTS, Families.PISTOLS, Families.OPERATOR_ATTACK, Families.OPERATOR_DEFENSE)
 
         /** Film says "a third of the time", the model says noise: a trap for whoever trusts percentages. */
         const val TRAP = 0.35

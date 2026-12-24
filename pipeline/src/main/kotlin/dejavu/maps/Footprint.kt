@@ -19,43 +19,46 @@ class Footprint private constructor(private val x0: Float, private val y0: Float
     private val surroundings: FloatArray by lazy { blur(density, width, height, 6.0) }
 
     /**
-     * The walls: outlines of everywhere that saw at least [visits] visits per square metre.
+     * The walls: outlines of everywhere that saw at least [visits] visits per square meter.
      *
      * Next to a busy corridor the bar is higher, because more stray sightings end up in its walls. Blurring the yes/no
-     * picture afterwards takes off whiskers narrower than a player and leaves every corridor open.
+     * picture afterward takes off whiskers narrower than a player and leaves every corridor open.
      */
     fun walls(visits: Double): List<List<Point>> {
         val level = perCell(visits)
         val floor = FloatArray(density.size) { if (density[it] >= max(level, 0.3f * surroundings[it])) 1f else 0f }
-        return outline(blur(floor, width, height, 2.4), 0.5f, hole = 6.0, island = 80.0)
+        return outline(blur(floor, width, height, 2.4), 0.5f, island = 80.0)
     }
 
-    /** Outlines of everywhere that saw at least [visits] visits per square metre. */
-    fun traffic(visits: Double): List<List<Point>> = outline(density, perCell(visits), hole = 6.0, island = 6.0)
+    /** Outlines of everywhere that saw at least [visits] visits per square meter. */
+    fun traffic(visits: Double): List<List<Point>> = outline(density, perCell(visits), island = 6.0)
 
     private fun perCell(visits: Double) = (visits * CELL * CELL / 10_000).toFloat()
 
-    /** Closed rings in game units, leaving out holes and islands smaller than this many square metres. */
-    private fun outline(field: FloatArray, level: Float, hole: Double, island: Double): List<List<Point>> {
+    /** Closed rings in game units, leaving out holes of a few square meters and islands smaller than [island] square meters. */
+    private fun outline(field: FloatArray, level: Float, island: Double): List<List<Point>> {
         val rings = Contour(width, height, field, level).rings()
             .map { ring -> ring.map { Point(x0 + (it.x + 0.5f) * CELL, y0 + (it.y + 0.5f) * CELL) } }
         return rings.filter { ring ->
             // Land runs anticlockwise and holes run clockwise.
-            val metres = area(ring) / 10_000
-            if (metres > 0) metres >= island else -metres >= hole
+            val meters = area(ring) / 10_000
+            if (meters > 0) meters >= island else -meters >= HOLE
         }.map { simplify(smooth(smooth(it)), 9f) }
     }
 
-    /** Visits per square metre that the busiest [share] of the floor exceeds. */
+    /** Visits per square meter that the busiest [share] of the floor exceeds. */
     fun busiest(share: Double, floor: Double): Double {
-        val perMetre = 10_000 / (CELL * CELL)
-        val used = density.filter { it * perMetre >= floor }.sorted()
-        return used[((1 - share) * (used.size - 1)).toInt()].toDouble() * perMetre
+        val perMeter = 10_000 / (CELL * CELL)
+        val used = density.filter { it * perMeter >= floor }.sorted()
+        return used[((1 - share) * (used.size - 1)).toInt()].toDouble() * perMeter
     }
 
     companion object {
-        /** Cells of a quarter of a metre. */
+        /** Cells of a quarter of a meter. */
         const val CELL = 25f
+
+        /** Square meters. Smaller gaps are crates people jump over, not walls. */
+        private const val HOLE = 6.0
 
         /** Positions outside of this are players parked under the map by the game. */
         private const val LIMIT = 20_000f
@@ -103,7 +106,7 @@ class Footprint private constructor(private val x0: Float, private val y0: Float
             return pass(pass(a, 1, w, h, w), w, h, w, 1)
         }
 
-        /** Averages every point with its neighbours, which takes out the jitter of single sightings. */
+        /** Averages every point with its neighbors, which takes out the jitter of single sightings. */
         private fun smooth(ring: List<Point>): List<Point> = List(ring.size) { i ->
             var x = 0f
             var y = 0f
@@ -143,7 +146,7 @@ class Footprint private constructor(private val x0: Float, private val y0: Float
 private class Contour(private val w: Int, private val h: Int, private val v: FloatArray, private val level: Float) {
     private fun at(x: Int, y: Int) = if (x in 0 until w && y in 0 until h) v[y * w + x] else 0f
 
-    /** Point where the border crosses the edge between two neighbouring cells. */
+    /** Point where the border crosses the edge between two neighboring cells. */
     private fun cross(x1: Int, y1: Int, x2: Int, y2: Int): Point {
         val a = at(x1, y1); val b = at(x2, y2)
         val t = if (a == b) 0.5f else ((level - a) / (b - a)).coerceIn(0f, 1f)

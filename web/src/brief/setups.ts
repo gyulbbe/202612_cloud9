@@ -12,7 +12,7 @@ export interface Setup {
 }
 
 export function setupsOf(brief: Brief, map: MapBrief, played: number): Setup[] {
-  return map.defence.choices
+  return map.defense.choices
     .filter((c) => c.family === 'setup-site' && plays(map, c))
     .map((choice) => ({
       who: brief.players.find((p) => p.id === choice.player)?.name ?? 'Unknown',

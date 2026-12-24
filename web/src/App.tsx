@@ -39,7 +39,7 @@ function complete(asked: Partial<View>, index: Index): View {
     match: next ? 'next' : fixture.id,
     team,
     map: asked.map || '',
-    side: asked.side ?? 'defence',
+    side: asked.side ?? 'defense',
     mode: asked.mode ?? 'again',
     round: asked.round || 0,
   }

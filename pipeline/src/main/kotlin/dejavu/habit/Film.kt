@@ -3,7 +3,6 @@ package dejavu.habit
 import dejavu.maps.Atlas
 import dejavu.maps.MapSheet
 import dejavu.model.Game
-import dejavu.model.Point
 import dejavu.model.Round
 import dejavu.model.Series
 import dejavu.model.Side
@@ -19,9 +18,9 @@ class Clip(val series: Series, val match: Int, val game: Game, val round: Round)
         val until = minOf(round.end, round.plant?.time ?: Float.MAX_VALUE, 140f).toInt()
         for (t in 0..until) {
             for (s in sheet.sites.indices) {
-                val centre = sheet.sites[s].at
+                val center = sheet.sites[s].at
                 val near = Side.ATTACK.slots.count { slot ->
-                    round.track.isAlive(t, slot) && (round.track.at(t, slot)?.let { it.distanceTo(centre) < HIT_RADIUS } ?: false)
+                    round.track.isAlive(t, slot) && (round.track.at(t, slot)?.let { it.distanceTo(center) < HIT_RADIUS } ?: false)
                 }
                 if (near >= HIT_PLAYERS) return Hit(s, t)
             }

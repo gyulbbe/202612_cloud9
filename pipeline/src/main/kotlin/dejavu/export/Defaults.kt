@@ -4,22 +4,6 @@ import dejavu.habit.Film
 import dejavu.habit.Pool
 import dejavu.maps.Atlas
 import dejavu.model.Side
-import kotlinx.serialization.Serializable
-
-/** Something the average team does on this map, for opponents without film. */
-@Serializable
-class DefaultDto(
-    val agent: String,
-    /** Share of recent line-ups on this map with the agent. */
-    val picked: Double,
-    val what: String,
-    val place: String,
-    val x: Int,
-    val y: Int,
-    /** Share of rounds in which players on this agent do it. */
-    val rate: Double,
-    val rounds: Int,
-)
 
 /** What everybody does, seen from match [until]: the honest answer when we know nothing about a team. */
 class Defaults(private val film: Film, private val until: Int, pools: List<Pool>) {

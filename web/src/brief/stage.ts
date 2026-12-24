@@ -4,7 +4,7 @@ import type { MapSheet } from '../data/types'
 export interface Stage {
   width: number
   height: number
-  /** Pixels per centimetre. */
+  /** Pixels per centimeter. */
   scale: number
   left: number
   top: number

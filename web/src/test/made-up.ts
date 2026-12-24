@@ -3,7 +3,7 @@ import type { Brief, Fixture, MapBrief, Reel, Spot } from '../data/types'
 // A made-up opponent. The licensed match data never enters the repository.
 
 export const spot = (over: Partial<Spot> = {}): Spot => ({
-  family: 'defence-setup',
+  family: 'defense-setup',
   player: 'p1',
   agent: 'viper',
   what: 'toxic-screen',
@@ -39,7 +39,7 @@ export const map = (over: Partial<MapBrief> = {}): MapBrief => ({
     },
   ],
   attack: { spots: [], choices: [] },
-  defence: { spots: [spot()], choices: [] },
+  defense: { spots: [spot()], choices: [] },
   prices: [],
   ...over,
 })

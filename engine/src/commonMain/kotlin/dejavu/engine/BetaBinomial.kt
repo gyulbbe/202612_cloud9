@@ -21,7 +21,7 @@ public fun logBetaBinomial(k: Int, n: Int, alpha: Double, beta: Double): Double 
 /**
  * How well a Beta-binomial explains [seen] of [rounds], up to a constant that does not depend on [alpha] and [beta].
  *
- * Tuning calls this hundreds of millions of times, so it multiplies the rising factorials and takes a single logarithm.
+ * This is called hundreds of millions of times while tuning, so it multiplies the rising factorials and takes a single logarithm.
  * Safe from underflow for the few dozen rounds a match can have.
  */
 public fun logLikelihood(seen: Int, rounds: Int, alpha: Double, beta: Double): Double {

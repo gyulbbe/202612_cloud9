@@ -44,7 +44,7 @@ interface Family {
 
     /**
      * Collects the answers from all rounds.
-     * @param learnUntil anything that has to be learnt from data (such as where the spots are) uses matches before this one only
+     * @param learnUntil anything that has to be learned from data (such as where the spots are) uses matches before this one only
      */
     fun pools(film: Film, learnUntil: Int): List<Pool>
 }

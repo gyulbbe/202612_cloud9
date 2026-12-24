@@ -38,7 +38,7 @@ class SeriesReaderTest {
         assertEquals("vandal", round.kills.single().weapon)
         assertTrue(round.track.isAlive(39, 8))
         assertTrue(!round.track.isAlive(41, 8))
-        assertEquals(4, round.track.aliveCount(60, Side.DEFENCE))
+        assertEquals(4, round.track.aliveCount(60, Side.DEFENSE))
     }
 
     @Test

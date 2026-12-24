@@ -8,7 +8,6 @@ import dejavu.model.Player
 import dejavu.model.Point
 import dejavu.model.Round
 import dejavu.model.Series
-import dejavu.model.Side
 import dejavu.model.Team
 import dejavu.model.Track
 import dejavu.model.WinType
@@ -84,7 +83,7 @@ class SeriesReader(private val seriesId: String, private val aims: Map<String, A
             g.describe(live)
             live.list("teams").forEach { t -> t.text("name")?.let { teamNames[t.text("id").orEmpty()] = it } }
         }
-        val r = RoundDraft(id, time)
+        val r = RoundDraft(id)
         live?.let { r.sides(it) }
         g.rounds += r
         round = r
@@ -231,7 +230,7 @@ private class LifeDraft(val time: Long, val killer: String, val victim: String, 
 private class OperatorDraft(val time: Long, val player: String, val holds: Boolean)
 private class Snapshot(val time: Long, val positions: Map<String, Point>)
 
-private class RoundDraft(val id: String, val started: Long) {
+private class RoundDraft(val id: String) {
     var live: Long? = null
     var end: Long? = null
     var plant: Long? = null
@@ -269,8 +268,8 @@ private class RoundDraft(val id: String, val started: Long) {
         val t1 = end ?: return null
         val win = winner ?: return null
         val attack = attackers ?: return null
-        val defence = defenders ?: return null
-        val order = loadouts.filter { it.team == attack } + loadouts.filter { it.team == defence }
+        val defense = defenders ?: return null
+        val order = loadouts.filter { it.team == attack } + loadouts.filter { it.team == defense }
         if (order.size != 10 || order.count { it.team == attack } != 5) return null
         val slot = order.withIndex().associate { (i, p) -> p.player.id to i }
         val near = snapshots.filter { it.time - t0 >= -8_000 }
@@ -281,7 +280,7 @@ private class RoundDraft(val id: String, val started: Long) {
             startedAt = t0,
             end = seconds(t1),
             attackers = attack,
-            defenders = defence,
+            defenders = defense,
             attackersWon = win == attack,
             winType = when (winType) {
                 "opponentEliminated" -> WinType.ELIMINATION
@@ -300,9 +299,9 @@ private class RoundDraft(val id: String, val started: Long) {
         )
     }
 
-    /** Resamples the irregular snapshots to one position per second, interpolating between neighbours. */
+    /** Resamples the irregular snapshots to one position per second, interpolating between neighbors. */
     private fun track(t0: Long, players: List<Player>, slot: Map<String, Int>, near: List<Snapshot>): Track {
-        val seconds = LAST_SECOND - Track.FIRST + 1
+        val seconds = SECONDS
         val xy = ShortArray(seconds * 20) { Track.MISSING }
         for (p in players.indices) {
             val id = players[p].id
@@ -324,7 +323,7 @@ private class RoundDraft(val id: String, val started: Long) {
         val alive = ShortArray(seconds) { ALL_TEN }
         for (l in lives.sortedBy { it.time }) {
             val bit = 1 shl (slot[l.victim] ?: continue)
-            for (s in secondsFrom(l.time, t0, seconds)) {
+            for (s in secondsFrom(l.time, t0)) {
                 alive[s] = (if (l.dies) alive[s].toInt() and bit.inv() else alive[s].toInt() or bit).toShort()
             }
         }
@@ -335,22 +334,23 @@ private class RoundDraft(val id: String, val started: Long) {
         for (o in operators.sortedBy { it.time }) {
             val bit = 1 shl (slot[o.player] ?: continue)
             if (o.time < t0) continue // purchases are already part of the loadout
-            for (s in secondsFrom(o.time, t0, seconds)) {
+            for (s in secondsFrom(o.time, t0)) {
                 operator[s] = (if (o.holds) operator[s].toInt() or bit else operator[s].toInt() and bit.inv()).toShort()
             }
         }
         return Track(seconds, xy, alive, operator)
     }
 
-    private fun secondsFrom(time: Long, t0: Long, seconds: Int): IntRange {
+    private fun secondsFrom(time: Long, t0: Long): IntRange {
         val first = Math.ceilDiv(time - t0, 1000L).toInt() - Track.FIRST
-        return first.coerceIn(0, seconds) until seconds
+        return first.coerceIn(0, SECONDS) until SECONDS
     }
 
     private fun clamp(v: Float): Short = v.coerceIn(-32_000f, 32_000f).toInt().toShort()
 
     companion object {
         const val LAST_SECOND = 140
+        const val SECONDS = LAST_SECOND - Track.FIRST + 1
         const val MIN_GAP_MS = 80
         const val ALL_TEN: Short = 0x3FF
     }

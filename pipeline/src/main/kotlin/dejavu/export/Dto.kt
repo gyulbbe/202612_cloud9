@@ -1,3 +1,6 @@
+// These classes are written by Kotlin and read by TypeScript, so to the compiler half of them looks unused.
+@file:Suppress("unused")
+
 package dejavu.export
 
 import kotlinx.serialization.Serializable
@@ -67,6 +70,21 @@ class ChoiceDto(
     val actual: String? = null,
 )
 
+/** Something the average team does on this map, for opponents without film. */
+@Serializable
+class DefaultDto(
+    val agent: String,
+    /** Share of recent line-ups on this map with the agent. */
+    val picked: Double,
+    val what: String,
+    val place: String,
+    val x: Int,
+    val y: Int,
+    /** Share of rounds in which players on this agent do it. */
+    val rate: Double,
+    val rounds: Int,
+)
+
 @Serializable
 class PriceDto(
     val agent: String,
@@ -94,7 +112,7 @@ class MapBriefDto(
     val played: Int,
     val lineup: List<ChoiceDto>,
     val attack: SideDto,
-    val defence: SideDto,
+    val defense: SideDto,
     /** What an early attack into each sentinel's setup costs on this map. */
     val prices: List<PriceDto>,
 )
@@ -119,5 +137,152 @@ class GameDto(val map: String, val score: List<Int>, val rounds: List<RoundDto>)
 
 @Serializable
 class FixtureDto(val match: MatchDto, val briefs: List<BriefDto>, val games: List<GameDto>)
+
+// maps.json
+
+@Serializable
+class PlaceDto(val label: String, val x: Int, val y: Int)
+
+@Serializable
+class MapDto(
+    val id: String,
+    val name: String,
+    /** x, y, width, height of the drawing in centimeters. */
+    val box: List<Int>,
+    val sites: List<PlaceDto>,
+    val callouts: List<PlaceDto>,
+    /** SVG paths from "somebody has been here" to "everybody runs through here". */
+    val floor: List<String>,
+    val rounds: Int,
+)
+
+// reel/<team>/<map>.json
+
+/** Counts per square meter, written as columns because that compresses best. */
+@Serializable
+class CellsDto(
+    /** Index into [ReelDto.matches]. */
+    val match: List<Int>,
+    /** 0 = attack, 1 = defense. */
+    val side: List<Int>,
+    /** Index into [ReelDto.players]. */
+    val player: List<Int>,
+    /** Index into [ReelDto.names]: an ability or a weapon. */
+    val what: List<Int>,
+    /** 0 = before 0:15, 1 = until 0:40, 2 = later. For the Operator: 0:00–0:20, 0:20–0:40, later. */
+    val band: List<Int>,
+    val x: List<Int>,
+    val y: List<Int>,
+    val n: List<Int>,
+)
+
+/** What one team did on one map, counted per square meter: the picture every scouting tool draws. */
+@Serializable
+class ReelDto(
+    val team: String,
+    val map: String,
+    val matches: List<MatchDto>,
+    val patches: List<String>,
+    val players: List<PersonDto>,
+    /** Agent of every player in every match, "" when they did not play. */
+    val agents: List<List<String>>,
+    /** Rounds per match on attack and on defense. */
+    val rounds: List<List<Int>>,
+    val names: List<String>,
+    val casts: CellsDto,
+    val kills: CellsDto,
+    /** Seconds spent with an Operator in hand. */
+    val operator: CellsDto,
+)
+
+// record.json
+
+@Serializable
+class BinDto(val said: Double, val was: Double, val rounds: Int)
+
+/** How well one kind of tendency carries over to the next match. Skills are shares of the league average's error. */
+@Serializable
+class FamilyDto(
+    val id: String,
+    val title: String,
+    val skill: Double,
+    val live: Double,
+    val film: Double,
+    val rounds: Int,
+    val error: Double,
+    val bins: List<BinDto>,
+    val filmBins: List<BinDto>,
+)
+
+@Serializable
+class AnswerDto(
+    val subject: String,
+    val tempo: String,
+    val gain: Double,
+    val low: Double,
+    val high: Double,
+    val halves: List<Double?>,
+    val into: Double,
+    val intoRounds: Int,
+    val away: Double,
+    val awayRounds: Int,
+    val proven: Boolean,
+    val maps: Map<String, Double>,
+)
+
+/** All habits we would have printed with this word, and how often they came true. */
+@Serializable
+class WordDto(val verdict: String, val habits: Int, val rounds: Int, val said: Double, val was: Double, val inRange: Double)
+
+/** One graded match: how many times the printed habits should have shown up, and how many times they did. */
+@Serializable
+class GradeDto(val match: MatchDto, val habits: Int, val expected: Double, val actual: Int)
+
+@Serializable
+class TrialDto(val gain: Double, val low: Double, val high: Double, val rounds: Int)
+
+@Serializable
+class RecordDto(
+    val matches: Int,
+    val games: Int,
+    val rounds: Int,
+    val casts: Int,
+    val teams: Int,
+    val from: String,
+    val to: String,
+    val gradedFrom: String,
+    val gradedMatches: Int,
+    val families: List<FamilyDto>,
+    val words: List<WordDto>,
+    /** What counting film calls "70 to 80 %" for the same kinds of habits, and how often that happened in the next match. */
+    val filmSays: BinDto,
+    val grades: List<GradeDto>,
+    val asked: Int,
+    val answers: List<AnswerDto>,
+    /** Share of the error of the plain site split that reading the opening utility removes, on unseen matches. */
+    val tellSkill: Double,
+    /** Early attacks into a Cypher setup we expected (at least even odds), against early attacks elsewhere. */
+    val trial: TrialDto,
+)
+
+// index.json
+
+@Serializable
+class TeamDto(val id: String, val name: String, val matches: Int, val maps: List<String>, val last: String)
+
+@Serializable
+class IndexDto(
+    /** The teams this tool works for. Everybody else is an opponent. */
+    val home: List<String>,
+    val teams: List<TeamDto>,
+    /** Everybody who shows up in somebody's film. */
+    val names: Map<String, String>,
+    /** Matches that can be replayed with the brief as it would have been the evening before. */
+    val fixtures: List<MatchDto>,
+    /** How often our words came true, league-wide. */
+    val words: List<WordDto>,
+    /** What counting film calls "70 to 80 %", and how often that happened in the next match. */
+    val filmSays: BinDto,
+)
 
 internal fun r3(v: Double): Double = round(v * 1000) / 1000

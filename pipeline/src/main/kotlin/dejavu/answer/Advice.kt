@@ -23,7 +23,7 @@ class Advice(film: Film, study: Study) {
             var rounds = 0
             for (clip in clips.getValue(p.line.match)) {
                 if (clip.game.map != p.pool.key.map) continue
-                val slot = Side.DEFENCE.slots.firstOrNull { clip.round.players[it].id == p.line.who && clip.round.players[it].agent == "cypher" } ?: continue
+                val slot = Side.DEFENSE.slots.firstOrNull { clip.round.players[it].id == p.line.who && clip.round.players[it].agent == "cypher" } ?: continue
                 val site = setupSite(clip, slot) ?: continue
                 val hit = clip.hit
                 if (hit != null && clip.round.fullBuy && Tempo.of(hit.time) == Tempo.FAST) {
@@ -36,9 +36,6 @@ class Advice(film: Film, study: Study) {
         }
     }
 
-    /** Win probability lost by attacking a site where we were certain of the setup instead of certain of none. */
-    val perCertainty: Price? = price(informed)
-
-    /** The same, for sites where we gave the setup at least even odds. */
+    /** Win probability lost by attacking a site where we gave the setup at least even odds. */
     val atEvenOdds: Price? = price(informed.map { Attack(it.stratum, it.game, it.exposure >= 0.5, it.won) })
 }

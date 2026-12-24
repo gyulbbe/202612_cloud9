@@ -35,7 +35,7 @@ class UtilitySpots(private val side: Side, private val from: Float, private val 
         }
         val kept = uses.filterValues { u -> u.count { it.match < learnUntil } >= ENOUGH_USES }.toList()
         val spots = kept.parMap { (k, u) -> k to Spots.find(u.filter { it.match < learnUntil }.map { it.at }) }
-            .filter { it.second.centres.isNotEmpty() }.toMap()
+            .filter { it.second.centers.isNotEmpty() }.toMap()
         val used = kept.filter { it.first in spots }.associate { (k, u) ->
             val out = HashMap<Long, Long>()
             for (x in u) {
@@ -60,7 +60,7 @@ class UtilitySpots(private val side: Side, private val from: Float, private val 
                 }
             }
         }
-        return builders.map { (key, b) -> b.build(trace.spots.getValue(key).centres.map { Habit(Atlas[key.map!!].label(it), it) }) }
+        return builders.map { (key, b) -> b.build(trace.spots.getValue(key).centers.map { Habit(Atlas[key.map!!].label(it), it) }) }
     }
 
     /** What was really out when the window closed: utility that was picked up again does not count. */
@@ -102,11 +102,11 @@ class SetupSite : ChoiceFamily() {
     override val id = "setup-site"
     override val title = "Which site their sentinel sets up"
     override fun choices(key: PoolKey) = siteChoices(key.map!!)
-    override fun answers(clip: Clip): List<Answer> = Side.DEFENCE.slots.mapNotNull { slot ->
+    override fun answers(clip: Clip): List<Answer> = Side.DEFENSE.slots.mapNotNull { slot ->
         val p = clip.round.players[slot]
         if (p.agent !in Kit.SENTINELS) return@mapNotNull null
         val site = setupSite(clip, slot) ?: return@mapNotNull null
-        Answer(PoolKey(id, clip.game.map, Side.DEFENCE, p.agent, null), p.id, site)
+        Answer(PoolKey(id, clip.game.map, Side.DEFENSE, p.agent, null), p.id, site)
     }
 }
 
@@ -126,14 +126,14 @@ class GuardedSite(private val second: Int) : ChoiceFamily() {
     override val id = "guards-$second"
     override val title = "Which site a defender guards at 0:%02d".format(second)
     override fun choices(key: PoolKey) = siteChoices(key.map!!)
-    override fun answers(clip: Clip): List<Answer> = positions(clip, Side.DEFENCE, second) { slot, at ->
-        Answer(PoolKey(id, clip.game.map, Side.DEFENCE, clip.round.players[slot].agent, null), clip.round.players[slot].id, clip.sheet.nearestSite(at))
+    override fun answers(clip: Clip): List<Answer> = positions(clip, Side.DEFENSE, second) { slot, at ->
+        Answer(PoolKey(id, clip.game.map, Side.DEFENSE, clip.round.players[slot].agent, null), clip.round.players[slot].id, clip.sheet.nearestSite(at))
     }
 }
 
 /** Where a player is, [second] seconds into the round. */
 class PlayerPosition(private val side: Side, private val second: Int) : ChoiceFamily() {
-    override val id = "${if (side == Side.ATTACK) "attack" else "defence"}-position-$second"
+    override val id = "${if (side == Side.ATTACK) "attack" else "defense"}-position-$second"
     override val title = "Where ${if (side == Side.ATTACK) "an attacker" else "a defender"} is at 0:%02d".format(second)
     override fun choices(key: PoolKey) = calloutChoices(key.map!!)
     override fun answers(clip: Clip): List<Answer> = positions(clip, side, second) { slot, at ->
@@ -143,7 +143,7 @@ class PlayerPosition(private val side: Side, private val second: Int) : ChoiceFa
 
 /** Where the player with the Operator is, [second] seconds into the round. */
 class OperatorPosition(private val side: Side, private val second: Int) : ChoiceFamily() {
-    override val id = "${if (side == Side.ATTACK) "attack" else "defence"}-operator-$second"
+    override val id = "${if (side == Side.ATTACK) "attack" else "defense"}-operator-$second"
     override val title = "Where their Operator holds at 0:%02d".format(second)
     override fun choices(key: PoolKey) = calloutChoices(key.map!!)
     override fun answers(clip: Clip): List<Answer> = positions(clip, side, second) { slot, at ->
@@ -161,8 +161,8 @@ private inline fun <T> positions(clip: Clip, side: Side, second: Int, answer: (I
 
 /** Who buys the Operator once money is no object. */
 class OperatorBuyer(private val side: Side) : ChoiceFamily() {
-    override val id = "${if (side == Side.ATTACK) "attack" else "defence"}-operator-buyer"
-    override val title = "Who holds the Operator on ${if (side == Side.ATTACK) "attack" else "defence"}"
+    override val id = "${if (side == Side.ATTACK) "attack" else "defense"}-operator-buyer"
+    override val title = "Who holds the Operator on ${if (side == Side.ATTACK) "attack" else "defense"}"
     override fun choices(key: PoolKey) = listOf(Habit("Operator"))
     override fun answers(clip: Clip): List<Answer> {
         if (clip.round.loadout(side) < Round.FULL_BUY) return emptyList()
@@ -249,15 +249,15 @@ class PlantSpot : Family {
                 val s = spots.of(plant.at)
                 b.add(clip, clip.round.players[plant.slot].id, if (s < 0) 0L else 1L shl s)
             }
-            b.build(spots.centres.map { Habit("$site plant", it) })
+            b.build(spots.centers.map { Habit("$site plant", it) })
         }
     }
 }
 
 /** Who dies first on a side. */
 class FirstDeath(private val side: Side) : ChoiceFamily() {
-    override val id = "${if (side == Side.ATTACK) "attack" else "defence"}-first-death"
-    override val title = "Who dies first on ${if (side == Side.ATTACK) "attack" else "defence"}"
+    override val id = "${if (side == Side.ATTACK) "attack" else "defense"}-first-death"
+    override val title = "Who dies first on ${if (side == Side.ATTACK) "attack" else "defense"}"
     override fun choices(key: PoolKey) = listOf(Habit("first death"))
     override fun answers(clip: Clip): List<Answer> {
         val first = clip.round.kills.filter { it.victim in side.slots }.minByOrNull { it.time } ?: return emptyList()
@@ -285,9 +285,9 @@ class AfterPlant : ChoiceFamily() {
 
 /** Everything a scouting report might claim to know, from the comp screen to the post-plant. */
 object Families {
-    val SETUP_DEFENCE = UtilitySpots(Side.DEFENCE, -120f, SETUP_ENDS, "defence-setup", "Where defenders place setup utility")
+    val SETUP_DEFENSE = UtilitySpots(Side.DEFENSE, -120f, SETUP_ENDS, "defense-setup", "Where defenders place setup utility")
     val SETUP_ATTACK = UtilitySpots(Side.ATTACK, -120f, SETUP_ENDS, "attack-setup", "Where attackers use opening utility")
-    val LATE_DEFENCE = UtilitySpots(Side.DEFENCE, SETUP_ENDS, 100f, "defence-late", "Where defenders use utility after 0:15")
+    val LATE_DEFENSE = UtilitySpots(Side.DEFENSE, SETUP_ENDS, 100f, "defense-late", "Where defenders use utility after 0:15")
     val LATE_ATTACK = UtilitySpots(Side.ATTACK, SETUP_ENDS, 100f, "attack-late", "Where attackers use utility after 0:15")
 
     val AGENTS = AgentPick()
@@ -295,20 +295,20 @@ object Families {
     val SETUP_SITE = SetupSite()
     val GUARDS = GuardedSite(5)
     val PLANTS = PlantSpot()
-    val OPERATOR_DEFENCE = OperatorBuyer(Side.DEFENCE)
+    val OPERATOR_DEFENSE = OperatorBuyer(Side.DEFENSE)
     val OPERATOR_ATTACK = OperatorBuyer(Side.ATTACK)
 
     val ALL: List<Family> = listOf(
         AGENTS, PISTOLS, WeaponChoice(pistol = false),
-        SETUP_DEFENCE, SETUP_SITE, SETUP_ATTACK, PLANTS,
-        OPERATOR_DEFENCE, OPERATOR_ATTACK,
+        SETUP_DEFENSE, SETUP_SITE, SETUP_ATTACK, PLANTS,
+        OPERATOR_DEFENSE, OPERATOR_ATTACK,
         GuardedSite(0), GUARDS, GuardedSite(10), GuardedSite(20), GuardedSite(30), GuardedSite(45),
-        PlayerPosition(Side.DEFENCE, 0), PlayerPosition(Side.DEFENCE, 5), PlayerPosition(Side.DEFENCE, 10),
-        PlayerPosition(Side.DEFENCE, 20), PlayerPosition(Side.DEFENCE, 30), PlayerPosition(Side.DEFENCE, 45),
+        PlayerPosition(Side.DEFENSE, 0), PlayerPosition(Side.DEFENSE, 5), PlayerPosition(Side.DEFENSE, 10),
+        PlayerPosition(Side.DEFENSE, 20), PlayerPosition(Side.DEFENSE, 30), PlayerPosition(Side.DEFENSE, 45),
         PlayerPosition(Side.ATTACK, 5), PlayerPosition(Side.ATTACK, 10), PlayerPosition(Side.ATTACK, 20),
         PlayerPosition(Side.ATTACK, 30), PlayerPosition(Side.ATTACK, 45),
-        OperatorPosition(Side.DEFENCE, 5), OperatorPosition(Side.DEFENCE, 10), OperatorPosition(Side.DEFENCE, 20),
-        OperatorPosition(Side.DEFENCE, 30),
-        LATE_DEFENCE, LATE_ATTACK, AttackedSite(), AttackPace(), FirstDeath(Side.DEFENCE), FirstDeath(Side.ATTACK), AfterPlant(),
+        OperatorPosition(Side.DEFENSE, 5), OperatorPosition(Side.DEFENSE, 10), OperatorPosition(Side.DEFENSE, 20),
+        OperatorPosition(Side.DEFENSE, 30),
+        LATE_DEFENSE, LATE_ATTACK, AttackedSite(), AttackPace(), FirstDeath(Side.DEFENSE), FirstDeath(Side.ATTACK), AfterPlant(),
     )
 }

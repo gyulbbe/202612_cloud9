@@ -3,12 +3,7 @@ package dejavu.model
 /** Which half of the round a team is playing. Attackers always take player slots 0..4, defenders 5..9. */
 enum class Side(val slots: IntRange) {
     ATTACK(0..4),
-    DEFENCE(5..9),
-    ;
-
-    companion object {
-        fun ofSlot(slot: Int): Side = if (slot < 5) ATTACK else DEFENCE
-    }
+    DEFENSE(5..9),
 }
 
 /** A point on the map in game units (1 unit = 1 cm). */
@@ -89,7 +84,7 @@ class Round(
     fun loadout(side: Side): Int = side.slots.sumOf { players[it].loadout }
 
     /** Both teams could buy what they wanted, so tactics rather than money decide the round. */
-    val fullBuy: Boolean get() = loadout(Side.ATTACK) >= FULL_BUY && loadout(Side.DEFENCE) >= FULL_BUY
+    val fullBuy: Boolean get() = loadout(Side.ATTACK) >= FULL_BUY && loadout(Side.DEFENSE) >= FULL_BUY
     val pistol: Boolean get() = number == 1 || number == 13
 
     companion object {

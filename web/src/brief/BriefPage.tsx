@@ -59,7 +59,7 @@ export function BriefPage({ index, maps, view, go }: Props) {
   const gathered = view.mode === 'again' && !intro
   const dots = useMemo(() => (reel ? dotsOf(reel, view.side, view.mode === 'did' ? filter : EVERYTHING, habits, before) : []), [reel, view.side, view.mode, filter, habits, before])
 
-  const setups = useMemo(() => (view.side === 'defence' ? setupsOf(brief, map, played) : []), [brief, map, view.side, played])
+  const setups = useMemo(() => (view.side === 'defense' ? setupsOf(brief, map, played) : []), [brief, map, view.side, played])
   const costs = useMemo(() => costsOf(setups), [setups])
   const happened = useMemo(() => new Set(played ? habits.filter((h) => h.spot.actual?.[played - 1] === '1').map((h) => h.key) : []), [habits, played])
 
@@ -109,7 +109,10 @@ export function BriefPage({ index, maps, view, go }: Props) {
               onSky
               size="big"
               value={view.mode}
-              onChange={(mode) => (setSpotlight(undefined), go({ ...view, mode }))}
+              onChange={(mode) => {
+                setSpotlight(undefined)
+                go({ ...view, mode })
+              }}
               options={[
                 { value: 'did', label: 'What they did' },
                 { value: 'again', label: 'What they’ll do again' },
@@ -192,7 +195,7 @@ export function BriefPage({ index, maps, view, go }: Props) {
             {defaults && <Standard rows={defaults} map={sheet.name} />}
             <MinorHabits habits={habits} forecasts={forecasts} onActive={setActive} />
             <SetupCard setups={setups} sheet={sheet} />
-            <Lineup rows={lineupOf(brief, map, view.side)} sheet={sheet} defending={view.side === 'defence'} />
+            <Lineup rows={lineupOf(brief, map, view.side)} sheet={sheet} defending={view.side === 'defense'} />
             <p className="text-ink-2 border-line mt-7 border-t pt-4 text-[13px]">
               {index.words.map((w) => `${capital(w.verdict.toLowerCase())}: said ${percent(w.said)}, came true ${percent(w.was)}`).join('. ')}. Graded on{' '}
               {index.words.reduce((n, w) => n + w.habits, 0).toLocaleString('en')} habits.{' '}
@@ -220,7 +223,7 @@ function Title({ count, team, map, side, layer, ours = false }: { count: number;
         : `Nothing certain about ${team.name}`
   return (
     <h1 className="text-[clamp(26px,2.3vw,38px)] leading-[1.05] font-extrabold text-balance font-stretch-[110%]">
-      {things} {side === 'defence' ? 'defending' : 'attacking'} on {map}
+      {things} {side === 'defense' ? 'defending' : 'attacking'} on {map}
     </h1>
   )
 }

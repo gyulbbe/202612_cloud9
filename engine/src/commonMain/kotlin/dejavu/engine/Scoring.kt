@@ -36,7 +36,7 @@ public class Scorecard {
 }
 
 /** "When we say 70 %, does it happen 70 % of the time?" */
-public class Calibration(private val edges: List<Double> = DEFAULT_EDGES) {
+public class Calibration(edges: List<Double> = DEFAULT_EDGES) {
     public class Bin(public val from: Double, public val to: Double) {
         internal var predicted = 0.0
         internal var happened = 0.0

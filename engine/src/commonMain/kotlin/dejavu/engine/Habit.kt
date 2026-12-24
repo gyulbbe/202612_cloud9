@@ -12,7 +12,7 @@ public data class MatchTally(val seen: Int, val rounds: Int, val ageDays: Double
 }
 
 /**
- * How one kind of habit behaves across the whole league. Learnt from earlier matches, never from the match we forecast.
+ * How one kind of habit behaves across the whole league. Learned from earlier matches, never from the match we forecast.
  *
  * @property strength rounds of evidence the league average is worth before we start believing the player instead
  * @property spread how steady the habit is between matches: small = switched on or off per match, large = same every match

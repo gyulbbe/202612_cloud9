@@ -10,7 +10,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class PriceTest {
-    private fun near(expected: Double, actual: Double, tolerance: Double) = assertTrue(abs(expected - actual) <= tolerance, "expected $expected but was $actual")
+    private fun near(expected: Double, actual: Double) = assertTrue(abs(expected - actual) <= 1e-9, "expected $expected but was $actual")
 
     /** [n] attacks of which [won] were won, spread over [games] games. */
     private fun attacks(site: String, into: Boolean, n: Int, won: Int, games: Int = 40) = List(n) { Attack(site, "$site-${it % games}", into, it < won) }
@@ -22,13 +22,13 @@ class PriceTest {
         val easy = attacks("haven/C", true, 100, 70) + attacks("haven/C", false, 300, 210)
         val price = assertNotNull(price(hard + easy))
         assertTrue(price.into.rate < price.away.rate - 0.1, "the raw numbers look terrible")
-        near(0.0, price.edge.gain, 1e-9)
+        near(0.0, price.edge.gain)
     }
 
     @Test
     fun findsARealCost() {
         val price = assertNotNull(price(attacks("haven/A", true, 400, 200) + attacks("haven/A", false, 400, 264)))
-        near(-0.16, price.edge.gain, 1e-9)
+        near(-0.16, price.edge.gain)
         assertEquals(400, price.into.rounds)
         assertEquals(264, price.away.won)
     }
@@ -57,7 +57,7 @@ class PriceTest {
     fun aForecastCountsByHowSureItWas() {
         // Winning falls by exactly 20 points between "never" and "certainly".
         val sure = List(1_000) { Attack("haven/A", "g${it % 50}", (it % 5) / 4.0, it / 5 < 200 * (0.6 - 0.2 * (it % 5) / 4)) }
-        near(-0.2, assertNotNull(price(sure)).edge.gain, 1e-9)
+        near(-0.2, assertNotNull(price(sure)).edge.gain)
     }
 
     @Test

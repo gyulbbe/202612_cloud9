@@ -16,7 +16,7 @@ class WalkTest {
 
     /** Ten ordinary players who do it in one round of ten, and "ace", whose rounds are [ace] match by match. */
     private fun pool(ace: List<Boolean>): Pool = Pool(
-        PoolKey("test", World.MAP, Side.DEFENCE, "cypher", "trapwire"), listOf(Habit("A Main")),
+        PoolKey("test", World.MAP, Side.DEFENSE, "cypher", "trapwire"), listOf(Habit("A Main")),
         ace.indices.flatMap { m ->
             List(10) { p -> line("player$p", m, LongArray(10) { if (it == p) 1L else 0L }) } + line("ace", m, LongArray(10) { if (ace[m]) 1L else 0L })
         },

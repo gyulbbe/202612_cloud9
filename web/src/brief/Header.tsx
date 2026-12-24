@@ -90,7 +90,7 @@ export function Header({ index, teams, view, fixture, brief, onChange }: Props) 
             value={view.side}
             onChange={(side) => onChange({ side })}
             options={[
-              { value: 'defence', label: 'Defending' },
+              { value: 'defense', label: 'Defending' },
               { value: 'attack', label: 'Attacking' },
             ]}
           />

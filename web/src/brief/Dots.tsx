@@ -25,7 +25,7 @@ const RAMP = [
   [7, 28, 51],
 ] as const
 
-/** Time spent in a place, spread over the two metres around it. */
+/** Time spent in a place, spread over the two meters around it. */
 function heatOf(stage: Stage, dots: Dot[]): HTMLCanvasElement {
   const canvas = document.createElement('canvas')
   const w = (canvas.width = Math.round(stage.width))
@@ -46,7 +46,7 @@ function heatOf(stage: Stage, dots: Dot[]): HTMLCanvasElement {
   const g = canvas.getContext('2d')!
   const image = g.createImageData(w, h)
   field.forEach((v, i) => {
-    // The square root keeps the quieter places visible next to the favourite one.
+    // The square root keeps the quieter places visible next to the favorite one.
     const share = Math.sqrt(v / most)
     if (share < 0.08) return
     const step = Math.min(share * 2, 1.999)
@@ -59,7 +59,7 @@ function heatOf(stage: Stage, dots: Dot[]): HTMLCanvasElement {
 }
 
 /**
- * The film as a cloud of dots. Switching to the forecast pulls every dot that belongs to a habit into it and lets go of
+ * The film as a cloud of dots. Switching to the forecast pulls every dot that belongs to a habit into it and drops
  * the rest, so you can see how little of the film is left.
  */
 export function Dots({ stage, dots, targets, gathered, spotlight, heat }: Props) {

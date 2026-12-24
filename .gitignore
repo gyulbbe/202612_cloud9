@@ -28,7 +28,6 @@ kotlin-js-store/
 .idea/usage.statistics.xml
 .idea/tasks.xml
 .idea/shelf/
-.idea/dictionaries/
 .idea/caches/
 .idea/httpRequests/
 .idea/dataSources/
@@ -45,9 +44,6 @@ submission/
 *.log
 .DS_Store
 Thumbs.db
-
-# Tools
-node_modules/
 
 # Personal assistant settings
 .claude/

@@ -3,7 +3,7 @@ import { percent } from '../data/words'
 import { Chart, Legend, scale } from './Chart'
 
 /** The kinds of habits that end up as numbers on a brief. */
-const PRINTED = ['defence-setup', 'attack-setup', 'plant-spot']
+const PRINTED = ['defense-setup', 'attack-setup', 'plant-spot']
 
 /** Bins of several kinds of habits taken together. */
 function merge(all: Bin[][]): Bin[] {

@@ -3,8 +3,8 @@ import { brief, fixture, map, spot } from '../test/made-up'
 import { grade, gradeMatch, habitsOf, leadsTo, roundsOf } from './model'
 
 const habits = (...spots: ReturnType<typeof spot>[]) => {
-  const m = map({ defence: { spots, choices: [] } })
-  return habitsOf(brief({ maps: [m] }), m, 'defence')
+  const m = map({ defense: { spots, choices: [] } })
+  return habitsOf(brief({ maps: [m] }), m, 'defense')
 }
 
 describe('what goes on the brief', () => {
@@ -46,7 +46,7 @@ describe('how it is graded', () => {
   })
 
   it('adds up both sides of every map', () => {
-    const m = map({ attack: { spots: [spot({ p: 0.5, actual: '10' })], choices: [] }, defence: { spots: [spot({ p: 1, actual: '11' })], choices: [] } })
+    const m = map({ attack: { spots: [spot({ p: 0.5, actual: '10' })], choices: [] }, defense: { spots: [spot({ p: 1, actual: '11' })], choices: [] } })
     expect(gradeMatch(brief({ maps: [m, m] }))).toEqual({ expected: 6, seen: 6 })
   })
 })
@@ -59,7 +59,7 @@ it('names the site a habit gives away only when it moves the odds', () => {
 })
 
 it('finds the rounds in which the scouted team played a side', () => {
-  expect(roundsOf(fixture, brief(), 'haven', 'defence').map((r) => [r.number, r.won])).toEqual([
+  expect(roundsOf(fixture, brief(), 'haven', 'defense').map((r) => [r.number, r.won])).toEqual([
     [1, false],
     [2, true],
   ])

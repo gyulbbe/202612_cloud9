@@ -71,10 +71,8 @@ export const abilityLingo = (id: string) => LINGO[id] ?? id.replaceAll('-', ' ')
 const HAND_PLACED = new Set(['trapwire', 'spycam', 'alarmbot', 'turret', 'trademark', 'sonic-sensor', 'shear', 'arc-rose'])
 export const placeLine = (ability: string, place: string) => `${HAND_PLACED.has(ability) ? 'at' : 'from'} ${place}`
 
-/** How far the walls that run in a straight line reach, in centimetres. */
+/** How far the walls that run in a straight line reach, in centimeters. */
 export const WALL_LENGTH: Record<string, number> = { 'toxic-screen': 6000, 'fast-lane': 4500, blaze: 2100 }
-
-export const abilityName = (id: string) => id.split('-').map(capital).join(' ')
 
 export const percent = (p: number) => `${Math.round(p * 100)}%`
 /** Win probability in points: "−16" with a real minus sign. */

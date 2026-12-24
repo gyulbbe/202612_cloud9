@@ -17,7 +17,7 @@ await Promise.all([
 ])
 function add(match, brief) {
   for (const { map } of brief.maps) {
-    for (const side of ['attack', 'defence']) {
+    for (const side of ['attack', 'defense']) {
       const path = `#/brief/${match}/${brief.team}/${map}/${side}`
       stops.push(path, `${path}?show=did`)
       if (match !== 'next') stops.push(`${path}?round=6`)

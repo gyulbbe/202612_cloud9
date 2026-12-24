@@ -20,17 +20,17 @@ class FamilyResult(val family: Family) {
     val calibration = Calibration()
     val filmCalibration = Calibration()
 
-    /** The latest temperaments learnt, for the record. */
+    /** The latest temperaments learned, for the record. */
     var temperaments: Map<String, Temperament> = emptyMap()
         internal set
 }
 
-/** A stretch of the calendar that is graded with everything learnt before it began. */
+/** A stretch of the calendar that is graded with everything learned before it began. */
 class Edition(val window: IntRange) {
     val learnUntil: Int get() = window.first
 
     companion object {
-        /** Splits the later part of the calendar into [count] stretches, so the model is re-learnt as the season goes on. */
+        /** Splits the later part of the calendar into [count] stretches, so the model is re-learned as the season goes on. */
         fun rolling(film: Film, from: Double = 0.4, count: Int = 6): List<Edition> {
             val start = film.cut(from)
             val step = (film.matches.size - start + count - 1) / count
@@ -42,7 +42,7 @@ class Edition(val window: IntRange) {
 /**
  * Asks of every kind of tendency: does knowing the player beat assuming they are like everybody else?
  *
- * Everything that is learnt (spots, temperaments) comes from matches before the [Edition] it is used in.
+ * Everything that is learned (spots, temperaments) comes from matches before the [Edition] it is used in.
  */
 class Study(private val film: Film, private val editions: List<Edition> = Edition.rolling(film)) {
     fun run(families: List<Family>): List<FamilyResult> = families.parMap { grade(it) }
@@ -102,13 +102,13 @@ class Study(private val film: Film, private val editions: List<Edition> = Editio
         fun score(t: Temperament) = tried.getOrPut(t) { pools.parMap { likelihood(it, t, tuning) }.sum() }
         var best = start
         while (true) {
-            val better = neighbours(best).maxBy(::score)
+            val better = neighbors(best).maxBy(::score)
             if (score(better) <= score(best)) return best
             best = better
         }
     }
 
-    private fun neighbours(t: Temperament): List<Temperament> =
+    private fun neighbors(t: Temperament): List<Temperament> =
         STRENGTHS.around(t.strength).map { t.copy(strength = it) } +
             SPREADS.around(t.spread).map { t.copy(spread = it) } +
             HALF_LIVES.around(t.halfLifeDays).map { t.copy(halfLifeDays = it) }

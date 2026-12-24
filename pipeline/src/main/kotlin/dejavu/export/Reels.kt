@@ -5,45 +5,7 @@ import dejavu.habit.Film
 import dejavu.maps.Kit
 import dejavu.model.Point
 import dejavu.model.Side
-import kotlinx.serialization.Serializable
 import kotlin.math.floor
-
-/** Counts per square metre, written as columns because that compresses best. */
-@Serializable
-class CellsDto(
-    /** Index into [ReelDto.matches]. */
-    val match: List<Int>,
-    /** 0 = attack, 1 = defence. */
-    val side: List<Int>,
-    /** Index into [ReelDto.players]. */
-    val player: List<Int>,
-    /** Index into [ReelDto.names]: an ability or a weapon. */
-    val what: List<Int>,
-    /** 0 = before 0:15, 1 = until 0:40, 2 = later. For the Operator: 0:00–0:20, 0:20–0:40, later. */
-    val band: List<Int>,
-    val x: List<Int>,
-    val y: List<Int>,
-    val n: List<Int>,
-)
-
-/** What one team did on one map, counted per square metre: the picture every scouting tool draws. */
-@Serializable
-class ReelDto(
-    val team: String,
-    val map: String,
-    val matches: List<MatchDto>,
-    val patches: List<String>,
-    val players: List<PersonDto>,
-    /** Agent of every player in every match, "" when they did not play. */
-    val agents: List<List<String>>,
-    /** Rounds per match on attack and on defence. */
-    val rounds: List<List<Int>>,
-    val names: List<String>,
-    val casts: CellsDto,
-    val kills: CellsDto,
-    /** Seconds spent with an Operator in hand. */
-    val operator: CellsDto,
-)
 
 object Reels {
     private data class Cell(val match: Int, val side: Int, val player: Int, val what: Int, val band: Int, val x: Int, val y: Int)
@@ -57,7 +19,7 @@ object Reels {
         val matches = clips.map { it.match }.distinct()
         val players = ArrayList<String>()
         val names = ArrayList<String>()
-        fun side(c: Clip) = if (c.round.attackers == team) Side.ATTACK else Side.DEFENCE
+        fun side(c: Clip) = if (c.round.attackers == team) Side.ATTACK else Side.DEFENSE
         fun <T> ArrayList<T>.at(v: T): Int = indexOf(v).takeIf { it >= 0 } ?: size.also { add(v) }
         for (c in clips) for (s in side(c).slots) players.at(c.round.players[s].id)
 
@@ -67,7 +29,7 @@ object Reels {
         for (c in clips) {
             val side = side(c)
             val m = matches.indexOf(c.match)
-            fun cell(slot: Int, what: String, band: Int, at: Point) = Cell(m, side.ordinal, players.at(c.round.players[slot].id), names.at(what), band, metres(at.screenX), metres(at.screenY))
+            fun cell(slot: Int, what: String, band: Int, at: Point) = Cell(m, side.ordinal, players.at(c.round.players[slot].id), names.at(what), band, meters(at.screenX), meters(at.screenY))
             for (cast in c.round.casts) if (cast.slot in side.slots && Kit.isPositional(cast.ability)) {
                 casts.merge(cell(cast.slot, cast.ability, if (cast.time < 15) 0 else if (cast.time < 40) 1 else 2, cast.ahead(150f)), 1, Int::plus)
             }
@@ -92,7 +54,7 @@ object Reels {
         )
     }
 
-    private fun metres(centimetres: Int): Int = floor(centimetres / 100.0).toInt()
+    private fun meters(centimeters: Int): Int = floor(centimeters / 100.0).toInt()
 
     private fun columns(cells: Map<Cell, Int>): CellsDto {
         val rows = cells.entries.sortedWith(compareBy({ it.key.match }, { it.key.side }, { it.key.player }, { it.key.what }, { it.key.band }, { it.key.x }, { it.key.y }))

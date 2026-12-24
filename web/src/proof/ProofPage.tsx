@@ -83,7 +83,7 @@ export function ProofPage({ index }: { index: Index }) {
 
       <Claim title={`Film says ${percent(r.filmSays.said)}. Expect ${percent(r.filmSays.was)}.`} chart={<Honesty families={r.families} />}>
         <p>
-          We pull every percentage towards the league average, hard when there is little film and softly when there is a lot. How hard is learnt from earlier matches. What is
+          We pull every percentage towards the league average, hard when there is little film and softly when there is a lot. How hard is learned from earlier matches. What is
           left can be taken at its word.
         </p>
       </Claim>
@@ -110,7 +110,7 @@ export function ProofPage({ index }: { index: Index }) {
               The code replays the calendar. A forecast is handed out before the match it is about becomes evidence, and there is no other way to get one.
             </Rule>
             <Rule name="No tuning on the test">
-              The {r.matches - r.gradedMatches} matches before {longDate(r.gradedFrom)} are for learning only. From then on everything that is learnt, down to where the spots on a map are,
+              The {r.matches - r.gradedMatches} matches before {longDate(r.gradedFrom)} are for learning only. From then on everything that is learned, down to where the spots on a map are,
               is rebuilt at six points along the calendar from the matches played so far. Only the {r.gradedMatches} matches that came after count.
             </Rule>
             <Rule name="Same code on stage">The forecast you update by tapping squares is the Kotlin engine that was graded here, compiled to JavaScript.</Rule>

@@ -1,8 +1,8 @@
 import type { FamilyRecord } from '../data/types'
 import { Chart, Legend, scale } from './Chart'
 
-const YES = ['pistol-weapon', 'full-buy-weapon', 'defence-setup', 'attack-setup', 'plant-spot', 'defence-operator-buyer', 'guards-5', 'setup-site']
-const NO = ['after-plant', 'defence-operator-10', 'attack-first-death', 'attack-pace', 'attack-late', 'attacked-site']
+const YES = ['pistol-weapon', 'full-buy-weapon', 'defense-setup', 'attack-setup', 'plant-spot', 'defense-operator-buyer', 'guards-5', 'setup-site']
+const NO = ['after-plant', 'defense-operator-10', 'attack-first-death', 'attack-pace', 'attack-late', 'attacked-site']
 
 const share = (v: number) => `${v < 0 ? '−' : ''}${Math.abs(v * 100).toFixed(1)}%`
 

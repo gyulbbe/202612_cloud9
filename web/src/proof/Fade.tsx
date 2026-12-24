@@ -4,7 +4,7 @@ import { Chart, Legend, scale } from './Chart'
 const TIMES = [0, 5, 10, 20, 30, 45]
 const LINES = [
   { id: 'guards', name: 'Which site a defender guards', stroke: 'stroke-echo', fill: 'fill-echo', swatch: 'bg-echo' },
-  { id: 'defence-position', name: 'Where exactly they stand', stroke: 'stroke-league', fill: 'fill-league', swatch: 'bg-league' },
+  { id: 'defense-position', name: 'Where exactly they stand', stroke: 'stroke-league', fill: 'fill-league', swatch: 'bg-league' },
 ]
 const clock = (t: number) => `0:${String(t).padStart(2, '0')}`
 const share = (v: number) => `${(v * 100).toFixed(1)}%`

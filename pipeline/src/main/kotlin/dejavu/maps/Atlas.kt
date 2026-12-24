@@ -25,7 +25,6 @@ data class Callout(val zone: String, val name: String, val x: Float, val y: Floa
 @Serializable
 data class MapSheet(val map: String, val sites: List<Site>, val callouts: List<Callout>) {
     fun nearestSite(p: Point): Int = sites.indices.minBy { sites[it].at.distanceTo(p) }
-    fun distanceToSite(p: Point): Float = sites.minOf { it.at.distanceTo(p) }
     fun nearestCallout(p: Point): Int = callouts.indices.minBy { callouts[it].at.distanceTo(p) }
     fun label(p: Point): String = callouts[nearestCallout(p)].label
 }

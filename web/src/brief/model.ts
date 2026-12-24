@@ -114,7 +114,7 @@ export function grade(habits: Habit[], played: number): { expected: number; seen
 export function gradeMatch(brief: Brief): { expected: number; seen: number } {
   const total = { expected: 0, seen: 0 }
   for (const map of brief.maps) {
-    for (const side of ['defence', 'attack'] as const) {
+    for (const side of ['defense', 'attack'] as const) {
       const g = grade(habitsOf(brief, map, side), Infinity)
       total.expected += g.expected
       total.seen += g.seen

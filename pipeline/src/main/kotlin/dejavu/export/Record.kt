@@ -13,76 +13,7 @@ import dejavu.habit.FamilyResult
 import dejavu.habit.Film
 import dejavu.habit.Study
 import dejavu.store.parMap
-import kotlinx.serialization.Serializable
 import java.util.concurrent.CompletableFuture
-
-@Serializable
-class BinDto(val said: Double, val was: Double, val rounds: Int)
-
-/** How well one kind of tendency carries over to the next match. Skills are shares of the league average's error. */
-@Serializable
-class FamilyDto(
-    val id: String,
-    val title: String,
-    val skill: Double,
-    val live: Double,
-    val film: Double,
-    val rounds: Int,
-    val error: Double,
-    val bins: List<BinDto>,
-    val filmBins: List<BinDto>,
-)
-
-@Serializable
-class AnswerDto(
-    val subject: String,
-    val tempo: String,
-    val gain: Double,
-    val low: Double,
-    val high: Double,
-    val halves: List<Double?>,
-    val into: Double,
-    val intoRounds: Int,
-    val away: Double,
-    val awayRounds: Int,
-    val proven: Boolean,
-    val maps: Map<String, Double>,
-)
-
-/** All habits we would have printed with this word, and how often they came true. */
-@Serializable
-class WordDto(val verdict: String, val habits: Int, val rounds: Int, val said: Double, val was: Double, val inRange: Double)
-
-/** One graded match: how many times the printed habits should have shown up, and how many times they did. */
-@Serializable
-class GradeDto(val match: MatchDto, val habits: Int, val expected: Double, val actual: Int)
-
-@Serializable
-class TrialDto(val gain: Double, val low: Double, val high: Double, val rounds: Int)
-
-@Serializable
-class RecordDto(
-    val matches: Int,
-    val games: Int,
-    val rounds: Int,
-    val casts: Int,
-    val teams: Int,
-    val from: String,
-    val to: String,
-    val gradedFrom: String,
-    val gradedMatches: Int,
-    val families: List<FamilyDto>,
-    val words: List<WordDto>,
-    /** What counting film calls "70 to 80 %" for the same kinds of habits, and how often that happened in the next match. */
-    val filmSays: BinDto,
-    val grades: List<GradeDto>,
-    val asked: Int,
-    val answers: List<AnswerDto>,
-    /** Share of the error of the plain site split that reading the opening utility removes, on unseen matches. */
-    val tellSkill: Double,
-    /** Early attacks into a Cypher setup we expected (at least even odds), against early attacks elsewhere. */
-    val trial: TrialDto,
-)
 
 /** League-wide proof that the forecasts and the answers hold up. Only aggregates, so it can be published. */
 object Record {
@@ -108,7 +39,7 @@ object Record {
     }
 
     /** Habits that end up on the brief as a numbered spot. */
-    private val PRINTED = setOf(Families.SETUP_DEFENCE.id, Families.SETUP_ATTACK.id, Families.PLANTS.id)
+    private val PRINTED = setOf(Families.SETUP_DEFENSE.id, Families.SETUP_ATTACK.id, Families.PLANTS.id)
 
     private class Tally { var habits = 0; var rounds = 0; var expected = 0.0; var seen = 0; var inRange = 0 }
 

@@ -39,7 +39,7 @@ fun price(attacks: List<Attack>): Price? {
     if (used.size < MIN_ROUNDS) return null
     var xx = 0.0
     var xy = 0.0
-    val centred = ArrayList<Triple<String, Double, Double>>(used.size)
+    val centered = ArrayList<Triple<String, Double, Double>>(used.size)
     for (s in strata) {
         val mx = s.sumOf { it.exposure } / s.size
         val my = s.count { it.won }.toDouble() / s.size
@@ -48,13 +48,13 @@ fun price(attacks: List<Attack>): Price? {
             val y = (if (a.won) 1.0 else 0.0) - my
             xx += x * x
             xy += x * y
-            centred += Triple(a.game, x, y)
+            centered += Triple(a.game, x, y)
         }
     }
     if (xx <= 0) return null
     val gain = xy / xx
     val scores = HashMap<String, Double>()
-    for ((game, x, y) in centred) scores.merge(game, x * (y - gain * x), Double::plus)
+    for ((game, x, y) in centered) scores.merge(game, x * (y - gain * x), Double::plus)
     val error = sqrt(scores.values.sumOf { it * it }) / xx
     fun record(into: Boolean) = used.filter { (it.exposure >= 0.5) == into }.let { r -> Record(r.size, r.count { it.won }) }
     val into = record(true)
@@ -116,7 +116,7 @@ class AnswerBook(film: Film, learnUntil: Int = film.matches.size) {
     /** By sentinel: attacking the site their utility guards, versus attacking another one. */
     val sentinels: List<Answer> = Kit.SENTINELS.keys.flatMap { agent ->
         answers(agent) { clip ->
-            val slot = Side.DEFENCE.slots.firstOrNull { clip.round.players[it].agent == agent } ?: return@answers null
+            val slot = Side.DEFENSE.slots.firstOrNull { clip.round.players[it].agent == agent } ?: return@answers null
             setupSite(clip, slot)?.takeIf { it >= 0 }
         }
     }
@@ -139,11 +139,9 @@ class AnswerBook(film: Film, learnUntil: Int = film.matches.size) {
         survivors(all.map { it.league.edge }).forEachIndexed { i, survives -> all[i].proven = survives && all[i].repeats }
     }
 
-    fun sentinel(agent: String, tempo: Tempo): Answer? = sentinels.find { it.subject == agent && it.tempo == tempo }
-
     val asked: Int get() = sentinels.size + abilities.size
 
-    private fun Cast.isSetup() = slot in Side.DEFENCE.slots && time < SETUP_ENDS && Kit.isPlacedAhead(ability)
+    private fun Cast.isSetup() = slot in Side.DEFENSE.slots && time < SETUP_ENDS && Kit.isPlacedAhead(ability)
 
     private fun answers(subject: String, siteOf: (Clip) -> Int?): List<Answer> {
         val rounds = attacks.mapNotNull { c -> siteOf(c)?.let { c to it } }

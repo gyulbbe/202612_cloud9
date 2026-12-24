@@ -26,7 +26,7 @@ class Tell(val key: PoolKey, val at: Point, val counts: IntArray, val base: Doub
 /**
  * Reads the attackers' opening utility: "when that recon lands on A Main, the round goes to A 61 % of the time".
  *
- * Learnt from the whole league, because where a single team attacks does not repeat from match to match.
+ * Learned from the whole league, because where a single team attacks does not repeat from match to match.
  */
 class TellBook(private val film: Film, learnUntil: Int = film.matches.size, steadiness: Double = STEADINESS) {
     private val trace = Families.SETUP_ATTACK.trace(film, learnUntil)
@@ -37,22 +37,22 @@ class TellBook(private val film: Film, learnUntil: Int = film.matches.size, stea
     val tells: Map<Pair<PoolKey, Int>, Tell>
 
     init {
-        val learnt = film.clips.withIndex().filter { it.value.match < learnUntil && it.value.attackedSite() != null }
-        base = learnt.groupBy { it.value.game.map }.mapValues { (_, rounds) ->
+        val learned = film.clips.withIndex().filter { it.value.match < learnUntil && it.value.attackedSite() != null }
+        base = learned.groupBy { it.value.game.map }.mapValues { (_, rounds) ->
             val n = rounds.first().value.sheet.sites.size
             DoubleArray(n) { s -> (rounds.count { it.value.attackedSite() == s } + 1.0) / (rounds.size + n) }
         }
         val counts = HashMap<Pair<PoolKey, Int>, IntArray>()
-        for ((i, clip) in learnt) for (seen in seen(i, clip)) {
+        for ((i, clip) in learned) for (seen in seen(i, clip)) {
             counts.getOrPut(seen) { IntArray(clip.sheet.sites.size) }[clip.attackedSite()!!]++
         }
-        tells = counts.map { (k, n) -> k to Tell(k.first, trace.spots.getValue(k.first).centres[k.second], n, base.getValue(k.first.map!!), steadiness) }.toMap()
+        tells = counts.map { (k, n) -> k to Tell(k.first, trace.spots.getValue(k.first).centers[k.second], n, base.getValue(k.first.map!!), steadiness) }.toMap()
     }
 
     private fun seen(index: Int, clip: Clip): List<Pair<PoolKey, Int>> = Side.ATTACK.slots.flatMap { slot ->
         keysByAgent[clip.game.map to clip.round.players[slot].agent].orEmpty().flatMap { key ->
             val used = trace.used(key, index, slot)
-            trace.spots.getValue(key).centres.indices.filter { used ushr it and 1L == 1L }.map { key to it }
+            trace.spots.getValue(key).centers.indices.filter { used ushr it and 1L == 1L }.map { key to it }
         }
     }
 

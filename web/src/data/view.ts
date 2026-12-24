@@ -27,7 +27,7 @@ export function parse(hash: string): Partial<View> {
     match,
     team,
     map,
-    side: side === 'attack' || side === 'defence' ? side : undefined,
+    side: side === 'attack' || side === 'defense' ? side : undefined,
     mode: q.get('show') === 'did' ? 'did' : 'again',
     round: Number(q.get('round') ?? 0),
   }
@@ -44,7 +44,10 @@ export function href(v: View): string {
 
 export function useHash(): [Partial<View>, (v: View, replace?: boolean) => void] {
   const hash = useSyncExternalStore(
-    (l) => (listeners.add(l), () => listeners.delete(l)),
+    (l) => {
+      listeners.add(l)
+      return () => listeners.delete(l)
+    },
     () => window.location.hash,
   )
   const go = useCallback((v: View, replace = false) => {

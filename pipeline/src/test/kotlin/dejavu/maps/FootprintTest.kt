@@ -30,8 +30,8 @@ class FootprintTest {
         val rings = Footprint.of(Film(rounds.chunked(24).mapIndexed { day, r -> World.series(day, r) }).clips).walls(1.5)
         assertEquals(2, rings.size, "one outer wall and one pillar")
         val (room, pillar) = rings.sortedByDescending { abs(Footprint.area(it)) }.map { Footprint.area(it) / 10_000 }
-        assertTrue(room in 1_450.0..1_800.0, "the room is $room square metres")
-        assertTrue(pillar in -160.0..-90.0, "the pillar is $pillar square metres")
+        assertTrue(room in 1_450.0..1_800.0, "the room is $room square meters")
+        assertTrue(pillar in -160.0..-90.0, "the pillar is $pillar square meters")
     }
 
     @Test

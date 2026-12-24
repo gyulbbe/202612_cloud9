@@ -1,6 +1,6 @@
 // Mirrors pipeline/src/main/kotlin/dejavu/export/*.kt
 
-export type Side = 'attack' | 'defence'
+export type Side = 'attack' | 'defense'
 export type Verdict = 'LOCK' | 'LIKELY' | 'LEAN' | 'NOISE' | 'TRAP'
 
 export interface MatchRef {
@@ -35,7 +35,7 @@ export interface Person {
   name: string
 }
 
-/** One earlier match: its place in Brief.film and one character per round. */
+/** One earlier match: its place in the film of the brief, and one character per round. */
 export interface Tape {
   match: number
   rounds: string
@@ -51,7 +51,7 @@ export interface Tell {
 }
 
 export interface Spot {
-  family: 'defence-setup' | 'attack-setup' | 'plant-spot'
+  family: 'defense-setup' | 'attack-setup' | 'plant-spot'
   player: string
   agent?: string
   what: string
@@ -128,7 +128,7 @@ export interface MapBrief {
   played: number
   lineup: Choice[]
   attack: SideBrief
-  defence: SideBrief
+  defense: SideBrief
   prices: Price[]
 }
 

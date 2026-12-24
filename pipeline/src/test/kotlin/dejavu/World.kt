@@ -20,10 +20,10 @@ object World {
     const val MAP = "haven"
 
     /** Five players per side. Slot 5 anchors a site on [sentinel]. */
-    fun players(attack: String, defence: String, sentinel: String = "cypher", loadout: Int = 4_000): List<Player> {
+    fun players(attack: String, defense: String, sentinel: String = "cypher", loadout: Int = 4_000): List<Player> {
         val agents = listOf("jett", "sova", "omen", "breach", "viper", sentinel, "omen", "sova", "jett", "skye")
         return List(10) { slot ->
-            val team = if (slot < 5) attack else defence
+            val team = if (slot < 5) attack else defense
             Player("$team-${slot % 5}", "$team ${slot % 5}", agents[slot], money = 0, loadout = loadout, items = listOf("vandal"))
         }
     }
@@ -42,14 +42,14 @@ object World {
     fun round(
         number: Int = 2,
         attack: String = "red",
-        defence: String = "blue",
+        defense: String = "blue",
         attackersWon: Boolean = false,
-        players: List<Player> = players(attack, defence),
+        players: List<Player> = players(attack, defense),
         casts: List<Cast> = emptyList(),
         kills: List<Kill> = emptyList(),
         plant: Plant? = null,
         track: Track = still { Point(0f, 0f) },
-    ) = Round(number, 0L, 90f, attack, defence, attackersWon, WinType.ELIMINATION, plant, players, casts, kills, track)
+    ) = Round(number, 0L, 90f, attack, defense, attackersWon, WinType.ELIMINATION, plant, players, casts, kills, track)
 
     fun series(day: Int, rounds: List<Round>, map: String = MAP): Series =
         Series("s$day", day * DAY, "Test Cup", listOf(Team("red", "Red"), Team("blue", "Blue")), listOf(Game("g$day", 1, map, "11.0", rounds)))

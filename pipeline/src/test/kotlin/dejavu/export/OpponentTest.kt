@@ -28,7 +28,7 @@ class OpponentTest {
         }),
     )
 
-    private fun wall(aims: Aims, before: Int) = aims.of(PoolKey("defence-setup", World.MAP, Side.DEFENCE, "viper", "toxic-screen"), "blue-0", sites[0], before)
+    private fun wall(aims: Aims, before: Int) = aims.of(PoolKey("defense-setup", World.MAP, Side.DEFENSE, "viper", "toxic-screen"), "blue-0", sites[0], before)
 
     @Test
     fun aWallAlwaysCastTheSameWayHasADirection() {
@@ -49,8 +49,8 @@ class OpponentTest {
         val other = listOf(Cast(5, -5f, "trapwire", sites[2], null))
         // Everybody tripped A two years ago; since then it is C.
         val film = Film(List(400) { i -> World.series(if (i < 200) i / 10 else 700 + i / 10, listOf(World.round(casts = if (i < 200) trip else other))) })
-        val pools = UtilitySpots(Side.DEFENCE, -45f, SETUP_ENDS, "defence-setup", "Setup").pools(film, film.matches.size)
-        val shown = Defaults(film, film.matches.size, pools).of(World.MAP, Side.DEFENCE)
+        val pools = UtilitySpots(Side.DEFENSE, -45f, SETUP_ENDS, "defense-setup", "Setup").pools(film, film.matches.size)
+        val shown = Defaults(film, film.matches.size, pools).of(World.MAP, Side.DEFENSE)
         assertEquals(1, shown.size)
         assertEquals(1.0, shown[0].rate)
         assertEquals(200, shown[0].rounds)

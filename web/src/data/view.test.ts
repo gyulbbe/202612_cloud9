@@ -4,7 +4,7 @@ vi.stubGlobal('window', { addEventListener: () => {}, location: { hash: '' } })
 const { href, parse } = await import('./view')
 
 describe('links to a moment', () => {
-  const view = { page: 'brief', match: '2843069', team: '97', map: 'haven', side: 'defence', mode: 'again', round: 5 } as const
+  const view = { page: 'brief', match: '2843069', team: '97', map: 'haven', side: 'defense', mode: 'again', round: 5 } as const
 
   it('come back as the same view', () => {
     expect(parse(href(view))).toEqual(view)

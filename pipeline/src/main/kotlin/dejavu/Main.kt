@@ -82,11 +82,21 @@ fun main(args: Array<String>) {
             }
         }
         "export" -> {
-            val out = java.nio.file.Path.of("web/public/data")
-            Export(Film(library.load()), out).run(everybody = "--all" in args)
+            val out = places.site
+            Export(Film(library.load()), out, places.results).run(everybody = "--all" in args)
             val files = java.nio.file.Files.walk(out).use { w -> w.filter { java.nio.file.Files.isRegularFile(it) }.map { java.nio.file.Files.size(it) }.toList() }
             println("${files.size} files, ${files.sum() / 1_000_000} MB in $out")
         }
-        else -> println("usage: extract [seriesId...] | check | study [family...] | calibration [family...]")
+        else -> println(
+            """
+            extract [series id...]   read the feeds into the local cache (everything: about a minute)
+            check                    how much is in the cache
+            study [family...]        does knowing the player beat assuming they are average?
+            calibration [family...]  what we said against what happened, in bins
+            answers                  what attacking into utility costs
+            tells                    what opening utility says about the site
+            export [--all]           write the web app's data and docs/results
+            """.trimIndent(),
+        )
     }
 }

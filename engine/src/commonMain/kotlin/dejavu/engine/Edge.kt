@@ -57,8 +57,8 @@ public fun spreadBetween(edges: List<Edge>): Double {
     if (sure.size < 2) return 0.0
     val weights = sure.map { 1 / (it.error * it.error) }
     val total = weights.sum()
-    val centre = sure.indices.sumOf { weights[it] * sure[it].gain } / total
-    val excess = sure.indices.sumOf { weights[it] * (sure[it].gain - centre).let { d -> d * d } } - (sure.size - 1)
+    val center = sure.indices.sumOf { weights[it] * sure[it].gain } / total
+    val excess = sure.indices.sumOf { weights[it] * (sure[it].gain - center).let { d -> d * d } } - (sure.size - 1)
     return sqrt((excess / (total - weights.sumOf { it * it } / total)).coerceAtLeast(0.0))
 }
 

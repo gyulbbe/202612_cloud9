@@ -5,35 +5,18 @@ import dejavu.maps.Atlas
 import dejavu.maps.Footprint
 import dejavu.model.Point
 import dejavu.store.parMap
-import kotlinx.serialization.Serializable
 import kotlin.math.roundToInt
 
 /**
  * The screen shows maps the way the in-game minimap does: the game's Y axis runs to the right and its X axis up.
- * Everything we export is already turned that way, in centimetres, with y growing downwards like on any screen.
+ * Everything we export is already turned that way, in centimeters, with y growing downwards like on any screen.
  */
 val Point.screenX: Int get() = y.roundToInt()
 val Point.screenY: Int get() = -x.roundToInt()
 
-@Serializable
-class PlaceDto(val label: String, val x: Int, val y: Int)
-
-@Serializable
-class MapDto(
-    val id: String,
-    val name: String,
-    /** x, y, width, height of the drawing in centimetres. */
-    val box: List<Int>,
-    val sites: List<PlaceDto>,
-    val callouts: List<PlaceDto>,
-    /** SVG paths from "somebody has been here" to "everybody runs through here". */
-    val floor: List<String>,
-    val rounds: Int,
-)
-
 object Maps {
     /**
-     * Visits per square metre and thousand rounds that make a place floor. Between two sightings we draw a straight
+     * Visits per square meter, in a thousand rounds, that make a place floor. Between two sightings we draw a straight
      * line, which now and then cuts a corner through a wall; those stray visits stay well below this.
      */
     private const val FLOOR = 10.0

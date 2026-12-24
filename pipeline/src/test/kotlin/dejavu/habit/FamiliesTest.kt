@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
 
 class FamiliesTest {
     private val sites = Atlas[World.MAP].sites.map { it.at }
-    private val family = UtilitySpots(Side.DEFENCE, -45f, SETUP_ENDS, "defence-setup", "Setup")
+    private val family = UtilitySpots(Side.DEFENSE, -45f, SETUP_ENDS, "defense-setup", "Setup")
 
     private fun trip(at: Point, time: Float = -10f) = Cast(5, time, "trapwire", at, null)
 
@@ -39,7 +39,7 @@ class FamiliesTest {
     }
 
     @Test
-    fun spotsAreLearntFromEarlierMatchesOnly() {
+    fun spotsAreLearnedFromEarlierMatchesOnly() {
         val film = Film(List(260) { day -> World.series(day, listOf(World.round(casts = listOf(trip(if (day < 130) sites[0] else sites[1]))))) })
         val pool = family.pools(film, learnUntil = 130).single()
         assertEquals(1, pool.habits.size)
