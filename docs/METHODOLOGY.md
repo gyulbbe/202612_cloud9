@@ -60,7 +60,7 @@ The number of times it shows up in the next match then follows a Beta-binomial d
 
 $p = (2 \cdot 0.10 + 7.7 \cdot 0.92 + 7.0 \cdot 0.85 + 3.0 \cdot 0.80)\,/\,(2 + 17.7) = 79\%$. The next day it was there in 9 of 11 rounds. (This example is also [a unit test](../engine/src/commonTest/kotlin/dejavu/engine/HabitModelTest.kt).)
 
-$s$, $\kappa$ and $h$ are not chosen by hand. For each kind of habit they are the values under which earlier matches were least surprising (maximum Beta-binomial likelihood), and they are learned again at six points along the calendar. They tell a story of their own: a small $s$ means film is worth believing quickly, a very large one means it hardly matters who is playing.
+$s$, $\kappa$ and $h$ are not chosen by hand. For each kind of habit they are the values under which earlier matches were least surprising (maximum Beta-binomial likelihood), and they are learned again at six points along the calendar. They tell a story of their own: a small $s$ means film is worth believing quickly. With a very large one, it makes little difference who is playing.
 
 **The words** are fixed cut-offs: *Lock* from 70%, *Likely* from 50%, *Lean* from 30% if that is at least one and a half times the league average. Everything else stays off the list. If film says a third of the rounds or more and the forecast does not agree, the brief lists it under "Looks like a habit, isn't".
 

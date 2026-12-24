@@ -18,7 +18,7 @@ Built for Cloud9's VALORANT and Game Changers coaches, for the Cloud9 x JetBrain
 
 **During the match.** Tap a square per round. The forecast follows, so by round five you know whether they came with something new.
 
-**Afterwards.** Replay the match round by round and see what we said against what they did. Twelve opponents of Cloud9 and Cloud9 GC had enough film for a graded brief. The briefs expected 431 sightings. There were 437.
+**Afterward.** Replay the match round by round and see what we said against what they did. Twelve opponents of Cloud9 and Cloud9 GC had enough film for a graded brief. The briefs expected 431 sightings. There were 437.
 
 And before all that: switch the team to **Us** and read what Cloud9 gives away.
 

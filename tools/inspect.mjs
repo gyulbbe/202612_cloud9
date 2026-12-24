@@ -33,7 +33,7 @@ const run = spawnSync(quote(join(home, 'bin', windows ? 'inspect.bat' : 'inspect
 if (run.status !== 0) throw new Error(`The IDE gave up (${run.status}):\n${(run.stdout + run.stderr).slice(-2000)}`)
 
 const text = (xml, tag) => (xml.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`))?.[1] ?? '').replace(/&lt;[^&]*&gt;/g, '').replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&amp;', '&').trim()
-const generated = /(^|\/)(build|node_modules|dist|\.gradle|kotlin-js-store|docs\/results)\/|(^|\/)(gradlew(\.bat)?|package-lock\.json|maps\.json)$/
+const generated = /(^|\/)(build|node_modules|dist|\.gradle|kotlin-js-store|docs\/results|licenses)\/|(^|\/)(gradlew(\.bat)?|package-lock\.json|maps\.json)$/
 const findings = readdirSync(out)
   .filter((f) => f.endsWith('.xml') && !f.startsWith('.') && !f.endsWith('_aggregate.xml'))
   .flatMap((f) =>
