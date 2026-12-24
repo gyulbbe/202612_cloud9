@@ -29,6 +29,8 @@ class Script(private val valid: Boolean = true) {
         event(at, if (undo) "player-!killed-player" else "player-killed-player", victim, killer, """"stateDelta":{"round":{"weaponKills":{"vandal":1}}}""")
     }
 
+    fun win(at: Int, n: Int, undo: Boolean = false) = apply { event(at, if (undo) "team-!won-round" else "team-won-round", "round-$n", "red") }
+
     fun item(at: Int, player: String, item: String, up: Boolean) = apply { event(at, if (up) "player-pickedUp-item" else "player-dropped-item", item, player) }
 
     fun event(at: Int, type: String, target: String, actor: String = "", more: String = "\"state\":{}", state: String? = null, id: String = "e${next}") {

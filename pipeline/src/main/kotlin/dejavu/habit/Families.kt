@@ -144,7 +144,7 @@ fun setupSite(clip: Clip, slot: Int): Int? {
 /** Which site a defender stands closest to, [second] seconds into the round. */
 class GuardedSite(private val second: Int) : ChoiceFamily() {
     override val id = "guards-$second"
-    override val title = "Which site a defender guards at 0:%02d".format(second)
+    override val title = "Which site a defender guards ${at(second)}"
     override fun choices(key: PoolKey) = siteChoices(key.map!!)
     override fun answers(clip: Clip): List<Answer> = positions(clip, Side.DEFENSE, second) { slot, at ->
         Answer(PoolKey(id, clip.game.map, Side.DEFENSE, clip.round.players[slot].agent, null), clip.round.players[slot].id, clip.sheet.nearestSite(at))
@@ -154,7 +154,7 @@ class GuardedSite(private val second: Int) : ChoiceFamily() {
 /** Where a player is, [second] seconds into the round. */
 class PlayerPosition(private val side: Side, private val second: Int) : ChoiceFamily() {
     override val id = "${if (side == Side.ATTACK) "attack" else "defense"}-position-$second"
-    override val title = "Where ${if (side == Side.ATTACK) "an attacker" else "a defender"} is at 0:%02d".format(second)
+    override val title = "Where ${if (side == Side.ATTACK) "an attacker" else "a defender"} is ${at(second)}"
     override fun choices(key: PoolKey) = calloutChoices(key.map!!)
     override fun answers(clip: Clip): List<Answer> = positions(clip, side, second) { slot, at ->
         Answer(PoolKey(id, clip.game.map, side, clip.round.players[slot].agent, null), clip.round.players[slot].id, clip.sheet.nearestCallout(at))
@@ -164,13 +164,16 @@ class PlayerPosition(private val side: Side, private val second: Int) : ChoiceFa
 /** Where the player with the Operator is, [second] seconds into the round. */
 class OperatorPosition(private val side: Side, private val second: Int) : ChoiceFamily() {
     override val id = "${if (side == Side.ATTACK) "attack" else "defense"}-operator-$second"
-    override val title = "Where their Operator holds at 0:%02d".format(second)
+    override val title = "Where their Operator holds ${at(second)}"
     override fun choices(key: PoolKey) = calloutChoices(key.map!!)
     override fun answers(clip: Clip): List<Answer> = positions(clip, side, second) { slot, at ->
         if (!clip.round.track.holdsOperator(second, slot)) null
         else Answer(PoolKey(id, clip.game.map, side, null, null), clip.round.players[slot].id, clip.sheet.nearestCallout(at))
     }
 }
+
+/** Not "at 0:20": the clock players look at runs backward. */
+private fun at(second: Int) = if (second == 0) "at the start" else "$second s in"
 
 private inline fun <T> positions(clip: Clip, side: Side, second: Int, answer: (Int, Point) -> T?): List<T> {
     if (clip.round.end <= second) return emptyList()
@@ -246,7 +249,7 @@ class AttackedSite : ChoiceFamily() {
 class AttackPace : ChoiceFamily() {
     override val id = "attack-pace"
     override val title = "How fast they attack"
-    override fun choices(key: PoolKey) = listOf("before 0:25", "0:25–0:40", "0:40–0:60", "after 1:00").map { Habit(it) }
+    override fun choices(key: PoolKey) = listOf("up to 25 s", "25–40 s", "40–60 s", "later").map { Habit(it) }
     override fun answers(clip: Clip): List<Answer> {
         val t = clip.hit?.time ?: return emptyList()
         val band = when { t < 25 -> 0; t < 40 -> 1; t < 60 -> 2; else -> 3 }
@@ -308,8 +311,8 @@ class AfterPlant : ChoiceFamily() {
 object Families {
     val SETUP_DEFENSE = UtilitySpots(Side.DEFENSE, -120f, SETUP_ENDS, "defense-setup", "Where defenders place setup utility")
     val SETUP_ATTACK = UtilitySpots(Side.ATTACK, -120f, SETUP_ENDS, "attack-setup", "Where attackers use opening utility")
-    val LATE_DEFENSE = UtilitySpots(Side.DEFENSE, SETUP_ENDS, 100f, "defense-late", "Where defenders use utility after 0:15")
-    val LATE_ATTACK = UtilitySpots(Side.ATTACK, SETUP_ENDS, 100f, "attack-late", "Where attackers use utility after 0:15")
+    val LATE_DEFENSE = UtilitySpots(Side.DEFENSE, SETUP_ENDS, 100f, "defense-late", "Where defenders use utility after 15 s")
+    val LATE_ATTACK = UtilitySpots(Side.ATTACK, SETUP_ENDS, 100f, "attack-late", "Where attackers use utility after 15 s")
 
     val AGENTS = AgentPick()
     val PISTOLS = WeaponChoice(pistol = true)

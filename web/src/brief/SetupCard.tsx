@@ -1,5 +1,5 @@
 import type { RefObject } from 'react'
-import type { MapSheet, Price } from '../data/types'
+import type { MapSheet, Price, Trial } from '../data/types'
 import { agentName, percent, points } from '../data/words'
 import { SAFE_PICK } from './model'
 import { costsOf, holds, worstOf, type Setup } from './setups'
@@ -13,7 +13,7 @@ export function WorstEarly({ setups, sheet, onWhy }: { setups: Setup[]; sheet: M
   const unsure = setups.filter((s) => s.price && holds(s.price) && s.pick < SAFE_PICK)
   return (
     <p className="mt-1.5 text-[15px]">
-      Worst site to hit before 0:35: <b className="font-extrabold">{sheet.sites[worst.site]!.label}</b>, {points(worst.cost)} points of win chance
+      Worst site to hit in the first 35 seconds: <b className="font-extrabold">{sheet.sites[worst.site]!.label}</b>, {points(worst.cost)} points of win chance
       {unsure.length > 0 && ` if ${or.format(unsure.map((s) => `${s.who} picks ${agentName(s.agent)}`))}`}.{' '}
       <button type="button" onClick={onWhy} className="font-semibold underline print:hidden">
         Why
@@ -23,8 +23,9 @@ export function WorstEarly({ setups, sheet, onWhy }: { setups: Setup[]; sheet: M
 }
 
 /** Which site their sentinel locks down, and what running into it costs. */
-export function SetupCard({ setups, sheet, at }: { setups: Setup[]; sheet: MapSheet; at: RefObject<HTMLElement | null> }) {
+export function SetupCard({ setups, sheet, trial, at }: { setups: Setup[]; sheet: MapSheet; trial: Trial; at: RefObject<HTMLElement | null> }) {
   if (!setups.length) return null
+  const warns = worstOf(costsOf(setups) ?? []) !== undefined
   return (
     <section ref={at} className="mt-7 scroll-mt-5">
       <h2 className="text-xl font-extrabold">{setups.some((s) => s.price && holds(s.price)) ? 'Where not to run early' : 'Where they set up'}</h2>
@@ -47,6 +48,7 @@ export function SetupCard({ setups, sheet, at }: { setups: Setup[]; sheet: MapSh
               </li>
             ))}
           </ul>
+          <Split setup={s} />
           {s.price && (
             <p className="text-ink-2 mt-2 text-sm">
               <Cost price={s.price} into={agentName(s.agent)} /> {holds(s.price) && <Sum setup={s} sheet={sheet} gain={s.price.gain} />}
@@ -54,7 +56,23 @@ export function SetupCard({ setups, sheet, at }: { setups: Setup[]; sheet: MapSh
           )}
         </div>
       ))}
+      {warns && (
+        <p className="text-ink-2 mt-2 text-sm">
+          Where earlier briefs gave the setup even odds or better, early attacks won {Math.abs(trial.gain * 100).toFixed(0)} percentage points less often than on the same site
+          otherwise.{trial.high >= 0 && ` That is from ${trial.rounds.toLocaleString('en')} rounds, too few to prove it, so take the warning as a hint.`}
+        </p>
+      )}
     </section>
+  )
+}
+
+/** What the sites leave over. */
+function Split({ setup }: { setup: Setup }) {
+  const rest = 1 - setup.sites.reduce((sum, f) => sum + f.probability, 0)
+  return (
+    <p className="text-ink-2 mt-1.5 text-[13px]">
+      Where most of their kit goes.{rest >= 0.05 && ` In the other ${percent(rest)} of rounds it is split between sites.`}
+    </p>
   )
 }
 
@@ -78,7 +96,7 @@ export function Cost({ price, into }: { price: Price; into: string }) {
   if (holds(price)) {
     return (
       <>
-        Attacks that reach a site before 0:35 win {less} with {into} set up on it (95% range {range}). That is our estimate for this map, from {rounds}. League-wide it held in both
+        Attacks that reach a site in the first 35 seconds win {less} with {into} set up on it (95% range {range}). That is our estimate for this map, from {rounds}. League-wide it held in both
         halves of them.
       </>
     )
@@ -86,14 +104,14 @@ export function Cost({ price, into }: { price: Price; into: string }) {
   if (price.proven) {
     return (
       <>
-        League-wide, attacks that run into {into} before 0:35 win less often. How much less on this map we cannot say: {points(price.gain)} points, but {range} all fit the {rounds}.
+        League-wide, attacks that run into {into} in the first 35 seconds win less often. How much less on this map we cannot say: {points(price.gain)} points, but {range} all fit the {rounds}.
       </>
     )
   }
   if (price.low * price.high > 0) {
     return (
       <>
-        Attacks that ran into {into} before 0:35 won {less} (95% range {range}, {rounds}). With this many questions asked at once that can still be luck, so do not count on it.
+        Attacks that ran into {into} in the first 35 seconds won {less} (95% range {range}, {rounds}). With this many questions asked at once that can still be luck, so do not count on it.
       </>
     )
   }

@@ -51,6 +51,12 @@ export const points = (p: number) => {
   return whole ? `${p < 0 ? '−' : '+'}${whole}` : '0'
 }
 
+/** What the clock on the VOD shows this many seconds into a round. It starts at 1:40 and runs backward. */
+export const onClock = (second: number) => {
+  const left = Math.max(0, 100 - second)
+  return `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`
+}
+
 const day = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 const date = (iso: string) => new Date(`${iso}T00:00:00Z`)
 export const longDate = (iso: string) => day.format(date(iso))

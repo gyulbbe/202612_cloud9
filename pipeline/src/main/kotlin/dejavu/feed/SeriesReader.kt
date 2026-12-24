@@ -70,7 +70,7 @@ class SeriesReader(private val seriesId: String, private val aims: Map<String, A
             "round-ended-freezetime" -> barriersDrop(time, live)
             "round-!ended-freezetime" -> round?.live = null
             "game-ended-round" -> endRound(time, targetId, live)
-            "game-!ended-round" -> game?.latest(targetId)?.let { it.end = null; it.winner = null }
+            "game-!ended-round" -> game?.latest(targetId)?.let { it.end = null; it.won = null; it.winner = null }
             else -> round?.let { play(time, type.orEmpty(), e, targetId, live, it) }
         }
     }
@@ -164,6 +164,8 @@ class SeriesReader(private val seriesId: String, private val aims: Map<String, A
                 r.plant = time
             }
             "player-!completed-plantBomb" -> r.plant = null
+            "team-won-round" -> r.won = time
+            "team-!won-round" -> r.won = null
             "player-pickedUp-item" -> if (targetId == OPERATOR) r.operators += OperatorDraft(time, actorId, true)
             "player-dropped-item" -> if (targetId == OPERATOR) r.operators += OperatorDraft(time, actorId, false)
         }
@@ -232,6 +234,9 @@ private class Snapshot(val time: Long, val positions: Map<String, Point>)
 
 private class RoundDraft(val id: String) {
     var live: Long? = null
+
+    /** When it was decided. The feed closes the round seven seconds later. What players do in between is not part of it. */
+    var won: Long? = null
     var end: Long? = null
     var plant: Long? = null
     var plantAt: Point? = null
@@ -265,7 +270,8 @@ private class RoundDraft(val id: String) {
 
     fun complete(): Round? {
         val t0 = live ?: return null
-        val t1 = end ?: return null
+        val closed = end ?: return null
+        val t1 = minOf(won ?: closed, closed)
         val win = winner ?: return null
         val attack = attackers ?: return null
         val defense = defenders ?: return null
@@ -291,8 +297,8 @@ private class RoundDraft(val id: String) {
             },
             plant = plant?.let { t -> plantAt?.let { at -> Plant(seconds(t), at, slot[planter] ?: 0) } },
             players = order.map { it.player },
-            casts = casts.mapNotNull { c -> slot[c.player]?.let { Cast(it, seconds(c.time), c.ability, c.at, c.look) } },
-            kills = lives.filter { it.dies }.mapNotNull { k ->
+            casts = casts.filter { it.time <= t1 }.mapNotNull { c -> slot[c.player]?.let { Cast(it, seconds(c.time), c.ability, c.at, c.look) } },
+            kills = lives.filter { it.dies && it.time <= t1 }.mapNotNull { k ->
                 slot[k.victim]?.let { Kill(seconds(k.time), slot[k.killer] ?: -1, it, k.weapon) }
             },
             track = track(t0, order.map { it.player }, slot, near),

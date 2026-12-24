@@ -1,11 +1,13 @@
 import type { Brief, MapBrief, Price } from '../data/types'
 import { after, type LiveForecast } from '../engine'
+import type { Brought } from './model'
 
 /** Where one of their sentinels sets up, and what it costs to run into it. */
 export interface Setup {
+  player: string
   who: string
   agent: string
-  /** Chance that they bring the agent: 1 once the match is on. */
+  /** Chance that they bring the agent: 1 once we know. */
   pick: number
   /** Chance per site, in the order of the map's sites, if they do. */
   sites: LiveForecast[]
@@ -15,15 +17,14 @@ export interface Setup {
 /** Worth planning around: proven in the league, and clear of zero on this map. */
 export const holds = (price: Price) => price.proven && price.high < 0
 
-export function setupsOf(brief: Brief, map: MapBrief, played: number): Setup[] {
+export function setupsOf(brief: Brief, map: MapBrief, played: number, brought: Brought): Setup[] {
   return map.defense.choices
-    .filter((c) => c.family === 'setup-site')
-    // From the first round on everybody can see who plays what. The evening before, nobody can.
-    .filter((c) => !played || c.actual !== undefined)
+    .filter((c) => c.family === 'setup-site' && brought(c) !== false)
     .map((choice) => ({
+      player: choice.player,
       who: brief.players.find((p) => p.id === choice.player)?.name ?? 'Unknown',
       agent: choice.agent!,
-      pick: played ? 1 : (choice.pick ?? 1),
+      pick: brought(choice) ? 1 : (choice.pick ?? 1),
       sites: choice.options.map((o, i) => after({ ...choice, p: o.p, league: o.league }, choice.actual?.slice(0, played) ?? '', [], String(i))),
       price: map.prices.find((p) => p.subject === choice.agent),
     }))

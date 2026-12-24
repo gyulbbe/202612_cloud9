@@ -20,7 +20,8 @@ export function MinorHabits({ habits, forecasts, onActive }: { habits: Habit[]; 
       {plants.length > 0 && (
         <section>
           <h2 className="text-xl font-extrabold">Where the spike goes down</h2>
-          <ul className="mt-1.5">{plants.slice(0, 5).map((h) => line(h, `${forecasts.get(h.key)!.percent}% of their plants there`))}</ul>
+          <p className="text-ink-2">When they plant on that site, how often it is at the mark on the map.</p>
+          <ul className="mt-1.5">{plants.slice(0, 5).map((h) => line(h, `${forecasts.get(h.key)!.percent}%`))}</ul>
         </section>
       )}
       {traps.length > 0 && (

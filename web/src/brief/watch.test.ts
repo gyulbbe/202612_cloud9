@@ -10,7 +10,7 @@ const tape = (rounds: string, attack: string, over: Partial<Tape> = {}): Tape =>
 
 const list = (...spots: Partial<Spot>[]) => {
   const m = map({ defense: { spots: spots.map((s, i) => spot({ ...s, x: i })), choices: [] } })
-  return watchList(habitsOf(brief({ maps: [m] }), m, 'defense'), film)
+  return watchList(habitsOf(brief({ maps: [m] }), m, 'defense'), film, '2025-08-29').clips
 }
 const rounds = (clips: ReturnType<typeof list>) => clips.map((c) => [c.match.id, c.round, c.habits.map((h) => h.number)])
 
@@ -39,7 +39,7 @@ describe('what to watch first', () => {
   it('shows as much as possible in a few rounds', () => {
     const lost = 'A'.repeat(8)
     // The second habit is less likely, but it has not been shown yet.
-    const clips = rounds(list({ p: 0.8, tape: [tape('11111111', lost)] }, { p: 0.3, tape: [tape('00000001', lost), tape('1', 'B', { match: 1 })] }))
+    const clips = rounds(list({ p: 0.8, tape: [tape('11111111', lost)] }, { p: 0.5, tape: [tape('00000001', lost), tape('1', 'B', { match: 1 })] }))
     expect(clips).toHaveLength(6)
     expect(clips).toContainEqual(['new', 8, [1, 2]])
     expect(clips.at(-1)).toEqual(['old', 1, [2]])
@@ -48,6 +48,15 @@ describe('what to watch first', () => {
   it('takes the newer of two rounds that show the same', () => {
     const clips = rounds(list({ tape: [tape('1111', 'AAAA', { match: 1 }), tape('1111', 'AAAA')] }))
     expect(clips.map(([id]) => id)).toEqual(['new', 'new', 'new', 'new', 'old', 'old'])
+  })
+
+  it('goes to old film last, the sooner the faster a habit fades', () => {
+    const lost = 'A'.repeat(8)
+    const old = (fades: number) => {
+      const clips = rounds(list({ fades, tape: [tape('11111111', lost)] }, { fades, tape: [tape('11111111', lost, { match: 1 })] }))
+      return clips.filter(([id]) => id === 'old').length
+    }
+    expect([old(60), old(5)]).toEqual([3, 0])
   })
 
   it('is nothing when they won them all', () => expect(list({ tape: [tape('111', 'abx')] })).toEqual([]))

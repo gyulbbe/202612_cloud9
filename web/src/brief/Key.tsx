@@ -46,7 +46,7 @@ export function FilmKey({ layer }: { layer: Layer }) {
   }
   return (
     <Corner>
-      <Mark text={layer === 'kills' ? 'a kill from here' : 'one use'}>
+      <Mark text={layer === 'kills' ? 'a kill from here' : 'one use from here'}>
         <circle r={3} className="fill-ink/70" />
       </Mark>
       <Mark text={layer === 'kills' ? 'several kills from here' : 'several in the same place'}>

@@ -12,6 +12,8 @@ import { legible, spread, TAG, tagSide, useFloor, useStage } from './stage'
 interface Props {
   sheet: MapSheet
   habits: Habit[]
+  /** Habits on agents that stayed home. */
+  off: Set<string>
   forecasts: Map<string, LiveForecast>
   dots: Dot[]
   gathered: boolean
@@ -33,13 +35,13 @@ const RING = 4.5
 
 /** The floor plan, drawn from where players walked, with the film or the forecast on top. */
 export function MapStage(p: Props) {
-  const { sheet, habits, gathered } = p
+  const { sheet, habits, off, gathered } = p
   const stepsBack = (key: string) => p.active.length > 0 && !p.active.includes(key)
   const [ref, stage] = useStage(sheet.box)
   const floor = useFloor(sheet)
   // Glyphs keep their size on a laptop and shrink with the map on a phone.
   const size = Math.min(1, Math.max(0.68, stage.width / 620))
-  const shown = useMemo(() => habits.filter((h) => h.kind === 'own' || h.kind === 'plant'), [habits])
+  const shown = useMemo(() => habits.filter((h) => !off.has(h.key) && (h.kind === 'own' || h.kind === 'plant')), [habits, off])
 
   const glyphs = useMemo(
     () =>

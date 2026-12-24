@@ -2,14 +2,16 @@ import { describe, expect, it } from 'vitest'
 import type { Spot } from '../data/types'
 import { brief, map, spot } from '../test/made-up'
 import { borrowed, briefTitle, condition, filmTitle, watchFirst } from './headline'
-import { habitsOf } from './model'
+import { habitsOf, isSure } from './model'
 
 const habits = (...spots: Partial<Spot>[]) => {
   const m = map({ defense: { spots: spots.map((s, x) => spot({ x, ...s })), choices: [] } })
   return habitsOf(brief({ maps: [m] }), m, 'defense')
 }
+/** The evening before: nobody knows yet who plays what. */
 const title = (own: ReturnType<typeof habits>, over: Partial<Parameters<typeof briefTitle>[0]> = {}) =>
-  briefTitle({ own, team: 'NRG', ours: false, seen: true, side: 'defense', map: 'Haven', ...over })
+  briefTitle({ own, sure: own.filter(isSure), doubt: own.filter(isSure), team: 'NRG', ours: false, seen: true, side: 'defense', map: 'Haven', ...over })
+const before = (own: ReturnType<typeof habits>) => condition(own.filter(isSure), own.filter(isSure))
 
 describe('the headline', () => {
   it('counts what we expect in most rounds', () => {
@@ -21,13 +23,26 @@ describe('the headline', () => {
   it('does not promise what hangs on an agent they will rather not pick', () => {
     const unlikely = habits({ pick: 0.27 })
     expect(title(unlikely)).toBe('1 thing to expect from NRG defending on Haven, if skuba picks Viper')
-    expect(condition(unlikely)).toBe('skuba picks Viper 27% of the time.')
+    expect(before(unlikely)).toBe('skuba picks Viper 27% of the time.')
   })
 
   it('is followed by what it hangs on, when there is doubt', () => {
-    expect(condition(habits({ pick: 0.6 }, { pick: 0.7, agent: 'omen', what: 'dark-cover' }))).toBe('If skuba picks Viper (60%) and skuba Omen (70%).')
-    expect(condition(habits({ pick: 0.95 }))).toBeUndefined()
-    expect(condition(habits({ p: 0.4, pick: 0.6 }))).toBeUndefined()
+    expect(before(habits({ pick: 0.6 }, { pick: 0.7, agent: 'omen', what: 'dark-cover' }))).toBe('If skuba picks Viper (60%) and skuba Omen (70%).')
+    expect(before(habits({ pick: 0.95 }))).toBeUndefined()
+    expect(before(habits({ p: 0.4, pick: 0.6 }))).toBeUndefined()
+  })
+
+  it('takes the agent for granted once they have picked it', () => {
+    const picked = habits({ pick: 0.27 })
+    expect(title(picked, { doubt: [] })).toBe('1 thing NRG will do again defending on Haven')
+    expect(condition(picked, [])).toBeUndefined()
+  })
+
+  it('goes by the number on the screen, which moves with the match and the kind of round', () => {
+    const own = habits({ p: 0.8 }, { p: 0.6 })
+    expect(title(own, { sure: own.slice(1), kind: 'on ecos' })).toBe('1 thing NRG will do again defending on Haven on ecos')
+    expect(title(own, { sure: [], kind: 'in pistol rounds' })).toBe('2 things worth a look: NRG defending on Haven in pistol rounds')
+    expect(title([], { off: 2 })).toBe('NRG brought other agents: the habits do not apply defending on Haven')
   })
 
   it('says so when there is nothing', () => {

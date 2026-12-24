@@ -6,6 +6,7 @@ export type { LiveForecast }
 /** What a team can afford in a round, in the order in which the pipeline numbers it. */
 export const MONEY = ['pistol', 'eco', 'half buy', 'full buy'] as const
 export const PISTOL = 0
+export const IN_ROUNDS = ['in pistol rounds', 'on ecos', 'on half buys', 'on full buys'] as const
 
 /** What a forecast needs to continue from where the pipeline stopped. */
 export type Seed = Pick<Spot, 'p' | 'league' | 'certainty' | 'rounds' | 'matches' | 'shifts'>

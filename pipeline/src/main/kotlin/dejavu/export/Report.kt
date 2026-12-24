@@ -66,10 +66,10 @@ class Report(private val r: RecordDto, private val scores: List<ScoreDto>, priva
             row(name(a.subject), a.tempo, points(a.gain), "${points(a.low)} to ${points(a.high)}", points(a.halves[0]), points(a.halves[1]), count(a.intoRounds), count(a.awayRounds), if (a.proven) "**yes**" else "no")
         }
         appendLine()
-        appendLine("Two lines were drawn by hand: attacks before 0:35 are early, and 18,000 credits make a full buy. The price of running into a Cypher setup, had we drawn them elsewhere:")
+        appendLine("Two lines were drawn by hand: attacks in the first 35 seconds are early, and 18,000 credits make a full buy. The price of running into a Cypher setup, had we drawn them elsewhere:")
         appendLine()
         table("Line", "Cost", "Interval", "Rounds")
-        for (l in r.lines) row("Early until 0:${l.at}", points(l.gain), "${points(l.low)} to ${points(l.high)}", count(l.rounds))
+        for (l in r.lines) row("Early until ${l.at} s", points(l.gain), "${points(l.low)} to ${points(l.high)}", count(l.rounds))
         for (l in r.buys) row("Full buy from ${count(l.at)}", points(l.gain), "${points(l.low)} to ${points(l.high)}", count(l.rounds))
         appendLine()
         appendLine("Two hunches that would tell a coach where to go, priced on early attacks in the graded matches and judged together with the ${r.asked} questions above. A forecast that has not been proven to win rounds is not printed as advice.")

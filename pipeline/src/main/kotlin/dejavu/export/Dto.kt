@@ -195,7 +195,7 @@ class CellsDto(
     val player: List<Int>,
     /** Index into [ReelDto.names]: an ability or a weapon. */
     val what: List<Int>,
-    /** 0 = before 0:15, 1 = until 0:40, 2 = later. For the Operator: 0:00–0:20, 0:20–0:40, later. */
+    /** 0 = up to 15 s, 1 = up to 40 s, 2 = later. For the Operator, the first one ends at 20 s. */
     val band: List<Int>,
     val x: List<Int>,
     val y: List<Int>,
@@ -341,7 +341,7 @@ class RecordDto(
     val hunches: List<AnswerDto>,
     /** Share of the error of the plain site split that reading the opening utility removes, on unseen matches. */
     val tellSkill: Double,
-    /** The price of running into a Cypher setup, had we called something else than 0:35 "early". */
+    /** The price of running into a Cypher setup, had we called something else than 35 seconds "early". */
     val lines: List<LineDto>,
     /** The same, had we called something else a full buy. */
     val buys: List<LineDto>,
@@ -387,6 +387,8 @@ class IndexDto(
     val words: List<WordDto>,
     /** What counting film calls "70 to 80 %", and how often that happened in the next match. */
     val filmSays: BinDto,
+    /** How the warnings about a site fared. See [RecordDto.trial]. */
+    val trial: TrialDto,
 )
 
 internal fun r3(v: Double): Double = round(v * 1000) / 1000

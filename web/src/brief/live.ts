@@ -11,7 +11,7 @@ export type Mark = '1' | '0' | '.'
 export interface Marks {
   /** One [Mark] per round. */
   of: (key: string) => string
-  set: (key: string, round: number, mark: Mark) => void
+  set: (round: number, mark: Mark, ...keys: string[]) => void
   clear: () => void
   any: boolean
 }
@@ -47,7 +47,7 @@ export function useMarks(match: string): Marks {
   return useMemo<Marks>(
     () => ({
       of: (key) => sheet[key] ?? BLANK,
-      set: (key, round, mark) => save({ ...sheet, [key]: [...(sheet[key] ?? BLANK)].with(round, mark).join('') }),
+      set: (round, mark, ...keys) => save({ ...sheet, ...Object.fromEntries(keys.map((key) => [key, [...(sheet[key] ?? BLANK)].with(round, mark).join('')])) }),
       clear: () => save({}),
       any: Object.values(sheet).some((r) => /[01]/.test(r)),
     }),

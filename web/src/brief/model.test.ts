@@ -84,7 +84,7 @@ describe('where a sentinel sets up', () => {
   const price = { subject: 'cypher', gain: -0.16, low: -0.21, high: -0.11, rounds: 900, into: 0.5, away: 0.66, proven: true }
   const played = (choice: Choice, rounds: number) => {
     const m = map({ defense: { spots: [], choices: [choice] }, prices: [price] })
-    return setupsOf(brief({ maps: [m] }), m, rounds)
+    return setupsOf(brief({ maps: [m] }), m, rounds, (c) => (rounds ? c.actual !== undefined : undefined))
   }
 
   it('is what it costs if they bring the agent', () => {
@@ -107,7 +107,7 @@ describe('where a sentinel sets up', () => {
   it('puts no price on what could not be proven, in the league or on this map', () => {
     const costs = (over: Partial<typeof price>) => {
       const m = map({ defense: { spots: [], choices: [setup()] }, prices: [{ ...price, ...over }] })
-      return costsOf(setupsOf(brief({ maps: [m] }), m, 0))
+      return costsOf(setupsOf(brief({ maps: [m] }), m, 0, () => undefined))
     }
     expect(costs({ proven: false })).toBeUndefined()
     expect(costs({ gain: -0.06, low: -0.14, high: 0.03 })).toBeUndefined()
@@ -149,8 +149,8 @@ describe('how a habit fared', () => {
 it('names every agent the headline hangs on once, unless it is as good as certain', () => {
   const list = habits(spot({ pick: 0.6 }), spot({ pick: 0.6, what: 'poison-cloud' }), spot({ pick: 0.7, agent: 'omen', what: 'dark-cover' }), spot({ pick: 0.95, agent: 'sova', what: 'recon-bolt' }))
   expect(hangsOn(list)).toEqual([
-    { who: 'skuba', agent: 'Viper', pick: 0.6 },
-    { who: 'skuba', agent: 'Omen', pick: 0.7 },
+    { player: 'p1', who: 'skuba', agent: 'viper', pick: 0.6 },
+    { player: 'p1', who: 'skuba', agent: 'omen', pick: 0.7 },
   ])
 })
 

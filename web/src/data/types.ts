@@ -46,6 +46,8 @@ export interface Index {
   words: WordRecord[]
   /** What counting film calls "70 to 80%", and how often that happened in the next match. */
   filmSays: Bin
+  /** How warnings about a site fared: early attacks where a brief expected the setup, against early attacks elsewhere. */
+  trial: Trial
 }
 
 export interface Person {

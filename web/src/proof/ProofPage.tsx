@@ -105,7 +105,7 @@ export function ProofPage({ index }: { index: Index }) {
         </p>
       </Claim>
 
-      <Claim title="What you scouted about a defender is gone by 0:30" chart={<Fade families={r.families} />}>
+      <Claim title="What you scouted about a defender is gone after 30 seconds" chart={<Fade families={r.families} />}>
         <p>
           Teams leave the barriers the way they always do, and then they play the round. Scouting pays for the opening seconds. That is where this tool looks.
         </p>
@@ -131,7 +131,7 @@ export function ProofPage({ index }: { index: Index }) {
 
       <Claim title={`We tested ${r.asked} ideas about running into a setup. Only Cypher’s could be proven.`} chart={<Answers answers={r.answers} />}>
         <p>
-          Attacks that reach a site before 0:35 won {percent(best.into)} of {n(best.intoRounds)} rounds with Cypher set up on it and {percent(best.away)} of {n(best.awayRounds)} with
+          Attacks that reach a site in the first 35 seconds won {percent(best.into)} of {n(best.intoRounds)} rounds with Cypher set up on it and {percent(best.away)} of {n(best.awayRounds)} with
           his setup elsewhere. Compared on the same site of the same map, that is {pts(best.gain)} points (95% range {pts(best.high)} to {pts(best.low)}). With {r.asked} tests
           something always looks good, so an answer had to survive a correction for that and hold in both halves of the calendar.
         </p>
@@ -139,7 +139,7 @@ export function ProofPage({ index }: { index: Index }) {
           A brief uses the figure for its map, from the matches before it. So it can differ from this one.
         </p>
         <p>
-          We drew two lines by hand: 0:35 for early and 18,000 credits for a full buy. Drawn elsewhere, the cost stays between {pts(Math.min(...redrawn))} and{' '}
+          We drew two lines by hand: 35 seconds for early and 18,000 credits for a full buy. Drawn elsewhere, the cost stays between {pts(Math.min(...redrawn))} and{' '}
           {pts(Math.max(...redrawn))} points.
         </p>
         {thin && beaten && (

@@ -1,11 +1,11 @@
-import { useEffect, useRef } from 'react'
+import { Fragment, useEffect, useRef } from 'react'
 import type { Brief, MapBrief, Spot, Verdict } from '../data/types'
 import { abilityName, agentName, capital, count, daysBetween, longDate, percent } from '../data/words'
-import { asked, expected, inRoundsWith, MONEY, verdictOf, type LiveForecast } from '../engine'
+import { asked, expected, IN_ROUNDS, inRoundsWith, MONEY, verdictOf, type LiveForecast } from '../engine'
 import { ChanceBar } from '../ui/Chance'
 import { NumberedSquares, Squares } from '../ui/Squares'
 import { HALF, type Marks } from './live'
-import { fateOf, leadsTo, lostIn, SAFE_PICK, whereOf, type Fate, type Habit } from './model'
+import { fateOf, leadsTo, lostIn, SAFE_PICK, whereOf, type Brought, type Fate, type Habit } from './model'
 import { NumberMark } from './NumberMark'
 import { Cost } from './SetupCard'
 
@@ -14,6 +14,9 @@ export type Versus = (teams: string[], other?: string) => string
 
 interface Props {
   habits: Habit[]
+  /** Those on agents that stayed home. */
+  off: Set<string>
+  brought: Brought
   brief: Brief
   map: MapBrief
   /** The day of the match, or the last day of the data for a match that is still to come. */
@@ -42,16 +45,13 @@ interface Props {
 export function HabitList(p: Props) {
   return (
     <ol className="divide-line divide-y">
-      {p.habits.map((h) => (
-        <Row key={h.key} habit={h} {...p} />
-      ))}
+      {p.habits.map((h) => (p.off.has(h.key) ? <Off key={h.key} habit={h} /> : <Row key={h.key} habit={h} {...p} />))}
     </ol>
   )
 }
 
 /** What we call a chance. The proof page grades each of these words. */
 const WORDS: Partial<Record<Verdict, string>> = { LOCK: 'Lock', LIKELY: 'Likely', LEAN: 'Lean' }
-const IN_ROUNDS = ['in pistol rounds', 'on ecos', 'on half buys', 'on full buys']
 
 /** How to read a row. */
 export function Legend() {
@@ -73,25 +73,39 @@ export function Legend() {
   )
 }
 
+/** They brought another agent, so the habit never gets its chance. */
+function Off({ habit }: { habit: Habit }) {
+  return (
+    <li className="text-ink-2 grid grid-cols-[30px_minmax(0,1fr)_auto] items-start gap-x-3 py-3">
+      <span className="border-line mt-0.5 grid size-[30px] place-items-center rounded-full border-[2.5px] text-sm font-extrabold">{habit.number}</span>
+      <span className="min-w-0">
+        <span className="block text-[17px] leading-tight">
+          <b className="font-bold">{habit.who}</b> {habit.what} {whereOf(habit)}
+        </span>
+        <span className="block text-sm">Did not pick {agentName(habit.spot.agent)} this time</span>
+      </span>
+      <span className="mt-1 text-[13px]">not this time</span>
+    </li>
+  )
+}
+
 function Row({ habit, ...p }: { habit: Habit } & Props) {
   const ref = useRef<HTMLLIElement>(null)
   const { spot } = habit
   const forecast = p.shown.get(habit.key)!
   const isOpen = p.open === habit.key
   const isActive = p.active.includes(habit.key)
+  const fate = fateOf(spot, p.sites)
   /** By hand, a side has twelve rounds and the marks say which of them are over. */
   const total = p.total || HALF
   const today = p.marks ? p.marks.of(habit.key).replace(/\.+$/, '').replaceAll('.', '-') : (spot.actual?.slice(0, p.played) ?? '')
   const left = total - (p.marks ? asked(today).length : p.played)
-  /** They brought another agent, so the habit never got its chance. */
-  const off = p.played > 0 && !spot.actual
 
   useEffect(() => {
     if (isOpen) ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [isOpen])
 
   const when = () => {
-    if (off) return 'not this time'
     if (p.money !== undefined) return IN_ROUNDS[p.money]
     if (left === 0) return 'side over'
     const begun = left < total
@@ -118,7 +132,11 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
           <span className="block text-[17px] leading-tight">
             <b className="font-bold">{habit.who}</b> {habit.what} {whereOf(habit)}
           </span>
-          <Condition spot={spot} off={off} played={p.played} />
+          {!p.brought(spot) && (spot.pick ?? 1) < SAFE_PICK && (
+            <span className="text-ink-2 block text-sm">
+              on {agentName(spot.agent)}, which they pick {percent(spot.pick!)} of the time
+            </span>
+          )}
         </span>
         <span className="text-right leading-none">
           <span className="flex items-baseline justify-end gap-2">
@@ -127,7 +145,7 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
           </span>
           <span className="text-ink-2 mt-1 block text-[13px]">{when()}</span>
         </span>
-        <Consequence spot={spot} ours={p.ours} sites={p.sites} open={isOpen} />
+        <Consequence spot={spot} fate={fate} ours={p.ours} />
         <span className="col-span-2 col-start-2 mt-2">
           <ChanceBar p={forecast.percent / 100} league={forecast.league} />
         </span>
@@ -137,8 +155,10 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
           ) : (
             spot.tape.slice(0, 3).map((t) => <Squares key={t.match} rounds={asked(t.rounds)} />)
           )}
+          {!isOpen && fate.rounds >= ENOUGH && fate.lost > 0 && <span className="text-[13px] font-semibold underline print:hidden">Which rounds?</span>}
           <span className="text-ink-2 ml-auto text-[13px]">
-            {count(spot.matches, 'match', 'matches')}, {count(spot.rounds, 'round')}; others {percent(forecast.league)}
+            {count(spot.matches, 'match', 'matches')}, {count(spot.rounds, 'round')}
+            {p.money !== undefined && ' of any kind'}; others {percent(forecast.league)}
           </span>
         </span>
       </button>
@@ -147,25 +167,12 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
   )
 }
 
-/** What a habit depends on. */
-function Condition({ spot, off, played }: { spot: Spot; off: boolean; played: number }) {
-  const agent = agentName(spot.agent)
-  if (off) return <span className="text-ink-2 block text-sm">Did not pick {agent} this time</span>
-  if (played || (spot.pick ?? 1) >= SAFE_PICK) return null
-  return (
-    <span className="text-ink-2 block text-sm">
-      on {agent}, which they pick {percent(spot.pick!)} of the time
-    </span>
-  )
-}
-
 /** Rounds a habit has to be on the map before the brief says how they ended. */
 const ENOUGH = 8
 
 /** What a habit gives away, and how the rounds with it ended. */
-function Consequence({ spot, ours, sites, open }: { spot: Spot; ours: boolean; sites: string[]; open: boolean }) {
+function Consequence({ spot, fate, ours }: { spot: Spot; fate: Fate; ours: boolean }) {
   const lead = leadsTo(spot.tell)
-  const fate = fateOf(spot, sites)
   return (
     <span className="col-span-2 col-start-2 text-[15px]">
       {lead && (
@@ -176,11 +183,35 @@ function Consequence({ spot, ours, sites, open }: { spot: Spot; ours: boolean; s
       )}
       {fate.rounds >= ENOUGH && (
         <span className="mt-0.5 block">
-          {ours ? 'We' : 'They'} lost <b className="font-bold">{`${fate.lost} of ${fate.rounds}`}</b> rounds with it
-          {fate.lost > 0 && !open && <span className="print:hidden">. <span className="font-semibold underline">Which ones?</span></span>}
+          <Sites fate={fate} family={spot.family} ours={ours} />
         </span>
       )}
     </span>
+  )
+}
+
+/** "With it, attacks won 4 of 10 on A, 0 of 5 on B." Always from the side of the attack, because that is who chooses the site. */
+function Sites({ fate, family, ours }: { fate: Fate; family: Spot['family']; ours: boolean }) {
+  const defending = family === 'defense-setup'
+  const won = (part: Pick<Fate, 'rounds' | 'lost'>) => `${defending ? part.lost : part.rounds - part.lost} of ${part.rounds}`
+  const sites = fate.parts.filter((p) => p.site)
+  return (
+    <>
+      With it, {defending ? 'attacks' : ours ? 'we' : 'they'} won{' '}
+      {sites.length ? (
+        sites.map((p, i) => (
+          <Fragment key={p.site}>
+            {i > 0 && ', '}
+            <b className="font-bold">{won(p)}</b> on {p.site}
+          </Fragment>
+        ))
+      ) : (
+        <>
+          <b className="font-bold">{won(fate)}</b> rounds
+        </>
+      )}
+      .
+    </>
   )
 }
 
@@ -262,9 +293,15 @@ function Reason({ spot, age }: { spot: Spot; age: number }) {
 }
 
 function Losses({ fate, ours }: { fate: Fate; ours: boolean }) {
+  const nowhere = fate.parts.find((p) => !p.site)
   return (
     <p>
-      Rounds {ours ? 'we' : 'they'} lost with it are outlined. Start there. By where the attack went: {fate.parts.map((p) => `${p.site ?? 'no site'} ${p.lost} of ${p.rounds}`).join(', ')}.
+      {ours ? 'We' : 'They'} lost {fate.lost} of {fate.rounds} rounds with it. Those are outlined, so start there.
+      {nowhere && ` In ${count(nowhere.rounds, 'round')} the attack never got onto a site.`} This says where to look, not where to go: attacking where a setup fell before{' '}
+      <a href="#/proof" className="text-ink font-semibold underline">
+        could not be proven to help
+      </a>
+      .
     </p>
   )
 }
@@ -274,7 +311,7 @@ const ending = (end: string) => `attack ${end.toUpperCase() === 'X' ? 'never got
 
 function moment(second: number): string {
   if (second < -1) return `Usually set up ${-second} seconds before the barriers drop.`
-  return second < 1 ? 'Usually the moment the barriers drop.' : `Usually at 0:${String(second).padStart(2, '0')}.`
+  return second < 1 ? 'Usually the moment the barriers drop.' : `Usually ${count(second, 'second')} in.`
 }
 
 /** Below this difference between the best and the worst kind of round, money is not worth a word. */

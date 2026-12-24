@@ -1,5 +1,5 @@
 import type { RefObject } from 'react'
-import { longDate } from '../data/words'
+import { longDate, onClock } from '../data/words'
 import type { LiveForecast } from '../engine'
 import type { Versus } from './HabitList'
 import { NumberMark } from './NumberMark'
@@ -7,6 +7,8 @@ import type { Clip } from './watch'
 
 interface Props {
   clips: Clip[]
+  /** How many there were to choose from. */
+  of: number
   forecasts: Map<string, LiveForecast>
   versus: Versus
   /** This is our own team, so the others are watching. */
@@ -16,12 +18,15 @@ interface Props {
 }
 
 /** What to do with the evening: the few rounds on the VOD that show most of the brief. */
-export function WatchList({ clips, forecasts, versus, ours, onActive, at }: Props) {
+export function WatchList({ clips, of, forecasts, versus, ours, onActive, at }: Props) {
   if (!clips.length) return null
   return (
     <section ref={at} className="mt-6 scroll-mt-5">
       <h2 className="text-xl font-extrabold">{ours ? 'What they will watch' : 'Watch these first'}</h2>
-      <p className="text-ink-2 text-sm">Rounds {ours ? 'we' : 'they'} lost with these habits on the map.</p>
+      <p className="text-ink-2 text-sm">
+        {of > clips.length && `From the ${of} `}
+        {of > clips.length ? 'rounds' : 'Rounds'} {ours ? 'we' : 'they'} lost with these habits on the map{of > clips.length && ', likely habits and recent film first'}.
+      </p>
       <table className="mt-1 w-full text-[15px]">
         <thead>
           <tr className="text-ink-2 text-left text-[13px]">
@@ -52,7 +57,7 @@ export function WatchList({ clips, forecasts, versus, ours, onActive, at }: Prop
                   ))}
                 </span>
               </td>
-              <td className="py-1.5 whitespace-nowrap">{c.hit === undefined ? 'no site' : `${c.end.toUpperCase()} after ${c.hit} s`}</td>
+              <td className="py-1.5 whitespace-nowrap">{c.hit === undefined ? 'no site' : `${c.end.toUpperCase()}, ${onClock(c.hit)} left`}</td>
             </tr>
           ))}
         </tbody>

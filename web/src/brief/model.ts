@@ -38,6 +38,16 @@ export function whereOf({ spot }: Habit): string {
 /** We expect it in more rounds than not. The others set a player apart too, but are only worth a look. */
 export const isSure = (h: Habit) => h.spot.p >= 0.5
 
+/** Something that depends on a player bringing an agent. [actual] is there once they did, in a match that has been played. */
+export interface OnAgent {
+  player: string
+  agent?: string
+  actual?: string
+}
+
+/** Whether they brought the agent. Undefined while nobody can know. */
+export type Brought = (what: OnAgent) => boolean | undefined
+
 export const SIDES: Side[] = ['defense', 'attack']
 
 /** How many numbered habits there are on one side of a map. */
@@ -77,9 +87,17 @@ export function fateOf({ family, tape }: Spot, sites: string[]): Fate {
   return { rounds: ends.length, lost: lost(ends), parts: parts.filter((p) => p.ends.length).map((p) => ({ site: p.site, rounds: p.ends.length, lost: lost(p.ends) })) }
 }
 
+/** A player and an agent that part of the brief depends on. */
+export interface Doubt {
+  player: string
+  who: string
+  agent: string
+  pick: number
+}
+
 /** The agents that habits hang on, each player once. Only where there is doubt about them. */
-export function hangsOn(habits: Habit[]): { who: string; agent: string; pick: number }[] {
-  const by = new Map(habits.flatMap(({ who, spot }) => (spot.agent && (spot.pick ?? 1) < SAFE_PICK ? [[who + spot.agent, { who, agent: agentName(spot.agent), pick: spot.pick! }]] : [])))
+export function hangsOn(habits: Habit[]): Doubt[] {
+  const by = new Map(habits.flatMap(({ who, spot: { player, agent, pick } }) => (agent && (pick ?? 1) < SAFE_PICK ? [[player + agent, { player, who, agent, pick: pick! }]] : [])))
   return [...by.values()]
 }
 
@@ -94,7 +112,7 @@ export interface LineupRow {
   /** Below one in three, naming an agent would be a guess. */
   known: boolean
   agentChance: number
-  /** Chance of standing closest to each site at 0:05. */
+  /** Chance of standing closest to each site, five seconds in. */
   guards?: Choice
   operator?: Choice
   pistol?: Choice

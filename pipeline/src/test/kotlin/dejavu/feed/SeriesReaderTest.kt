@@ -62,6 +62,25 @@ class SeriesReaderTest {
     }
 
     @Test
+    fun aRoundIsOverOnceItIsWon() {
+        val round = rounds(Script().startGame().round(1, at = 0) { t ->
+            cast(t + 30, "red-1", "recon-bolt", 100)
+            kill(t + 40, "red-1", "blue-3")
+            win(t + 40, 1)
+            cast(t + 42, "red-1", "shock-bolt", 700)
+            kill(t + 44, "red-1", "red-2")
+        }).single()
+        assertEquals(40f, round.end)
+        assertEquals(listOf("recon-bolt") to 1, round.casts.map { it.ability } to round.kills.size, "nobody defends against what comes after")
+    }
+
+    @Test
+    fun aWinThatIsTakenBackEndsNothing() {
+        val round = rounds(Script().startGame().round(1, at = 0) { t -> win(t + 40, 1); win(t + 40, 1, undo = true); win(t + 70, 1) }).single()
+        assertEquals(70f, round.end)
+    }
+
+    @Test
     fun aReplayedRoundCountsOnce() {
         val script = Script().startGame().round(1, at = 0)
             .round(2, at = 200) { t -> cast(t + 5, "blue-0", "trapwire", 111) }

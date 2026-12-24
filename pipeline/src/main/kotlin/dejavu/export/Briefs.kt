@@ -185,7 +185,7 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
         )
     }
 
-    private fun tape(p: Preview, reel: Reel, timed: Boolean = false, mark: (Line, Int) -> Char): List<TapeDto> = p.past.takeLast(TAPE).reversed().map { line ->
+    private fun tape(p: Preview, reel: Reel, timed: Boolean = false, mark: (Line, Int) -> Char): List<TapeDto> = p.past.asReversed().map { line ->
         val other = rosters.team(line.who, line.match).takeIf { it != reel.team }
         if (p.pool.key.map == null) return@map TapeDto(reel.index(line.match), String(CharArray(line.rounds.size) { mark(line, it) }), team = other)
         val from = line.numbers.first()
@@ -227,8 +227,5 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
         val SPOTS = SETUPS + Families.PLANTS
         val SITES = listOf(Families.SETUP_SITE, Families.GUARDS)
         val CHOICES = SITES + listOf(Families.AGENTS, Families.PISTOLS, Families.OPERATOR_ATTACK, Families.OPERATOR_DEFENSE)
-
-        /** How many earlier matches the screen shows per habit. */
-        const val TAPE = 8
     }
 }

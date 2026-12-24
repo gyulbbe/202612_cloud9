@@ -14,7 +14,7 @@ export function Lineup({ rows, sheet, defending }: { rows: LineupRow[]; sheet: M
             <th className="hidden py-1.5 pr-2 font-medium @min-[440px]:table-cell">Agent</th>
             {defending && (
               <th className="py-1.5 pr-3 font-medium" colSpan={sheet.sites.length}>
-                Guards at 0:05
+                Guards after 5 s
               </th>
             )}
             <th className="hidden px-2 py-1.5 font-medium @min-[440px]:table-cell">Op</th>

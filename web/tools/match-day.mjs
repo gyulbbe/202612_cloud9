@@ -25,11 +25,15 @@ await step('a habit opens its evidence: matches, opponents and round numbers', a
   assert.ok((await page.getByText(/^[A-Z][a-z]{2} \d+, \d{4}: v /).count()) >= 2)
 })
 
-await step('the rounds they lost with it are outlined, as many as the row says', async () => {
-  const [, lost, rounds] = (await page.getByText(/^They lost \d+ of \d+ rounds with it/).first().innerText()).match(/(\d+) of (\d+)/)
-  assert.equal(await page.locator('[title^="Round"].outline-ink').count(), Number(lost))
-  const parts = [...(await page.getByText('By where the attack went').innerText()).matchAll(/(\d+) of (\d+)/g)]
-  assert.deepEqual([1, 2].map((i) => parts.reduce((n, p) => n + Number(p[i]), 0)), [Number(lost), Number(rounds)])
+await step('the rounds they lost with it are outlined, as many as the sites add up to', async () => {
+  const told = await page.getByText(/^They lost \d+ of \d+ rounds with it/).innerText()
+  const [, lost, rounds] = told.match(/(\d+) of (\d+)/).map(Number)
+  assert.equal(await page.locator('[title^="Round"].outline-ink').count(), lost)
+  const nowhere = Number(told.match(/In (\d+) rounds? the attack never/)?.[1] ?? 0)
+  const sites = [...(await page.getByText(/^With it, attacks won/).first().innerText()).matchAll(/(\d+) of (\d+) on [ABC]/g)]
+  const [won, played] = [1, 2].map((i) => sites.reduce((n, s) => n + Number(s[i]), 0))
+  assert.equal(played + nowhere, rounds)
+  assert.ok(won <= lost && lost - won <= nowhere, `${won} on the sites, ${lost} in all, ${nowhere} without a site`)
 })
 
 await step('a few rounds are picked to watch first, all of them lost', async () => {
@@ -81,6 +85,9 @@ await step('film can be filtered, and says how much it oversells', async () => {
   await page.getByLabel('Player').selectOption('skuba')
   assert.match(await headline(), /^\d+ things skuba did /)
   await page.getByRole('radio', { name: 'Operator' }).click()
+  await page.getByText('Where skuba held the Operator').waitFor()
+  assert.equal(await page.getByLabel('Player').evaluate((s) => s.selectedOptions[0].text), 'skuba', 'the player stays when the layer changes')
+  await page.getByLabel('Player').selectOption('All players')
   await page.getByText('Where NRG held the Operator').waitFor()
 })
 
@@ -115,6 +122,31 @@ await step('during the next match, yes and no move the forecast and survive a re
   assert.equal(await chance(), down)
   await page.getByRole('button', { name: 'Clear all' }).click()
   assert.equal(await chance(), start)
+})
+
+await step('one tap says no to the rest and moves on, and the headline follows the numbers', async () => {
+  const start = await chance()
+  const said = await headline()
+  assert.match(said, /^\d things? FlyQuest Red will do again /)
+  await page.getByRole('button', { name: /^Round 1, nothing/ }).click()
+  for (let next = 2; next <= 7; next++) await page.getByRole('button', { name: `None of these, on to round ${next}` }).click()
+  assert.ok((await chance()) < start)
+  assert.match(await headline(), /^\d things? worth a look: FlyQuest Red /)
+  await page.getByRole('button', { name: 'Clear all' }).click()
+  assert.equal(await headline(), said)
+})
+
+await step('an agent that stays home takes its habits along, on both sides', async () => {
+  const [who, agent] = (await page.getByRole('button', { name: / on [A-Z].*: No$/ }).first().getAttribute('aria-label')).match(/^(.+) on (.+): No$/).slice(1)
+  await page.getByRole('button', { name: `${who} on ${agent}: No` }).click()
+  const gone = page.getByText(`Did not pick ${agent} this time`).first()
+  await gone.waitFor()
+  await page.getByRole('radio', { name: /^Attacking/ }).click()
+  await page.getByRole('radio', { name: /^Attacking/, checked: true }).waitFor()
+  await page.getByRole('radio', { name: /^Defending/ }).click()
+  await gone.waitFor()
+  await page.getByRole('button', { name: 'Clear all' }).click()
+  await gone.waitFor({ state: 'hidden' })
 })
 
 await step('film from another team says so, in both views', async () => {

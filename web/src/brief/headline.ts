@@ -1,7 +1,7 @@
 import type { Side } from '../data/types'
-import { count, percent } from '../data/words'
+import { agentName, count, percent } from '../data/words'
 import type { Layer } from './film'
-import { hangsOn, isSure, type Habit } from './model'
+import { hangsOn, type Habit } from './model'
 
 const all = new Intl.ListFormat('en')
 const things = (n: number) => count(n, 'thing')
@@ -16,8 +16,14 @@ export function filmTitle(layer: Layer, n: number, who: string, side: Side, map:
 }
 
 interface Sheet {
-  /** What sets the team apart. */
+  /** What sets the team apart, on agents that they brought or still might. */
   own: Habit[]
+  /** Those we expect in more rounds than not, by the number on the screen. */
+  sure: Habit[]
+  /** Those of them that hang on an agent nobody has seen them pick yet. */
+  doubt: Habit[]
+  /** Habits on agents that stayed home. */
+  off?: number
   team: string
   /** This is our own team, so the others are reading it. */
   ours: boolean
@@ -25,25 +31,26 @@ interface Sheet {
   seen: boolean
   side: Side
   map: string
+  /** The kind of round the coach asks about: "in pistol rounds". */
+  kind?: string
 }
 
 /** Says how much of the film will come back. Only what we expect in most rounds counts as "again". */
-export function briefTitle({ own, team, ours, seen, side, map }: Sheet): string {
-  const sure = own.filter(isSure)
-  const where = doing(side, map)
+export function briefTitle({ own, sure, doubt, off = 0, team, ours, seen, side, map, kind }: Sheet): string {
+  const where = doing(side, map) + (kind ? ` ${kind}` : '')
+  if (!own.length && off) return `${team} brought other agents: ${off === 1 ? 'the habit does' : 'the habits do'} not apply ${where}`
   if (!own.length) return `${seen ? `Nothing sets ${team} apart` : `No film of ${team}`} ${where}`
   if (!sure.length) return `${things(own.length)} worth a look: ${team} ${where}`
-  if (!isRemote(sure)) return `${things(sure.length)} ${team} ${ours ? 'gives away' : 'will do again'} ${where}`
-  return `${ours ? `${things(sure.length)} ${team} gives away` : `${things(sure.length)} to expect from ${team}`} ${where}, if ${all.format(hangsOn(sure).map((a) => `${a.who} picks ${a.agent}`))}`
+  if (!doubt.length || !isRemote(sure)) return `${things(sure.length)} ${team} ${ours ? 'gives away' : 'will do again'} ${where}`
+  return `${ours ? `${things(sure.length)} ${team} gives away` : `${things(sure.length)} to expect from ${team}`} ${where}, if ${all.format(hangsOn(doubt).map((a) => `${a.who} picks ${agentName(a.agent)}`))}`
 }
 
 /** What the headline hangs on: the agents that may not be picked. */
-export function condition(own: Habit[]): string | undefined {
-  const sure = own.filter(isSure)
-  const agents = hangsOn(sure)
+export function condition(sure: Habit[], doubt: Habit[]): string | undefined {
+  const agents = hangsOn(doubt)
   if (!agents.length) return undefined
-  if (isRemote(sure)) return `${all.format(agents.map((a) => `${a.who} picks ${a.agent} ${percent(a.pick)} of the time`))}.`
-  return `If ${all.format(agents.map((a, i) => `${a.who} ${i ? '' : 'picks '}${a.agent} (${percent(a.pick)})`))}.`
+  if (isRemote(sure)) return `${all.format(agents.map((a) => `${a.who} picks ${agentName(a.agent)} ${percent(a.pick)} of the time`))}.`
+  return `If ${all.format(agents.map((a, i) => `${a.who} ${i ? '' : 'picks '}${agentName(a.agent)} (${percent(a.pick)})`))}.`
 }
 
 interface Footage {

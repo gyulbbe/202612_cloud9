@@ -100,6 +100,14 @@ object Kit {
     /** Utility that is in place before anybody sees where the attack goes, so it cannot be a reaction to it. */
     fun isPlacedAhead(id: String): Boolean = ability(id).let { it.carries > 0 && it.kind != Kind.MOVE } || id == "toxic-screen"
 
+    /**
+     * Utility that the other side does not get to see before it goes off. It may go along with an attack on one site,
+     * but nobody can read it in time.
+     */
+    fun isHidden(id: String): Boolean = ability(id).kind in setOf(Kind.TRAP, Kind.CAMERA) || id in COVERT
+
+    private val COVERT = setOf("nanoswarm", "arc-rose")
+
     /** The way the player faces decides where it ends up. Smokes set on a map and traps put on the floor do not care. */
     fun isAimed(id: String): Boolean = id !in UNAIMED
 

@@ -75,8 +75,8 @@ const val MIN_SIDE = 50
 const val FAST_UNTIL = 35
 
 enum class Tempo(val label: String) {
-    FAST("before 0:35"),
-    LATER("after 0:35"),
+    FAST("first 35 s"),
+    LATER("after 35 s"),
     ;
 
     companion object {

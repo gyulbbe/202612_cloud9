@@ -6,7 +6,7 @@ const LINES = [
   { id: 'guards', name: 'Which site a defender guards', stroke: 'stroke-echo', fill: 'fill-echo', swatch: 'bg-echo' },
   { id: 'defense-position', name: 'Where exactly they stand', stroke: 'stroke-league', fill: 'fill-league', swatch: 'bg-league' },
 ]
-const clock = (t: number) => `0:${String(t).padStart(2, '0')}`
+const seconds = (t: number) => `${t} s`
 const share = (v: number) => `${(v * 100).toFixed(1)}%`
 
 /** How long what we know about a defender lasts once the barriers drop. */
@@ -19,7 +19,7 @@ export function Fade({ families }: { families: FamilyRecord[] }) {
     <Chart
       label="How much better than the league average we know a defender’s place, by seconds into the round. It halves by twenty seconds and is almost gone at thirty."
       height={(w) => Math.min(400, Math.max(280, w * 0.5))}
-      table={{ head: ['Clock', ...LINES.map((l) => l.name)], rows: TIMES.map((t) => [clock(t), ...LINES.map((l) => share(at(l.id, t)))]) }}
+      table={{ head: ['Into the round', ...LINES.map((l) => l.name)], rows: TIMES.map((t) => [seconds(t), ...LINES.map((l) => share(at(l.id, t)))]) }}
     >
       {(w, h, tip) => {
         const x = scale(0, 45, 44, w - 20)
@@ -36,7 +36,7 @@ export function Fade({ families }: { families: FamilyRecord[] }) {
             ))}
             {TIMES.map((t) => (
               <text key={t} x={x(t)} y={h - 10} textAnchor="middle" className="fill-ink-2">
-                {clock(t)}
+                {seconds(t)}
               </text>
             ))}
             {LINES.map((l) => (
@@ -64,7 +64,7 @@ export function Fade({ families }: { families: FamilyRecord[] }) {
                       y: y(at('guards', t)),
                       body: (
                         <>
-                          <b className="font-semibold">{clock(t)}</b>
+                          <b className="font-semibold">{seconds(t)}</b>
                           {LINES.map((l) => (
                             <span key={l.id} className="block">
                               {l.name}: {share(at(l.id, t))}

@@ -2,7 +2,7 @@ import { useMemo, type ReactNode } from 'react'
 import type { Bin, Reel, Side } from '../data/types'
 import { abilityName, agentName, capital, count, percent } from '../data/words'
 import { Segmented } from '../ui/Segmented'
-import { choicesOf, EVERYTHING, sampleOf, tallies, type Dot, type FilmFilter, type Layer } from './film'
+import { choicesOf, sampleOf, tallies, type Dot, type FilmFilter, type Layer } from './film'
 import type { LineupRow } from './model'
 
 interface Props {
@@ -34,7 +34,7 @@ export function FilmPanel({ reel, side, before, filmSays, lineup, filter, onFilt
   const amount = (n: number) => (filter.layer === 'operator' ? percent(n / total) : n.toLocaleString('en'))
   const unit = { operator: 'of the time', kills: 'kills', utility: 'uses' }[filter.layer]
   const label = (what: string) => (filter.layer === 'utility' ? abilityName(what) : capital(what))
-  const bands = filter.layer === 'operator' ? ['0:00–0:20', '0:20–0:40', 'later'] : ['before 0:15', '0:15–0:40', 'later']
+  const bands = filter.layer === 'operator' ? ['first 20 s', '20–40 s', 'later'] : ['up to 15 s', '15–40 s', 'later']
 
   return (
     <>
@@ -43,7 +43,8 @@ export function FilmPanel({ reel, side, before, filmSays, lineup, filter, onFilt
         {count(sample.rounds, 'round')}.{' '}
         {filter.layer === 'utility' && (
           <>
-            Counting film like this oversells: league-wide, what looks like a {percent(filmSays.said)} habit comes back {percent(filmSays.was)} of the time.
+            Counting film like this oversells: league-wide, what looks like a {percent(filmSays.said)} habit comes back {percent(filmSays.was)} of the time. A dot is where the
+            player stood, not where it landed.
           </>
         )}
         {filter.layer === 'operator' && (
@@ -60,7 +61,7 @@ export function FilmPanel({ reel, side, before, filmSays, lineup, filter, onFilt
         <Segmented<Layer>
           label="Film layer"
           value={filter.layer}
-          onChange={(layer) => onFilter({ ...EVERYTHING, layer })}
+          onChange={(layer) => set({ layer, what: '' })}
           options={[
             { value: 'utility', label: 'Utility' },
             { value: 'operator', label: 'Operator' },
@@ -106,7 +107,7 @@ export function FilmPanel({ reel, side, before, filmSays, lineup, filter, onFilt
         </div>
       </div>
       <fieldset className="mt-3 flex flex-wrap gap-2">
-        <legend className="text-ink-2 mb-1.5 text-[13px]">Round clock</legend>
+        <legend className="text-ink-2 mb-1.5 text-[13px]">Time into the round</legend>
         {bands.map((b, i) => (
           <button
             key={b}
@@ -148,7 +149,7 @@ export function FilmPanel({ reel, side, before, filmSays, lineup, filter, onFilt
           )
         })}
       </ol>
-      {!rows.length && <p className="mt-4">Nothing on film with these filters. Widen the round clock or choose all patches.</p>}
+      {!rows.length && <p className="mt-4">Nothing on film with these filters. Choose all players, all patches or more of the round.</p>}
     </>
   )
 }

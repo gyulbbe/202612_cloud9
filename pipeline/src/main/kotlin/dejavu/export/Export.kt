@@ -40,7 +40,7 @@ class Export(private val film: Film, private val out: Path, private val results:
         Files.writeString(results.resolve("README.md"), Report(r, scores, HOME, names).markdown())
         val sheets = teams.map(::team).sortedByDescending { it.last }
         val film = sheets.associate { it.id to it.matches }
-        write("index.json", IndexDto(HOME, sheets, names, fixtures.map(::dto), prepared.sortedWith(compareBy({ -it.habits }, { -film.getValue(it.team) }, { it.team })), scores, r.words, r.filmSays))
+        write("index.json", IndexDto(HOME, sheets, names, fixtures.map(::dto), prepared.sortedWith(compareBy({ -it.habits }, { -film.getValue(it.team) }, { it.team })), scores, r.words, r.filmSays, r.trial))
         // Lets people without the match data copy the demo's aggregates: see web/tools/demo-data.mjs.
         write("files.json", written.toList())
         removeLeftovers()

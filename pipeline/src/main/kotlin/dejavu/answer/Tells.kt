@@ -5,6 +5,7 @@ import dejavu.habit.Clip
 import dejavu.habit.Families
 import dejavu.habit.Film
 import dejavu.habit.PoolKey
+import dejavu.maps.Kit
 import dejavu.model.Point
 import kotlin.math.ln
 
@@ -28,7 +29,8 @@ class Tell(val key: PoolKey, val at: Point, val counts: IntArray, val base: Doub
 /**
  * Reads the attackers' opening utility: "when that recon lands on A Main, the round goes to A 61 % of the time".
  *
- * Learned from the whole league, because where a single team attacks does not repeat from match to match.
+ * Learned from the whole league, because where a single team attacks does not repeat from match to match. Traps are left
+ * out, however well they go along with one site: defenders never see them.
  */
 class TellBook(private val film: Film, learnUntil: Int = film.matches.size, steadiness: Double = STEADINESS) {
     private val trace = Families.SETUP_ATTACK.trace(film, learnUntil)
@@ -44,7 +46,7 @@ class TellBook(private val film: Film, learnUntil: Int = film.matches.size, stea
             DoubleArray(n) { s -> (rounds.count { it.value.attackedSite() == s } + 1.0) / (rounds.size + n) }
         }
         val counts = HashMap<Pair<PoolKey, Int>, IntArray>()
-        for ((i, clip) in learned) for (seen in trace.seen(i, clip)) {
+        for ((i, clip) in learned) for (seen in trace.seen(i, clip)) if (!Kit.isHidden(seen.first.ability!!)) {
             counts.getOrPut(seen) { IntArray(clip.sheet.sites.size) }[clip.attackedSite()!!]++
         }
         tells = counts.map { (k, n) -> k to Tell(k.first, trace.spots.getValue(k.first).centers[k.second], n, base.getValue(k.first.map!!), steadiness) }.toMap()
