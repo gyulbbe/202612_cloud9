@@ -78,8 +78,8 @@ describe('who plays what', () => {
 
 describe('where a sentinel sets up', () => {
   const setup = (over: Partial<Choice> = {}): Choice => ({
-    family: 'setup-site', player: 'p1', agent: 'cypher', pick: 0.5, certainty: 8, rounds: 30, matches: 3, tape: [], ...over,
-    options: [{ label: 'A', p: 0.8, league: 0.4, film: 0.9 }, { label: 'B', p: 0.2, league: 0.3, film: 0.1 }],
+    family: 'setup-site', player: 'p1', agent: 'cypher', pick: 0.5, certainty: 8, rounds: 30, matches: 3, tape: [],
+    options: [{ label: 'A', p: 0.8, league: 0.4, film: 0.9 }, { label: 'B', p: 0.2, league: 0.3, film: 0.1 }], ...over,
   })
   const price = { subject: 'cypher', gain: -0.16, low: -0.21, high: -0.11, rounds: 900, into: 0.5, away: 0.66, proven: true }
   const played = (choice: Choice, rounds: number) => {
@@ -87,9 +87,15 @@ describe('where a sentinel sets up', () => {
     return setupsOf(brief({ maps: [m] }), m, rounds)
   }
 
-  it('counts the chance that they bring the agent at all', () => {
+  it('is what it costs if they bring the agent', () => {
     expect(played(setup(), 0)[0]!.pick).toBe(0.5)
-    expect(costsOf(played(setup(), 0))![0]).toBeCloseTo(0.5 * 0.8 * -0.16, 12)
+    expect(costsOf(played(setup(), 0))![0]).toBeCloseTo(0.8 * -0.16, 12)
+  })
+
+  it('listens more to the player who is likelier to bring it', () => {
+    const [likely] = played(setup({ pick: 0.6 }), 0)
+    const [other] = played(setup({ pick: 0.2, options: setup().options.toReversed() }), 0)
+    expect(costsOf([likely!, other!])![0]).toBeCloseTo((0.75 * 0.8 + 0.25 * 0.2) * -0.16, 12)
   })
 
   it('knows the agents once the match is on, and not a round earlier', () => {

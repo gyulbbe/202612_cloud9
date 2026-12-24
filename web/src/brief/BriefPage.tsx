@@ -8,7 +8,7 @@ import { Segmented } from '../ui/Segmented'
 import { dotsOf, EVERYTHING, type FilmFilter, type Layer } from './film'
 import { FilmPanel } from './FilmPanel'
 import { HabitList, Legend } from './HabitList'
-import { Key } from './Key'
+import { FilmKey, Key } from './Key'
 import { Header } from './Header'
 import { Lineup } from './Lineup'
 import { useMarks } from './live'
@@ -109,10 +109,7 @@ export function BriefPage({ index, maps, view, go }: Props) {
     <div className="flex min-h-full flex-col lg:h-full lg:flex-row print:h-auto print:flex-row">
       <main className="bg-sky relative flex flex-col lg:min-w-0 lg:flex-1 print:w-[52%] print:bg-transparent">
         <Header index={index} teams={teams} view={here} fixture={fixture} brief={brief} onChange={to} />
-        {/* A few map tabs leave the middle of the header free for the top of the map. A full row of them does not. */}
-        <div
-          className={`relative min-h-[78vw] flex-1 sm:min-h-[560px] lg:min-h-0 print:mt-0 print:h-[158mm] print:min-h-0 print:flex-none ${brief.maps.length <= 4 ? 'lg:-mt-12' : ''}`}
-        >
+        <div className="relative min-h-[78vw] flex-1 sm:min-h-[560px] lg:min-h-0 print:h-[158mm] print:min-h-0 print:flex-none">
           <div className="absolute inset-x-3 inset-y-2 lg:inset-x-6 print:inset-0">
             <MapStage
               sheet={sheet}
@@ -131,6 +128,7 @@ export function BriefPage({ index, maps, view, go }: Props) {
             />
           </div>
           {view.mode === 'again' && own.length > 0 && <Key plants={habits.some((h) => h.kind === 'plant')} aims={own.some((h) => h.spot.aim !== undefined)} />}
+          {view.mode === 'did' && <FilmKey layer={filter.layer} />}
         </div>
         <div className="flex flex-col gap-3 p-3 lg:px-6 lg:pb-5 print:hidden">
           <div className="flex justify-center">
@@ -161,6 +159,8 @@ export function BriefPage({ index, maps, view, go }: Props) {
               whole={whole}
             />
           )}
+          {/* The film has no rounds to replay. The room stays, so that neither the map nor the switch above jumps. */}
+          {fixture && view.mode === 'did' && <div className="hidden h-[94px] lg:block" />}
         </div>
       </main>
 

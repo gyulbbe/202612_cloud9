@@ -55,7 +55,7 @@ We run it before every push. The largest change since then touched more than 70 
 
 The best find came from following up. After replacing the vulnerable libraries we exported all data again, to be sure the numbers had not moved. 11 of 197 files were different.
 
-It was not the libraries. Exporting twice in a row *without* a change also gave different files. Briefs are computed on many threads, and habits with equal percentages were listed in whatever order the threads finished. No test had noticed, because every single brief was correct. Now they are sorted, and two exports are byte for byte the same ([commit](https://github.com/gyulbbe/202612_cloud9/commit/56aeb2a)).
+It was not the libraries. Exporting twice in a row *without* any change gave different files too, 18 of them that time. Briefs are computed on many threads, and habits with equal percentages were listed in whatever order the threads finished. No test had noticed, because every single brief was correct. Now they are sorted, and two exports are byte for byte the same ([commit](https://github.com/gyulbbe/202612_cloud9/commit/56aeb2a)).
 
 ## Qodana: the same reviewer on every push
 

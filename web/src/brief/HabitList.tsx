@@ -4,7 +4,7 @@ import { abilityName, agentName, capital, count, longDate, percent } from '../da
 import { asked, expected, inRoundsWith, MONEY, verdictOf, type LiveForecast } from '../engine'
 import { ChanceBar } from '../ui/Chance'
 import { NumberedSquares, Squares } from '../ui/Squares'
-import type { Marks } from './live'
+import { HALF, type Marks } from './live'
 import { leadsTo, whereOf, type Habit } from './model'
 import { Cost } from './SetupCard'
 
@@ -73,7 +73,9 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
   const isOpen = p.open === habit.key
   const isActive = p.active === habit.key
   const today = spot.actual?.slice(0, p.played) ?? ''
-  const left = p.total - p.played
+  /** By hand, a side has twelve rounds and the marks say which of them are over. */
+  const total = p.total || HALF
+  const left = total - (p.marks ? asked(p.marks.of(habit.key).replaceAll('.', '-')).length : p.played)
   const full = forecast.probability >= 0.5
   /** They brought another agent, so the habit never got its chance. */
   const off = p.played > 0 && !spot.actual
@@ -85,10 +87,9 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
   const when = () => {
     if (off) return 'not this time'
     if (p.money !== undefined) return IN_ROUNDS[p.money]
-    const f = p.forecasts.get(habit.key)!
-    if (p.total === 0) return `${expected(f, 12)} rounds`
     if (left === 0) return 'side over'
-    return left <= 2 ? `${left} to come` : `${expected(f, left)} ${p.played ? 'to come' : 'rounds'}`
+    const begun = left < total
+    return begun && left <= 2 ? `${left} to come` : `${expected(p.forecasts.get(habit.key)!, left)} ${begun ? 'to come' : 'rounds'}`
   }
 
   return (

@@ -52,13 +52,13 @@ $$p = \frac{s\,q + \sum_m w_m r_m}{s + \sum_m w_m}$$
 
 The number of times it shows up in the next match then follows a Beta-binomial distribution around $p$. It is wider the less film there is and the more the habit switches on and off between matches. That gives the "6–11 of 11 rounds" on the brief.
 
-**Example.** s0m's Viper wall, NRG defending on Haven, seen from the evening of 28 August 2025. The league walls from there in 10% of rounds. For this wall the model had learned $s = 2$, $\kappa = 32$, $h = 60$ days.
+**Example.** s0m's Viper wall, NRG defending on Haven, seen from the evening of August 28, 2025. The league walls from there in 10% of rounds. For this wall the model had learned $s = 2$, $\kappa = 32$, $h = 60$ days.
 
 | Match | On film | Days ago | Worth |
 |---|---:|---:|---:|
-| 15 Aug | 11 of 12 | 14 | 7.7 rounds |
-| 2 Aug | 11 of 13 | 27 | 7.0 rounds |
-| 26 Jul | 4 of 5 | 34 | 3.0 rounds |
+| Aug 15 | 11 of 12 | 14 | 7.7 rounds |
+| Aug 2 | 11 of 13 | 27 | 7.0 rounds |
+| Jul 26 | 4 of 5 | 34 | 3.0 rounds |
 
 $p = (2 \cdot 0.10 + 7.7 \cdot 0.92 + 7.0 \cdot 0.85 + 3.0 \cdot 0.80)\,/\,(2 + 17.7) = 79\%$. The next day it was there in 9 of 11 rounds. (This example is also [a unit test](../engine/src/commonTest/kotlin/dejavu/engine/HabitModelTest.kt).)
 
@@ -131,6 +131,8 @@ Knowing that their Cypher will be on C is only useful if it matters. So we price
 
 What survived is Cypher, and only early: **−16 points** of win probability (−21 to −11; first half −15, second half −17). Attacks into the setup won 55% of 1,252 rounds, attacks elsewhere 67% of 1,031; the gap of −16 is the one that remains when sites are compared with themselves. After 0:35 the gap is −4 and no longer proven.
 
+The brief multiplies the price with the chance that the setup is there. Before Cloud9 played Leviatán the price stood at 14 points and tex was 64% likely to set up on C, so the map said "−9 pts early" on C. Like every number on the map, that is for the rounds in which they brought the agent. The chance of that is printed next to it.
+
 For Killjoy, Vyse, Chamber and Deadlock we **could not prove** a price. That is not the same as "it is free": for Killjoy anything from −10 to +1 fits the data. The brief prints that range and draws no conclusion.
 
 **The whole tool on trial.** Take every early attack on a Cypher in the graded matches and look up what we had said about the site. Where the forecast gave the setup even odds or better, how much worse did attackers do than on the same site otherwise?
@@ -198,6 +200,6 @@ Most numbers in the model are learned from earlier matches. These are not. We pi
 ## 11. Data and credits
 
 - Match data by [GRID](https://grid.gg), provided for this hackathon. © GRID eSports GmbH and Riot Games. The match data is not in this repository, and neither is anything it could be rebuilt from. The published demo contains counts per square meter, shares and round marks for matches of Cloud9, Cloud9 GC and their opponents.
-- Callout names and their coordinates come from the community project [valorant-api.com](https://valorant-api.com), retrieved on 25 December 2026. They are the in-game region names.
+- Callout names and their coordinates come from the community project [valorant-api.com](https://valorant-api.com), retrieved on December 25, 2026. They are the in-game region names.
 - The floor plans are ours. Nobody handed us a picture of the maps: where ten players walked for forty thousand rounds is floor, and where nobody ever stood is wall ([`Footprint`](../pipeline/src/main/kotlin/dejavu/maps/Footprint.kt)).
 - Déjà Vu isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties.

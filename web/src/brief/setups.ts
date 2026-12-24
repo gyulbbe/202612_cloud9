@@ -26,9 +26,13 @@ export function setupsOf(brief: Brief, map: MapBrief, played: number): Setup[] {
     }))
 }
 
-/** Win probability an early attack is expected to give up on every site. Undefined unless the price is proven. */
+/**
+ * Win probability an early attack is expected to give up on every site. Undefined unless the price is proven.
+ * Like every mark on the map this assumes that they bring the agent. If two players might, the likelier one counts more.
+ */
 export function costsOf(setups: Setup[]): number[] | undefined {
   const priced = setups.filter((s) => s.price?.proven)
   if (!priced.length) return undefined
-  return priced[0]!.sites.map((_, i) => priced.reduce((sum, s) => sum + s.pick * s.sites[i]!.probability * s.price!.gain, 0))
+  const picks = priced.reduce((sum, s) => sum + s.pick, 0)
+  return priced[0]!.sites.map((_, i) => priced.reduce((sum, s) => sum + (s.pick / picks) * s.sites[i]!.probability * s.price!.gain, 0))
 }

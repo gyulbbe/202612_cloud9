@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useState } from 'react'
 
-const ROUNDS = 12
-const BLANK = '.'.repeat(ROUNDS)
+/** Rounds of a side before anybody knows whether there is overtime. */
+export const HALF = 12
+const BLANK = '.'.repeat(HALF)
 
 /** What a coach ticked off during a match, kept on this device. */
 export interface Marks {

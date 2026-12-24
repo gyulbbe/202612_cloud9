@@ -4,7 +4,7 @@
 
 [Open the demo](https://gyulbbe.github.io/202612_cloud9/) · [Does it work?](https://gyulbbe.github.io/202612_cloud9/#/proof) · [Methodology](docs/METHODOLOGY.md) · [Built with JetBrains tools](AI_SHOWCASE.md)
 
-![NRG defending on Haven, the evening before they play Cloud9: two things they will do again and one worth a look, each with its chance of coming back](docs/images/brief.png)
+![The evening before NRG play Cloud9: 903 dots of film, everything NRG did defending on Haven, gather into two things they will do again and one worth a look](docs/images/again.webp)
 
 A scouting report says "they do this 75% of the time". Next match, it is 61%. We replayed 491 professional VALORANT matches to see how much of a scouting report survives. For 25 of the 37 things teams scout, percentages counted from film predicted the next match *worse* than assuming the opponent is an average team.
 

@@ -45,7 +45,7 @@ export function Matches({ grades, home, names }: { grades: Grade[]; home: string
                 </g>
               ))}
               <line x1={x(0)} y1={y(0)} x2={x(top)} y2={y(top)} className="stroke-ink" strokeWidth={1.5} strokeDasharray="4 4" />
-              <text transform={`translate(${x(top * 0.98)} ${y(top * 0.98) + 16}) rotate(${(Math.atan2(y(1) - y(0), x(1) - x(0)) * 180) / Math.PI})`} textAnchor="end" className="fill-ink">
+              <text transform={`translate(${x(top * 0.9)} ${y(top * 0.9) + 16}) rotate(${(Math.atan2(y(1) - y(0), x(1) - x(0)) * 180) / Math.PI})`} textAnchor="end" className="fill-ink">
                 exactly as said
               </text>
               <text x={x(top)} y={h - 4} textAnchor="end" className="fill-ink font-semibold">
