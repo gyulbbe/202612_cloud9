@@ -31,9 +31,10 @@ import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.readLines
 
 /** Where things live. The licensed data stays outside the repository; everything derived goes to an ignored cache. */
-class Places(root: Path = Path.of("").toAbsolutePath()) {
-    val data: Path = System.getenv("STL_DATA_DIR")?.let(Path::of)
-        ?: root.resolveSibling("stl-hackathon-2026-grid-starter")
+class Places(
+    root: Path = Path.of("").toAbsolutePath(),
+    val data: Path = System.getenv("STL_DATA_DIR")?.let(Path::of) ?: root.resolveSibling("stl-hackathon-2026-grid-starter"),
+) {
     val cache: Path = root.resolve("data-cache")
     val rounds: Path = cache.resolve("rounds")
     val site: Path = root.resolve("web/public/data")

@@ -1,0 +1,118 @@
+package dejavu.feed
+
+import dejavu.model.Point
+import dejavu.model.Round
+import dejavu.model.Side
+import dejavu.model.WinType
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** The feed is a log in which officials cross things out. What was crossed out must not reach a coach. */
+class SeriesReaderTest {
+    private val json = SelectiveJson(SeriesReader.KEYS, SeriesReader.DICTIONARIES)
+
+    private fun reader(script: Script, aims: Map<String, Aim> = emptyMap()) =
+        SeriesReader("s1", aims).also { r -> script.lines.forEach { r.accept(json.parse(it.toByteArray())) } }
+
+    private fun rounds(script: Script, aims: Map<String, Aim> = emptyMap()): List<Round> =
+        reader(script, aims).finish("Test Cup", 0L)!!.games.single().rounds
+
+    @Test
+    fun readsARound() {
+        val round = rounds(Script().startGame().round(1, at = 0) { t -> cast(t + 12, "blue-0", "trapwire", 700); kill(t + 40, "red-1", "blue-3") }).single()
+        assertEquals(1, round.number)
+        assertEquals("red" to "blue", round.attackers to round.defenders)
+        assertTrue(round.attackersWon)
+        assertEquals(WinType.ELIMINATION, round.winType)
+        assertEquals(90f, round.end)
+        assertEquals(listOf("red-0", "red-4", "blue-0"), listOf(0, 4, 5).map { round.players[it].id })
+        assertEquals(listOf("vandal"), round.players[0].items, "an empty slot in the inventory is not a weapon")
+        assertEquals(20_000, round.loadout(Side.ATTACK))
+        val cast = round.casts.single()
+        assertEquals(5, cast.slot)
+        assertEquals(12f, cast.time)
+        assertEquals(Point(700f, 5f), cast.at)
+        assertNull(cast.aim)
+        assertEquals("vandal", round.kills.single().weapon)
+        assertTrue(round.track.isAlive(39, 8))
+        assertTrue(!round.track.isAlive(41, 8))
+        assertEquals(4, round.track.aliveCount(60, Side.DEFENCE))
+    }
+
+    @Test
+    fun anUndoneCastNeverHappened() {
+        val round = rounds(Script().startGame().round(1, at = 0) { t ->
+            cast(t + 1, "blue-0", "trapwire", 100)
+            cast(t + 2, "blue-0", "trapwire", 200)
+            cast(t + 3, "blue-0", "trapwire", 0, undo = true)
+        }).single()
+        assertEquals(listOf(100f), round.casts.map { it.at.x }, "the last one is taken back first")
+    }
+
+    @Test
+    fun anUndoneKillBringsThePlayerBack() {
+        val round = rounds(Script().startGame().round(1, at = 0) { t ->
+            kill(t + 20, "red-1", "blue-3")
+            kill(t + 21, "red-1", "blue-3", undo = true)
+        }).single()
+        assertEquals(0, round.kills.size)
+        assertTrue(round.track.isAlive(60, 8))
+    }
+
+    @Test
+    fun aReplayedRoundCountsOnce() {
+        val script = Script().startGame().round(1, at = 0)
+            .round(2, at = 200) { t -> cast(t + 5, "blue-0", "trapwire", 111) }
+            .undoRound(2, at = 330)
+            .round(2, at = 400, redWon = false) { t -> cast(t + 5, "blue-0", "trapwire", 222) }
+        val reader = reader(script)
+        val rounds = reader.finish("Test Cup", 0L)!!.games.single().rounds
+        assertEquals(listOf(1, 2), rounds.map { it.number })
+        assertEquals(222f, rounds[1].casts.single().at.x)
+        assertTrue(!rounds[1].attackersWon)
+        assertEquals(1, reader.quality.undoneRounds)
+    }
+
+    @Test
+    fun aRoundWithoutAnEndIsLeftOut() {
+        val script = Script().startGame().round(1, at = 0).round(2, at = 200)
+        script.lines.removeLast()
+        val reader = reader(script)
+        assertEquals(listOf(1), reader.finish("Test Cup", 0L)!!.games.single().rounds.map { it.number })
+        assertEquals(1, reader.quality.incompleteRounds)
+    }
+
+    @Test
+    fun aSeriesMarkedInvalidIsNotUsed() {
+        assertNull(reader(Script(valid = false).startGame().round(1, at = 0)).finish("Test Cup", 0L))
+    }
+
+    @Test
+    fun theSupplementSaysWhereThePlayerStoodAndLooked() {
+        val aims = mapOf("c1" to Aim(Point(900f, 0f), Point(0f, 1f)))
+        val cast = rounds(Script().startGame().round(1, at = 0) { t -> cast(t + 2, "blue-0", "trapwire", 100, id = "c1") }, aims).single().casts.single()
+        assertEquals(Point(900f, 0f), cast.at)
+        assertEquals(Point(900f, 150f), cast.ahead(150f))
+    }
+
+    @Test
+    fun followsTheOperatorFromHandToHand() {
+        val track = rounds(Script().startGame().round(1, at = 0) { t ->
+            item(t + 10, "blue-1", "operator", up = true)
+            item(t + 20, "blue-1", "operator", up = false)
+            item(t + 22, "blue-2", "operator", up = true)
+        }).single().track
+        assertEquals(listOf(false, true, false), listOf(9, 15, 21).map { track.holdsOperator(it, 6) })
+        assertEquals(listOf(false, true), listOf(21, 50).map { track.holdsOperator(it, 7) })
+    }
+
+    @Test
+    fun fillsTheSecondsBetweenTwoSightings() {
+        val script = Script().startGame().round(1, at = 0)
+        // Sightings at 1..10 s move 100 units per second; drop the one at 5 s.
+        script.lines.removeAt(script.lines.indexOfFirst { "\"x\":505" in it })
+        assertEquals(500f + 5, rounds(script).single().track.at(5, 5)!!.x)
+    }
+}

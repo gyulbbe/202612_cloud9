@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest'
+import { brief, fixture, map, spot } from '../test/made-up'
+import { grade, gradeMatch, habitsOf, roundsOf } from './model'
+
+const habits = (...spots: ReturnType<typeof spot>[]) => {
+  const m = map({ defence: { spots, choices: [] } })
+  return habitsOf(brief({ maps: [m] }), m, 'defence')
+}
+
+describe('what goes on the brief', () => {
+  it('numbers only what sets the team apart', () => {
+    const list = habits(spot({ p: 0.9, league: 0.88, x: 1 }), spot({ p: 0.8, x: 2 }), spot({ p: 0.4, x: 3 }))
+    expect(list.map((h) => [h.kind, h.number])).toEqual([
+      ['standard', 0],
+      ['theirs', 1],
+      ['theirs', 2],
+    ])
+  })
+
+  it('leaves out agents they will hardly pick, unless they did', () => {
+    expect(habits(spot({ agent: 'cypher' }))).toHaveLength(0)
+    expect(habits(spot({ agent: 'cypher', actual: '10' }))).toHaveLength(1)
+  })
+
+  it('warns about film only when the forecast really disagrees', () => {
+    expect(habits(spot({ verdict: 'TRAP', p: 0.25, film: 0.6 }))[0]!.kind).toBe('trap')
+    expect(habits(spot({ verdict: 'TRAP', p: 0.55, film: 0.6 }))[0]!.kind).toBe('standard')
+  })
+
+  it('uses the words coaches use', () => {
+    expect(habits(spot())[0]).toMatchObject({ who: 'skuba', what: 'Viper wall' })
+    expect(habits(spot({ family: 'plant-spot', what: 'C' }))[0]!.what).toBe('plants on C')
+  })
+})
+
+describe('how it is graded', () => {
+  it('compares what was promised with what happened, up to the round we are in', () => {
+    const list = habits(spot({ p: 0.75, actual: '1101' }), spot({ p: 0.5, x: 5, actual: '0--1' }))
+    expect(grade(list, 2)).toEqual({ expected: 0.75 * 2 + 0.5, seen: 2, count: 2 })
+    expect(grade(list, Infinity)).toEqual({ expected: 0.75 * 4 + 0.5 * 2, seen: 4, count: 2 })
+  })
+
+  it('never takes credit for a warning', () => {
+    expect(grade(habits(spot({ verdict: 'TRAP', p: 0.2, film: 0.8, actual: '0000' })), 4).count).toBe(0)
+  })
+
+  it('adds up both sides of every map', () => {
+    const m = map({ attack: { spots: [spot({ p: 0.5, actual: '10' })], choices: [] }, defence: { spots: [spot({ p: 1, actual: '11' })], choices: [] } })
+    expect(gradeMatch(brief({ maps: [m, m] }))).toEqual({ expected: 6, seen: 6 })
+  })
+})
+
+it('finds the rounds in which the scouted team played a side', () => {
+  expect(roundsOf(fixture, brief(), 'haven', 'defence').map((r) => [r.number, r.won])).toEqual([
+    [1, false],
+    [2, true],
+  ])
+  expect(roundsOf(fixture, brief(), 'haven', 'attack').map((r) => r.number)).toEqual([13])
+  expect(roundsOf(undefined, brief(), 'haven', 'attack')).toEqual([])
+})

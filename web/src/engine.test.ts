@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest'
+import { after, asked, expected, verdictOf } from './engine'
+
+const seed = { p: 0.6, league: 0.1, certainty: 8, rounds: 40, matches: 5 }
+
+describe('the Kotlin engine in the browser', () => {
+  it('continues from the forecast the pipeline printed', () => {
+    expect(after(seed, '').probability).toBeCloseTo(0.6, 12)
+    expect(verdictOf(after(seed, ''))).toBe('LIKELY')
+  })
+
+  it('moves with every round, and by the amount the maths says', () => {
+    // (8 x 0.6 + 3 seen) / (8 + 4 rounds)
+    expect(after(seed, '1101').probability).toBeCloseTo(7.8 / 12, 12)
+    expect(after(seed, '0000').probability).toBeCloseTo(4.8 / 12, 12)
+  })
+
+  it('ignores rounds in which the question never came up', () => {
+    expect(asked('1-0-')).toBe('10')
+    expect(after(seed, '-1--').probability).toBeCloseTo(after(seed, '1').probability, 12)
+  })
+
+  it('counts another mark when the answer is one of several sites', () => {
+    expect(after(seed, '2212', '2').probability).toBeCloseTo((4.8 + 3) / 12, 12)
+  })
+
+  it('gives a range that narrows as rounds run out', () => {
+    expect(expected(after(seed, ''), 12)).toMatch(/^\d+–\d+ of 12$/)
+    expect(expected(after({ ...seed, p: 1, league: 1 }, ''), 3)).toBe('3 of 3')
+    expect(expected(after(seed, ''), 0)).toBe('')
+  })
+})
