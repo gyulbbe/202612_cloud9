@@ -10,7 +10,7 @@ Déjà Vu forecasts which habits a VALORANT team repeats in its next match. Read
 
 | Path | What | Depends on |
 |---|---|---|
-| `engine/` | The forecast. Kotlin Multiplatform, `commonMain` only, no libraries. | nothing |
+| `engine/` | The forecast. Kotlin Multiplatform, no libraries. All of it is in `commonMain`; `jsMain` hands it to the web app. | nothing |
 | `pipeline/` | Feeds → rounds → habits → backtest → JSON for the app. Kotlin/JVM. | `engine` |
 | `web/` | The coach's screen. React, TypeScript, Tailwind. | `engine` as JavaScript |
 

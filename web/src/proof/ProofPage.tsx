@@ -136,13 +136,16 @@ export function ProofPage({ index }: { index: Index }) {
           something always looks good, so an answer had to survive a correction for that and hold in both halves of the calendar.
         </p>
         <p>
+          A brief uses the figure for its map, from the matches before it. So it can differ from this one.
+        </p>
+        <p>
           We drew two lines by hand: 0:35 for early and 18,000 credits for a full buy. Drawn elsewhere, the cost stays between {pts(Math.min(...redrawn))} and{' '}
           {pts(Math.max(...redrawn))} points.
         </p>
         {thin && beaten && (
           <p>
             Two hunches did not pass either. Hit the site they should guard less than others do: {range(thin)}. Hit the site that fell most often to the same utility before:{' '}
-            {range(beaten)}, too close to luck after so many questions. So a brief shows you the rounds in which a setup was beaten. It does not tell you where to go.
+            {range(beaten)}, too close to luck after so many questions. So a brief shows you the rounds they lost with a setup. It does not tell you where to go.
           </p>
         )}
         <p>
@@ -169,7 +172,7 @@ export function ProofPage({ index }: { index: Index }) {
               When an attack counts as early, what a full buy is, and how close two trips must stand to be the same spot. We chose these with the data in view. The method page
               shows how little changes when they move.
             </Rule>
-            <Rule name="Same code on stage">The forecast you update by tapping squares is the Kotlin engine that was graded here, compiled to JavaScript.</Rule>
+            <Rule name="Same code on stage">The forecast that follows a match round by round is the Kotlin engine that was graded here, compiled to JavaScript.</Rule>
             <Rule name="Data">
               {n(r.matches)} matches, {n(r.games)} maps, {n(r.rounds)} rounds and {n(r.casts)} abilities of {r.teams} teams, {longDate(r.from)} to {longDate(r.to)}. This site shows the
               matches of Cloud9, Cloud9 GC and their opponents.

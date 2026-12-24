@@ -55,6 +55,12 @@ export function dotsOf(reel: Reel, side: Side, filter: FilmFilter, habits: Habit
   return dots
 }
 
+/** What else the player and the ability could be set to without ending up with nothing. */
+export function choicesOf(reel: Reel, side: Side, filter: FilmFilter, before?: string): { players: Set<string>; whats: Set<string> } {
+  const without = (part: Partial<FilmFilter>) => dotsOf(reel, side, { ...filter, ...part }, [], before)
+  return { players: new Set(without({ player: '' }).map((d) => d.player)), whats: new Set(tallies(without({ what: '' })).map((t) => t.what)) }
+}
+
 /** The pipeline counts a use to a spot within 4.8 m of its center. */
 const REACH = 480
 const belongs = (h: Habit, player: string, what: string, x: number, y: number) =>

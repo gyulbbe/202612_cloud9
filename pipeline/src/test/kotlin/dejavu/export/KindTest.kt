@@ -3,6 +3,7 @@ package dejavu.export
 import dejavu.World
 import dejavu.engine.Budget
 import dejavu.engine.Forecast
+import dejavu.engine.Temperament
 import dejavu.habit.Families
 import dejavu.habit.Habit
 import dejavu.habit.Line
@@ -35,7 +36,7 @@ class KindTest {
 
     private fun preview(key: PoolKey, habits: List<String>, vararg said: Double) = Preview(
         Pool(key, habits.map { Habit(it) }, emptyList()), Line("ace", 7, LongArray(0), IntArray(0), habits.size), emptyList(),
-        DoubleArray(said.size) { 0.1 }, Array(said.size) { Forecast(said[it], 0.1, 8.0, 3, 3) }, DoubleArray(said.size), Budget.INDIFFERENT,
+        DoubleArray(said.size) { 0.1 }, Array(said.size) { Forecast(said[it], 0.1, 8.0, 3, 3) }, DoubleArray(said.size), Budget.INDIFFERENT, Temperament(16.0, 32.0, 60.0),
     )
 
     private fun trip(agent: String?, map: String = World.MAP) = preview(PoolKey("defense-setup", map, Side.DEFENSE, agent, "trapwire"), listOf("A Main"), 0.8)

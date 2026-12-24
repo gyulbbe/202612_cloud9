@@ -2,7 +2,7 @@ import { useMemo, type ReactNode } from 'react'
 import type { Bin, Reel, Side } from '../data/types'
 import { abilityName, agentName, capital, count, percent } from '../data/words'
 import { Segmented } from '../ui/Segmented'
-import { EVERYTHING, sampleOf, tallies, type Dot, type FilmFilter, type Layer } from './film'
+import { choicesOf, EVERYTHING, sampleOf, tallies, type Dot, type FilmFilter, type Layer } from './film'
 import type { LineupRow } from './model'
 
 interface Props {
@@ -22,6 +22,7 @@ interface Props {
 export function FilmPanel({ reel, side, before, filmSays, lineup, filter, onFilter, dots, spotlight, onSpotlight }: Props) {
   const names = useMemo(() => new Map(reel.players.map((p) => [p.id, p.name])), [reel])
   const rows = useMemo(() => tallies(dots), [dots])
+  const choices = useMemo(() => choicesOf(reel, side, filter, before), [reel, side, filter, before])
   const sample = sampleOf(reel, side, filter, before)
   const known = reel.matches.map((m) => !before || m.date < before)
   const patches = [...new Set(reel.patches.filter((_, i) => known[i]))].toSorted().toReversed()
@@ -38,7 +39,8 @@ export function FilmPanel({ reel, side, before, filmSays, lineup, filter, onFilt
   return (
     <>
       <p className="text-ink-2 mt-3">
-        {count(sample.matches, 'match', 'matches')}, {count(sample.rounds, 'round')}.{' '}
+        {{ utility: 'Utility used', kills: 'Kills', operator: 'Operators held' }[filter.layer]} in {count(sample.matches, 'match', 'matches')},{' '}
+        {count(sample.rounds, 'round')}.{' '}
         {filter.layer === 'utility' && (
           <>
             Counting film like this oversells: league-wide, what looks like a {percent(filmSays.said)} habit comes back {percent(filmSays.was)} of the time.
@@ -68,18 +70,19 @@ export function FilmPanel({ reel, side, before, filmSays, lineup, filter, onFilt
       </div>
       <div className="@container mt-4">
         <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 @min-[440px]:auto-cols-fr @min-[440px]:grid-flow-col @min-[440px]:grid-cols-none">
-          <Pick label="Player" value={filter.player} onChange={(player) => set({ player })} all="All five">
+          <Pick label="Player" value={filter.player} onChange={(player) => set({ player })} all="All players">
             {reel.players
-              .filter((p) => dots.some((d) => d.player === p.id) || p.id === filter.player)
+              .filter((p) => choices.players.has(p.id) || p.id === filter.player)
               .map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
+                  {!lineup.some((r) => r.id === p.id) && ' (not in this line-up)'}
                 </option>
               ))}
           </Pick>
           {filter.layer !== 'operator' && (
             <Pick label={filter.layer === 'utility' ? 'Ability' : 'Weapon'} value={filter.what} onChange={(what) => set({ what })} all="Everything">
-              {[...new Set([...rows.map((r) => r.what), filter.what].filter(Boolean))].map((w) => (
+              {[...choices.whats].map((w) => (
                 <option key={w} value={w}>
                   {label(w)}
                 </option>

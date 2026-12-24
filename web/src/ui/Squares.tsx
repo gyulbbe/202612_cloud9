@@ -20,7 +20,7 @@ export function NumberedSquares({ rounds, from, marked, title }: { rounds: strin
               key={i}
               title={`Round ${from + i}: ${title(i)}`}
               className={`grid h-[18px] w-[19px] place-items-center rounded-[4px] text-[11px] leading-none font-semibold tabular-nums ${
-                c === '1' ? 'bg-echo text-cloud' : 'bg-line text-ink-2'
+                c === '1' ? 'bg-echo-deep text-cloud' : 'bg-line text-ink-2'
               } ${marked(i) ? 'outline-ink outline-2 -outline-offset-2' : ''}`}
             >
               {from + i}

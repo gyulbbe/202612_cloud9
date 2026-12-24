@@ -42,7 +42,7 @@ export function Purse({ money }: { money: MoneyRecord[] }) {
         </tbody>
       </table>
       <p className="text-ink-2 mt-3 max-w-3xl text-sm">
-        Equipment of the whole team, by the lines that VLR.gg draws: an eco is below 10,000 credits, a half buy below 18,000. For any round the briefs said {percent(money[0]!.said)} on average.
+        By the equipment of the whole team: an eco is below 10,000 credits, a half buy below 18,000. For any round the briefs said {percent(money[0]!.said)} on average.
       </p>
     </>
   )

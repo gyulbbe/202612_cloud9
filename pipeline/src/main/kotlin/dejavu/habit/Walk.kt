@@ -18,6 +18,8 @@ class Preview(
     val filmRates: DoubleArray,
     /** What money does to these habits. */
     val budget: Budget,
+    /** How habits of this kind behave. */
+    val temperament: Temperament,
 )
 
 /**
@@ -67,7 +69,7 @@ class Walk(private val film: Film, private val pool: Pool) {
     private fun preview(line: Line, league: DoubleArray, t: Temperament, evidence: Int, budget: Budget): Preview? {
         val past = pasts[line.who] ?: return null
         if (past.sumOf { it.rounds.size } < evidence) return null
-        return Preview(pool, line, past.toList(), league, forecasts(past, line.match, league, t), filmRates(past), budget)
+        return Preview(pool, line, past.toList(), league, forecasts(past, line.match, league, t), filmRates(past), budget, t)
     }
 
     private fun forecasts(past: List<Line>, match: Int, league: DoubleArray, t: Temperament): Array<Forecast> {

@@ -34,6 +34,9 @@ class Rosters(film: Film) {
 
     fun lastMatch(team: String): Int = lastMatch.getValue(team)
 
+    /** Whom [player] played for in [match]. */
+    fun team(player: String, match: Int): String = teams[match].getValue(player)
+
     /** The team's players in [match]; for a match that is still to come, the five who played last. */
     fun of(team: String, match: Int): List<String> {
         val known = if (match < teams.size) match else lastMatch.getValue(team)
@@ -110,7 +113,7 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
 
     private fun brief(team: String, match: Int, maps: List<String>): BriefDto {
         val roster = rosters.of(team, match)
-        val reel = Reel()
+        val reel = Reel(team)
         // Sorted, because they were issued by many threads and the same film has to give the same brief every time.
         fun previews(family: Family) = roster.flatMap { who -> issued[Triple(match, who, family)].orEmpty().sortedBy { it.pool.key.toString() } }
         val picks = Picks(previews(Families.AGENTS))
@@ -139,8 +142,8 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
         return BriefDto(team, roster.map { PersonDto(it, rosters.name(it)) }, reel.matches.map(dto), briefs, pistols, operators)
     }
 
-    /** The earlier matches a brief refers to, each stored once. */
-    private class Reel {
+    /** The earlier matches that a brief on [team] refers to, each stored once. */
+    private class Reel(val team: String) {
         val matches = ArrayList<Int>()
         fun index(match: Int): Int = matches.indexOf(match).takeIf { it >= 0 } ?: matches.size.also { matches += match }
     }
@@ -157,7 +160,7 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
                 family = key.family, player = p.line.who, agent = key.agent, pick = pick?.let(::r3), what = key.ability!!, place = place,
                 x = at.screenX, y = at.screenY, aim = used.aim(), second = used.second(),
                 p = r3(f.probability), league = r3(f.league), certainty = r3(f.certainty), rounds = f.evidenceRounds, matches = f.evidenceMatches,
-                film = r3(p.filmRates[h]), kind = kind.id, verdict = f.verdict.name,
+                film = r3(p.filmRates[h]), fades = p.temperament.halfLifeDays.toInt(), kind = kind.id, verdict = f.verdict.name,
                 tape = tape(p, reel) { line, r -> if (line.shows(h, r)) '1' else '0' },
                 actual = actual(p) { line, r -> if (line.shows(h, r)) '1' else '0' },
                 tell = if (key.family != Families.SETUP_ATTACK.id) null else tells.getValue(editionOf.getValue(match).learnUntil).tells[key to h]
@@ -181,12 +184,14 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
     }
 
     private fun tape(p: Preview, reel: Reel, mark: (Line, Int) -> Char): List<TapeDto> = p.past.takeLast(TAPE).reversed().map { line ->
-        if (p.pool.key.map == null) return@map TapeDto(reel.index(line.match), String(CharArray(line.rounds.size) { mark(line, it) }))
+        val other = rosters.team(line.who, line.match).takeIf { it != reel.team }
+        if (p.pool.key.map == null) return@map TapeDto(reel.index(line.match), String(CharArray(line.rounds.size) { mark(line, it) }), team = other)
         val from = line.numbers.first()
         // In overtime sides alternate, so there are gaps to fill.
         fun strip(of: (Int) -> Char) = CharArray(line.numbers.last() - from + 1) { '-' }.also { marks -> line.numbers.forEachIndexed { i, n -> marks[n - from] = of(i) } }.concatToString()
         val clips = rounds.getValue(line.match).filter { it.game.map == p.pool.key.map }.associateBy { it.round.number }
-        TapeDto(reel.index(line.match), strip { mark(line, it) }, from, if (p.pool.key.ability == null) null else strip { clips.getValue(line.numbers[it]).attack() })
+        val attack = if (p.pool.key.ability == null) null else strip { clips.getValue(line.numbers[it]).attack() }
+        TapeDto(reel.index(line.match), strip { mark(line, it) }, from, attack, other)
     }
 
     /** Where the attack went, "x" when it never got onto a site, as a capital letter when it won the round. */

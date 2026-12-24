@@ -79,6 +79,11 @@ await Promise.all(Array.from({ length: 5 }, async () => {
       seen.sheets++
     }
     if (audited.has(here)) {
+      // With a habit open, and the questions for a match in progress.
+      for (const what of ['aside ol > li button[aria-expanded=false]', '[aria-label="During the match"] ol button']) {
+        const button = page.locator(what).first()
+        if (await button.count()) await button.click()
+      }
       await page.waitForTimeout(700)
       if (!(await page.evaluate(() => 'axe' in window))) await page.addScriptTag({ path: axe })
       const { violations } = await page.evaluate(() => window.axe.run(document, { resultTypes: ['violations'] }))

@@ -28,7 +28,7 @@ Code: [`SeriesReader`](../pipeline/src/main/kotlin/dejavu/feed/SeriesReader.kt),
 
 ## 2. What counts as the same thing
 
-"They trip A Main" is only a habit if two trips in A Main are the same trip. For every map, side, agent and ability we look for **spots**: the densest circle of 3 m (2 m for plants), then the next densest among what is left, until only one-offs remain. There is no number of clusters to choose, and a one-off stays a one-off. A use belongs to a spot when it is within 4.8 m of its center. (With circles of 2 m or 4 m the forecasts come out the same, see [section 9](#9-what-we-chose-by-hand).)
+"They trip A Main" is only a habit if two trips in A Main are the same trip. For every map, side, agent and ability we look for **spots**: the densest circle of 3 m (2 m for plants), then the next densest among what is left, until only one-offs remain. There is no number of clusters to choose, and a one-off stays a one-off. A use belongs to a spot when it is within 4.8 m of its center. (With circles of 2 m or 4 m the forecasts come out nearly the same, see [section 9](#9-what-we-chose-by-hand).)
 
 Three details matter:
 
@@ -70,9 +70,11 @@ Code: [`HabitModel`](../engine/src/commonMain/kotlin/dejavu/engine/Habit.kt), wi
 
 Most forecasts say nothing a coach does not know. These rules decide what is printed, and none of them looks at the match being forecast.
 
-- **The agent has to be likely.** Nearly every habit belongs to an agent. It is printed when the player is at least 20% likely to pick that agent on the map, and the brief shows the chance: "if they pick Viper, 60%". The percentage next to the habit is for the rounds in which they did.
-- **Numbered habits are their own.** A habit is numbered when it is at least 30% likely *and* clearly above the league: one and a half times as often or, from 50% up, 15 points more. *Lock* starts at 70%, *Likely* at 50%, *Lean* is the rest. Only habits above 50% count in the headline "2 things NRG will do again".
-- **How it was beaten is counted, not forecast.** Next to a habit stands in how many of the rounds with it the team lost, by the site the attack went to: "beaten in 8 of 26 rounds: A 4 of 10, B 0 of 5, C 4 of 7". Those rounds are outlined in the list for the VOD. They show a coach where to look. Why they do not tell where to go is in [section 7](#two-hunches-that-did-not-pass).
+- **The agent has to be likely.** Nearly every habit belongs to an agent. It is printed when the player is at least 20% likely to pick that agent on the map, and the brief shows the chance: "on Viper, which they pick 60% of the time". The percentage next to the habit is for the rounds in which they did.
+- **Numbered habits are their own.** A habit is numbered when it is at least 30% likely *and* clearly above the league: one and a half times as often or, from 50% up, 15 points more. *Lock* starts at 70%, *Likely* at 50%, *Lean* is the rest. Only habits above 50% count in the headline "2 things NRG will do again". If they will rather not pick the agent, the headline does not promise anything: "1 thing to expect from FURIA defending on Bind, if adverso picks Viper".
+- **Film follows the player.** A habit belongs to a player, so matches for a former team count too. The brief names that team.
+- **How the rounds ended is counted, not forecast.** Next to a habit stands "They lost 8 of 26 rounds with it". Open it, and those eight are outlined in the list for the VOD, with the sites the attacks went to. They were lost with the setup, not necessarily because of it: they show a coach where to look. Why they do not tell where to go is in [section 7](#two-hunches-that-did-not-pass).
+- **It says why it disagrees with film.** Little film, or film that is older than this kind of habit keeps: the brief names the reason next to both numbers.
 - **The rest is sorted, not hidden.** What is just as likely but common goes under "every team does this here". If film says 35% or more and the forecast is at least a quarter lower, the brief lists it under "Looks like a habit, isn't".
 
 On many maps nothing sets an opponent apart. Then the brief says that, and where there is more to say.
@@ -118,7 +120,7 @@ A few percent sounds small. It is an average over every spot of every player, mo
 Two findings shaped the product:
 
 - **On 25 of 37 questions film percentages do worse than the league average**, by more than luck explains. They are too sure of themselves: for the kinds of habits on the brief, what film called 75% came back 61% of the time. The 37 are not equally different from each other: 21 of them ask where somebody stands at one moment of the round.
-- **Habits fade as the round goes on.** Where a defender stands is worth knowing when the barriers drop and worth nothing 45 seconds later. That is why the brief covers setups and openings, says *who* will have the Operator, and refuses to guess *where*.
+- **Habits fade as the round goes on.** Where a defender stands is worth knowing when the barriers drop and worth next to nothing 45 seconds later. That is why the brief covers setups and openings, says *who* will have the Operator, and refuses to guess *where*.
 
 ## 7. What to do about it
 
@@ -132,7 +134,7 @@ Knowing that their Cypher will be on C is only useful if it matters. So we price
 
 What survived is Cypher, and only early: **−16 points** of win probability (−21 to −11; first half −15, second half −17). Attacks into the setup won 55% of 1,252 rounds, attacks elsewhere 67% of 1,031; the gap of −16 is the one that remains when sites are compared with themselves. After 0:35 the gap is −4 and no longer proven.
 
-The brief multiplies the price with the chance that the setup is there. Before Cloud9 played Leviatán the price stood at 14 points and tex was 64% likely to set up on C, so the map said "−9 pts early" on C. Like every number on the map, that is for the rounds in which they brought the agent. The chance of that is printed next to it.
+The brief takes the price for its map, which is what the rounds on that map say, steadied by those on all others, and multiplies it with the chance that the setup is there. Before Cloud9 played Leviatán the price for Haven stood at 14 points and tex was 64% likely to set up on C, so the map said "−9 pts early" on C. Like every number on the map, that is for the rounds in which they brought the agent. The chance of that is printed next to it.
 
 For Killjoy, Vyse, Chamber and Deadlock we **could not prove** a price. That is not the same as "it is free": for Killjoy anything from −10 to +1 fits the data. The brief prints that range and draws no conclusion. It does the same for a single map: where the league's price is proven but the range for this map includes zero, the brief says so and puts no number on the sites.
 
@@ -154,7 +156,7 @@ A price says where not to go. A coach would rather know where to go, so we tried
 | this team should guard less than others do, by the forecast for 0:05 | −1 | −4 to +3 | +3, −5 | 3,616 |
 | was won more often than usual in earlier matches while the same utility was up | +4 | +1 to +7 | +5, +3 | 4,458 |
 
-The first is nothing. The second points the right way, but with 40 questions on the table luck alone produces about one like it, and in the later half of the calendar it cannot be told from zero. By the rule we hold every other answer to, it is not proven. So the brief counts how each setup was beaten and outlines those rounds, and does not name a site.
+The first is nothing. The second points the right way, but with 40 questions on the table luck alone produces about one like it, and in the later half of the calendar it cannot be told from zero. By the rule we hold every other answer to, it is not proven. So the brief outlines the rounds they lost with a setup and does not say where to go. The one site it names is the worst one to hit early, where the price above is proven.
 
 Code: [`Hunches`](../pipeline/src/main/kotlin/dejavu/answer/Hunches.kt).
 
@@ -187,7 +189,7 @@ Loose habits move quickly, firm ones slowly, and a trip that is missing on an ec
 
 **Losing does not make them stop.** We expected teams to drop a habit after a lost round. From one full buy to the next, a habit that had just been seen came back 69% of the time after a loss (2,166 rounds) and 70% after a win (5,092). So the model has no term for it.
 
-The browser does not repeat these formulas. The engine is a Kotlin Multiplatform module: compiled for the JVM it runs the backtest above, compiled to JavaScript it runs on the coach's screen. The number that moves when a square is tapped comes from the code that was graded, and the same tests run on both.
+The browser does not repeat these formulas. The engine is a Kotlin Multiplatform module: compiled for the JVM it runs the backtest above, compiled to JavaScript it runs on the coach's screen. The number that moves during a match comes from the code that was graded, and the same tests run on both.
 
 Code: [`Budget`](../engine/src/commonMain/kotlin/dejavu/engine/Budget.kt).
 
@@ -200,7 +202,7 @@ Most numbers in the model are learned from earlier matches. These are not. We pi
 | Two uses are the same spot | circles of 3 m | 2 m: said 51%, happened 51%. 4 m: said 51%, happened 53%. (3 m: 50% and 52%) |
 | An attack is early | before 0:35 | The price of a Cypher setup is −18 for 0:25, −16 for 0:30, −15 for 0:40 and −14 for 0:45 |
 | A full buy | 18,000 credits of equipment on the team | −15 from 15,000, −17 from 20,000 and −17 from 22,000 |
-| Eco, half buy | below 10,000 and 18,000 | The lines VLR.gg draws, so a coach reads the same words everywhere |
+| An eco | below 10,000 credits | Below 8,000: said 34%, happened 31%. Below 12,000: 40% and 38%. (10,000: 38% and 35%) |
 | Lock, Likely, Lean | 70%, 50%, 30% | Names for parts of one scale. The forecast is right all along it ([chart](https://gyulbbe.github.io/202612_cloud9/#/proof)) |
 | Setup ends | 0:15 | Utility after 0:15 is graded as a tendency of its own: it does not repeat (0.1%) |
 | Enough film | 8 rounds of the player on the agent; 4 for plants and pistol buys; 1 map for picks | Below that we show what an average team does |

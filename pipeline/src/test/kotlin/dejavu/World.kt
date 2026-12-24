@@ -57,6 +57,6 @@ object World {
         track: Track = still { Point(0f, 0f) },
     ) = Round(number, 0L, 90f, attack, defense, attackersWon, WinType.ELIMINATION, plant, players, casts, kills, track)
 
-    fun series(day: Int, rounds: List<Round>, map: String = MAP): Series =
-        Series("s$day", day * DAY, "Test Cup", listOf(Team("red", "Red"), Team("blue", "Blue")), listOf(Game("g$day", 1, map, "11.0", rounds)))
+    fun series(day: Int, rounds: List<Round>, map: String = MAP, guest: String = "blue"): Series =
+        Series("s$day", day * DAY, "Test Cup", listOf(Team("red", "Red"), Team(guest, guest.replaceFirstChar(Char::uppercase))), listOf(Game("g$day", 1, map, "11.0", rounds)))
 }

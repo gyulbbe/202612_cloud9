@@ -1,7 +1,7 @@
 // Puts dist, with the aggregates in it, on the gh-pages branch: npm run build && node tools/publish.mjs <repository address>
 // This cannot be a GitHub action: the aggregates come from match data, which GitHub never gets to see.
 import { execFileSync } from 'node:child_process'
-import { cpSync, existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -13,6 +13,8 @@ const files = readdirSync(dist, { recursive: true, withFileTypes: true }).filter
 const strange = files.filter((f) => !['.html', '.js', '.css', '.json', '.woff2', '.svg', '.png', '.txt'].includes(extname(f.name)))
 if (strange.length) throw new Error(`These do not belong on a website: ${strange.map((f) => f.name).join(', ')}`)
 if (!existsSync(join(dist, 'data', 'files.json'))) throw new Error('No data in dist. Run "pipeline export" first.')
+const { home, fixtures } = JSON.parse(readFileSync(join(dist, 'data', 'index.json'), 'utf8'))
+if (fixtures.some((f) => !f.teams.some((t) => home.includes(t)))) throw new Error('This export covers every team. The public demo only shows matches of our own: run "pipeline export" without --all.')
 
 const work = mkdtempSync(join(tmpdir(), 'pages-'))
 const git = (...args) => execFileSync('git', ['-C', work, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })

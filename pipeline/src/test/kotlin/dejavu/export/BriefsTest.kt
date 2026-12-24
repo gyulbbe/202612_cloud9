@@ -25,12 +25,16 @@ class BriefsTest {
     private fun players(attack: String, defense: String, sentinel: String, loadout: Int = 4_000) =
         World.players(attack, defense, sentinel, loadout, attackers = listOf(sentinel, "omen", "sova", "jett", "skye"))
 
-    /** Blue's Cypher trips the first site in seven rounds of eight, red's the last one. Attackers go wherever they like. */
-    private fun ordinary(day: Int, n: Int): Round {
+    /**
+     * Blue's Cypher trips the first site in seven rounds of eight, red's the last one. Attackers go wherever they like.
+     * @param shirt the team that blue's five play for
+     */
+    private fun ordinary(day: Int, n: Int, shirt: String = "blue"): Round {
         val (attack, defense) = if (n < 4) "red" to "blue" else "blue" to "red"
         val trip = if (defense == "blue") sites.first() else sites.last()
         return World.round(
-            number = n + 2, attack = attack, defense = defense, attackersWon = (day + n) % 2 == 0, players = players(attack, defense, "cypher"),
+            number = n + 2, attack = attack.replace("blue", shirt), defense = defense.replace("blue", shirt), attackersWon = (day + n) % 2 == 0,
+            players = players(attack, defense, "cypher"),
             casts = listOf(Cast(2, 3f, "recon-bolt", sites[1], Point(1f, 0f))) + if ((day + n) % 8 == 0) emptyList() else listOf(Cast(5, -10f, "trapwire", trip, Point(0f, 1f))),
             plant = Plant(40f, sites[(day + n) % sites.size], day % 5),
             track = World.still { slot -> sites[(if (slot < 5) day + n else slot) % sites.size] },
@@ -88,6 +92,14 @@ class BriefsTest {
         assertEquals(expected.joinToString(""), latest.attack)
         assertEquals(latest.rounds.length, latest.attack?.length)
         assertEquals(-10, trip.second)
+    }
+
+    @Test
+    fun filmOfAPlayerFromAnotherTeamSaysWhichTeam() {
+        val moved = Film(List(MATCHES) { day -> (if (day < FIXTURE - 2) "green" else "blue").let { shirt -> World.series(day, List(8) { ordinary(day, it, shirt) }, guest = shirt) } })
+        val trip = fixture(moved).briefs[1].numbered().single { it.what == "trapwire" }
+        assertEquals(listOf(null, null, "green", "green"), trip.tape.take(4).map { it.team })
+        assertTrue(trip.fades > 0)
     }
 
     private companion object {

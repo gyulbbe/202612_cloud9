@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 class ScoresTest {
     private fun spot(p: Double, actual: String?, kind: Kind = Kind.OWN) = SpotDto(
         family = "defense-setup", player = "p1", agent = "viper", pick = 0.9, what = "toxic-screen", place = "B Site", x = 0, y = 0, p = p, league = 0.1,
-        certainty = 9.0, rounds = 40, matches = 4, film = 0.9, kind = kind.id, verdict = Verdict.of(p, 0.1).name, tape = emptyList(), actual = actual,
+        certainty = 9.0, rounds = 40, matches = 4, film = 0.9, fades = 60, kind = kind.id, verdict = Verdict.of(p, 0.1).name, tape = emptyList(), actual = actual,
     )
 
     private fun fixture(vararg defense: SpotDto): FixtureDto {

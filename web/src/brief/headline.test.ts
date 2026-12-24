@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest'
+import type { Spot } from '../data/types'
+import { brief, map, spot } from '../test/made-up'
+import { borrowed, briefTitle, condition, filmTitle } from './headline'
+import { habitsOf } from './model'
+
+const habits = (...spots: Partial<Spot>[]) => {
+  const m = map({ defense: { spots: spots.map((s, x) => spot({ x, ...s })), choices: [] } })
+  return habitsOf(brief({ maps: [m] }), m, 'defense')
+}
+const title = (own: ReturnType<typeof habits>, over: Partial<Parameters<typeof briefTitle>[0]> = {}) =>
+  briefTitle({ own, team: 'NRG', ours: false, seen: true, side: 'defense', map: 'Haven', ...over })
+
+describe('the headline', () => {
+  it('counts what we expect in most rounds', () => {
+    expect(title(habits({ p: 0.8 }, { p: 0.6 }, { p: 0.4 }))).toBe('2 things NRG will do again defending on Haven')
+    expect(title(habits({ p: 0.4 }))).toBe('1 thing worth a look: NRG defending on Haven')
+    expect(title(habits({}), { ours: true, team: 'Cloud9', side: 'attack' })).toBe('1 thing Cloud9 gives away attacking on Haven')
+  })
+
+  it('does not promise what hangs on an agent they will rather not pick', () => {
+    const unlikely = habits({ pick: 0.27 })
+    expect(title(unlikely)).toBe('1 thing to expect from NRG defending on Haven, if skuba picks Viper')
+    expect(condition(unlikely)).toBe('skuba picks Viper 27% of the time.')
+  })
+
+  it('is followed by what it hangs on, when there is doubt', () => {
+    expect(condition(habits({ pick: 0.6 }, { pick: 0.7, agent: 'omen', what: 'dark-cover' }))).toBe('If skuba picks Viper (60%) and skuba Omen (70%).')
+    expect(condition(habits({ pick: 0.95 }))).toBeUndefined()
+    expect(condition(habits({ p: 0.4, pick: 0.6 }))).toBeUndefined()
+  })
+
+  it('says so when there is nothing', () => {
+    expect(title([])).toBe('Nothing sets NRG apart defending on Haven')
+    expect(title([], { seen: false })).toBe('No film of NRG defending on Haven')
+  })
+
+  it('counts film of the team, or of the player in the filter', () => {
+    expect(filmTitle('utility', 903, 'NRG', 'defense', 'Haven')).toBe('903 things NRG did defending on Haven')
+    expect(filmTitle('kills', 1, 's0m', 'attack', 'Haven')).toBe('Where s0m got 1 kill attacking on Haven')
+  })
+})
+
+it('names the teams that film of the players comes from', () => {
+  const tape = (...teams: (string | undefined)[]) => teams.map((team, match) => ({ match, rounds: '1', team }))
+  const names = { k: 'KRÜ Esports', g: 'Ghost Gaming' }
+  expect(borrowed(habits({ tape: tape('k', 'k') }, { tape: tape('k', undefined, 'g') }), names)).toBe('skuba with KRÜ Esports and Ghost Gaming')
+  expect(borrowed(habits({ tape: tape(undefined) }), names)).toBeUndefined()
+})

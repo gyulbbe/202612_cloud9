@@ -52,4 +52,6 @@ export const points = (p: number) => {
 }
 
 const day = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
-export const longDate = (iso: string) => day.format(new Date(`${iso}T00:00:00Z`))
+const date = (iso: string) => new Date(`${iso}T00:00:00Z`)
+export const longDate = (iso: string) => day.format(date(iso))
+export const daysBetween = (from: string, to: string) => Math.round((date(to).getTime() - date(from).getTime()) / 86_400_000)

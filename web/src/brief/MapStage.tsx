@@ -6,6 +6,7 @@ import { Dots } from './Dots'
 import type { Dot } from './film'
 import { leadsTo, type Habit } from './model'
 import { enlarged } from './paper'
+import { isWorthSaying } from './setups'
 import { legible, spread, TAG, tagSide, useFloor, useStage } from './stage'
 
 interface Props {
@@ -116,7 +117,7 @@ export function MapStage(p: Props) {
                   <text textAnchor="middle" dominantBaseline="central" className="fill-ink/85 text-[44px] font-black">
                     {s.label}
                   </text>
-                  {gathered && cost !== undefined && cost <= -0.03 && (
+                  {gathered && cost !== undefined && isWorthSaying(cost) && (
                     <g className="animate-rise" transform={`translate(0 ${TAG.away * tagSide({ x, y }, [...glyphs, ...standard], size)})`}>
                       <rect x={-TAG.w / 2} y={-TAG.h / 2} width={TAG.w} height={TAG.h} rx={TAG.h / 2} className="fill-ink" />
                       <text textAnchor="middle" dominantBaseline="central" className="fill-cloud text-[13px] font-bold font-stretch-normal">
@@ -197,7 +198,7 @@ function Echo({ number, rings, chance, aim }: { number: number; rings: number; c
       {Array.from({ length: Math.min(rings, 5) }, (_, i) => (
         <circle key={i} r={13 + RING * (i + 1)} className="stroke-echo fill-none" strokeWidth={1.6} opacity={0.75 - i * 0.12} />
       ))}
-      <circle r={13} className={`stroke-echo ${full ? 'fill-echo' : 'fill-cloud'}`} strokeWidth={2.5} />
+      <circle r={13} className={full ? 'stroke-echo-deep fill-echo-deep' : 'stroke-echo fill-cloud'} strokeWidth={2.5} />
       <text textAnchor="middle" dominantBaseline="central" className={`text-[13px] font-extrabold ${full ? 'fill-cloud' : 'fill-ink'}`}>
         {number}
       </text>

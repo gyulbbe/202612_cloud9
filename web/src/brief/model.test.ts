@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { brief, fixture, map, spot } from '../test/made-up'
 import type { Choice } from '../data/types'
 import { fateOf, grade, habitsOf, hangsOn, isSure, leadsTo, lineupOf, roundsOf, stageOf, whereOf } from './model'
-import { costsOf, setupsOf } from './setups'
+import { costsOf, setupsOf, worstOf } from './setups'
 
 const habits = (...spots: ReturnType<typeof spot>[]) => {
   const m = map({ defense: { spots, choices: [] } })
@@ -112,6 +112,12 @@ describe('where a sentinel sets up', () => {
     expect(costs({ proven: false })).toBeUndefined()
     expect(costs({ gain: -0.06, low: -0.14, high: 0.03 })).toBeUndefined()
   })
+
+  it('names the worst site to hit early, unless it hardly matters', () => {
+    expect(worstOf([-0.02, -0.09, -0.05])).toEqual({ site: 1, cost: -0.09 })
+    expect(worstOf([-0.02, -0.01, 0])).toBeUndefined()
+    expect(worstOf([])).toBeUndefined()
+  })
 })
 
 describe('how a habit fared', () => {
@@ -123,15 +129,19 @@ describe('how a habit fared', () => {
   ]
 
   it('counts the rounds with it, and says where the attack went', () => {
-    expect(fateOf(spot({ tape }), sites)).toEqual({ rounds: 6, lost: 2, sites: [{ site: 'A', rounds: 2, lost: 1 }, { site: 'C', rounds: 2, lost: 0 }] })
+    expect(fateOf(spot({ tape }), sites)).toEqual({
+      rounds: 6,
+      lost: 2,
+      parts: [{ site: 'A', rounds: 2, lost: 1 }, { site: 'C', rounds: 2, lost: 0 }, { site: undefined, rounds: 2, lost: 1 }],
+    })
   })
 
   it('is read from the other side for an attacker’s habit', () => {
-    expect(fateOf(spot({ family: 'attack-setup', tape }), sites)).toMatchObject({ rounds: 6, lost: 4, sites: [{ site: 'A', lost: 1 }, { site: 'C', lost: 2 }] })
+    expect(fateOf(spot({ family: 'attack-setup', tape }), sites)).toMatchObject({ rounds: 6, lost: 4, parts: [{ site: 'A', lost: 1 }, { site: 'C', lost: 2 }, { lost: 1 }] })
   })
 
   it('knows nothing where nothing is on tape', () => {
-    expect(fateOf(spot(), sites)).toEqual({ rounds: 0, lost: 0, sites: [] })
+    expect(fateOf(spot(), sites)).toEqual({ rounds: 0, lost: 0, parts: [] })
     expect(fateOf(spot({ tape: [{ match: 0, rounds: '11' }] }), sites).rounds).toBe(0)
   })
 })

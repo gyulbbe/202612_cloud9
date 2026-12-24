@@ -1,25 +1,27 @@
-import { use, useEffect, useMemo, useState } from 'react'
+import { use, useEffect, useMemo, useRef, useState } from 'react'
 import { load } from '../data/load'
-import type { Brief, Fixture, Index, MapBrief, MapSheet, Reel, Side } from '../data/types'
+import type { Brief, Fixture, Index, MapBrief, MapSheet, Reel } from '../data/types'
 import type { View } from '../data/view'
 import { capital, count, percent } from '../data/words'
 import { after, inRoundsWith, MONEY, PISTOL } from '../engine'
 import { Segmented } from '../ui/Segmented'
-import { dotsOf, EVERYTHING, type FilmFilter, type Layer } from './film'
+import { dotsOf, EVERYTHING, type FilmFilter } from './film'
 import { FilmPanel } from './FilmPanel'
 import { HabitList, Legend } from './HabitList'
+import { borrowed, briefTitle, condition, filmTitle, unseen } from './headline'
 import { FilmKey, Key } from './Key'
 import { Header } from './Header'
 import { Lineup } from './Lineup'
 import { useMarks } from './live'
 import { MapStage } from './MapStage'
-import { habitsOf, hangsOn, isSure, lineupOf, numbered, roundsOf, stageOf, type Habit } from './model'
+import { habitsOf, isSure, lineupOf, numbered, roundsOf, stageOf, type Habit } from './model'
 import { MinorHabits } from './MinorHabits'
-import { SetupCard } from './SetupCard'
+import { SetupCard, WorstEarly } from './SetupCard'
 import { useOneSheet } from './paper'
 import { costsOf, setupsOf } from './setups'
 import { Standard } from './Standard'
 import { Timeline } from './Timeline'
+import { Tracker } from './Tracker'
 
 interface Props {
   index: Index
@@ -43,6 +45,8 @@ export function BriefPage({ index, maps, view, go }: Props) {
   const sheet = maps.find((m) => m.id === map.map)!
   const team = teams.get(brief.team)!
   const before = fixture?.match.date
+  /** How old film is counts from the match, or from the end of the data. */
+  const day = before ?? index.teams.map((t) => t.last).toSorted().at(-1)!
 
   const habits = useMemo(() => habitsOf(brief, map, side), [brief, map, side])
   const rounds = useMemo(() => roundsOf(fixture, brief, map.map, side), [fixture, brief, map, side])
@@ -79,6 +83,9 @@ export function BriefPage({ index, maps, view, go }: Props) {
   const whole = index.scores.find((s) => s.match === view.match && s.team === brief.team)
   const ours = index.home.includes(brief.team)
   const onFilm = dots.reduce((n, d) => n + d.n, 0)
+  const elsewhere = map.played ? undefined : borrowed(own, index.names)
+  const player = filter.player && reel?.players.find((p) => p.id === filter.player)?.name
+  const price = useRef<HTMLElement>(null)
   /** Nothing newer is known about one of our own teams. */
   const latest = fixture && index.home.find((id) => index.fixtures.findLast((f) => f.teams.includes(id))?.id === fixture.match.id)
   const to = (part: Partial<View>) => {
@@ -93,6 +100,7 @@ export function BriefPage({ index, maps, view, go }: Props) {
       habits={some}
       brief={brief}
       map={map}
+      day={day}
       names={index.names}
       forecasts={forecasts}
       shown={shown}
@@ -165,16 +173,23 @@ export function BriefPage({ index, maps, view, go }: Props) {
               latest={latest && index.names[latest]}
             />
           )}
-          {/* The film has no rounds to replay. The room stays, so that neither the map nor the switch above jumps. */}
-          {fixture && view.mode === 'did' && <div className="hidden h-[94px] lg:block" />}
+          {!fixture && own.length > 0 && view.mode === 'again' && (
+            <Tracker key={`${map.map}/${side}`} habits={own} forecasts={shown} marks={marks} ours={ours} onActive={setActive} />
+          )}
+          {/* The film has no rounds to walk through. The room stays, so that neither the map nor the switch above jumps. */}
+          {(fixture ?? own.length > 0) && view.mode === 'did' && <div className="hidden h-[94px] lg:block" />}
         </div>
       </main>
 
       <aside ref={sheetOfPaper} className="bg-cloud w-full px-5 py-5 lg:w-[clamp(430px,37vw,620px)] lg:overflow-y-auto lg:px-7 lg:py-6 print:w-[48%] print:overflow-visible print:py-0 print:pr-0 print:[zoom:var(--print,0.66)]">
         {view.mode === 'did' ? (
           <>
-            <Title text={map.played ? filmTitle(filter.layer, onFilm, team.name) : `No film of ${team.name}`} side={side} map={sheet.name} />
-            {map.played === 0 && <p className="mt-3 max-w-prose">{unseen(team.name, sheet.name)}</p>}
+            <Title>{map.played ? filmTitle(filter.layer, onFilm, player || team.name, side, sheet.name) : briefTitle({ own: [], team: team.name, ours, seen: false, side, map: sheet.name })}</Title>
+            {map.played === 0 && (
+              <p className="mt-3 max-w-prose">
+                {unseen(team.name, sheet.name)} {elsewhere && `The forecast comes from film of ${elsewhere}.`}
+              </p>
+            )}
             {reel && map.played > 0 && (
               <FilmPanel
                 reel={reel}
@@ -192,20 +207,16 @@ export function BriefPage({ index, maps, view, go }: Props) {
           </>
         ) : (
           <>
-            <Title text={briefTitle(sure.length, lean.length, team.name, ours, map.played > 0)} side={side} map={sheet.name} />
-            <Basis habits={played ? [] : sure} onFilm={onFilm} onShow={() => show('did')} />
+            <Title>{briefTitle({ own, team: team.name, ours, seen: map.played > 0, side, map: sheet.name })}</Title>
+            <Basis condition={played ? undefined : condition(own)} onFilm={onFilm} onShow={() => show('did')} />
+            {elsewhere && (
+              <p className="mt-1.5 text-[15px]">
+                {unseen(team.name, sheet.name)} This is film of {elsewhere}.
+              </p>
+            )}
+            <WorstEarly setups={setups} sheet={sheet} onWhy={() => price.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })} />
             {own.length ? (
               <>
-                {!fixture && (
-                  <p className="text-ink-2 mt-2 text-sm print:hidden">
-                    Match on? After a round, tap its square under each habit: once if you saw it, twice if not. The forecast follows.{' '}
-                    {marks.any && (
-                      <button type="button" onClick={marks.clear} className="text-ink font-semibold underline">
-                        Clear all squares
-                      </button>
-                    )}
-                  </p>
-                )}
                 <div className="mt-3 print:hidden">
                   <Segmented
                     label="Kind of round"
@@ -230,7 +241,7 @@ export function BriefPage({ index, maps, view, go }: Props) {
             )}
             {defaults && <Standard rows={defaults} map={sheet.name} />}
             <MinorHabits habits={habits} forecasts={shown} onActive={setActive} />
-            <SetupCard setups={setups} sheet={sheet} />
+            <SetupCard setups={setups} sheet={sheet} at={price} />
             <Lineup rows={lineup} sheet={sheet} defending={side === 'defense'} />
             <p className="text-ink-2 border-line mt-7 border-t pt-4 text-[13px]">
               {index.words.map((w) => `${capital(w.word.toLowerCase())}: said ${percent(w.said)}, came true ${percent(w.was)}`).join('. ')}. Graded on{' '}
@@ -246,41 +257,18 @@ export function BriefPage({ index, maps, view, go }: Props) {
   )
 }
 
-const things = (n: number) => count(n, 'thing')
-const unseen = (team: string, map: string) => `The data has no earlier match of ${team} on ${map}.`
-
-/** Says how much there is on film. */
-function filmTitle(layer: Layer, n: number, team: string): string {
-  if (layer === 'operator') return `Where ${team} held the Operator`
-  return layer === 'kills' ? `Where ${team} got ${count(n, 'kill')}` : `${things(n)} ${team} did`
+function Title({ children }: { children: string }) {
+  return <h1 className="text-[clamp(26px,2.3vw,38px)] leading-[1.05] font-extrabold text-balance font-stretch-[110%]">{children}</h1>
 }
-
-/** Says how much of it will come back. Only what we expect in most rounds counts as "again". */
-function briefTitle(sure: number, lean: number, team: string, ours: boolean, seen: boolean): string {
-  if (sure) return `${things(sure)} ${team} ${ours ? 'gives away' : 'will do again'}`
-  if (lean) return `${things(lean)} worth a look: ${team}`
-  return seen ? `Nothing sets ${team} apart` : `No film of ${team}`
-}
-
-function Title({ text, side, map }: { text: string; side: Side; map: string }) {
-  return (
-    <h1 className="text-[clamp(26px,2.3vw,38px)] leading-[1.05] font-extrabold text-balance font-stretch-[110%]">
-      {text} {side === 'defense' ? 'defending' : 'attacking'} on {map}
-    </h1>
-  )
-}
-
-const all = new Intl.ListFormat('en')
 
 /** What the headline hangs on, and what it was taken from. */
-function Basis({ habits, onFilm, onShow }: { habits: Habit[]; onFilm: number; onShow: () => void }) {
-  const agents = hangsOn(habits)
+function Basis({ condition, onFilm, onShow }: { condition?: string; onFilm: number; onShow: () => void }) {
   return (
     <p className="mt-2 text-[15px]">
-      {agents.length > 0 && <b className="font-bold">If {all.format(agents.map((a, i) => `${a.who} ${i ? '' : 'picks '}${a.agent} (${percent(a.pick)})`))}. </b>}
+      {condition && <b className="font-bold">{condition} </b>}
       {onFilm > 0 && (
         <span className="text-ink-2 print:hidden">
-          From {things(onFilm)} on film.{' '}
+          From {count(onFilm, 'use')} of utility on film.{' '}
           <button type="button" onClick={onShow} className="text-ink font-semibold underline">
             See them all, with filters
           </button>

@@ -16,6 +16,7 @@ export const spot = (over: Partial<Spot> = {}): Spot => ({
   rounds: 40,
   matches: 4,
   film: 0.9,
+  fades: 60,
   kind: 'own',
   verdict: 'LOCK',
   tape: [],

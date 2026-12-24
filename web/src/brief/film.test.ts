@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { brief, map, reel, spot } from '../test/made-up'
-import { dotsOf, EVERYTHING, sampleOf, tallies } from './film'
+import { choicesOf, dotsOf, EVERYTHING, sampleOf, tallies } from './film'
 import { habitsOf } from './model'
 
 const m = map({ defense: { spots: [spot({ x: 1000, y: 2000 })], choices: [] } })
@@ -25,6 +25,16 @@ describe('film', () => {
     expect(n({ comp: 'cypher' })).toBe(1)
     expect(n({ patch: '11.0' })).toBe(2)
     expect(n({ bands: [false, true, true] })).toBe(1)
+  })
+
+  it('offers every other player and ability that would show something', () => {
+    const options = (f: Partial<typeof EVERYTHING>) => {
+      const { players, whats } = choicesOf(reel, 'defense', { ...EVERYTHING, ...f })
+      return [[...players], [...whats]]
+    }
+    expect(options({})).toEqual([['p1', 'p2'], ['toxic-screen', 'cloudburst']])
+    expect(options({ player: 'p2' })).toEqual([['p1', 'p2'], ['cloudburst']])
+    expect(options({ what: 'toxic-screen' })).toEqual([['p1'], ['toxic-screen', 'cloudburst']])
   })
 
   it('adds up who used what', () => {

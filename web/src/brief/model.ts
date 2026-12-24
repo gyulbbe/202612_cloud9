@@ -65,16 +65,16 @@ export const lostIn = (family: Spot['family'], attack: string) => (attack === at
 export interface Fate {
   rounds: number
   lost: number
-  /** By site, in the order of the map. Rounds in which the attack never got onto a site are left out. */
-  sites: { site: string; rounds: number; lost: number }[]
+  /** By where the attack went, in the order of the map. The last one has no site: there the attack never got onto one. */
+  parts: { site?: string; rounds: number; lost: number }[]
 }
 
-/** What the rounds on tape say about beating it. Where to look, not what to do: see "Two hunches" in docs/METHODOLOGY.md. */
+/** How the rounds on tape ended. Where to look, not what to do: see "Two hunches" in docs/METHODOLOGY.md. */
 export function fateOf({ family, tape }: Spot, sites: string[]): Fate {
   const ends = tape.flatMap((t) => [...(t.attack ?? '')].filter((_, i) => t.rounds[i] === '1'))
   const lost = (some: string[]) => some.filter((end) => lostIn(family, end)).length
-  const bySite = sites.map((site) => ({ site, ends: ends.filter((end) => end.toUpperCase() === site) }))
-  return { rounds: ends.length, lost: lost(ends), sites: bySite.filter((s) => s.ends.length).map((s) => ({ site: s.site, rounds: s.ends.length, lost: lost(s.ends) })) }
+  const parts = [...sites, undefined].map((site) => ({ site, ends: ends.filter((end) => end.toUpperCase() === (site ?? 'X')) }))
+  return { rounds: ends.length, lost: lost(ends), parts: parts.filter((p) => p.ends.length).map((p) => ({ site: p.site, rounds: p.ends.length, lost: lost(p.ends) })) }
 }
 
 /** The agents that habits hang on, each player once. Only where there is doubt about them. */

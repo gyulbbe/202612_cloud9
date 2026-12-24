@@ -4,11 +4,14 @@ import { useCallback, useMemo, useState } from 'react'
 export const HALF = 12
 const BLANK = '.'.repeat(HALF)
 
-/** What a coach ticked off during a match, kept on this device. */
+/** Seen, not seen, or nothing said. */
+export type Mark = '1' | '0' | '.'
+
+/** What a coach saw during a match, kept on this device. */
 export interface Marks {
-  /** One character per round: 1 = seen, 0 = not seen, "." = not marked. */
+  /** One [Mark] per round. */
   of: (key: string) => string
-  turn: (key: string, round: number) => void
+  set: (key: string, round: number, mark: Mark) => void
   clear: () => void
   any: boolean
 }
@@ -44,11 +47,7 @@ export function useMarks(match: string): Marks {
   return useMemo<Marks>(
     () => ({
       of: (key) => sheet[key] ?? BLANK,
-      turn: (key, round) => {
-        const now = [...(sheet[key] ?? BLANK)]
-        now[round] = now[round] === '.' ? '1' : now[round] === '1' ? '0' : '.'
-        save({ ...sheet, [key]: now.join('') })
-      },
+      set: (key, round, mark) => save({ ...sheet, [key]: [...(sheet[key] ?? BLANK)].with(round, mark).join('') }),
       clear: () => save({}),
       any: Object.values(sheet).some((r) => /[01]/.test(r)),
     }),

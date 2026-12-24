@@ -3,6 +3,7 @@ import type { MapSheet, Score } from '../data/types'
 import { count } from '../data/words'
 import { MONEY, PISTOL } from '../engine'
 import { grade, type Habit, type SideRound } from './model'
+import { RoundCell } from './RoundCell'
 
 interface Props {
   rounds: SideRound[]
@@ -106,21 +107,16 @@ export function Timeline({ rounds, round, onRound, habits, sheet, team, attackin
         <ol ref={strip} className="grid flex-1 auto-cols-[minmax(30px,1fr)] grid-flow-col gap-1 overflow-x-auto">
           {rounds.map((r, i) => {
             const seen = habits.filter((h) => h.kind === 'own' && h.spot.actual?.[i] === '1').length
-            const past = i < round
             return (
               <li key={r.number}>
-                <button
-                  type="button"
-                  aria-pressed={round === i + 1}
-                  aria-label={`Round ${r.number}, ${team} ${r.won ? 'won' : 'lost'}, ${count(seen, 'habit')} seen`}
+                <RoundCell
+                  number={r.number}
+                  label={`Round ${r.number}, ${team} ${r.won ? 'won' : 'lost'}, ${count(seen, 'habit')} seen`}
+                  seen={seen}
+                  past={i < round}
+                  now={round === i + 1}
                   onClick={() => onRound(i + 1)}
-                  className={`flex h-9 w-full flex-col items-center justify-center rounded-lg text-sm font-semibold tabular-nums ${
-                    round === i + 1 ? 'bg-ink text-cloud' : past ? 'bg-sky/45' : 'bg-sky-soft hover:bg-sky/40'
-                  }`}
-                >
-                  {r.number}
-                  <span className={`mt-0.5 h-1 rounded-full ${past ? 'bg-echo' : 'bg-transparent'}`} style={{ width: `${Math.min(24, seen * 5)}px` }} />
-                </button>
+                />
               </li>
             )
           })}

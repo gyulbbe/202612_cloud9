@@ -21,13 +21,15 @@ await step('opens with what the next opponent will do again', async () => {
 
 await step('a habit opens its evidence: matches, opponents and round numbers', async () => {
   await page.locator('ol > li button[aria-expanded]').first().click()
-  await page.getByRole('heading', { name: 'Rounds to look up on the VOD' }).waitFor()
+  await page.getByText('Rounds to look up on the VOD').waitFor()
   assert.ok((await page.getByText(/^[A-Z][a-z]{2} \d+, \d{4}: v /).count()) >= 2)
 })
 
 await step('the rounds they lost with it are outlined, as many as the row says', async () => {
-  const [, lost] = (await page.getByText(/^Beaten in \d+ of \d+ rounds/).first().innerText()).match(/in (\d+) of/)
+  const [, lost, rounds] = (await page.getByText(/^They lost \d+ of \d+ rounds with it/).first().innerText()).match(/(\d+) of (\d+)/)
   assert.equal(await page.locator('[title^="Round"].outline-ink').count(), Number(lost))
+  const parts = [...(await page.getByText('By where the attack went').innerText()).matchAll(/(\d+) of (\d+)/g)]
+  assert.deepEqual([1, 2].map((i) => parts.reduce((n, p) => n + Number(p[i]), 0)), [Number(lost), Number(rounds)])
 })
 
 await step('the headline leads to all the film, and back', async () => {
@@ -64,9 +66,10 @@ await step('arrow keys walk through the rounds', async () => {
 await step('film can be filtered, and says how much it oversells', async () => {
   await page.getByRole('radio', { name: 'What they did' }).click()
   await page.getByText(/comes back \d+% of the time/).waitFor()
-  const all = await headline()
-  await page.getByLabel('Player').selectOption({ index: 1 })
-  assert.notEqual(await headline(), all)
+  await page.getByLabel('Player').selectOption('s0m')
+  assert.match(await headline(), /^\d+ things s0m did defending on Haven$/)
+  await page.getByLabel('Player').selectOption('skuba')
+  assert.match(await headline(), /^\d+ things skuba did /)
   await page.getByRole('radio', { name: 'Operator' }).click()
   await page.getByText('Where NRG held the Operator').waitFor()
 })
@@ -83,23 +86,32 @@ await step('the tabs work with the keyboard', async () => {
   assert.match(await page.evaluate(() => document.activeElement.textContent), /^Corrode/)
 })
 
-await step('during the next match, squares move the forecast and survive a reload', async () => {
+await step('during the next match, yes and no move the forecast and survive a reload', async () => {
   await page.getByRole('combobox', { name: 'Match' }).selectOption('next/52324')
   await page.getByText('The evening before').waitFor({ state: 'hidden' })
-  await page.getByText('tap its square under each habit').waitFor()
+  await page.getByText('Match on?').waitFor()
   const start = await chance()
-  const square = (n) => page.getByRole('button', { name: new RegExp(`^Round ${n}:`) }).first()
-  await square(1).click()
+  const round = (n) => page.getByRole('button', { name: new RegExp(`^Round ${n}, (nothing said yet|\\d+ habits? seen)$`) })
+  const say = (n, answer) => page.getByRole('button', { name: new RegExp(`^Round ${n}, .*: ${answer}$`) }).first()
+  await round(1).click()
+  await say(1, 'Yes').click()
   const up = await chance()
   assert.ok(up > start, `${up} should be more than ${start}`)
-  await square(1).click()
+  await say(1, 'No').click()
   const down = await chance()
   assert.ok(down < start, `${down} should be less than ${start}`)
   await page.reload()
-  await page.getByText('tap its square under each habit').waitFor()
+  await round(1).waitFor()
   assert.equal(await chance(), down)
-  await page.getByRole('button', { name: 'Clear all squares' }).click()
+  await page.getByRole('button', { name: 'Clear all' }).click()
   assert.equal(await chance(), start)
+})
+
+await step('film from another team says so, in both views', async () => {
+  await page.goto(`${site}#/brief/2819676/99/bind/defense`)
+  await page.getByText('This is film of adverso with KRÜ Esports.').waitFor()
+  await page.getByRole('radio', { name: 'What they did' }).click()
+  await page.getByText('The forecast comes from film of adverso with KRÜ Esports.').waitFor()
 })
 
 await step('the proof page lists every brief, and what it says is what the replay shows', async () => {

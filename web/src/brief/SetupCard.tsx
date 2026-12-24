@@ -1,17 +1,37 @@
+import type { RefObject } from 'react'
 import type { MapSheet, Price } from '../data/types'
 import { agentName, percent, points } from '../data/words'
-import { holds, type Setup } from './setups'
+import { SAFE_PICK } from './model'
+import { costsOf, holds, worstOf, type Setup } from './setups'
+
+const or = new Intl.ListFormat('en', { type: 'disjunction' })
+
+/** The one thing about running into a setup that could be proven, in one line for the top of the brief. */
+export function WorstEarly({ setups, sheet, onWhy }: { setups: Setup[]; sheet: MapSheet; onWhy: () => void }) {
+  const worst = worstOf(costsOf(setups) ?? [])
+  if (!worst) return null
+  const unsure = setups.filter((s) => s.price && holds(s.price) && s.pick < SAFE_PICK)
+  return (
+    <p className="mt-1.5 text-[15px]">
+      Worst site to hit before 0:35: <b className="font-extrabold">{sheet.sites[worst.site]!.label}</b>, {points(worst.cost)} points of win chance
+      {unsure.length > 0 && ` if ${or.format(unsure.map((s) => `${s.who} picks ${agentName(s.agent)}`))}`}.{' '}
+      <button type="button" onClick={onWhy} className="font-semibold underline print:hidden">
+        Why
+      </button>
+    </p>
+  )
+}
 
 /** Which site their sentinel locks down, and what running into it costs. */
-export function SetupCard({ setups, sheet }: { setups: Setup[]; sheet: MapSheet }) {
+export function SetupCard({ setups, sheet, at }: { setups: Setup[]; sheet: MapSheet; at: RefObject<HTMLElement | null> }) {
   if (!setups.length) return null
   return (
-    <section className="mt-7">
+    <section ref={at} className="mt-7 scroll-mt-5">
       <h2 className="text-xl font-extrabold">{setups.some((s) => s.price && holds(s.price)) ? 'Where not to run early' : 'Where they set up'}</h2>
       {setups.map((s) => (
         <div key={s.who + s.agent} className="mt-3">
           <p className="text-[15px]">
-            <b className="font-bold">{s.who}</b> {s.pick < 0.9 ? `picks ${agentName(s.agent)} ${percent(s.pick)} of the time and then sets up on` : `sets up ${agentName(s.agent)} on`}
+            <b className="font-bold">{s.who}</b> {s.pick < SAFE_PICK ? `picks ${agentName(s.agent)} ${percent(s.pick)} of the time and then sets up on` : `sets up ${agentName(s.agent)} on`}
           </p>
           <ul className="mt-1.5 grid auto-cols-fr grid-flow-col gap-2">
             {s.sites.map((f, i) => (
@@ -58,7 +78,8 @@ export function Cost({ price, into }: { price: Price; into: string }) {
   if (holds(price)) {
     return (
       <>
-        Attacks that reach a site before 0:35 win {less} with {into} set up on it (95% range {range}). Measured on {rounds}, and it held in both halves of them.
+        Attacks that reach a site before 0:35 win {less} with {into} set up on it (95% range {range}). That is our estimate for this map, from {rounds}. League-wide it held in both
+        halves of them.
       </>
     )
   }

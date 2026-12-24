@@ -29,6 +29,15 @@ export function setupsOf(brief: Brief, map: MapBrief, played: number): Setup[] {
     }))
 }
 
+/** Anything less, and nobody would plan around it. */
+export const isWorthSaying = (cost: number) => cost <= -0.03
+
+/** The site where an early attack is expected to give up most, and how much. */
+export function worstOf(costs: number[]): { site: number; cost: number } | undefined {
+  const cost = Math.min(...costs)
+  return isWorthSaying(cost) ? { site: costs.indexOf(cost), cost } : undefined
+}
+
 /**
  * Win probability an early attack is expected to give up on every site. Undefined unless the price holds.
  * Like every mark on the map this assumes that they bring the agent. If two players might, the likelier one counts more.

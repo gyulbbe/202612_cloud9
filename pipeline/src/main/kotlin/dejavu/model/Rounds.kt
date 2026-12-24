@@ -96,7 +96,7 @@ class Round(
     val pistol: Boolean get() = number == 1 || number == 13
 
     companion object {
-        /** Credits of equipment on a whole team. These are the lines that VLR.gg draws, so nobody has to learn new ones. */
+        /** Credits of equipment on a whole team. Drawn by hand: docs/METHODOLOGY.md shows what changes when they move. */
         const val FULL_BUY = 18_000
         const val ECO = 10_000
     }

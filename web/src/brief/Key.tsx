@@ -7,13 +7,13 @@ export function Key({ numbers, plants, aims }: { numbers: boolean; plants: boole
     <Corner>
       {numbers && (
         <>
-          <Mark text="one ring per match with it">
+          <Mark text="seen in 2 matches">
             <circle r={5} className="fill-cloud stroke-echo" strokeWidth={2} />
             <circle r={9} className="stroke-echo fill-none" strokeWidth={1.4} />
             <circle r={12.5} className="stroke-echo fill-none" strokeWidth={1.4} />
           </Mark>
           <Mark text="likelier than not">
-            <circle r={7} className="fill-echo" />
+            <circle r={7} className="fill-echo-deep" />
           </Mark>
         </>
       )}

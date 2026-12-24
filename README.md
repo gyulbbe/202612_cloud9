@@ -4,19 +4,19 @@
 
 [Open the demo](https://gyulbbe.github.io/202612_cloud9/) · [Does it work?](https://gyulbbe.github.io/202612_cloud9/#/proof) · [Methodology](docs/METHODOLOGY.md) · [Built with JetBrains tools](AI_SHOWCASE.md)
 
-![The evening before NRG play Cloud9: 903 dots of film, everything NRG did defending on Haven, gather into two things they will do again and one worth a look](docs/images/again.webp)
+![The evening before NRG play Cloud9: 903 uses of utility by NRG defending on Haven gather into two things they will do again if s0m picks Viper, and one worth a look](docs/images/again.webp)
 
 A scouting report says "they do this 75% of the time". Next match, it is 61%. We replayed 491 professional VALORANT matches to see how much of a scouting report survives. On 25 of the 37 questions we asked about every team, percentages counted from film predicted the next match *worse* than assuming the opponent is an average team.
 
-Déjà Vu keeps what sets the opponent apart and will come back, says how likely it is, and leaves the rest out. For the habits it calls a lock, film said 88%, Déjà Vu said 82%, and they happened in 81% of rounds.
+Déjà Vu looks for habits: one player using the same ability from the same place, round after round, far more often than others do. It says how likely each one is in the next match and puts the rest aside. For the habits it calls a lock, film said 88%, Déjà Vu said 82%, and they happened in 81% of rounds.
 
 Built for Cloud9's VALORANT and Game Changers coaches, for the Cloud9 x JetBrains hackathon *Sky's the Limit* (category 1).
 
 ## What a coach does with it
 
-**The evening before.** Pick the opponent. It opens on the map and side with most to say. Hundreds of dots of film gather into a handful of spots: who puts what where, how likely it is tomorrow if they pick that agent, and how often everybody else does it. Next to each habit stands how the rounds with it ended: "beaten in 8 of 26: A 4 of 10, B 0 of 5, C 4 of 7". Open it, and those eight are outlined in the list of rounds to look up on the VOD. Ask for a pistol round, an eco or a full buy and the percentages follow. Print it: one sheet per map and side.
+**The evening before.** Pick the opponent. It opens on the map and side with most to say. Hundreds of dots of film gather into a handful of spots: who puts what where, how likely it is tomorrow if they pick that agent, and how often everybody else does it. Next to each habit stands how often they lost with it: "They lost 8 of 26 rounds with it." Open it, and those eight are outlined in the list of rounds to look up on the VOD. Where running into a setup early has a proven price, the brief opens with it: "Worst site to hit before 0:35: C, −9 points of win chance if tex picks Cypher." Ask for a pistol round, an eco or a full buy and the percentages follow. Print it: one sheet per map and side.
 
-**During the match.** After a round, tap its square under each habit. The forecast follows, and by round five you have a good idea whether they came with something new.
+**During the match.** After a round, tap its number and say which habits you saw. It all fits on the screen of a phone. The forecast follows, and by round five you have a good idea whether they came with something new.
 
 **Afterward.** Replay the match round by round and see what we said against what they did. Nine briefs on opponents of Cloud9 and Cloud9 GC had a habit that got its chance. They expected 24 sightings each and were off by 2 on average. [All nine are listed](https://gyulbbe.github.io/202612_cloud9/#/proof), the good days and the bad.
 
@@ -28,12 +28,12 @@ Often there is nothing to say. Most of what a team does is what every team does,
 
 | | |
 |---|---|
-| **Setups repeat, positions fade** | Where a defender stands is worth knowing when the barriers drop and worth nothing 45 seconds later. |
+| **Setups repeat, positions fade** | Where a defender stands is worth knowing when the barriers drop and worth next to nothing 45 seconds later. |
 | **Who holds the Operator repeats, where does not** | The Operator heatmap says next to nothing about the next match. |
-| **Money matters, losing does not** | The same habits show up in 56% of full buys and 35% of ecos. After a lost round teams repeat them as often as after a won one. |
-| **Running into Cypher early goes wrong** | Attacks that reach a site in the first 35 seconds win 16 percentage points less often with Cypher set up on it (95% range: 11 to 21). For Killjoy, Vyse, Chamber and Deadlock we could not prove a difference. |
+| **Money matters, losing does not** | The same habits show up in 56% of full buys and 35% of ecos. After a lost round teams repeat them about as often as after a won one. |
+| **Early attacks into Cypher win less often** | Attacks that reach a site in the first 35 seconds win 16 percentage points less often with Cypher set up on it (95% range: 11 to 21). For Killjoy, Vyse, Chamber and Deadlock we could not prove a difference. |
 | **Openings give the site away** | Which site they attack does not repeat, but their opening utility tells you while it happens. |
-| **Where to go instead, the data does not say** | We tested two ways to pick the site to attack: where they should stand thin, and where the same setup fell before. Neither passed. So a brief shows how a setup was beaten and leaves the plan to the coach. |
+| **Where to go instead, the data does not say** | We tested two ways to pick the site to attack: where they should stand thin, and where the same setup fell before. Neither passed. So a brief shows the rounds they lost with a setup and leaves the plan to the coach. |
 
 How each of these was measured, and what we do not claim: [Methodology](docs/METHODOLOGY.md). The main tables: [Results](docs/results/README.md).
 

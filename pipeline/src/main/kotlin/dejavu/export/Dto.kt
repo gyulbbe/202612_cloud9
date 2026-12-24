@@ -25,6 +25,8 @@ class TapeDto(
     val from: Int? = null,
     /** For utility: the site each of these rounds was about, "x" for none, as a capital letter when the attackers won. */
     val attack: String? = null,
+    /** Whom the player played for, when it was another team. */
+    val team: String? = null,
 )
 
 /** Something that happens at one spot: a trip, a wall, a plant. */
@@ -51,6 +53,8 @@ class SpotDto(
     val matches: Int,
     /** The percentage a normal report would print. */
     val film: Double,
+    /** Days after which film of this kind of habit counts half. */
+    val fades: Int,
     /** Where on the brief it goes, see [Kind]. */
     val kind: String,
     val verdict: String,

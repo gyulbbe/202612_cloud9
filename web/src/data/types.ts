@@ -61,6 +61,8 @@ export interface Tape {
   from?: number
   /** For utility: the site each round was about, "x" for none, as a capital letter when the attackers won. */
   attack?: string
+  /** Whom the player played for, when it was another team. */
+  team?: string
 }
 
 export interface Tell {
@@ -90,6 +92,8 @@ export interface Spot {
   rounds: number
   matches: number
   film: number
+  /** Days after which film of this kind of habit counts half. */
+  fades: number
   kind: Kind
   verdict: Verdict
   tape: Tape[]
