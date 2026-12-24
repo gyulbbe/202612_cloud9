@@ -49,7 +49,7 @@ await Promise.all(Array.from({ length: 5 }, async () => {
       const odd = text.match(/.{0,30}\b(undefined|NaN|Infinity|null|\[object)\b.{0,30}/)
       if (odd) out.push(`odd text "${odd[0]}"`)
       if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`${document.documentElement.scrollWidth - innerWidth}px too wide`)
-      for (const b of document.querySelectorAll('button, select, a')) if (!(b.innerText || b.getAttribute('aria-label') || b.labels?.length)) out.push(`a control without a name: ${b.outerHTML.slice(0, 80)}`)
+      for (const b of document.querySelectorAll('button, select, a')) if (!(b.textContent.trim() || b.getAttribute('aria-label') || ('labels' in b && b.labels.length))) out.push(`a control without a name: ${b.outerHTML.slice(0, 80)}`)
       const stage = document.querySelector('main')?.getBoundingClientRect()
       const marks = [...document.querySelectorAll('main [data-mark]')]
       for (const m of marks) {

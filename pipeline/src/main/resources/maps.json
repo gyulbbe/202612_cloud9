@@ -1,5 +1,5 @@
 {
- "note": "Site centres are the average plant positions in the hackathon data. Callout names and coordinates are the in-game region names, retrieved from the community project valorant-api.com on 2026-12-25; they are game content of Riot Games.",
+ "note": "Site centers are the average plant positions in the hackathon data. Callout names and coordinates are the in-game region names, retrieved from the community project valorant-api.com on 2026-12-25; they are game content of Riot Games.",
  "maps": [
   {
    "map": "abyss",

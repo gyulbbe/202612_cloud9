@@ -2,6 +2,7 @@
   <dictionary name="project">
     <words>
       <w>alarmbot</w>
+      <w>alikes</w>
       <w>arrowdown</w>
       <w>benjamini</w>
       <w>binomial</w>
@@ -9,16 +10,20 @@
       <w>boombot</w>
       <w>boombots</w>
       <w>brier</w>
+      <w>bucky</w>
+      <w>calib</w>
       <w>callout</w>
       <w>callouts</w>
       <w>cloudburst</w>
       <w>dejavu</w>
+      <w>dersimonian</w>
       <w>douglas</w>
       <w>edgewise</w>
       <w>evenodd</w>
       <w>fakeout</w>
       <w>flashpoint</w>
       <w>flyquest</w>
+      <w>freezetime</w>
       <w>gekko</w>
       <w>gravnet</w>
       <w>gyulbbe</w>
@@ -27,16 +32,19 @@
       <w>iso</w>
       <w>jackson</w>
       <w>jett</w>
+      <w>jvmargs</w>
       <w>kayo</w>
       <w>killjoy</w>
       <w>lanczos</w>
       <w>leviatán</w>
       <w>mada</w>
       <w>melya</w>
+      <w>ment</w>
       <w>nanoswarm</w>
       <w>neon</w>
       <w>networkidle</w>
       <w>nrg</w>
+      <w>odin</w>
       <w>omen</w>
       <w>pageerror</w>
       <w>peucker</w>
@@ -46,12 +54,16 @@
       <w>prowler</w>
       <w>raze</w>
       <w>razorvine</w>
+      <w>selfkilled</w>
       <w>shrinkage</w>
+      <w>simonian</w>
       <w>skuba</w>
+      <w>skye</w>
       <w>sova</w>
       <w>spycam</w>
       <w>tejo</w>
       <w>trapwire</w>
+      <w>ushr</w>
       <w>valorant</w>
       <w>vyse</w>
       <w>waylay</w>

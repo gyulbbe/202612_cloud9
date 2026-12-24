@@ -65,7 +65,7 @@ class SeriesReader(private val seriesId: String, private val aims: Map<String, A
             "grid-started-feed" -> { game = null; round = null }
             "series-started-game" -> { openGame(targetId); round = null }
             "series-!started-game" -> { games.remove(targetId); if (game?.id == targetId) { game = null; round = null } }
-            "game-started-round" -> startRound(time, targetId, live)
+            "game-started-round" -> startRound(targetId, live)
             "game-!started-round" -> undoRound(targetId)
             "round-ended-freezetime" -> barriersDrop(time, live)
             "round-!ended-freezetime" -> round?.live = null
@@ -77,7 +77,7 @@ class SeriesReader(private val seriesId: String, private val aims: Map<String, A
 
     private fun openGame(id: String): GameDraft = games.getOrPut(id) { GameDraft(id) }.also { game = it }
 
-    private fun startRound(time: Long, id: String, live: Obj?) {
+    private fun startRound(id: String, live: Obj?) {
         val g = if (live != null) openGame(live.text("id").orEmpty()) else game ?: return
         if (live != null) {
             g.describe(live)

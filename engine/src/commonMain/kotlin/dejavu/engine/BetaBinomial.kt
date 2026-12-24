@@ -5,7 +5,7 @@ import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.math.sin
 
-/** Beta-binomial probabilities for k = 0..n. Written for n up to a few dozen rounds. */
+/** Beta-binomial probabilities for k from 0 to n. Written for n up to a few dozen rounds. */
 public fun betaBinomial(n: Int, alpha: Double, beta: Double): DoubleArray {
     require(n >= 0) { "n=$n must not be negative" }
     val a = alpha.coerceAtLeast(EPS)

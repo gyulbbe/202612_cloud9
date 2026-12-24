@@ -28,6 +28,16 @@ class HabitModelTest {
     }
 
     @Test
+    fun theWorkedExampleInTheMethodologyIsRight() {
+        val wall = Temperament(strength = 2.0, spread = 32.0, halfLifeDays = 60.0)
+        val film = listOf(MatchTally(11, 12, 14.0), MatchTally(11, 13, 27.0), MatchTally(4, 5, 34.0))
+        near(7.7, HabitModel.worth(12, 14.0, wall), 0.05)
+        near(7.0, HabitModel.worth(13, 27.0, wall), 0.05)
+        near(3.0, HabitModel.worth(5, 34.0, wall), 0.05)
+        near(0.79, HabitModel.forecast(0.10, film, wall).probability, 0.005)
+    }
+
+    @Test
     fun twelveMatchesConvinceMoreThanTwelveRoundsOfOneMatch() {
         val oneMatch = HabitModel.forecast(0.2, listOf(MatchTally(12, 12, 0.0)), steady)
         val manyMatches = HabitModel.forecast(0.2, List(12) { MatchTally(1, 1, 0.0) }, steady)

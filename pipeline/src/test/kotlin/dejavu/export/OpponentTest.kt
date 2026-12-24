@@ -32,7 +32,7 @@ class OpponentTest {
 
     @Test
     fun aWallAlwaysCastTheSameWayHasADirection() {
-        // The game's x axis points up on the minimap, so looking along it means minus 90 degrees on the screen.
+        // The game's x-axis points up on the minimap, so looking along it means minus 90 degrees on the screen.
         assertEquals(-90, wall(aims(0, 4, -4, 0), before = 4))
         assertEquals(0, wall(aims(90, 90, 90), before = 3))
     }
@@ -47,7 +47,7 @@ class OpponentTest {
     fun theAverageTeamIsShownForItsRecentHabitsOnly() {
         val trip = listOf(Cast(5, -5f, "trapwire", sites[0], null))
         val other = listOf(Cast(5, -5f, "trapwire", sites[2], null))
-        // Everybody tripped A two years ago; since then it is C.
+        // Two years ago everybody tripped site A; since then it has been site C.
         val film = Film(List(400) { i -> World.series(if (i < 200) i / 10 else 700 + i / 10, listOf(World.round(casts = if (i < 200) trip else other))) })
         val pools = UtilitySpots(Side.DEFENSE, -45f, SETUP_ENDS, "defense-setup", "Setup").pools(film, film.matches.size)
         val shown = Defaults(film, film.matches.size, pools).of(World.MAP, Side.DEFENSE)

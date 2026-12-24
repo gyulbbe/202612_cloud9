@@ -100,7 +100,8 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
     private fun brief(team: String, match: Int, maps: List<String>): BriefDto {
         val roster = rosters.of(team, match)
         val reel = Reel()
-        fun previews(family: Family) = roster.flatMap { issued[Triple(match, it, family)].orEmpty() }
+        // Sorted, because they were issued by many threads and the same film has to give the same brief every time.
+        fun previews(family: Family) = roster.flatMap { who -> issued[Triple(match, who, family)].orEmpty().sortedBy { it.pool.key.toString() } }
         fun side(map: String, side: Side): SideDto {
             fun Preview.here() = pool.key.map == map && pool.key.side == side
             val spots = SPOTS.flatMap { f -> previews(f).filter { it.here() }.flatMap { spots(it, match, reel) } }.sortedByDescending { it.p }

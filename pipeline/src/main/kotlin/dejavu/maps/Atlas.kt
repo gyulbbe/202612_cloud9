@@ -13,7 +13,7 @@ data class Site(val site: String, val x: Float, val y: Float) {
 data class Callout(val zone: String, val name: String, val x: Float, val y: Float) {
     val at: Point get() = Point(x, y)
 
-    /** What a player would say: "A Main", "Mid Courtyard", "Attacker Spawn". */
+    /** What a player would say, for example "A Main" or "Attacker Spawn". */
     val label: String
         get() = when (zone) {
             "Attacker Side" -> "Attacker $name"

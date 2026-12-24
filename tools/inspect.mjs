@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
 const [home = process.env.IDEA_HOME] = process.argv.slice(2)
@@ -44,6 +45,8 @@ const findings = readdirSync(out)
     })),
   )
   .filter((p) => p.file && !p.file.startsWith('file:') && !generated.test(p.file))
+  // Cypher is a person. The proofreader keeps suggesting "cipher".
+  .filter((p) => !p.what.includes("'cipher'"))
 rmSync(work, { recursive: true, force: true })
 
 for (const [rule, list] of Object.entries(Object.groupBy(findings, (f) => f.rule)).sort((a, b) => b[1].length - a[1].length)) {
