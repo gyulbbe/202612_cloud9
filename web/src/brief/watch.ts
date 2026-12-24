@@ -22,9 +22,8 @@ const ENOUGH = 6
 
 /**
  * The rounds to watch first, and how many there were to choose from. One after the other the round that adds most: a habit
- * counts by how likely it is, less in old film, just like in the forecast, and half, a third and so on once it has been
- * shown. Of two that add the same, the newer one.
- * @param day the day of the match, from which the age of film is counted
+ * counts by how likely it is, less in film that is old on the [day] of the match, just like in the forecast, and half, a
+ * third and so on once it has been shown. Of two that add the same, the newer one.
  */
 export function watchList(habits: Habit[], film: MatchRef[], day: string): { clips: Clip[]; of: number } {
   const lost = lostWith(habits, film).toSorted(byDate)

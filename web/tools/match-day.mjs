@@ -86,7 +86,7 @@ await step('film can be filtered, and says how much it oversells', async () => {
   assert.match(await headline(), /^\d+ things skuba did /)
   await page.getByRole('radio', { name: 'Operator' }).click()
   await page.getByText('Where skuba held the Operator').waitFor()
-  assert.equal(await page.getByLabel('Player').evaluate((s) => s.selectedOptions[0].text), 'skuba', 'the player stays when the layer changes')
+  assert.equal(await page.getByLabel('Player').locator('option:checked').textContent(), 'skuba', 'the player stays when the layer changes')
   await page.getByLabel('Player').selectOption('All players')
   await page.getByText('Where NRG held the Operator').waitFor()
 })
