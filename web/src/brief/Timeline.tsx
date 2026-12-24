@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { MapSheet } from '../data/types'
 import { grade, type Habit, type SideRound } from './model'
 
@@ -41,6 +41,13 @@ export function Timeline({ rounds, round, onRound, habits, sheet, team, attackin
     return () => window.removeEventListener('keydown', onKey)
   }, [round, last, onRound])
 
+  // On a phone the rounds do not all fit. Keep the current one in the middle without moving the page.
+  const strip = useRef<HTMLOListElement>(null)
+  useEffect(() => {
+    const cell = strip.current?.children[Math.max(0, round - 1)] as HTMLElement | undefined
+    if (cell) strip.current!.scrollTo({ left: cell.offsetLeft - strip.current!.offsetLeft - (strip.current!.clientWidth - cell.clientWidth) / 2, behavior: 'smooth' })
+  }, [round])
+
   const now = rounds[round - 1]
   const soFar = grade(habits, round)
 
@@ -82,7 +89,7 @@ export function Timeline({ rounds, round, onRound, habits, sheet, team, attackin
         >
           Before
         </button>
-        <ol className="grid flex-1 auto-cols-[minmax(30px,1fr)] grid-flow-col gap-1 overflow-x-auto">
+        <ol ref={strip} className="grid flex-1 auto-cols-[minmax(30px,1fr)] grid-flow-col gap-1 overflow-x-auto">
           {rounds.map((r, i) => {
             const seen = habits.filter((h) => h.kind === 'theirs' && h.spot.actual?.[i] === '1').length
             const past = i < round

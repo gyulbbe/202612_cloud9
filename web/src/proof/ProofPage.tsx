@@ -22,7 +22,7 @@ export function ProofPage({ index }: { index: Index }) {
   const pts = (v: number) => Math.abs(v * 100).toFixed(0)
 
   return (
-    <div className="min-h-full">
+    <main className="min-h-full">
       <Claim
         first
         title={`When we call it a lock, it happens ${percent(lock.was)} of the time`}
@@ -55,8 +55,8 @@ export function ProofPage({ index }: { index: Index }) {
         }
       >
         <p>
-          Before each of {r.grades.length} professional matches we wrote down what both teams would do again, using earlier matches only. Then we counted. Every dot is one
-          match.
+          We replayed the calendar. Before each of {r.grades.length} professional matches the tool wrote down what both teams would do again, knowing only the matches before
+          it. Then we counted. Every dot is one match.
         </p>
       </Claim>
 
@@ -136,7 +136,7 @@ export function ProofPage({ index }: { index: Index }) {
           </p>
         </div>
       </section>
-    </div>
+    </main>
   )
 }
 

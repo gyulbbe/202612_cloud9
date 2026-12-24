@@ -1,0 +1,40 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: gradle/actions/setup-gradle@v5
+
+      # The same engine tests run twice: on the JVM, where forecasts are graded, and in JavaScript, where coaches use them.
+      - name: Kotlin tests
+        run: ./gradlew :engine:jvmTest :engine:jsNodeTest :pipeline:test --console=plain
+
+      - name: Engine for the browser
+        run: ./gradlew :engine:jsNodeProductionLibraryDistribution --console=plain
+
+      - name: Web app
+        working-directory: web
+        run: |
+          npm ci --no-audit --no-fund
+          npm run typecheck
+          npm test
+          npm run build

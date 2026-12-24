@@ -2,7 +2,7 @@ import { use, useEffect, useMemo, useState } from 'react'
 import { load } from '../data/load'
 import type { Brief, Fixture, Index, MapSheet, Reel, Side, Team } from '../data/types'
 import type { View } from '../data/view'
-import { capital, percent } from '../data/words'
+import { capital, longDate, percent } from '../data/words'
 import { after } from '../engine'
 import { Segmented } from '../ui/Segmented'
 import { dotsOf, EVERYTHING, type FilmFilter, type Layer } from './film'
@@ -26,6 +26,8 @@ interface Props {
   view: View
   go: (v: View, replace?: boolean) => void
 }
+
+const HALF_A_YEAR = 182 * 86_400_000
 
 /** Whether the opening move, film turning into forecast, has been shown in this tab. */
 let introduced = false
@@ -65,6 +67,7 @@ export function BriefPage({ index, maps, view, go }: Props) {
   const defaults = theirs.length || !map[view.side].defaults?.length ? undefined : map[view.side].defaults
   const whole = useMemo(() => gradeMatch(brief), [brief])
   const ours = index.home.includes(brief.team)
+  const faded = !fixture && Date.parse(index.teams[0]!.last) - Date.parse(team.last) > HALF_A_YEAR
   const to = (part: Partial<View>) => {
     setOpen(null)
     setSpotlight(undefined)
@@ -76,7 +79,10 @@ export function BriefPage({ index, maps, view, go }: Props) {
     <div className="flex min-h-full flex-col lg:h-full lg:flex-row print:h-auto print:flex-row">
       <main className="bg-sky relative flex flex-col lg:min-w-0 lg:flex-1 print:w-[52%] print:bg-transparent">
         <Header index={index} teams={teams} view={view} fixture={fixture} brief={brief} onChange={to} />
-        <div className="relative min-h-[78vw] flex-1 sm:min-h-[560px] lg:-mt-12 lg:min-h-0 print:mt-0 print:h-[158mm] print:min-h-0 print:flex-none">
+        {/* A few map tabs leave the middle of the header free for the top of the map. A full row of them does not. */}
+        <div
+          className={`relative min-h-[78vw] flex-1 sm:min-h-[560px] lg:min-h-0 print:mt-0 print:h-[158mm] print:min-h-0 print:flex-none ${brief.maps.length <= 4 ? 'lg:-mt-12' : ''}`}
+        >
           <div className="absolute inset-x-3 inset-y-2 lg:inset-x-6 print:scale-130">
             <MapStage
               sheet={sheet}
@@ -176,9 +182,11 @@ export function BriefPage({ index, maps, view, go }: Props) {
               </>
             ) : (
               <p className="mt-3 max-w-prose">
-                {map.played
-                  ? `${map.played} earlier ${map.played === 1 ? 'match' : 'matches'} on ${sheet.name} and nothing that sets ${team.name} apart. Prepare for the average team and spend the hour elsewhere.`
-                  : `We have never seen ${team.name} on ${sheet.name}. Anything we said about them now would be a guess.`}
+                {!map.played
+                  ? `We have never seen ${team.name} on ${sheet.name}. Anything we said about them now would be a guess.`
+                  : faded
+                    ? `The last film of ${team.name} is from ${longDate(team.last)}. Habits that old have faded, so prepare for the average team.`
+                    : `${map.played} earlier ${map.played === 1 ? 'match' : 'matches'} on ${sheet.name} and nothing that sets ${team.name} apart. Prepare for the average team and spend the hour elsewhere.`}
               </p>
             )}
             {defaults && <Standard rows={defaults} map={sheet.name} />}

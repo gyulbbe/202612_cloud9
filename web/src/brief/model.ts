@@ -1,4 +1,4 @@
-import type { Brief, Choice, Fixture, MapBrief, Side, Spot } from '../data/types'
+import type { Brief, Choice, Fixture, MapBrief, Side, Spot, Tell } from '../data/types'
 import { abilityLingo, agentName } from '../data/words'
 import { asked } from '../engine'
 
@@ -45,6 +45,14 @@ export function habitsOf(brief: Brief, map: MapBrief, side: Side): Habit[] {
     })
 }
 
+/** The site this gives away, when it moves the odds by enough to act on. */
+export function leadsTo(tell?: Tell) {
+  if (!tell) return undefined
+  const lift = tell.sites.map((s, i) => s - tell.base[i]!)
+  const top = lift.indexOf(Math.max(...lift))
+  return lift[top]! >= 0.1 ? { site: 'ABC'[top]!, chance: tell.sites[top]!, usual: tell.base[top]! } : undefined
+}
+
 /** Chance of every agent per player on this map. */
 export function likelyAgents(map: MapBrief): Map<string, Map<string, number>> {
   return new Map(map.lineup.map((c) => [c.player, new Map(c.options.map((o) => [o.label, o.p]))]))
@@ -87,13 +95,13 @@ export function roundsOf(fixture: Fixture | undefined, brief: Brief, map: string
 
 export type SideRound = ReturnType<typeof roundsOf>[number]
 
-/** What we promised for the first [played] rounds, and what happened. */
+/** What we promised for the first [played] rounds, and what happened. Counts the same habits as the proof page: a warning is no promise. */
 export function grade(habits: Habit[], played: number): { expected: number; seen: number; count: number } {
   let expected = 0
   let seen = 0
   let count = 0
-  for (const { spot, kind } of habits) {
-    if (!spot.actual || kind === 'trap') continue
+  for (const { spot } of habits) {
+    if (!spot.actual || spot.verdict === 'TRAP') continue
     const rounds = asked(spot.actual.slice(0, played))
     expected += spot.p * rounds.length
     for (const c of rounds) if (c === '1') seen++

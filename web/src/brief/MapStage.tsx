@@ -4,8 +4,8 @@ import { abilityLingo, agentName, percent, placeLine, points, WALL_LENGTH } from
 import type { LiveForecast } from '../engine'
 import { Dots } from './Dots'
 import type { Dot } from './film'
-import type { Habit } from './model'
-import { spread, useStage } from './stage'
+import { leadsTo, type Habit } from './model'
+import { spread, useFloor, useStage } from './stage'
 
 interface Props {
   sheet: MapSheet
@@ -32,6 +32,7 @@ const RING = 4.5
 export function MapStage(p: Props) {
   const { sheet, habits, gathered } = p
   const [ref, stage] = useStage(sheet.box)
+  const floor = useFloor(sheet)
   // Glyphs keep their size on a laptop and shrink with the map on a phone.
   const size = Math.min(1, Math.max(0.68, stage.width / 620))
   const shown = useMemo(() => habits.filter((h) => h.kind === 'theirs' || h.kind === 'plant'), [habits])
@@ -40,21 +41,21 @@ export function MapStage(p: Props) {
     () =>
       spread(
         shown.map((h) => {
-          const [x, y] = stage.at(h.spot.x, h.spot.y)
+          const [x, y] = stage.at(...floor(h.spot.x, h.spot.y))
           return { key: h.key, x, y, r: size * (h.kind === 'plant' ? 11 : 13 + RING * Math.min(ringsOf(h), 3)), habit: h }
         }),
       ),
-    [shown, stage, size],
+    [shown, stage, size, floor],
   )
   const standard = useMemo(
     () =>
       spread(
         (p.defaults ?? []).map((d, i) => {
-          const [x, y] = stage.at(d.x, d.y)
+          const [x, y] = stage.at(...floor(d.x, d.y))
           return { key: String(i), x, y, r: 12 * size, d, i }
         }),
       ),
-    [p.defaults, stage, size],
+    [p.defaults, stage, size, floor],
   )
   const targets = useMemo(() => {
     const by = new Map(glyphs.map((g) => [g.key, [g.x, g.y] as [number, number]]))
@@ -128,12 +129,13 @@ export function MapStage(p: Props) {
                     <circle cx={fromX} cy={fromY} r={3} className="fill-echo" />
                   </>
                 )}
-                {p.active === habit.key && habit.spot.tell && <TellArrow habit={habit} sheet={sheet} from={[x, y]} at={stage.at} />}
+                {p.active === habit.key && <TellArrow habit={habit} sheet={sheet} from={[x, y]} at={stage.at} />}
               </g>
             ))}
             {glyphs.map(({ habit, x, y }) => (
               <g
                 key={habit.key}
+                data-mark={habit.key}
                 transform={`translate(${x} ${y}) scale(${size})`}
                 className={`cursor-pointer transition-opacity duration-200 ${p.active && p.active !== habit.key ? 'opacity-35' : ''}`}
                 onPointerEnter={() => p.onActive(habit.key)}
@@ -200,9 +202,9 @@ function Plant({ label }: { label: string }) {
 
 /** Once this lands, this is where the round goes. */
 function TellArrow({ habit, sheet, from, at }: { habit: Habit; sheet: MapSheet; from: [number, number]; at: (x: number, y: number) => [number, number] }) {
-  const { sites } = habit.spot.tell!
-  const top = sites.indexOf(Math.max(...sites))
-  const site = sheet.sites[top]!
+  const lead = leadsTo(habit.spot.tell)
+  if (!lead) return null
+  const site = sheet.sites.find((s) => s.label === lead.site)!
   const [x, y] = at(site.x, site.y)
   const [dx, dy] = [x - from[0], y - from[1]]
   const d = Math.hypot(dx, dy)
@@ -222,7 +224,7 @@ function TellArrow({ habit, sheet, from, at }: { habit: Habit; sheet: MapSheet; 
       <g transform={`translate(${bend})`}>
         <rect x={-40} y={-13} width={80} height={26} rx={13} className="fill-ink" />
         <text textAnchor="middle" dominantBaseline="central" className="fill-cloud text-[13px] font-bold">
-          {site.label} {percent(sites[top]!)}
+          {lead.site} {percent(lead.chance)}
         </text>
       </g>
     </g>

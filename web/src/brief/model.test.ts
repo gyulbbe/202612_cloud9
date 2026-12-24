@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { brief, fixture, map, spot } from '../test/made-up'
-import { grade, gradeMatch, habitsOf, roundsOf } from './model'
+import { grade, gradeMatch, habitsOf, leadsTo, roundsOf } from './model'
 
 const habits = (...spots: ReturnType<typeof spot>[]) => {
   const m = map({ defence: { spots, choices: [] } })
@@ -42,12 +42,20 @@ describe('how it is graded', () => {
 
   it('never takes credit for a warning', () => {
     expect(grade(habits(spot({ verdict: 'TRAP', p: 0.2, film: 0.8, actual: '0000' })), 4).count).toBe(0)
+    expect(grade(habits(spot({ verdict: 'TRAP', p: 0.28, film: 0.3, actual: '1111' })), 4).count).toBe(0)
   })
 
   it('adds up both sides of every map', () => {
     const m = map({ attack: { spots: [spot({ p: 0.5, actual: '10' })], choices: [] }, defence: { spots: [spot({ p: 1, actual: '11' })], choices: [] } })
     expect(gradeMatch(brief({ maps: [m, m] }))).toEqual({ expected: 6, seen: 6 })
   })
+})
+
+it('names the site a habit gives away only when it moves the odds', () => {
+  const tell = (sites: number[]) => ({ sites, base: [0.4, 0.2, 0.4], rounds: 90, bits: 0.1 })
+  expect(leadsTo(tell([0.3, 0.45, 0.25]))).toEqual({ site: 'B', chance: 0.45, usual: 0.2 })
+  expect(leadsTo(tell([0.45, 0.2, 0.35]))).toBeUndefined()
+  expect(leadsTo(undefined)).toBeUndefined()
 })
 
 it('finds the rounds in which the scouted team played a side', () => {

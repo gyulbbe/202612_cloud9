@@ -37,6 +37,23 @@ export function useStage(box: MapSheet['box']) {
   return [ref, stage] as const
 }
 
+/** Utility is measured an arm's length ahead of the player, which can be inside a wall. Marks go to the nearest bit of floor. */
+export function useFloor(sheet: MapSheet): (x: number, y: number) => [number, number] {
+  return useMemo(() => {
+    const floor = new Path2D(sheet.floor[0])
+    const g = document.createElement('canvas').getContext('2d')!
+    return (x, y) => {
+      for (let r = 0; r <= 600; r += 50) {
+        for (let a = 0; a < Math.PI * 2; a += Math.PI / 12) {
+          const [px, py] = [x + r * Math.cos(a), y + r * Math.sin(a)]
+          if (g.isPointInPath(floor, px, py, 'evenodd')) return [px, py]
+        }
+      }
+      return [x, y]
+    }
+  }, [sheet])
+}
+
 export interface Glyph {
   key: string
   x: number

@@ -7,7 +7,7 @@ export function Lineup({ rows, sheet, defending }: { rows: LineupRow[]; sheet: M
   return (
     <section className="mt-7">
       <h2 className="text-xl font-extrabold">Who plays what</h2>
-      <div className="mt-2 overflow-x-auto">
+      <div className="mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label="Who plays what">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-ink-2 text-left text-[13px]">

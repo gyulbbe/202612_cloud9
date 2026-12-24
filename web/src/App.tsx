@@ -1,4 +1,4 @@
-import { startTransition, useCallback, useMemo } from 'react'
+import { startTransition, useCallback, useMemo, useRef } from 'react'
 import { BriefPage } from './brief/BriefPage'
 import { load, useData } from './data/load'
 import type { Index, MapSheet } from './data/types'
@@ -14,10 +14,12 @@ export function App() {
   const [asked, setHash] = useHash()
   const view = useMemo(() => complete(asked, index), [asked, index])
 
-  /** Fetches first and switches then, so the page never blanks between two briefs. */
+  /** Fetches first and switches then, so the page never blanks between two briefs. If somebody is faster than the network, their last click wins. */
+  const clicks = useRef(0)
   const go = useCallback(
     (v: View, replace?: boolean) => {
-      const show = () => startTransition(() => setHash(v, replace))
+      const click = ++clicks.current
+      const show = () => click === clicks.current && startTransition(() => setHash(v, replace))
       if (v.page === 'proof') show()
       else load(v.match === 'next' ? `upcoming/${v.team}.json` : `fixture/${v.match}.json`).then(show, show)
     },

@@ -1,11 +1,12 @@
 /** The name, with its own echo behind it. */
 export function Wordmark() {
   return (
-    <a href="#/" className="relative text-[26px] whitespace-nowrap leading-none font-black tracking-tight font-stretch-expanded" aria-label="Déjà Vu, start page">
-      <span aria-hidden className="text-cloud/80 absolute top-[3px] left-[4px]">
-        Déjà Vu
-      </span>
-      <span className="relative">Déjà Vu</span>
+    <a
+      href="#/"
+      aria-label="Déjà Vu, start page"
+      className="text-[26px] leading-none font-black tracking-tight whitespace-nowrap font-stretch-expanded text-shadow-[4px_3px_0_rgb(255_255_255/0.8)] print:text-shadow-none"
+    >
+      Déjà Vu
     </a>
   )
 }

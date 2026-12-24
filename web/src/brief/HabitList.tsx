@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react'
-import type { Brief, Tell, Verdict } from '../data/types'
+import type { Brief, Verdict } from '../data/types'
 import { percent, placeLine, shortDate } from '../data/words'
 import { asked, expected, verdictOf, type LiveForecast } from '../engine'
 import { ChanceBar } from '../ui/Chance'
 import { NumberedSquares, Squares } from '../ui/Squares'
 import type { Marks } from './live'
-import type { Habit } from './model'
+import { leadsTo, type Habit } from './model'
 
 interface Props {
   habits: Habit[]
@@ -178,12 +178,4 @@ function Evidence({ habit, brief, names }: { habit: Habit; brief: Brief; names: 
       </table>
     </div>
   )
-}
-
-/** The site this gives away, when it moves the odds by enough to act on. */
-function leadsTo(tell?: Tell) {
-  if (!tell) return undefined
-  const lift = tell.sites.map((s, i) => s - tell.base[i]!)
-  const top = lift.indexOf(Math.max(...lift))
-  return lift[top]! >= 0.1 ? { site: 'ABC'[top]!, chance: tell.sites[top]!, usual: tell.base[top]! } : undefined
 }

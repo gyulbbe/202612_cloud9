@@ -8,6 +8,7 @@ import kotlinx.serialization.json.Json
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.ConcurrentSkipListSet
 
 @Serializable
 class TeamDto(val id: String, val name: String, val matches: Int, val maps: List<String>, val last: String)
@@ -35,6 +36,7 @@ class IndexDto(
  */
 class Export(private val film: Film, private val out: Path) {
     private val rosters = Rosters(film)
+    private val written = ConcurrentSkipListSet<String>()
     private val names = film.matches.flatMap { it.teams }.associate { it.id to it.name.replace(Regex("""\s\(\d+\)$"""), "").trim() }
 
     fun run(everybody: Boolean) {
@@ -51,6 +53,8 @@ class Export(private val film: Film, private val out: Path) {
         val r = record.get()
         write("record.json", r)
         write("index.json", IndexDto(HOME, teams.map(::team).sortedByDescending { it.last }, names, fixtures.map(::dto), r.words, r.filmSays))
+        // Lets people without the match data copy the demo's aggregates: see web/tools/demo-data.mjs.
+        write("files.json", written.toList())
     }
 
     private fun dto(match: Int): MatchDto = film.matches[match].let { m ->
@@ -66,6 +70,7 @@ class Export(private val film: Film, private val out: Path) {
         val file = out.resolve(name)
         Files.createDirectories(file.parent)
         Files.writeString(file, JSON.encodeToString(value))
+        written += name
     }
 
     companion object {

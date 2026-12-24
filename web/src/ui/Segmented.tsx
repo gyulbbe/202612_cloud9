@@ -1,3 +1,5 @@
+import type { KeyboardEvent } from 'react'
+
 interface Props<T extends string> {
   label: string
   value: T
@@ -8,16 +10,28 @@ interface Props<T extends string> {
   size?: 'normal' | 'big'
 }
 
-/** A row of choices of which exactly one is on. */
+/** A row of choices of which exactly one is on. Works like any other radio group: Tab to reach it, arrow keys to change it. */
 export function Segmented<T extends string>({ label, value, options, onChange, onSky = false, size = 'normal' }: Props<T>) {
+  const step = (e: KeyboardEvent<HTMLDivElement>) => {
+    const by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]
+    if (!by) return
+    e.preventDefault()
+    // The arrow keys also walk through the rounds; not from in here.
+    e.stopPropagation()
+    const next = (options.findIndex((o) => o.value === value) + by + options.length) % options.length
+    onChange(options[next]!.value)
+    e.currentTarget.querySelectorAll<HTMLElement>('[role=radio]')[next]?.focus()
+  }
+
   return (
-    <div role="radiogroup" aria-label={label} className={`inline-flex rounded-full p-1 ${onSky ? 'bg-sky-pale' : 'bg-sky-soft'}`}>
+    <div role="radiogroup" aria-label={label} onKeyDown={step} className={`inline-flex flex-wrap rounded-[22px] p-1 ${onSky ? 'bg-sky-pale' : 'bg-sky-soft'}`}>
       {options.map((o) => (
         <button
           key={o.value}
           type="button"
           role="radio"
           aria-checked={o.value === value}
+          tabIndex={o.value === value ? 0 : -1}
           onClick={() => onChange(o.value)}
           className={`rounded-full whitespace-nowrap transition-colors duration-200 ${size === 'big' ? 'px-5 py-2.5 text-[17px]' : 'px-3.5 py-1.5 text-sm'} ${
             o.value === value ? 'bg-ink text-cloud font-semibold' : 'text-ink hover:bg-cloud/50 font-medium'
