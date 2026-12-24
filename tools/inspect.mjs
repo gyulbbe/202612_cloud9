@@ -50,7 +50,7 @@ const findings = readdirSync(out)
       rule: f.slice(0, -4),
       file: text(p, 'file').replace('file://$PROJECT_DIR$/', ''),
       line: text(p, 'line'),
-      what: text(p, 'description').slice(0, 200),
+      what: text(p, 'description').replace(/^(.{200}).+$/, '$1 …'),
     })),
   )
   .filter((p) => p.file && !p.file.startsWith('file:') && !generated.test(p.file))
