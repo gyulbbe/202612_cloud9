@@ -1,18 +1,24 @@
 import { useEffect, useRef } from 'react'
-import type { Brief, Verdict } from '../data/types'
-import { percent, placeLine, shortDate } from '../data/words'
-import { asked, expected, verdictOf, type LiveForecast } from '../engine'
+import type { Brief, MapBrief, Verdict } from '../data/types'
+import { abilityName, agentName, capital, count, longDate, percent } from '../data/words'
+import { asked, expected, inRoundsWith, MONEY, verdictOf, type LiveForecast } from '../engine'
 import { ChanceBar } from '../ui/Chance'
 import { NumberedSquares, Squares } from '../ui/Squares'
 import type { Marks } from './live'
-import { leadsTo, type Habit } from './model'
+import { leadsTo, whereOf, type Habit } from './model'
+import { Cost } from './SetupCard'
 
 interface Props {
   habits: Habit[]
   brief: Brief
+  map: MapBrief
   /** Team names by id. */
   names: Record<string, string>
+  /** After the rounds played so far, for any round to come. */
   forecasts: Map<string, LiveForecast>
+  /** The same for the kind of round the coach asks about. */
+  shown: Map<string, LiveForecast>
+  money?: number
   active: string | null
   onActive: (key: string | null) => void
   open: string | null
@@ -22,6 +28,8 @@ interface Props {
   total: number
   /** Set while tracking a match by hand. */
   marks?: Marks
+  /** This is our own team, so the others are reading it. */
+  ours: boolean
 }
 
 export function HabitList(p: Props) {
@@ -36,28 +44,59 @@ export function HabitList(p: Props) {
 
 /** What we call a chance. The proof page grades each of these words. */
 const WORDS: Partial<Record<Verdict, string>> = { LOCK: 'Lock', LIKELY: 'Likely', LEAN: 'Lean' }
+const IN_ROUNDS = ['in pistol rounds', 'on ecos', 'on half buys', 'on full buys']
+
+/** How to read a row. */
+export function Legend() {
+  return (
+    <ul className="text-ink-2 mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+      <li className="flex items-center gap-1.5">
+        <span className="bg-echo h-2 w-5 rounded-full" /> chance in a round
+      </li>
+      <li className="flex items-center gap-1.5">
+        <span className="bg-ink h-3.5 w-[3px] rounded-full" /> what others do
+      </li>
+      <li className="flex items-center gap-1.5">
+        <span className="bg-echo size-2.5 rounded-[2px]" /> seen
+      </li>
+      <li className="flex items-center gap-1.5">
+        <span className="bg-line size-2.5 rounded-[2px]" /> not seen
+      </li>
+    </ul>
+  )
+}
 
 function Row({ habit, ...p }: { habit: Habit } & Props) {
   const ref = useRef<HTMLLIElement>(null)
   const { spot } = habit
-  const forecast = p.forecasts.get(habit.key)!
+  const forecast = p.shown.get(habit.key)!
   const isOpen = p.open === habit.key
   const isActive = p.active === habit.key
   const today = spot.actual?.slice(0, p.played) ?? ''
   const left = p.total - p.played
   const full = forecast.probability >= 0.5
-  const lead = leadsTo(spot.tell)
+  /** They brought another agent, so the habit never got its chance. */
+  const off = p.played > 0 && !spot.actual
 
   useEffect(() => {
     if (isOpen) ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [isOpen])
+
+  const when = () => {
+    if (off) return 'not this time'
+    if (p.money !== undefined) return IN_ROUNDS[p.money]
+    const f = p.forecasts.get(habit.key)!
+    if (p.total === 0) return `${expected(f, 12)} rounds`
+    if (left === 0) return 'side over'
+    return left <= 2 ? `${left} to come` : `${expected(f, left)} ${p.played ? 'to come' : 'rounds'}`
+  }
 
   return (
     <li
       ref={ref}
       onPointerEnter={() => p.onActive(habit.key)}
       onPointerLeave={() => p.onActive(null)}
-      className={`-mx-3 rounded-lg px-3 transition-colors ${isActive ? 'bg-sky-soft/60' : ''}`}
+      className={`relative isolate before:absolute before:-inset-x-3 before:inset-y-1 before:-z-10 before:rounded-lg before:transition-colors ${isActive ? 'before:bg-sky-soft/60' : ''}`}
     >
       <button
         type="button"
@@ -74,25 +113,16 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
         </span>
         <span className="min-w-0">
           <span className="block text-[17px] leading-tight">
-            <b className="font-bold">{habit.who}</b> {habit.what}
+            <b className="font-bold">{habit.who}</b> {habit.what} {whereOf(habit)}
           </span>
-          <span className="text-ink-2 block text-sm">
-            {placeLine(spot.what, spot.place)}
-            {lead && (
-              <span className="text-ink">
-                , then <b className="font-bold">{lead.site}</b> {percent(lead.chance)} <span className="text-ink-2">(usually {percent(lead.usual)})</span>
-              </span>
-            )}
-          </span>
+          <Consequence habit={habit} off={off} played={p.played} ours={p.ours} />
         </span>
         <span className="text-right leading-none">
           <span className="flex items-baseline justify-end gap-2">
             <span className="text-sm font-semibold">{WORDS[verdictOf(forecast)]}</span>
             <span className="text-[28px] font-extrabold font-stretch-expanded">{forecast.percent}%</span>
           </span>
-          <span className="text-ink-2 mt-1 block text-[13px]">
-            {p.total === 0 ? `${expected(forecast, 12)} rounds` : left === 0 ? 'side over' : left <= 2 ? `${left} to come` : `${expected(forecast, left)} ${p.played ? 'to come' : 'rounds'}`}
-          </span>
+          <span className="text-ink-2 mt-1 block text-[13px]">{when()}</span>
         </span>
         <span className="col-span-2 col-start-2 mt-2">
           <ChanceBar p={forecast.percent / 100} league={forecast.league} />
@@ -103,13 +133,35 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
           ) : (
             spot.tape.slice(0, 3).map((t) => <Squares key={t.match} rounds={asked(t.rounds)} />)
           )}
-          <span className="text-ink-2 ml-auto text-[13px]">league {percent(forecast.league)}</span>
-          {p.played > 0 && !spot.actual && <span className="text-ink-2 text-[13px]">Did not play {habit.what.split(' ')[0]} this time</span>}
+          <span className="text-ink-2 ml-auto text-[13px]">
+            {count(spot.matches, 'match', 'matches')}, {count(spot.rounds, 'round')}; others {percent(forecast.league)}
+          </span>
         </span>
       </button>
       {p.marks && <Tracker habit={habit} marks={p.marks} />}
-      {isOpen && <Evidence habit={habit} brief={p.brief} names={p.names} />}
+      {isOpen && <Evidence habit={habit} brief={p.brief} map={p.map} names={p.names} forecast={p.forecasts.get(habit.key)!} ours={p.ours} />}
     </li>
+  )
+}
+
+/** The line under a habit: what it depends on, and what it gives away. */
+function Consequence({ habit: { spot }, off, played, ours }: { habit: Habit; off: boolean; played: number; ours: boolean }) {
+  const lead = leadsTo(spot.tell)
+  const agent = agentName(spot.agent)
+  return (
+    <>
+      {off ? (
+        <span className="text-ink-2 block text-sm">Did not pick {agent} this time</span>
+      ) : (
+        !played && spot.pick !== undefined && spot.pick < 0.9 && <span className="text-ink-2 block text-sm">if they pick {agent}, {percent(spot.pick)}</span>
+      )}
+      {lead && (
+        <span className="mt-0.5 block text-[15px]">
+          When {ours ? 'they see' : 'you see'} it: <b className="font-extrabold">{lead.site}</b> <b className="font-bold">{percent(lead.chance)}</b>
+          <span className="text-ink-2">, usually {percent(lead.usual)}</span>
+        </span>
+      )}
+    </>
   )
 }
 
@@ -135,47 +187,78 @@ function Tracker({ habit, marks }: { habit: Habit; marks: Marks }) {
   )
 }
 
-function Evidence({ habit, brief, names }: { habit: Habit; brief: Brief; names: Record<string, string> }) {
-  const { spot } = habit
-  const opponent = (ids: string[]) => ids.filter((id) => id !== brief.team).map((id) => names[id])[0]
-  const thin = spot.matches <= 4
+interface EvidenceProps {
+  habit: Habit
+  brief: Brief
+  map: MapBrief
+  names: Record<string, string>
+  forecast: LiveForecast
+  ours: boolean
+}
+
+function Evidence({ habit: { spot }, brief, map, names, forecast, ours }: EvidenceProps) {
+  const price = map.prices.find((p) => p.subject === spot.what)
   const lead = leadsTo(spot.tell)
+  /** Film can be from a match for another team; then both names are needed. */
+  const versus = (ids: string[]) => (ids.includes(brief.team) ? `v ${names[ids.find((id) => id !== brief.team)!]}` : ids.map((id) => names[id]).join(' v '))
   return (
-    <div className="animate-rise text-ink-2 pb-4 pl-[42px] text-sm">
+    <div className="animate-rise text-ink-2 space-y-3 pb-4 pl-[42px] text-sm">
       <p>
-        On film it happened in {percent(spot.film)} of {spot.rounds} rounds. We {spot.p < spot.film ? 'say less' : 'say more'} because{' '}
-        {thin ? `${spot.matches} ${spot.matches === 1 ? 'match is' : 'matches are'} thin evidence and ` : 'recent matches count more and '}
-        the league does it {percent(spot.league)} of the time.
+        Film says {percent(spot.film)}, from {count(spot.rounds, 'round')} {spot.agent && `on ${agentName(spot.agent)}`}. We said {percent(spot.p)}: recent matches count more, and the less
+        film there is, the closer we stay to the {percent(spot.league)} that everybody else does.
       </p>
       {lead && (
-        <p className="text-ink mt-2">
-          <b>When you see it:</b> the round went to {lead.site} in {percent(lead.chance)} of {spot.tell!.rounds.toLocaleString('en')} league rounds, instead of{' '}
+        <p className="text-ink">
+          <b>When {ours ? 'they see' : 'you see'} it:</b> the round went to {lead.site} in {percent(lead.chance)} of {spot.tell!.rounds.toLocaleString('en')} league rounds, instead of{' '}
           {percent(lead.usual)}.
         </p>
       )}
-      <table className="mt-3 w-full">
-        <caption className="text-ink mb-1 text-left font-semibold">Rounds to look up on the VOD</caption>
-        <tbody>
+      {spot.shifts && <ByMoney spot={spot} forecast={forecast} />}
+      {price && spot.family === 'defense-setup' && (
+        <p>
+          <Cost price={price} into={`a ${abilityName(spot.what)}`} />
+        </p>
+      )}
+      <section>
+        <h3 className="text-ink font-semibold">Rounds to look up on the VOD</h3>
+        <ul>
           {spot.tape.map((t) => {
             const m = brief.film[t.match]!
             const seen = [...t.rounds].filter((c) => c === '1').length
             return (
-              <tr key={t.match}>
-                <th scope="row" className="py-1 pr-3 text-left font-normal whitespace-nowrap">
-                  {shortDate(m.date)}
-                </th>
-                <td className="max-w-28 truncate py-1 pr-3">v {opponent(m.teams)}</td>
-                <td className="py-1 pr-3">
-                  <NumberedSquares rounds={t.rounds} from={t.from ?? 1} />
-                </td>
-                <td className="text-ink py-1 text-right whitespace-nowrap tabular-nums">
-                  {seen} of {asked(t.rounds).length}
-                </td>
-              </tr>
+              <li key={t.match} className="mt-1.5">
+                <span className="mb-0.5 flex justify-between gap-3">
+                  <span>
+                    {longDate(m.date)}: {versus(m.teams)}
+                  </span>
+                  <span className="text-ink whitespace-nowrap tabular-nums">
+                    {seen} of {asked(t.rounds).length}
+                  </span>
+                </span>
+                <NumberedSquares rounds={t.rounds} from={t.from ?? 1} />
+              </li>
             )
           })}
-        </tbody>
-      </table>
+        </ul>
+      </section>
     </div>
+  )
+}
+
+/** Below this difference between the best and the worst kind of round, money is not worth a word. */
+const MATTERS = 0.08
+
+function ByMoney({ spot, forecast }: { spot: Habit['spot']; forecast: LiveForecast }) {
+  const chances = MONEY.map((_, i) => inRoundsWith(i, spot, forecast).probability)
+  if (Math.max(...chances) - Math.min(...chances) < MATTERS) return <p>What they can afford hardly changes it.</p>
+  return (
+    <dl className="text-ink flex gap-2">
+      {MONEY.map((m, i) => (
+        <div key={m} className="bg-sky-soft flex-1 rounded-lg px-2.5 py-1.5">
+          <dt className="text-ink-2 text-[13px]">{capital(m)}</dt>
+          <dd className="text-base font-bold">{percent(chances[i]!)}</dd>
+        </div>
+      ))}
+    </dl>
   )
 }

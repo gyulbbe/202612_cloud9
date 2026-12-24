@@ -1,14 +1,16 @@
 import { useMemo, type ReactNode } from 'react'
 import type { Bin, Reel, Side } from '../data/types'
-import { abilityLingo, agentName, capital, percent } from '../data/words'
+import { abilityName, agentName, capital, count, percent } from '../data/words'
 import { Segmented } from '../ui/Segmented'
 import { EVERYTHING, sampleOf, tallies, type Dot, type FilmFilter, type Layer } from './film'
+import type { LineupRow } from './model'
 
 interface Props {
   reel: Reel
   side: Side
   before?: string
   filmSays: Bin
+  lineup: LineupRow[]
   filter: FilmFilter
   onFilter: (f: FilmFilter) => void
   dots: Dot[]
@@ -17,7 +19,7 @@ interface Props {
 }
 
 /** The picture every other tool stops at, with the filters a coach expects. */
-export function FilmPanel({ reel, side, before, filmSays, filter, onFilter, dots, spotlight, onSpotlight }: Props) {
+export function FilmPanel({ reel, side, before, filmSays, lineup, filter, onFilter, dots, spotlight, onSpotlight }: Props) {
   const names = useMemo(() => new Map(reel.players.map((p) => [p.id, p.name])), [reel])
   const rows = useMemo(() => tallies(dots), [dots])
   const sample = sampleOf(reel, side, filter, before)
@@ -26,14 +28,17 @@ export function FilmPanel({ reel, side, before, filmSays, filter, onFilter, dots
   const agents = [...new Set(reel.agents.filter((_, i) => known[i]).flat())].filter(Boolean).toSorted()
   const set = (part: Partial<FilmFilter>) => onFilter({ ...filter, ...part })
   const most = rows[0]?.n ?? 1
-  const unit = filter.layer === 'operator' ? 'seconds' : filter.layer === 'kills' ? 'kills' : 'uses'
-  const label = (what: string) => capital(filter.layer === 'utility' ? abilityLingo(what) : what)
+  const total = rows.reduce((n, r) => n + r.n, 0)
+  // Nobody thinks in seconds with an Operator in hand, so that layer counts shares.
+  const amount = (n: number) => (filter.layer === 'operator' ? percent(n / total) : n.toLocaleString('en'))
+  const unit = { operator: 'of the time', kills: 'kills', utility: 'uses' }[filter.layer]
+  const label = (what: string) => (filter.layer === 'utility' ? abilityName(what) : capital(what))
   const bands = filter.layer === 'operator' ? ['0:00–0:20', '0:20–0:40', 'later'] : ['before 0:15', '0:15–0:40', 'later']
 
   return (
     <>
       <p className="text-ink-2 mt-3">
-        {sample.matches} {sample.matches === 1 ? 'match' : 'matches'}, {sample.rounds} rounds.{' '}
+        {count(sample.matches, 'match', 'matches')}, {count(sample.rounds, 'round')}.{' '}
         {filter.layer === 'utility' && (
           <>
             Counting film like this oversells: league-wide, what looks like a {percent(filmSays.said)} habit comes back {percent(filmSays.was)} of the time.
@@ -41,11 +46,11 @@ export function FilmPanel({ reel, side, before, filmSays, filter, onFilter, dots
         )}
         {filter.layer === 'operator' && (
           <>
-            Enjoy the picture, then let it go: where a team held the Operator said{' '}
+            <Holders lineup={lineup} /> Who holds it carries over to the next match. Where they hold it does{' '}
             <a href="#/proof" className="text-ink font-semibold underline">
-              next to nothing
-            </a>{' '}
-            about the next match.
+              not
+            </a>
+            , so read the map as history.
           </>
         )}
       </p>
@@ -61,7 +66,7 @@ export function FilmPanel({ reel, side, before, filmSays, filter, onFilter, dots
           ]}
         />
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2.5 sm:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2.5 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none">
         <Pick label="Player" value={filter.player} onChange={(player) => set({ player })} all="All five">
           {reel.players
             .filter((p) => dots.some((d) => d.player === p.id) || p.id === filter.player)
@@ -71,13 +76,15 @@ export function FilmPanel({ reel, side, before, filmSays, filter, onFilter, dots
               </option>
             ))}
         </Pick>
-        <Pick label={filter.layer === 'utility' ? 'Ability' : 'Weapon'} value={filter.what} onChange={(what) => set({ what })} all="Everything">
-          {[...new Set([...rows.map((r) => r.what), filter.what].filter(Boolean))].map((w) => (
-            <option key={w} value={w}>
-              {label(w)}
-            </option>
-          ))}
-        </Pick>
+        {filter.layer !== 'operator' && (
+          <Pick label={filter.layer === 'utility' ? 'Ability' : 'Weapon'} value={filter.what} onChange={(what) => set({ what })} all="Everything">
+            {[...new Set([...rows.map((r) => r.what), filter.what].filter(Boolean))].map((w) => (
+              <option key={w} value={w}>
+                {label(w)}
+              </option>
+            ))}
+          </Pick>
+        )}
         <Pick label="Line-up with" value={filter.comp} onChange={(comp) => set({ comp })} all="Any agent">
           {agents.map((a) => (
             <option key={a} value={a}>
@@ -119,16 +126,16 @@ export function FilmPanel({ reel, side, before, filmSays, filter, onFilter, dots
                 onFocus={() => onSpotlight(r)}
                 onBlur={() => onSpotlight()}
                 onClick={() => set(filter.what === r.what && filter.player === r.player ? { what: '', player: '' } : { what: r.what, player: r.player })}
-                className={`grid w-full grid-cols-[minmax(0,11rem)_1fr_6rem] items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm ${on ? 'bg-sky-soft' : ''}`}
+                className={`grid w-full grid-cols-[minmax(0,11rem)_1fr_7rem] items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm ${on ? 'bg-sky-soft' : ''}`}
               >
                 <span className="truncate">
-                  <b className="font-bold">{names.get(r.player)}</b> {label(r.what)}
+                  <b className="font-bold">{names.get(r.player)}</b> {filter.layer !== 'operator' && label(r.what)}
                 </span>
                 <span className="h-2">
                   <span className={`block h-full rounded-r-[4px] ${on ? 'bg-echo' : 'bg-ink/70'}`} style={{ width: `${(r.n / most) * 100}%` }} />
                 </span>
                 <span className="text-right tabular-nums">
-                  {r.n.toLocaleString('en')}
+                  {amount(r.n)}
                   {r === rows[0] && <span className="text-ink-2"> {unit}</span>}
                 </span>
               </button>
@@ -137,6 +144,27 @@ export function FilmPanel({ reel, side, before, filmSays, filter, onFilter, dots
         })}
       </ol>
       {!rows.length && <p className="mt-4">Nothing on film with these filters. Widen the round clock or choose all patches.</p>}
+    </>
+  )
+}
+
+/** Who is likely to hold the Operator in the next match, when the team has the money. */
+function Holders({ lineup }: { lineup: LineupRow[] }) {
+  const likely = lineup
+    .map((r) => ({ name: r.name, p: (r.known && r.operator?.options[0]?.p) || 0 }))
+    .filter((r) => r.p >= 0.1)
+    .toSorted((a, b) => b.p - a.p)
+  if (!likely.length) return <>Next match nobody in the likely line-up holds it in more than one full buy out of ten.</>
+  return (
+    <>
+      On full buys of the next match, expect it with{' '}
+      {likely.map((r, i) => (
+        <span key={r.name} className="text-ink">
+          {i > 0 && ', '}
+          <b className="font-bold">{r.name}</b> {percent(r.p)}
+        </span>
+      ))}
+      .
     </>
   )
 }

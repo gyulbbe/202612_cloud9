@@ -1,4 +1,5 @@
 // Opens every brief there is and looks for anything a coach should never see: node tools/tour.mjs [address] [width] [height]
+// Needs Google Chrome.
 import { createRequire } from 'node:module'
 import { chromium } from 'playwright'
 
@@ -11,16 +12,20 @@ const index = await read('index.json')
 const stops = ['#/proof']
 await Promise.all([
   ...index.fixtures.map(async ({ id }) => {
-    for (const b of (await read(`fixture/${id}.json`)).briefs) add(id, b)
+    const fixture = await read(`fixture/${id}.json`)
+    for (const b of fixture.briefs) add(id, b, fixture)
   }),
-  ...index.teams.map(async ({ id }) => add('next', await read(`upcoming/${id}.json`))),
+  ...index.next.map(async ({ team }) => add('next', await read(`upcoming/${team}.json`))),
 ])
-function add(match, brief) {
+function add(match, brief, fixture) {
+  stops.push(`#/brief/${match}/${brief.team}`)
   for (const { map } of brief.maps) {
+    const rounds = fixture?.games.find((g) => g.map === map).rounds ?? []
     for (const side of ['attack', 'defense']) {
       const path = `#/brief/${match}/${brief.team}/${map}/${side}`
+      const mine = rounds.filter((r) => (r.attackers === fixture.match.teams.indexOf(brief.team)) === (side === 'attack'))
       stops.push(path, `${path}?show=did`)
-      if (match !== 'next') stops.push(`${path}?round=6`)
+      if (mine.length) stops.push(`${path}?round=${mine[Math.min(5, mine.length - 1)].number}`)
     }
   }
 }
@@ -28,7 +33,9 @@ function add(match, brief) {
 const problems = []
 /** Accessibility rules are slow to check, and the same components are on every page: every fiftieth will do. */
 const audited = new Set(stops.filter((_, i) => i % 50 === 0))
-const seen = { marks: 0 }
+const seen = { marks: 0, sheets: 0 }
+/** Every map and side is meant to be handed out on one sheet of paper. Phones do not print. */
+const isPrinted = (stop) => +width >= 1024 && /^#\/brief(\/[^/?]+){4}$/.test(stop)
 const browser = await chromium.launch({ channel: 'chrome' })
 const total = stops.length
 await Promise.all(Array.from({ length: 5 }, async () => {
@@ -60,6 +67,11 @@ await Promise.all(Array.from({ length: 5 }, async () => {
     })
     seen.marks += found.marks
     found.out.forEach(report)
+    if (isPrinted(here)) {
+      const sheets = (await page.pdf({ preferCSSPageSize: true })).toString('latin1').match(/\/Type\s*\/Page\b/g).length
+      if (sheets !== 1) report(`takes ${sheets} sheets of paper`)
+      seen.sheets++
+    }
     if (audited.has(here)) {
       await page.waitForTimeout(700)
       if (!(await page.evaluate(() => 'axe' in window))) await page.addScriptTag({ path: axe })
@@ -69,6 +81,6 @@ await Promise.all(Array.from({ length: 5 }, async () => {
   }
 }))
 await browser.close()
-console.log(`${total} views, ${audited.size} of them audited for accessibility, ${seen.marks} marks on maps, ${problems.length} problems`)
+console.log(`${total} views, ${audited.size} of them audited for accessibility, ${seen.marks} marks on maps, ${seen.sheets} printed, ${problems.length} problems`)
 for (const p of problems.slice(0, 40)) console.log(' ', p)
 process.exitCode = problems.length ? 1 : 0

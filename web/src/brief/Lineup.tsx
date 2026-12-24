@@ -7,55 +7,74 @@ export function Lineup({ rows, sheet, defending }: { rows: LineupRow[]; sheet: M
   return (
     <section className="mt-7">
       <h2 className="text-xl font-extrabold">Who plays what</h2>
-      <div className="mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label="Who plays what">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-ink-2 text-left text-[13px]">
-              <th className="py-1.5 pr-3 font-medium">Player</th>
-              <th className="py-1.5 pr-3 font-medium">Agent</th>
-              {defending && (
-                <th className="py-1.5 pr-3 font-medium" colSpan={sheet.sites.length}>
-                  Guards at 0:05
-                </th>
-              )}
-              <th className="py-1.5 pr-3 font-medium">Operator</th>
-              <th className="py-1.5 font-medium">Pistol round</th>
+      <table className="mt-2 w-full text-sm">
+        <thead>
+          <tr className="text-ink-2 text-left text-[13px]">
+            <th className="py-1.5 pr-3 font-medium">Player</th>
+            <th className="hidden py-1.5 pr-3 font-medium sm:table-cell">Agent</th>
+            {defending && (
+              <th className="py-1.5 pr-3 font-medium" colSpan={sheet.sites.length}>
+                Guards at 0:05
+              </th>
+            )}
+            <th className="hidden px-3 py-1.5 font-medium sm:table-cell">Operator</th>
+            <th className="hidden py-1.5 font-medium sm:table-cell">Pistol round</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.id} className="border-line border-t">
+              <th scope="row" className="py-2 pr-3 text-left font-normal sm:whitespace-nowrap">
+                <b className="font-bold">{r.name}</b>
+                {/* A phone has no room for a column each. */}
+                <span className="sm:hidden">
+                  {' '}
+                  <Agent row={r} />
+                  <span className="text-ink-2 block text-[13px]">{[operatorOf(r, 0.05) && `Op ${operatorOf(r)}`, pistolOf(r)].filter(Boolean).join(', ')}</span>
+                </span>
+              </th>
+              <td className="hidden py-2 pr-3 whitespace-nowrap sm:table-cell">
+                <Agent row={r} />
+              </td>
+              {defending && sheet.sites.map((s, i) => <Guard key={s.label} site={s.label} choice={r.known ? r.guards : undefined} index={i} />)}
+              <td className="hidden px-3 py-2 tabular-nums sm:table-cell">{operatorOf(r) ?? '–'}</td>
+              <td className="hidden py-2 whitespace-nowrap sm:table-cell">{pistolOf(r) ?? '–'}</td>
             </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.id} className="border-line border-t">
-                <th scope="row" className="py-2 pr-3 text-left font-bold whitespace-nowrap">
-                  {r.name}
-                </th>
-                <td className="py-2 pr-3 whitespace-nowrap">
-                  {r.agent ? (
-                    <>
-                      {agentName(r.agent)} <span className="text-ink-2">{percent(r.agentChance)}</span>
-                    </>
-                  ) : (
-                    <span className="text-ink-3">no film</span>
-                  )}
-                </td>
-                {defending && sheet.sites.map((s, i) => <Guard key={s.label} site={s.label} choice={r.guards} index={i} />)}
-                <td className="py-2 pr-3 tabular-nums">{r.operator ? percent(r.operator.options[0]!.p) : '–'}</td>
-                <td className="py-2 whitespace-nowrap">{r.pistol ? `${capital(r.pistol.options[0]!.label)} ${percent(r.pistol.options[0]!.p)}` : '–'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="text-ink-2 mt-2 text-[13px]">Operator: chance of holding it when the team has full buys. Where it is held from does not repeat, so we do not guess.</p>
+          ))}
+        </tbody>
+      </table>
+      <p className="text-ink-2 mt-2 text-[13px]">
+        “Hard to say” means no agent reaches 33%. Operator: chance of holding it when the team has full buys. Where it is held from does not repeat, so we do not guess.
+      </p>
     </section>
   )
 }
+
+function Agent({ row: { agent, known, agentChance } }: { row: LineupRow }) {
+  if (!agent) return <span className="text-ink-2">no film</span>
+  if (!known) {
+    return (
+      <span className="text-ink-2" title={`Most likely ${agentName(agent)}, ${percent(agentChance)}`}>
+        hard to say
+      </span>
+    )
+  }
+  return (
+    <>
+      {agentName(agent)} <span className="text-ink-2">{percent(agentChance)}</span>
+    </>
+  )
+}
+
+const operatorOf = (r: LineupRow, least = 0) => (r.known && r.operator && r.operator.options[0]!.p >= least ? percent(r.operator.options[0]!.p) : undefined)
+const pistolOf = (r: LineupRow) => (r.known && r.pistol ? `${capital(r.pistol.options[0]!.label)} ${percent(r.pistol.options[0]!.p)}` : undefined)
 
 function Guard({ choice, index, site }: { choice?: Choice; index: number; site: string }) {
   const o = choice?.options[index]
   if (!o) return <td className="text-ink-3 py-2 pr-1">–</td>
   return (
     <td className="py-1 pr-1">
-      <span className="bg-sky-soft relative block min-w-14 overflow-hidden rounded-md px-1.5 py-1 text-[13px] tabular-nums">
+      <span className="bg-sky-soft relative block min-w-12 overflow-hidden rounded-md px-1.5 py-1 text-[13px] tabular-nums sm:min-w-14">
         <span className="bg-sky/55 absolute inset-y-0 left-0" style={{ width: percent(o.p) }} />
         <span className="relative flex justify-between gap-1">
           <b className="font-bold">{site}</b>

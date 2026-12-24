@@ -1,8 +1,8 @@
-import type { MapSheet } from '../data/types'
+import type { MapSheet, Price } from '../data/types'
 import { agentName, percent, points } from '../data/words'
 import type { Setup } from './setups'
 
-/** Which site their sentinel locks down, and whether that should change our plan. */
+/** Which site their sentinel locks down, and what running into it costs. */
 export function SetupCard({ setups, sheet }: { setups: Setup[]; sheet: MapSheet }) {
   if (!setups.length) return null
   return (
@@ -11,7 +11,7 @@ export function SetupCard({ setups, sheet }: { setups: Setup[]; sheet: MapSheet 
       {setups.map((s) => (
         <div key={s.who + s.agent} className="mt-3">
           <p className="text-[15px]">
-            <b className="font-bold">{s.who}</b> sets up {agentName(s.agent)} on
+            <b className="font-bold">{s.who}</b> {s.pick < 0.9 ? `picks ${agentName(s.agent)} ${percent(s.pick)} of the time and then sets up on` : `sets up ${agentName(s.agent)} on`}
           </p>
           <ul className="mt-1.5 grid auto-cols-fr grid-flow-col gap-2">
             {s.sites.map((f, i) => (
@@ -27,26 +27,29 @@ export function SetupCard({ setups, sheet }: { setups: Setup[]; sheet: MapSheet 
               </li>
             ))}
           </ul>
-          {s.price && <PriceLine setup={s} />}
+          {s.price && (
+            <p className="text-ink-2 mt-2 text-sm">
+              <Cost price={s.price} into={agentName(s.agent)} />
+            </p>
+          )}
         </div>
       ))}
     </section>
   )
 }
 
-function PriceLine({ setup }: { setup: Setup }) {
-  const { price, agent } = setup
-  if (!price) return null
-  const name = agentName(agent)
+/** What the league's rounds say about attacking a site early while [into] is set up on it. No advice where there is no proof. */
+export function Cost({ price, into }: { price: Price; into: string }) {
+  const rounds = `${price.rounds.toLocaleString('en')} league rounds before this match`
+  const range = `${points(price.low)} to ${points(price.high)}`
   return price.proven ? (
-    <p className="text-ink-2 mt-2 text-sm">
-      Attacks that reach a site before 0:35 win {Math.abs(price.gain * 100).toFixed(0)} points less often when {name} is set up on it. Measured on{' '}
-      {price.rounds.toLocaleString('en')} league rounds before this match; it held in both halves of them.
-    </p>
+    <>
+      Attacks that reach a site before 0:35 win {Math.abs(price.gain * 100).toFixed(0)} points less often with {into} set up on it (95% range {range}). Measured on {rounds}, and it held in
+      both halves of them.
+    </>
   ) : (
-    <p className="text-ink-2 mt-2 text-sm">
-      We could not prove that running into {name} early costs anything. The best guess is {points(price.gain)} points, but it did not hold up across the season. Attack
-      where you want.
-    </p>
+    <>
+      We could not prove that running into {into} early costs anything: {points(price.gain)} points, but {range} all fit the {rounds}.
+    </>
   )
 }

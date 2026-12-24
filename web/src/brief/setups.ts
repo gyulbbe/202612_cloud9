@@ -1,36 +1,34 @@
-import type { Brief, Choice, MapBrief, Price } from '../data/types'
+import type { Brief, MapBrief, Price } from '../data/types'
 import { after, type LiveForecast } from '../engine'
 
 /** Where one of their sentinels sets up, and what it costs to run into it. */
 export interface Setup {
   who: string
   agent: string
-  choice: Choice
-  /** Chance per site, in the order of the map's sites. */
+  /** Chance that they bring the agent: 1 once the match is on. */
+  pick: number
+  /** Chance per site, in the order of the map's sites, if they do. */
   sites: LiveForecast[]
   price?: Price
 }
 
 export function setupsOf(brief: Brief, map: MapBrief, played: number): Setup[] {
   return map.defense.choices
-    .filter((c) => c.family === 'setup-site' && plays(map, c))
+    .filter((c) => c.family === 'setup-site')
+    // From the first round on everybody can see who plays what. The evening before, nobody can.
+    .filter((c) => !played || c.actual !== undefined)
     .map((choice) => ({
       who: brief.players.find((p) => p.id === choice.player)?.name ?? 'Unknown',
       agent: choice.agent!,
-      choice,
-      sites: choice.options.map((o, i) => after({ ...choice, p: o.p, league: o.league }, choice.actual?.slice(0, played) ?? '', String(i))),
-      price: map.prices.find((p) => p.agent === choice.agent),
+      pick: played ? 1 : (choice.pick ?? 1),
+      sites: choice.options.map((o, i) => after({ ...choice, p: o.p, league: o.league }, choice.actual?.slice(0, played) ?? '', [], String(i))),
+      price: map.prices.find((p) => p.subject === choice.agent),
     }))
 }
-
-/** Either they played the agent in this match, or it is what we expect them to pick. */
-const plays = (map: MapBrief, c: Choice) =>
-  c.actual !== undefined ||
-  (map.lineup.every((l) => l.actual === undefined) && (map.lineup.find((l) => l.player === c.player)?.options.find((o) => o.label === c.agent)?.p ?? 0) >= 0.3)
 
 /** Win probability an early attack is expected to give up on every site. Undefined unless the price is proven. */
 export function costsOf(setups: Setup[]): number[] | undefined {
   const priced = setups.filter((s) => s.price?.proven)
   if (!priced.length) return undefined
-  return priced[0]!.sites.map((_, i) => priced.reduce((sum, s) => sum + s.sites[i]!.probability * s.price!.gain, 0))
+  return priced[0]!.sites.map((_, i) => priced.reduce((sum, s) => sum + s.pick * s.sites[i]!.probability * s.price!.gain, 0))
 }

@@ -1,7 +1,9 @@
 // Mirrors pipeline/src/main/kotlin/dejavu/export/*.kt
 
 export type Side = 'attack' | 'defense'
-export type Verdict = 'LOCK' | 'LIKELY' | 'LEAN' | 'NOISE' | 'TRAP'
+export type Verdict = 'LOCK' | 'LIKELY' | 'LEAN' | 'NOISE'
+/** The part of the brief a spot belongs to: their own habit, a plant, something everybody does, or a pattern that will not hold. */
+export type Kind = 'own' | 'plant' | 'standard' | 'trap'
 
 export interface MatchRef {
   id: string
@@ -23,6 +25,8 @@ export interface Team {
 export interface Score {
   match: string
   team: string
+  /** Numbered habits on the brief. Some may be on agents that were not picked in the end. */
+  habits: number
   expected: number
   actual: number
 }
@@ -33,6 +37,9 @@ export interface Index {
   /** Everybody who shows up in somebody's film. */
   names: Record<string, string>
   fixtures: MatchRef[]
+  /** Teams whose next match we can prepare for, and how many numbered habits we have on them. Most habits first. */
+  next: { team: string; habits: number }[]
+  /** One for every brief of a match that has been played, including those that had nothing to say. */
   scores: Score[]
   words: WordRecord[]
   /** What counting film calls "70 to 80%", and how often that happened in the next match. */
@@ -63,6 +70,8 @@ export interface Spot {
   family: 'defense-setup' | 'attack-setup' | 'plant-spot'
   player: string
   agent?: string
+  /** Chance that they pick [agent] on this map. Everything else in here is about the rounds in which they did. */
+  pick?: number
   what: string
   place: string
   x: number
@@ -75,10 +84,13 @@ export interface Spot {
   rounds: number
   matches: number
   film: number
+  kind: Kind
   verdict: Verdict
   tape: Tape[]
   actual?: string
   tell?: Tell
+  /** What money does to the odds, for each kind of round in MONEY. */
+  shifts?: number[]
 }
 
 export interface Option {
@@ -92,6 +104,7 @@ export interface Choice {
   family: string
   player: string
   agent?: string
+  pick?: number
   side?: Side
   options: Option[]
   certainty: number
@@ -102,7 +115,8 @@ export interface Choice {
 }
 
 export interface Price {
-  agent: string
+  /** A sentinel, or one of their abilities. */
+  subject: string
   gain: number
   low: number
   high: number
@@ -156,6 +170,8 @@ export interface PlayedRound {
   winner: number
   site?: number
   hitAt?: number
+  /** What each team could afford, as an index into MONEY. */
+  money: number[]
 }
 
 export interface Game {
@@ -223,6 +239,9 @@ export interface FamilyRecord {
   skill: number
   live: number
   film: number
+  /** Half the width of the 95% intervals around [skill] and [film]. */
+  skillWithin: number
+  filmWithin: number
   rounds: number
   error: number
   bins: Bin[]
@@ -245,9 +264,11 @@ export interface AnswerRecord {
 }
 
 export interface WordRecord {
-  verdict: Verdict
+  /** A verdict, or a kind for everything that has no word next to it. */
+  word: string
   habits: number
   rounds: number
+  film: number
   said: number
   was: number
   inRange: number
@@ -258,6 +279,29 @@ export interface Grade {
   habits: number
   expected: number
   actual: number
+}
+
+export interface Trial {
+  gain: number
+  low: number
+  high: number
+  rounds: number
+}
+
+/** The price of a Cypher setup, had we drawn a line [at] another second or another number of credits. */
+export interface Line extends Trial {
+  at: number
+}
+
+/** The numbered habits in one kind of round. */
+export interface MoneyRecord {
+  money: string
+  rounds: number
+  /** Printed for any round. */
+  said: number
+  /** Said once we know what they can afford. */
+  knowing: number
+  was: number
 }
 
 export interface LeagueRecord {
@@ -272,10 +316,21 @@ export interface LeagueRecord {
   gradedMatches: number
   families: FamilyRecord[]
   words: WordRecord[]
+  rest: WordRecord[]
+  money: MoneyRecord[]
+  /** How often a habit came back in the next round after a won and after a lost one. */
+  again: { afterWin: number; wins: number; afterLoss: number; losses: number }
   filmSays: Bin
   grades: Grade[]
   asked: number
   answers: AnswerRecord[]
   tellSkill: number
-  trial: { gain: number; low: number; high: number; rounds: number }
+  lines: Line[]
+  buys: Line[]
+  /** The setup forecasts, had we called something else the same spot. */
+  radii: { meters: number; defense: number; attack: number; habits: number; said: number; was: number }[]
+  /** Going early where the brief of the evening before expected a Cypher setup. */
+  trial: Trial
+  /** The same with the forecast kept up to date during the match. */
+  liveTrial: Trial
 }

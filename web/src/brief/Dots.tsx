@@ -13,6 +13,8 @@ interface Props {
   spotlight?: { player: string; what: string }
   /** Operator film is time spent in a place, so it is drawn as heat. */
   heat: boolean
+  /** Outline of the map. The heat stays inside it. */
+  floor: string
 }
 
 const TRAVEL = 1100
@@ -62,7 +64,7 @@ function heatOf(stage: Stage, dots: Dot[]): HTMLCanvasElement {
  * The film as a cloud of dots. Switching to the forecast pulls every dot that belongs to a habit into it and drops
  * the rest, so you can see how little of the film is left.
  */
-export function Dots({ stage, dots, targets, gathered, spotlight, heat }: Props) {
+export function Dots({ stage, dots, targets, gathered, spotlight, heat, floor }: Props) {
   const ref = useRef<HTMLCanvasElement>(null)
   const progress = useRef(gathered ? 1 : 0)
 
@@ -83,9 +85,13 @@ export function Dots({ stage, dots, targets, gathered, spotlight, heat }: Props)
       g.clearRect(0, 0, width, height)
       if (t >= 1) return
       if (heat) {
+        const outline = new Path2D()
+        outline.addPath(new Path2D(floor), new DOMMatrix([stage.scale, 0, 0, stage.scale, stage.left, stage.top]))
+        g.save()
+        g.clip(outline, 'evenodd')
         g.globalAlpha = 1 - t
         g.drawImage(heatOf(stage, spotlight ? dots.filter((d) => d.player === spotlight.player) : dots), 0, 0, width, height)
-        g.globalAlpha = 1
+        g.restore()
         return
       }
       const size = Math.max(1.7, Math.min(3, stage.scale * 34))
@@ -134,7 +140,7 @@ export function Dots({ stage, dots, targets, gathered, spotlight, heat }: Props)
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [stage, dots, targets, gathered, spotlight, heat])
+  }, [stage, dots, targets, gathered, spotlight, heat, floor])
 
-  return <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-0 size-full" />
+  return <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-0 size-full object-contain" />
 }

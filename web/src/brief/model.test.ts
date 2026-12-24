@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { brief, fixture, map, spot } from '../test/made-up'
-import { grade, habitsOf, leadsTo, mapOf, roundsOf } from './model'
+import type { Choice } from '../data/types'
+import { grade, habitsOf, isSure, leadsTo, lineupOf, roundsOf, stageOf, whereOf } from './model'
+import { costsOf, setupsOf } from './setups'
 
 const habits = (...spots: ReturnType<typeof spot>[]) => {
   const m = map({ defense: { spots, choices: [] } })
@@ -9,36 +11,44 @@ const habits = (...spots: ReturnType<typeof spot>[]) => {
 
 describe('what goes on the brief', () => {
   it('numbers only what sets the team apart', () => {
-    const list = habits(spot({ p: 0.9, league: 0.88, x: 1 }), spot({ p: 0.8, x: 2 }), spot({ p: 0.4, x: 3 }))
+    const list = habits(spot({ kind: 'standard', p: 0.9, x: 1 }), spot({ p: 0.8, x: 2 }), spot({ kind: 'trap', p: 0.45, x: 3 }), spot({ p: 0.4, x: 4 }))
     expect(list.map((h) => [h.kind, h.number])).toEqual([
       ['standard', 0],
-      ['theirs', 1],
-      ['theirs', 2],
+      ['own', 1],
+      ['trap', 0],
+      ['own', 2],
     ])
-  })
-
-  it('leaves out agents they will hardly pick, unless they did', () => {
-    expect(habits(spot({ agent: 'cypher' }))).toHaveLength(0)
-    expect(habits(spot({ agent: 'cypher', actual: '10' }))).toHaveLength(1)
-  })
-
-  it('warns about film only when the forecast really disagrees', () => {
-    expect(habits(spot({ verdict: 'TRAP', p: 0.25, film: 0.6 }))[0]!.kind).toBe('trap')
-    expect(habits(spot({ verdict: 'TRAP', p: 0.55, film: 0.6 }))[0]!.kind).toBe('standard')
+    expect(list.map(isSure)).toEqual([true, true, false, false])
   })
 
   it('uses the words coaches use', () => {
     expect(habits(spot())[0]).toMatchObject({ who: 'skuba', what: 'Viper wall' })
-    expect(habits(spot({ family: 'plant-spot', what: 'C' }))[0]!.what).toBe('plants on C')
+    const planted = (place: string) => {
+      const habit = habits(spot({ family: 'plant-spot', kind: 'plant', what: 'C', place }))[0]!
+      return `${habit.what} ${whereOf(habit)}`.trim()
+    }
+    expect(planted('C Site')).toBe('plants on C')
+    expect(planted('C Site near C Window')).toBe('plants on C near C Window')
+    expect(planted('C Long')).toBe('plants on C near C Long')
   })
 })
 
-it('opens the map with most to say about them, unless the address names one', () => {
-  const quiet = map({ map: 'abyss', defense: { spots: [], choices: [] } })
-  const team = brief({ maps: [quiet, map()] })
-  expect(mapOf(team, '', 'defense').map).toBe('haven')
-  expect(mapOf(team, 'abyss', 'defense').map).toBe('abyss')
-  expect(mapOf(team, 'atlantis', 'attack').map).toBe('abyss')
+describe('what the brief opens with', () => {
+  const quiet = map({ map: 'abyss', defense: { spots: [spot({ kind: 'trap' })], choices: [] } })
+  const loud = map({ map: 'lotus', defense: { spots: [spot()], choices: [] }, attack: { spots: [spot({ x: 1 }), spot({ x: 2 })], choices: [] } })
+  const team = brief({ maps: [quiet, map(), loud] })
+  const opens = (m?: string, side?: 'attack' | 'defense') => {
+    const stage = stageOf(team, m, side)
+    return [stage.map.map, stage.side]
+  }
+
+  it('is the map and side with most to say about them', () => expect(opens()).toEqual(['lotus', 'attack']))
+  it('is what the address names', () => {
+    expect(opens('abyss')).toEqual(['abyss', 'defense'])
+    expect(opens('lotus', 'defense')).toEqual(['lotus', 'defense'])
+    expect(opens(undefined, 'defense')).toEqual(['haven', 'defense'])
+  })
+  it('does not trust a map that was not played', () => expect(opens('sunset')).toEqual(['lotus', 'attack']))
 })
 
 describe('how it is graded', () => {
@@ -48,9 +58,49 @@ describe('how it is graded', () => {
     expect(grade(list, Infinity)).toEqual({ expected: 0.75 * 4 + 0.5 * 2, seen: 4, count: 2 })
   })
 
-  it('never takes credit for a warning', () => {
-    expect(grade(habits(spot({ verdict: 'TRAP', p: 0.2, film: 0.8, actual: '0000' })), 4).count).toBe(0)
-    expect(grade(habits(spot({ verdict: 'TRAP', p: 0.28, film: 0.3, actual: '1111' })), 4).count).toBe(0)
+  it('counts numbered habits that got their chance, and nothing else', () => {
+    expect(grade(habits(spot({ kind: 'trap', actual: '0000' }), spot({ kind: 'standard', actual: '1111' }), spot({ kind: 'plant', actual: '1' })), 4).count).toBe(0)
+    expect(grade(habits(spot({ actual: undefined })), 4)).toEqual({ expected: 0, seen: 0, count: 0 })
+  })
+})
+
+describe('who plays what', () => {
+  const lineup = (...chances: [string, number][]) =>
+    map({ lineup: [{ family: 'agent', player: 'p1', options: chances.map(([label, p]) => ({ label, p, league: 0.1, film: 0 })), certainty: 5, rounds: 4, matches: 4, tape: [] }] })
+  const agent = (m: ReturnType<typeof map>) => lineupOf(brief({ maps: [m] }), m, 'defense')[0]!
+
+  it('names an agent only when it is more than a guess', () => {
+    expect(agent(lineup(['viper', 0.6]))).toMatchObject({ agent: 'viper', known: true })
+    expect(agent(lineup(['omen', 0.17], ['sova', 0.15])).known).toBe(false)
+    expect(agent(map({ lineup: [] }))).toMatchObject({ agent: undefined, known: false })
+  })
+})
+
+describe('where a sentinel sets up', () => {
+  const setup = (over: Partial<Choice> = {}): Choice => ({
+    family: 'setup-site', player: 'p1', agent: 'cypher', pick: 0.5, certainty: 8, rounds: 30, matches: 3, tape: [], ...over,
+    options: [{ label: 'A', p: 0.8, league: 0.4, film: 0.9 }, { label: 'B', p: 0.2, league: 0.3, film: 0.1 }],
+  })
+  const price = { subject: 'cypher', gain: -0.16, low: -0.21, high: -0.11, rounds: 900, into: 0.5, away: 0.66, proven: true }
+  const played = (choice: Choice, rounds: number) => {
+    const m = map({ defense: { spots: [], choices: [choice] }, prices: [price] })
+    return setupsOf(brief({ maps: [m] }), m, rounds)
+  }
+
+  it('counts the chance that they bring the agent at all', () => {
+    expect(played(setup(), 0)[0]!.pick).toBe(0.5)
+    expect(costsOf(played(setup(), 0))![0]).toBeCloseTo(0.5 * 0.8 * -0.16, 12)
+  })
+
+  it('knows the agents once the match is on, and not a round earlier', () => {
+    expect(played(setup({ actual: undefined }), 0)).toHaveLength(1)
+    expect(played(setup({ actual: undefined }), 1)).toHaveLength(0)
+    expect(costsOf(played(setup({ actual: '00' }), 1))![0]).toBeCloseTo(((8 * 0.8 + 1) / 9) * -0.16, 12)
+  })
+
+  it('puts no price on what could not be proven', () => {
+    const m = map({ defense: { spots: [], choices: [setup()] }, prices: [{ ...price, proven: false }] })
+    expect(costsOf(setupsOf(brief({ maps: [m] }), m, 0))).toBeUndefined()
   })
 })
 
@@ -62,9 +112,10 @@ it('names the site a habit gives away only when it moves the odds', () => {
 })
 
 it('finds the rounds in which the scouted team played a side', () => {
-  expect(roundsOf(fixture, brief(), 'haven', 'defense').map((r) => [r.number, r.won])).toEqual([
-    [1, false],
-    [2, true],
+  // The scouted team is the second one, so its money is the second number.
+  expect(roundsOf(fixture, brief(), 'haven', 'defense').map((r) => [r.number, r.won, r.money])).toEqual([
+    [1, false, 0],
+    [2, true, 1],
   ])
   expect(roundsOf(fixture, brief(), 'haven', 'attack').map((r) => r.number)).toEqual([13])
   expect(roundsOf(undefined, brief(), 'haven', 'attack')).toEqual([])

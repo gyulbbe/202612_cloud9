@@ -11,10 +11,10 @@ export function Answers({ answers }: { answers: AnswerRecord[] }) {
   const row = 17
   return (
     <Chart
-      label={`${rows.length} ranges for the effect of attacking into a setup on the chance to win the round. One of them, Cypher's setup before 0:35, is clearly below zero and held in both halves of the data.`}
+      label={`${rows.length} ranges for the effect of attacking into a setup on the chance to win the round. One of them, Cypher’s setup before 0:35, is clearly below zero and held in both halves of the data.`}
       height={rows.length * row + 62}
       table={{
-        head: ['Attacking into', 'Points', 'Range (90%)', 'Rounds into it', 'Rounds elsewhere'],
+        head: ['Attacking into', 'Points', 'Range (95%)', 'Rounds into it', 'Rounds elsewhere'],
         rows: rows.map((a) => [name(a), points(a.gain), `${points(a.low)} to ${points(a.high)}`, a.intoRounds.toLocaleString('en'), a.awayRounds.toLocaleString('en')]),
       }}
     >

@@ -1,6 +1,6 @@
-import { percent, placeLine } from '../data/words'
+import { percent } from '../data/words'
 import type { LiveForecast } from '../engine'
-import type { Habit } from './model'
+import { whereOf, type Habit } from './model'
 
 /** Plants, look-alikes and what everybody does: worth a line each. */
 export function MinorHabits({ habits, forecasts, onActive }: { habits: Habit[]; forecasts: Map<string, LiveForecast>; onActive: (key: string | null) => void }) {
@@ -10,7 +10,7 @@ export function MinorHabits({ habits, forecasts, onActive }: { habits: Habit[]; 
   const line = (h: Habit, note: string) => (
     <li key={h.key} onPointerEnter={() => onActive(h.key)} onPointerLeave={() => onActive(null)} className="flex justify-between gap-4 py-1">
       <span>
-        <b className="font-bold">{h.who}</b> {h.what}{h.kind === 'plant' || h.spot.family === 'plant-spot' ? `, ${h.spot.place}` : ` ${placeLine(h.spot.what, h.spot.place)}`}
+        <b className="font-bold">{h.who}</b> {h.what} {whereOf(h)}
       </span>
       <span className="text-right whitespace-nowrap">{note}</span>
     </li>
@@ -32,7 +32,7 @@ export function MinorHabits({ habits, forecasts, onActive }: { habits: Habit[]; 
       {standard.length > 0 && (
         <details>
           <summary className="cursor-pointer font-semibold">
-            {standard.length} {habits.some((h) => h.kind === 'theirs') ? 'more' : standard.length === 1 ? 'thing' : 'things'} that every team does here
+            {standard.length} {habits.some((h) => h.kind === 'own') ? 'more' : standard.length === 1 ? 'thing' : 'things'} that every team does here
           </summary>
           <ul className="mt-1.5">{standard.map((h) => line(h, `${forecasts.get(h.key)!.percent}%, league ${percent(h.spot.league)}`))}</ul>
         </details>

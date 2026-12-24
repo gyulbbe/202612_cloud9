@@ -1,8 +1,6 @@
-import type { Brief, Choice, Fixture, MapBrief, Side, Spot, Tell } from '../data/types'
-import { abilityLingo, agentName } from '../data/words'
+import type { Brief, Choice, Fixture, Kind, MapBrief, Side, Spot, Tell } from '../data/types'
+import { abilityLingo, agentName, placeLine } from '../data/words'
 import { asked } from '../engine'
-
-export type Kind = 'theirs' | 'standard' | 'trap' | 'plant'
 
 /** A spot that made it onto the brief. */
 export interface Habit {
@@ -10,45 +8,46 @@ export interface Habit {
   kind: Kind
   spot: Spot
   who: string
-  /** "Viper wall", "plant" */
+  /** "Viper wall", "plants on C" */
   what: string
   /** Position in the list of their own habits; 0 for everything else. */
   number: number
 }
 
-/** Habits that set this team apart come first; what everybody does on this map is worth one line, not a slot. */
-function kindOf(s: Spot): Kind {
-  // Film says a lot, the forecast says little. If the two agree it is no trap, just something everybody does.
-  if (s.verdict === 'TRAP') return s.p <= 0.75 * s.film ? 'trap' : 'standard'
-  if (s.family === 'plant-spot') return 'plant'
-  return s.p >= 1.5 * s.league || s.p - s.league >= 0.15 ? 'theirs' : 'standard'
-}
-
+/** The spots of one side, most likely first, as the pipeline sorted them. */
 export function habitsOf(brief: Brief, map: MapBrief, side: Side): Habit[] {
   const names = new Map(brief.players.map((p) => [p.id, p.name]))
-  const lineup = likelyAgents(map)
   let number = 0
-  return map[side].spots
-    // A player's habits on an agent they will hardly pick would only take up space.
-    .filter((s) => !s.agent || s.actual !== undefined || (lineup.get(s.player)?.get(s.agent) ?? 0) >= 0.2)
-    .toSorted((a, b) => b.p - a.p)
-    .map((spot) => {
-      const kind = kindOf(spot)
-      return {
-        key: `${spot.family}/${spot.player}/${spot.what}/${spot.x}/${spot.y}`,
-        kind,
-        spot,
-        who: names.get(spot.player) ?? 'Unknown',
-        what: spot.family === 'plant-spot' ? `plants on ${spot.what}` : `${agentName(spot.agent)} ${abilityLingo(spot.what)}`,
-        number: kind === 'theirs' ? ++number : 0,
-      }
-    })
+  return map[side].spots.map((spot) => ({
+    key: `${spot.family}/${spot.player}/${spot.what}/${spot.x}/${spot.y}`,
+    kind: spot.kind,
+    spot,
+    who: names.get(spot.player) ?? 'Unknown',
+    what: spot.family === 'plant-spot' ? `plants on ${spot.what}` : `${agentName(spot.agent)} ${abilityLingo(spot.what)}`,
+    number: spot.kind === 'own' ? ++number : 0,
+  }))
 }
 
-/** The map to open. If the address does not name one, start where there is most to say about them. */
-export function mapOf(brief: Brief, asked: string, side: Side): MapBrief {
-  const much = (m: MapBrief) => habitsOf(brief, m, side).filter((h) => h.kind === 'theirs').length
-  return brief.maps.find((m) => m.map === asked) ?? brief.maps.toSorted((a, b) => much(b) - much(a))[0]!
+/** The rest of the sentence: "from B Site", or "near C Window" where the site has been named already. */
+export function whereOf({ spot }: Habit): string {
+  if (spot.family !== 'plant-spot') return placeLine(spot.what, spot.place)
+  const site = `${spot.what} Site`
+  return spot.place.startsWith(site) ? spot.place.slice(site.length).trim() : `near ${spot.place}`
+}
+
+/** We expect it in more rounds than not. The others set a player apart too, but are only worth a look. */
+export const isSure = (h: Habit) => h.spot.p >= 0.5
+
+export const SIDES: Side[] = ['defense', 'attack']
+
+/** How many numbered habits there are on one side of a map. */
+export const numbered = (map: MapBrief, side: Side) => map[side].spots.filter((s) => s.kind === 'own').length
+
+/** What to open: the map and side in the address, or else where there is most to say about them. */
+export function stageOf(brief: Brief, map?: string, side?: Side): { map: MapBrief; side: Side } {
+  const named = brief.maps.filter((m) => m.map === map)
+  const stages = (named.length ? named : brief.maps).flatMap((m) => (side ? [side] : SIDES).map((s) => ({ map: m, side: s })))
+  return stages.toSorted((a, b) => numbered(b.map, b.side) - numbered(a.map, a.side))[0]!
 }
 
 /** The site this gives away, when it moves the odds by enough to act on. */
@@ -59,15 +58,13 @@ export function leadsTo(tell?: Tell) {
   return lift[top]! >= 0.1 ? { site: 'ABC'[top]!, chance: tell.sites[top]!, usual: tell.base[top]! } : undefined
 }
 
-/** Chance of every agent per player on this map. */
-export function likelyAgents(map: MapBrief): Map<string, Map<string, number>> {
-  return new Map(map.lineup.map((c) => [c.player, new Map(c.options.map((o) => [o.label, o.p]))]))
-}
-
 export interface LineupRow {
   id: string
   name: string
+  /** Their likeliest agent. Undefined when we have no film of them on this map. */
   agent?: string
+  /** Below one in three, naming an agent would be a guess. */
+  known: boolean
   agentChance: number
   /** Chance of standing closest to each site at 0:05. */
   guards?: Choice
@@ -83,6 +80,7 @@ export function lineupOf(brief: Brief, map: MapBrief, side: Side): LineupRow[] {
       id,
       name,
       agent: pick?.label,
+      known: (pick?.p ?? 0) >= 1 / 3,
       agentChance: pick?.p ?? 0,
       guards: map[side].choices.find((c) => c.family === 'guards-5' && mine(c)),
       operator: brief.operators.find(mine),
@@ -96,18 +94,19 @@ export function roundsOf(fixture: Fixture | undefined, brief: Brief, map: string
   if (!fixture) return []
   const me = fixture.match.teams.indexOf(brief.team)
   const game = fixture.games.find((g) => g.map === map)
-  return (game?.rounds ?? []).filter((r) => (r.attackers === me) === (side === 'attack')).map((r) => ({ ...r, won: r.winner === me }))
+  return (game?.rounds ?? []).filter((r) => (r.attackers === me) === (side === 'attack')).map((r) => ({ ...r, won: r.winner === me, money: r.money[me]! }))
 }
 
 export type SideRound = ReturnType<typeof roundsOf>[number]
 
-/** What we promised for the first [played] rounds, and what happened. Counts the same habits as the proof page: a warning is no promise. */
+/** What the numbered habits promised for the first [played] rounds, and what happened. The proof page counts the same way. */
 export function grade(habits: Habit[], played: number): { expected: number; seen: number; count: number } {
   let expected = 0
   let seen = 0
   let count = 0
-  for (const { spot } of habits) {
-    if (!spot.actual || spot.verdict === 'TRAP') continue
+  for (const { spot, kind } of habits) {
+    // A habit on an agent they did not pick never got its chance.
+    if (!spot.actual || kind !== 'own') continue
     const rounds = asked(spot.actual.slice(0, played))
     expected += spot.p * rounds.length
     for (const c of rounds) if (c === '1') seen++

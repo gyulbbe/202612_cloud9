@@ -2,17 +2,19 @@
 
 Déjà Vu answers one question before a match: **which of the things this opponent did on film will they do again?**
 
-This page explains how a match feed becomes a percentage, how we know the percentage can be trusted, and where it cannot. Every number here comes out of `pipeline export`; the full tables are in [results/README.md](results/README.md).
+This page explains how a match feed becomes a percentage, how we know the percentage can be trusted, and where it cannot. Every number here comes out of `pipeline export`; the full tables are in [results/README.md](results/README.md). Intervals are 95% intervals throughout.
 
 - [1. From feed to rounds](#1-from-feed-to-rounds)
 - [2. What counts as the same thing](#2-what-counts-as-the-same-thing)
 - [3. The forecast](#3-the-forecast)
-- [4. How it was graded](#4-how-it-was-graded)
-- [5. What repeats and what does not](#5-what-repeats-and-what-does-not)
-- [6. What to do about it](#6-what-to-do-about-it)
-- [7. During the match](#7-during-the-match)
-- [8. What we do not claim](#8-what-we-do-not-claim)
-- [9. Data and credits](#9-data-and-credits)
+- [4. What goes on the brief](#4-what-goes-on-the-brief)
+- [5. How it was graded](#5-how-it-was-graded)
+- [6. What repeats and what does not](#6-what-repeats-and-what-does-not)
+- [7. What to do about it](#7-what-to-do-about-it)
+- [8. Money, and the match itself](#8-money-and-the-match-itself)
+- [9. What we chose by hand](#9-what-we-chose-by-hand)
+- [10. What we do not claim](#10-what-we-do-not-claim)
+- [11. Data and credits](#11-data-and-credits)
 
 ## 1. From feed to rounds
 
@@ -26,7 +28,7 @@ Code: [`SeriesReader`](../pipeline/src/main/kotlin/dejavu/feed/SeriesReader.kt),
 
 ## 2. What counts as the same thing
 
-"They trip A Main" is only a habit if two trips in A Main are the same trip. For every map, side, agent and ability we look for **spots**: the densest circle of 3 m (2 m for plants), then the next densest among what is left, until only one-offs remain. There is no number of clusters to choose, and a one-off stays a one-off. A use belongs to a spot when it is within 4.8 m of its center.
+"They trip A Main" is only a habit if two trips in A Main are the same trip. For every map, side, agent and ability we look for **spots**: the densest circle of 3 m (2 m for plants), then the next densest among what is left, until only one-offs remain. There is no number of clusters to choose, and a one-off stays a one-off. A use belongs to a spot when it is within 4.8 m of its center. (With circles of 2 m or 4 m the forecasts come out the same, see [section 9](#9-what-we-chose-by-hand).)
 
 Three details matter:
 
@@ -62,45 +64,62 @@ $p = (2 \cdot 0.10 + 7.7 \cdot 0.92 + 7.0 \cdot 0.85 + 3.0 \cdot 0.80)\,/\,(2 + 
 
 $s$, $\kappa$ and $h$ are not chosen by hand. For each kind of habit they are the values under which earlier matches were least surprising (maximum Beta-binomial likelihood), and they are learned again at six points along the calendar. They tell a story of their own: a small $s$ means film is worth believing quickly. With a very large one, it makes little difference who is playing.
 
-**The words** are fixed cut-offs: *Lock* from 70%, *Likely* from 50%, *Lean* from 30% if that is at least one and a half times the league average. Everything else stays off the list. If film says a third of the rounds or more and the forecast does not agree, the brief lists it under "Looks like a habit, isn't".
+Code: [`HabitModel`](../engine/src/commonMain/kotlin/dejavu/engine/Habit.kt), without dependencies.
 
-Code: [`HabitModel`](../engine/src/commonMain/kotlin/dejavu/engine/Habit.kt), 150 lines without dependencies.
+## 4. What goes on the brief
 
-## 4. How it was graded
+Most forecasts say nothing a coach does not know. Three rules decide what is printed, and none of them looks at the match being forecast.
 
-We replay the calendar. The first 40% of the matches (326) are only learned from. For each of the other 491, the program makes its forecasts knowing nothing but earlier matches, then looks at what happened, and only then adds the match to its memory. Forecasts are handed out by one class, [`Walk`](../pipeline/src/main/kotlin/dejavu/habit/Walk.kt), and [a test](../pipeline/src/test/kotlin/dejavu/habit/WalkTest.kt) changes the future and checks that no forecast moves.
+- **The agent has to be likely.** Nearly every habit belongs to an agent. It is printed when the player is at least 20% likely to pick that agent on the map, and the brief shows the chance: "if they pick Viper, 60%". The percentage next to the habit is for the rounds in which they did.
+- **Numbered habits are their own.** A habit is numbered when it is at least 30% likely *and* clearly above the league: one and a half times as often or, from 50% up, 15 points more. *Lock* starts at 70%, *Likely* at 50%, *Lean* is the rest. Only habits above 50% count in the headline "2 things NRG will do again".
+- **The rest is sorted, not hidden.** What is just as likely but common goes under "every team does this here". If film says 35% or more and the forecast is at least a quarter lower, the brief lists it under "Looks like a habit, isn't".
 
-The score is the Brier score: the squared distance between the percentage and what happened, round by round. We report the share of the **league average's** error that goes away. 0% means you might as well have prepared for an average team; negative means the report made you worse.
+On many maps nothing sets an opponent apart. Then the brief says that, and where there is more to say.
 
-Two questions, two answers:
+Code: [`Kind`](../pipeline/src/main/kotlin/dejavu/export/Kind.kt). The backtest below grades exactly these lists.
 
-- **Is the percentage right?** Things we called a *Lock* were said to happen in 88% of rounds and happened in 87% (1,230 habits). *Likely*: 59% and 59%. *Lean*: 38% and 41%. The largest calibration error among the 37 tendencies is 1.1 points.
-- **Is it worth reading?** Only for some questions. See below.
+## 5. How it was graded
 
-## 5. What repeats and what does not
+We replay the calendar. The first 40% of the matches (326) are only learned from. For each of the other 491, the program makes its forecasts knowing nothing but earlier matches, then looks at what happened, and only then adds the match to its memory.
+
+Two tests guard this. Forecasts are handed out by one class, [`Walk`](../pipeline/src/main/kotlin/dejavu/habit/Walk.kt), and [`WalkTest`](../pipeline/src/test/kotlin/dejavu/habit/WalkTest.kt) changes the future and checks that no forecast moves. [`BriefsTest`](../pipeline/src/test/kotlin/dejavu/export/BriefsTest.kt) does the same from the outside: it turns a match and everything after it upside down and checks that the brief of the evening before is the same, line by line.
+
+**Is the percentage right?** The numbered habits of all 491 matches:
+
+| Our word | Film said | We said | It happened | Habits |
+|---|---:|---:|---:|---:|
+| Lock | 88% | 82% | **81%** | 406 |
+| Likely | 68% | 59% | **60%** | 632 |
+| Lean | 49% | 38% | **41%** | 1,585 |
+
+The range printed next to a habit ("6–11 of 11 rounds") is meant to hold at least four times out of five. It held for 89%, 81% and 81% of them. Among all 37 kinds of tendencies, the largest calibration error is 1.2 points.
+
+**Is it worth reading?** Only for some questions. The score is the Brier score: the squared distance between the percentage and what happened, round by round. We report the share of the **league average's** error that goes away. 0% means you might as well have prepared for an average team; negative means the report made you worse. The intervals treat whole matches as the unit, because rounds of one match resemble each other.
+
+## 6. What repeats and what does not
 
 | | Forecast | Film percentages |
 |---|---:|---:|
-| Which agent a player picks | 48.7% | 32.3% |
-| What they buy in pistol rounds | 15.3% | 8.6% |
-| Where defenders place setup utility | 5.9% | 2.3% |
-| Where attackers use opening utility | 5.4% | 1.7% |
-| Where they plant on a site | 5.1% | −3.4% |
-| Which site a defender guards at 0:00 | 5.1% | 0.7% |
-| … at 0:45 | 0.4% | −4.1% |
-| Who holds the Operator on defense | 4.8% | 0.2% |
-| Where their Operator holds at 0:20 | 0.2% | −5.9% |
-| How fast they attack | 0.2% | −4.0% |
-| Which site they attack | 0.1% | −2.9% |
+| Which agent a player picks | 47.1% ± 2.0 | 32.3% ± 3.0 |
+| What they buy in pistol rounds | 15.3% ± 1.5 | 8.6% ± 2.0 |
+| Where defenders place setup utility | 5.9% ± 0.5 | 2.3% ± 0.7 |
+| Where attackers use opening utility | 5.4% ± 0.5 | 1.7% ± 0.6 |
+| Where they plant on a site | 5.1% ± 0.7 | −3.4% ± 1.8 |
+| Which site a defender guards at 0:00 | 5.1% ± 0.6 | 0.7% ± 1.0 |
+| … at 0:45 | 0.4% ± 0.1 | −4.1% ± 0.6 |
+| Who holds the Operator on defense | 4.8% ± 1.2 | 0.2% ± 2.2 |
+| Where their Operator holds at 0:20 | 0.2% ± 0.1 | −5.9% ± 1.0 |
+| How fast they attack | 0.2% ± 0.2 | −4.0% ± 0.7 |
+| Which site they attack | 0.1% ± 0.1 | −2.9% ± 0.6 |
 
 A few percent sounds small. It is an average over every spot of every player, most of which hold nothing to know. The brief shows only the few that do.
 
 Two findings shaped the product:
 
-- **Film percentages lose to the league average on 27 of 37 questions.** They are too sure of themselves: for the habits on the brief, what film called 75% came back 61% of the time.
+- **On 25 of 37 questions film percentages do worse than the league average**, by more than luck explains. They are too sure of themselves: for the kinds of habits on the brief, what film called 75% came back 61% of the time.
 - **Habits fade as the round goes on.** Where a defender stands is worth knowing when the barriers drop and worth nothing 45 seconds later. That is why the brief covers setups and openings, says *who* will have the Operator, and refuses to guess *where*.
 
-## 6. What to do about it
+## 7. What to do about it
 
 Knowing that their Cypher will be on C is only useful if it matters. So we priced it: when attackers hit a site (three of them within 20 m of its center), do they win less often if this utility stands there than if they hit the same site while it stands elsewhere? We ask separately for hits before and after 0:35.
 
@@ -110,31 +129,75 @@ Knowing that their Cypher will be on C is only useful if it matters. So we price
 - **Rounds of one map are not independent**, so errors are clustered by map played.
 - **38 questions were asked at once.** An answer counts as proven only if it survives a Benjamini-Hochberg correction for all of them *and* holds in both halves of the calendar.
 
-What survived is Cypher, and only early: **−16 points** of win probability (95% interval −20 to −12; first half −15, second half −17). Attacks into the setup won 55% of 1,252 rounds, attacks elsewhere 67% of 1,031; the gap of −16 is the one that remains when sites are compared with themselves. After 0:35 it is gone. For Killjoy, Vyse, Chamber and Deadlock we found nothing that held up, and the brief says so.
+What survived is Cypher, and only early: **−16 points** of win probability (−21 to −11; first half −15, second half −17). Attacks into the setup won 55% of 1,252 rounds, attacks elsewhere 67% of 1,031; the gap of −16 is the one that remains when sites are compared with themselves. After 0:35 the gap is −4 and no longer proven.
 
-**The whole tool on trial.** Take every early attack on a Cypher in the graded matches and look up what the forecast for that round said about the site. Where it gave the setup even odds or better, attackers did 13 points worse than on the same site otherwise (−23 to −3, 664 rounds). A coach who had read the brief would have known where not to start.
+For Killjoy, Vyse, Chamber and Deadlock we **could not prove** a price. That is not the same as "it is free": for Killjoy anything from −10 to +1 fits the data. The brief prints that range and draws no conclusion.
+
+**The whole tool on trial.** Take every early attack on a Cypher in the graded matches and look up what we had said about the site. Where the forecast gave the setup even odds or better, how much worse did attackers do than on the same site otherwise?
+
+| What the coach went by | Points | Interval | Rounds |
+|---|---:|---:|---:|
+| The brief, as printed the evening before | −14 | −29 to +1 | 251 |
+| The brief, kept up to date during the match | −13 | −25 to −1 | 664 |
+
+So following it round by round would have pointed away from bad attacks. For the printed page alone the effect looks the same, but 251 rounds are too few to prove it.
 
 **Tells.** Where a team attacks does not repeat, but what they open with gives it away. Which site the round goes to after a given piece of opening utility is learned league-wide and removes 14% of the error of the plain site split on matches it had not seen. The brief shows it only when it moves a site by ten points or more.
 
 Code: [`Answers`](../pipeline/src/main/kotlin/dejavu/answer/Answers.kt), [`Advice`](../pipeline/src/main/kotlin/dejavu/answer/Advice.kt), [`Tells`](../pipeline/src/main/kotlin/dejavu/answer/Tells.kt).
 
-## 7. During the match
+## 8. Money, and the match itself
 
-After $k$ sightings in $n$ rounds of today, the forecast becomes $(c\,p + k)/(c + n)$, where $c$ is how sure it was. Loose habits move quickly, firm ones slowly.
+**What they can afford.** Utility costs credits, so a habit is rarer on an eco. For every ability we learn from earlier matches how far each kind of round moves the odds, as a shift $\delta$ in log-odds that is the same for all players:
 
-The browser does not repeat this formula. The engine is a Kotlin Multiplatform module: compiled for the JVM it runs the backtest above, compiled to JavaScript it runs on the coach's screen. The number that moves when a square is tapped comes from the code that was graded, and the same 23 tests run on both.
+$$\text{logit}\,p_{\text{eco}} = \text{logit}\,p + \delta_{\text{eco}}$$
 
-## 8. What we do not claim
+Rare abilities borrow from similar ones. The coach picks the kind of round and the percentages follow. On the graded matches:
+
+| Round | Said for any round | Said knowing the money | It happened |
+|---|---:|---:|---:|
+| Pistol | 50% | 38% | **38%** |
+| Eco | 50% | 38% | **35%** |
+| Half buy | 50% | 50% | **52%** |
+| Full buy | 50% | 52% | **56%** |
+
+**Round by round.** After each round of today the forecast moves toward what was seen. With $c$ for how sure it was and $x = 1$ if the habit showed up, $0$ if not:
+
+$$p \leftarrow p + \frac{x - p_{\text{this kind of round}}}{c + 1}, \qquad c \leftarrow c + 1$$
+
+Loose habits move quickly, firm ones slowly, and a trip that is missing on an eco hardly counts. From the second round on, this raises the share of error removed from 6.2% to 9.3% for defensive setups and from 5.6% to 8.1% for openings.
+
+**Losing does not make them stop.** We expected teams to drop a habit after a lost round. From one full buy to the next, a habit that had just been seen came back 69% of the time after a loss (2,166 rounds) and 70% after a win (5,092). So the model has no term for it.
+
+The browser does not repeat these formulas. The engine is a Kotlin Multiplatform module: compiled for the JVM it runs the backtest above, compiled to JavaScript it runs on the coach's screen. The number that moves when a square is tapped comes from the code that was graded, and the same tests run on both.
+
+Code: [`Budget`](../engine/src/commonMain/kotlin/dejavu/engine/Budget.kt).
+
+## 9. What we chose by hand
+
+Most numbers in the model are learned from earlier matches. These are not. We picked them with the data in view, so here is what happens when they move.
+
+| Choice | Ours | Moved |
+|---|---|---|
+| Two uses are the same spot | circles of 3 m | 2 m: said 51%, happened 51%. 4 m: said 51%, happened 53%. (3 m: 50% and 52%) |
+| An attack is early | before 0:35 | The price of a Cypher setup is −18 for 0:25, −16 for 0:30, −15 for 0:40 and −14 for 0:45 |
+| A full buy | 18,000 credits of equipment on the team | −15 from 15,000, −17 from 20,000 and −17 from 22,000 |
+| Eco, half buy | below 10,000 and 18,000 | The lines VLR.gg draws, so a coach reads the same words everywhere |
+| Lock, Likely, Lean | 70%, 50%, 30% | Names for parts of one scale. The forecast is right all along it ([chart](https://gyulbbe.github.io/202612_cloud9/#/proof)) |
+| Setup ends | 0:15 | Utility after 0:15 is graded as a tendency of its own: it does not repeat (0.1%) |
+| Enough film | 8 rounds of the player on the agent; 4 for plants and pistol buys; 1 map for picks | Below that we show what an average team does |
+
+## 10. What we do not claim
 
 - **The −16 points are an association, not an experiment.** Comparing a site with itself removes the obvious explanation, not every one: with a Cypher setup there may also be more defenders there.
 - **New line-ups are strangers.** With fewer than 8 rounds of film on a player and agent, the brief shows what an average team does on the map and says that this is all it is.
-- **Old film fades.** The 2025 Americas teams have no film in the data after August 2025, so their "next match" is mostly empty. We prefer that to a confident page about a roster that no longer exists.
+- **Old film fades.** The demo prepares a *next* match only for teams that played in the last 180 days of the data. For the 2025 Americas teams it ends in August 2025, and we prefer no page to a confident one about a roster that no longer exists.
 - **Playing the same opponent twice changes them.** The model does not know that they know.
 - **The feed has no sound, no crosshair and no comms.** Nothing here is about aim or calls.
 
-## 9. Data and credits
+## 11. Data and credits
 
-- Match data by [GRID](https://grid.gg), provided for this hackathon. © GRID eSports GmbH and Riot Games. The data is not in this repository, and neither is anything it could be rebuilt from. The demo contains counts per square meter, shares and round marks for matches of Cloud9, Cloud9 GC and their opponents.
+- Match data by [GRID](https://grid.gg), provided for this hackathon. © GRID eSports GmbH and Riot Games. The match data is not in this repository, and neither is anything it could be rebuilt from. The published demo contains counts per square meter, shares and round marks for matches of Cloud9, Cloud9 GC and their opponents.
 - Callout names and their coordinates come from the community project [valorant-api.com](https://valorant-api.com), retrieved on 25 December 2026. They are the in-game region names.
 - The floor plans are ours. Nobody handed us a picture of the maps: where ten players walked for forty thousand rounds is floor, and where nobody ever stood is wall ([`Footprint`](../pipeline/src/main/kotlin/dejavu/maps/Footprint.kt)).
 - Déjà Vu isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties.

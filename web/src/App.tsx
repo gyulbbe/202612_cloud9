@@ -32,14 +32,14 @@ export function App() {
 /** Fills the gaps of an address with sensible defaults. */
 function complete(asked: Partial<View>, index: Index): View {
   const fixture = index.fixtures.find((f) => f.id === (asked.match ?? OPENING)) ?? index.fixtures.at(-1)!
-  const next = asked.match === 'next' && index.teams.some((t) => t.id === asked.team)
+  const next = asked.match === 'next' && index.next.some((n) => n.team === asked.team)
   const team = next || fixture.teams.includes(asked.team ?? '') ? asked.team! : (fixture.teams.find((t) => !index.home.includes(t)) ?? fixture.teams[0]!)
   return {
     page: asked.page ?? 'brief',
     match: next ? 'next' : fixture.id,
     team,
-    map: asked.map || '',
-    side: asked.side ?? 'defense',
+    map: asked.map,
+    side: asked.side,
     mode: asked.mode ?? 'again',
     round: asked.round || 0,
   }

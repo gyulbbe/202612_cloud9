@@ -5,6 +5,7 @@ const YES = ['pistol-weapon', 'full-buy-weapon', 'defense-setup', 'attack-setup'
 const NO = ['after-plant', 'defense-operator-10', 'attack-first-death', 'attack-pace', 'attack-late', 'attacked-site']
 
 const share = (v: number) => `${v < 0 ? '−' : ''}${Math.abs(v * 100).toFixed(1)}%`
+const within = (v: number, w: number) => `${share(v)} ± ${(w * 100).toFixed(1)}`
 
 /** What a team's film tells you beyond the league average, once by plain counting and once by our forecast. */
 export function Repeats({ families }: { families: FamilyRecord[] }) {
@@ -24,7 +25,7 @@ export function Repeats({ families }: { families: FamilyRecord[] }) {
         height={(w) => rows.length * (w < 560 ? step + 16 : step) + 88}
         table={{
           head: ['Tendency', 'Forecast', 'Film'],
-          rows: families.toSorted((a, b) => b.skill - a.skill).map((f) => [f.title, share(f.skill), share(f.film)]),
+          rows: families.toSorted((a, b) => b.skill - a.skill).map((f) => [f.title, within(f.skill, f.skillWithin), within(f.film, f.filmWithin)]),
         }}
       >
         {(w, h, tip) => {

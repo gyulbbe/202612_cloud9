@@ -7,9 +7,11 @@ export interface View {
   /** A match that has been played, or "next" for the one that has not. */
   match: string
   team: string
-  map: string
-  side: Side
+  /** Without a map or a side, the brief opens where there is most to say. */
+  map?: string
+  side?: Side
   mode: 'did' | 'again'
+  /** The number of the round as on the VOD. 0 is the evening before. */
   round: number
 }
 
@@ -26,7 +28,7 @@ export function parse(hash: string): Partial<View> {
     page,
     match,
     team,
-    map,
+    map: map || undefined,
     side: side === 'attack' || side === 'defense' ? side : undefined,
     mode: q.get('show') === 'did' ? 'did' : 'again',
     round: Number(q.get('round') ?? 0),
@@ -39,7 +41,8 @@ export function href(v: View): string {
   if (v.mode === 'did') q.set('show', 'did')
   if (v.round) q.set('round', String(v.round))
   const tail = q.size ? `?${q}` : ''
-  return `#/${[v.page, v.match, v.team, v.map, v.side].map(encodeURIComponent).join('/')}${tail}`
+  const path = [v.page, v.match, v.team, ...(v.map ? [v.map, ...(v.side ? [v.side] : [])] : [])]
+  return `#/${path.map(encodeURIComponent).join('/')}${tail}`
 }
 
 export function useHash(): [Partial<View>, (v: View, replace?: boolean) => void] {

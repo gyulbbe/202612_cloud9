@@ -11,6 +11,11 @@ describe('links to a moment', () => {
     expect(parse(href({ ...view, mode: 'did', round: 0 }))).toEqual({ ...view, mode: 'did', round: 0 })
   })
 
+  it('may leave the map to us', () => {
+    expect(href({ ...view, map: undefined, side: undefined, round: 0 })).toBe('#/brief/2843069/97')
+    expect(parse('#/brief/2843069/97')).toMatchObject({ map: undefined, side: undefined, round: 0 })
+  })
+
   it('survive a team whose id needs escaping', () => {
     expect(parse(href({ ...view, team: ':3/x' })).team).toBe(':3/x')
   })

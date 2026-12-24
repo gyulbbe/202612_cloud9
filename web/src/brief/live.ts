@@ -5,9 +5,8 @@ const BLANK = '.'.repeat(ROUNDS)
 
 /** What a coach ticked off during a match, kept on this device. */
 export interface Marks {
+  /** One character per round: 1 = seen, 0 = not seen, "." = not marked. */
   of: (key: string) => string
-  /** Rounds that have been marked either way, in order. */
-  known: (key: string) => string
   turn: (key: string, round: number) => void
   clear: () => void
   any: boolean
@@ -44,7 +43,6 @@ export function useMarks(match: string): Marks {
   return useMemo<Marks>(
     () => ({
       of: (key) => sheet[key] ?? BLANK,
-      known: (key) => (sheet[key] ?? '').replaceAll('.', ''),
       turn: (key, round) => {
         const now = [...(sheet[key] ?? BLANK)]
         now[round] = now[round] === '.' ? '1' : now[round] === '1' ? '0' : '.'

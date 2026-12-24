@@ -1,10 +1,11 @@
-import { useMemo } from 'react'
+import { useMemo, type CSSProperties } from 'react'
 import type { Default, MapSheet } from '../data/types'
 import { abilityLingo, agentName, percent, placeLine, points, WALL_LENGTH } from '../data/words'
 import type { LiveForecast } from '../engine'
 import { Dots } from './Dots'
 import type { Dot } from './film'
 import { leadsTo, type Habit } from './model'
+import { enlarged } from './paper'
 import { spread, useFloor, useStage } from './stage'
 
 interface Props {
@@ -35,7 +36,7 @@ export function MapStage(p: Props) {
   const floor = useFloor(sheet)
   // Glyphs keep their size on a laptop and shrink with the map on a phone.
   const size = Math.min(1, Math.max(0.68, stage.width / 620))
-  const shown = useMemo(() => habits.filter((h) => h.kind === 'theirs' || h.kind === 'plant'), [habits])
+  const shown = useMemo(() => habits.filter((h) => h.kind === 'own' || h.kind === 'plant'), [habits])
 
   const glyphs = useMemo(
     () =>
@@ -63,7 +64,7 @@ export function MapStage(p: Props) {
   }, [glyphs, habits, stage])
 
   return (
-    <div ref={ref} className="absolute inset-0">
+    <div ref={ref} className="absolute inset-0 print:scale-(--on-paper)" style={{ '--on-paper': enlarged(stage, sheet.box) } as CSSProperties}>
       {stage.width > 0 && (
         <>
           <svg aria-hidden className="absolute inset-0 size-full" viewBox={`0 0 ${stage.width} ${stage.height}`}>
@@ -73,6 +74,18 @@ export function MapStage(p: Props) {
               <path d={sheet.floor[1]} className="fill-sky/12" />
               <path d={sheet.floor[2]} className="fill-sky/16" />
             </g>
+            {/* Callouts help to find your way; on a phone there is no room for them. The big letters name the sites. */}
+            {stage.width > 560 &&
+              sheet.callouts
+                .filter((c) => !/ (Site|Spawn)$/.test(c.label))
+                .map((c) => {
+                  const [x, y] = stage.at(c.x, c.y)
+                  return (
+                    <text key={c.label} x={x} y={y} textAnchor="middle" dominantBaseline="central" className="fill-ink/50 text-[10px] font-medium">
+                      {c.label}
+                    </text>
+                  )
+                })}
             <clipPath id="floor">
               <path d={sheet.floor[0]} clipRule="evenodd" transform={`translate(${stage.left} ${stage.top}) scale(${stage.scale})`} />
             </clipPath>
@@ -113,7 +126,7 @@ export function MapStage(p: Props) {
             })}
           </svg>
 
-          <Dots stage={stage} dots={p.dots} targets={targets} gathered={gathered} spotlight={p.spotlight} heat={p.heat} />
+          <Dots stage={stage} dots={p.dots} targets={targets} gathered={gathered} spotlight={p.spotlight} heat={p.heat} floor={sheet.floor[0]} />
 
           <svg
             role="group"
@@ -125,8 +138,8 @@ export function MapStage(p: Props) {
               <g key={habit.key}>
                 {Math.hypot(x - fromX, y - fromY) > 6 && (
                   <>
-                    <line x1={fromX} y1={fromY} x2={x} y2={y} className="stroke-echo" strokeWidth={1.25} />
-                    <circle cx={fromX} cy={fromY} r={3} className="fill-echo" />
+                    <line x1={fromX} y1={fromY} x2={x} y2={y} className={habit.kind === 'plant' ? 'stroke-ink' : 'stroke-echo'} strokeWidth={1.25} />
+                    <circle cx={fromX} cy={fromY} r={3} className={habit.kind === 'plant' ? 'fill-ink' : 'fill-echo'} />
                   </>
                 )}
                 {p.active === habit.key && <TellArrow habit={habit} sheet={sheet} from={[x, y]} at={stage.at} />}

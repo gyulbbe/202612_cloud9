@@ -1,21 +1,22 @@
 import { use, useEffect, useMemo, useState } from 'react'
 import { load } from '../data/load'
-import type { Brief, Fixture, Index, MapSheet, Reel, Side, Team } from '../data/types'
+import type { Brief, Fixture, Index, MapBrief, MapSheet, Reel, Side } from '../data/types'
 import type { View } from '../data/view'
-import { capital, longDate, percent } from '../data/words'
-import { after } from '../engine'
+import { capital, count, percent } from '../data/words'
+import { after, inRoundsWith, MONEY, PISTOL } from '../engine'
 import { Segmented } from '../ui/Segmented'
 import { dotsOf, EVERYTHING, type FilmFilter, type Layer } from './film'
 import { FilmPanel } from './FilmPanel'
-import { HabitList } from './HabitList'
+import { HabitList, Legend } from './HabitList'
 import { Key } from './Key'
 import { Header } from './Header'
 import { Lineup } from './Lineup'
 import { useMarks } from './live'
 import { MapStage } from './MapStage'
-import { habitsOf, lineupOf, mapOf, roundsOf } from './model'
+import { habitsOf, isSure, lineupOf, numbered, roundsOf, stageOf, type Habit } from './model'
 import { MinorHabits } from './MinorHabits'
 import { SetupCard } from './SetupCard'
+import { useOneSheet } from './paper'
 import { costsOf, setupsOf } from './setups'
 import { Standard } from './Standard'
 import { Timeline } from './Timeline'
@@ -27,29 +28,36 @@ interface Props {
   go: (v: View, replace?: boolean) => void
 }
 
-const HALF_A_YEAR = 182 * 86_400_000
-
 /** Whether the opening move, film turning into forecast, has been shown in this tab. */
 let introduced = false
+
+const ANY = 'any'
 
 export function BriefPage({ index, maps, view, go }: Props) {
   const teams = useMemo(() => new Map(index.teams.map((t) => [t.id, t])), [index])
   const fixture = view.match === 'next' ? undefined : use(load<Fixture>(`fixture/${view.match}.json`))
   const brief = fixture ? fixture.briefs.find((b) => b.team === view.team)! : use(load<Brief>(`upcoming/${view.team}.json`))
-  const map = useMemo(() => mapOf(brief, view.map, view.side), [brief, view.map, view.side])
+  const { map, side } = useMemo(() => stageOf(brief, view.map, view.side), [brief, view.map, view.side])
+  /** The address of what is on screen, with nothing left open. */
+  const here = { ...view, map: map.map, side }
   const sheet = maps.find((m) => m.id === map.map)!
   const team = teams.get(brief.team)!
   const before = fixture?.match.date
 
-  const habits = useMemo(() => habitsOf(brief, map, view.side), [brief, map, view.side])
-  const rounds = useMemo(() => roundsOf(fixture, brief, map.map, view.side), [fixture, brief, map, view.side])
-  const played = Math.min(view.round, rounds.length)
-  const marks = useMarks(`${view.match}/${brief.team}/${map.map}/${view.side}`)
-  const forecasts = useMemo(
-    () => new Map(habits.map((h) => [h.key, after(h.spot, fixture ? (h.spot.actual?.slice(0, played) ?? '') : marks.known(h.key))])),
-    [habits, played, fixture, marks],
-  )
+  const habits = useMemo(() => habitsOf(brief, map, side), [brief, map, side])
+  const rounds = useMemo(() => roundsOf(fixture, brief, map.map, side), [fixture, brief, map, side])
+  const played = rounds.findIndex((r) => r.number === view.round) + 1
+  const marks = useMarks(`${view.match}/${brief.team}/${map.map}/${side}`)
+  const [money, setMoney] = useState<number>()
+  const forecasts = useMemo(() => {
+    const spent = rounds.map((r) => r.money)
+    // By hand, all we know about the money is that every half starts with a pistol round.
+    const now = ({ key, spot }: Habit) => (fixture ? after(spot, spot.actual?.slice(0, played) ?? '', spent) : after(spot, marks.of(key), [PISTOL]))
+    return new Map(habits.map((h) => [h.key, now(h)]))
+  }, [habits, played, rounds, fixture, marks])
+  const shown = useMemo(() => new Map(habits.map((h) => [h.key, inRoundsWith(money, h.spot, forecasts.get(h.key)!)])), [habits, forecasts, money])
 
+  const sheetOfPaper = useOneSheet()
   const reel = useReel(brief.team, map.map)
   const [filter, setFilter] = useState<FilmFilter>(EVERYTHING)
   const [spotlight, setSpotlight] = useState<{ player: string; what: string }>()
@@ -57,37 +65,59 @@ export function BriefPage({ index, maps, view, go }: Props) {
   const [open, setOpen] = useState<string | null>(null)
   const intro = useIntro(view.mode === 'again' && view.round === 0, reel !== undefined)
   const gathered = view.mode === 'again' && !intro
-  const dots = useMemo(() => (reel ? dotsOf(reel, view.side, view.mode === 'did' ? filter : EVERYTHING, habits, before) : []), [reel, view.side, view.mode, filter, habits, before])
+  const dots = useMemo(() => (reel ? dotsOf(reel, side, view.mode === 'did' ? filter : EVERYTHING, habits, before) : []), [reel, side, view.mode, filter, habits, before])
 
-  const setups = useMemo(() => (view.side === 'defense' ? setupsOf(brief, map, played) : []), [brief, map, view.side, played])
+  const setups = useMemo(() => (side === 'defense' ? setupsOf(brief, map, played) : []), [brief, map, side, played])
   const costs = useMemo(() => costsOf(setups), [setups])
   const happened = useMemo(() => new Set(played ? habits.filter((h) => h.spot.actual?.[played - 1] === '1').map((h) => h.key) : []), [habits, played])
+  const lineup = useMemo(() => lineupOf(brief, map, side), [brief, map, side])
 
-  const theirs = habits.filter((h) => h.kind === 'theirs')
-  const defaults = theirs.length || !map[view.side].defaults?.length ? undefined : map[view.side].defaults
+  const own = habits.filter((h) => h.kind === 'own')
+  const sure = own.filter(isSure)
+  const lean = own.filter((h) => !isSure(h))
+  const defaults = own.length || !map[side].defaults?.length ? undefined : map[side].defaults
   const whole = index.scores.find((s) => s.match === view.match && s.team === brief.team)
   const ours = index.home.includes(brief.team)
-  const faded = !fixture && Date.parse(index.teams[0]!.last) - Date.parse(team.last) > HALF_A_YEAR
   const to = (part: Partial<View>) => {
     setOpen(null)
     setSpotlight(undefined)
     setFilter(EVERYTHING)
-    go({ ...view, map: map.map, round: 0, ...part })
+    setMoney(undefined)
+    go({ ...here, round: 0, ...part })
   }
+  const list = (some: Habit[]) => (
+    <HabitList
+      habits={some}
+      brief={brief}
+      map={map}
+      names={index.names}
+      forecasts={forecasts}
+      shown={shown}
+      money={money}
+      active={active}
+      onActive={setActive}
+      open={open}
+      onOpen={setOpen}
+      played={played}
+      total={rounds.length}
+      marks={fixture ? undefined : marks}
+      ours={ours}
+    />
+  )
 
   return (
     <div className="flex min-h-full flex-col lg:h-full lg:flex-row print:h-auto print:flex-row">
       <main className="bg-sky relative flex flex-col lg:min-w-0 lg:flex-1 print:w-[52%] print:bg-transparent">
-        <Header index={index} teams={teams} view={{ ...view, map: map.map }} fixture={fixture} brief={brief} onChange={to} />
+        <Header index={index} teams={teams} view={here} fixture={fixture} brief={brief} onChange={to} />
         {/* A few map tabs leave the middle of the header free for the top of the map. A full row of them does not. */}
         <div
           className={`relative min-h-[78vw] flex-1 sm:min-h-[560px] lg:min-h-0 print:mt-0 print:h-[158mm] print:min-h-0 print:flex-none ${brief.maps.length <= 4 ? 'lg:-mt-12' : ''}`}
         >
-          <div className="absolute inset-x-3 inset-y-2 lg:inset-x-6 print:scale-130">
+          <div className="absolute inset-x-3 inset-y-2 lg:inset-x-6 print:inset-0">
             <MapStage
               sheet={sheet}
               habits={habits}
-              forecasts={forecasts}
+              forecasts={shown}
               dots={dots}
               gathered={gathered}
               heat={view.mode === 'did' && filter.layer === 'operator'}
@@ -100,7 +130,7 @@ export function BriefPage({ index, maps, view, go }: Props) {
               defaults={defaults}
             />
           </div>
-          {view.mode === 'again' && theirs.length > 0 && <Key plants={habits.some((h) => h.kind === 'plant')} aims={theirs.some((h) => h.spot.aim !== undefined)} />}
+          {view.mode === 'again' && own.length > 0 && <Key plants={habits.some((h) => h.kind === 'plant')} aims={own.some((h) => h.spot.aim !== undefined)} />}
         </div>
         <div className="flex flex-col gap-3 p-3 lg:px-6 lg:pb-5 print:hidden">
           <div className="flex justify-center">
@@ -111,11 +141,11 @@ export function BriefPage({ index, maps, view, go }: Props) {
               value={view.mode}
               onChange={(mode) => {
                 setSpotlight(undefined)
-                go({ ...view, mode })
+                go({ ...here, mode })
               }}
               options={[
-                { value: 'did', label: 'What they did' },
-                { value: 'again', label: 'What they’ll do again' },
+                { value: 'did', label: `What ${ours ? 'we' : 'they'} did` },
+                { value: 'again', label: `What ${ours ? 'we' : 'they'}’ll do again` },
               ]}
             />
           </div>
@@ -123,27 +153,28 @@ export function BriefPage({ index, maps, view, go }: Props) {
             <Timeline
               rounds={rounds}
               round={played}
-              onRound={(round) => go({ ...view, round }, true)}
+              onRound={(i) => go({ ...here, round: rounds[i - 1]?.number ?? 0 }, true)}
               habits={habits}
               sheet={sheet}
               team={team.name}
-              attacking={view.side === 'attack'}
+              attacking={side === 'attack'}
               whole={whole}
             />
           )}
         </div>
       </main>
 
-      <aside className="bg-cloud w-full px-5 py-5 lg:w-[clamp(430px,37vw,620px)] lg:overflow-y-auto lg:px-7 lg:py-6 print:w-[48%] print:overflow-visible print:py-0 print:pr-0 print:[zoom:0.66]">
+      <aside ref={sheetOfPaper} className="bg-cloud w-full px-5 py-5 lg:w-[clamp(430px,37vw,620px)] lg:overflow-y-auto lg:px-7 lg:py-6 print:w-[48%] print:overflow-visible print:py-0 print:pr-0 print:[zoom:var(--print,0.66)]">
         {view.mode === 'did' ? (
           <>
-            <Title count={dots.reduce((n, d) => n + d.n, 0)} team={team} map={sheet.name} side={view.side} layer={filter.layer} />
+            <Title text={filmTitle(filter.layer, dots.reduce((n, d) => n + d.n, 0), team.name)} side={side} map={sheet.name} />
             {reel && (
               <FilmPanel
                 reel={reel}
-                side={view.side}
+                side={side}
                 before={before}
                 filmSays={index.filmSays}
+                lineup={lineup}
                 filter={filter}
                 onFilter={setFilter}
                 dots={dots}
@@ -154,8 +185,8 @@ export function BriefPage({ index, maps, view, go }: Props) {
           </>
         ) : (
           <>
-            <Title count={theirs.length} team={team} map={sheet.name} side={view.side} ours={ours} />
-            {theirs.length ? (
+            <Title text={briefTitle(sure.length, lean.length, team.name, ours)} side={side} map={sheet.name} />
+            {own.length ? (
               <>
                 {!fixture && (
                   <p className="text-ink-2 mt-2 text-sm print:hidden">
@@ -167,37 +198,34 @@ export function BriefPage({ index, maps, view, go }: Props) {
                     )}
                   </p>
                 )}
-                <div className="mt-3">
-                  <HabitList
-                    habits={theirs}
-                    brief={brief}
-                    names={index.names}
-                    forecasts={forecasts}
-                    active={active}
-                    onActive={setActive}
-                    open={open}
-                    onOpen={setOpen}
-                    played={played}
-                    total={rounds.length}
-                    marks={fixture ? undefined : marks}
+                <div className="mt-3 print:hidden">
+                  <Segmented
+                    label="Kind of round"
+                    size="small"
+                    value={money === undefined ? ANY : String(money)}
+                    onChange={(m) => setMoney(m === ANY ? undefined : Number(m))}
+                    options={[{ value: ANY, label: 'Any round' }, ...MONEY.map((m, i) => ({ value: String(i), label: capital(m) }))]}
                   />
                 </div>
+                <Legend />
+                {sure.length > 0 && <div className="mt-1">{list(sure)}</div>}
+                {sure.length > 0 && lean.length > 0 && (
+                  <div className="mt-5 flex flex-wrap items-baseline gap-x-2">
+                    <h2 className="text-xl font-extrabold">Worth a look</h2>
+                    <p className="text-ink-2 text-sm">less than half the time, but clearly {ours ? 'our' : 'their'} own</p>
+                  </div>
+                )}
+                {lean.length > 0 && <div className="mt-1">{list(lean)}</div>}
               </>
             ) : (
-              <p className="mt-3 max-w-prose">
-                {!map.played
-                  ? `We have never seen ${team.name} on ${sheet.name}. Anything we said about them now would be a guess.`
-                  : faded
-                    ? `The last film of ${team.name} is from ${longDate(team.last)}. Habits that old have faded, so prepare for the average team.`
-                    : `${map.played} earlier ${map.played === 1 ? 'match' : 'matches'} on ${sheet.name} and nothing that sets ${team.name} apart. Prepare for the average team and spend the hour elsewhere.`}
-              </p>
+              <Silence brief={brief} map={map} name={sheet.name} team={team.name} ours={ours} spots={habits.length} onChange={to} />
             )}
             {defaults && <Standard rows={defaults} map={sheet.name} />}
-            <MinorHabits habits={habits} forecasts={forecasts} onActive={setActive} />
+            <MinorHabits habits={habits} forecasts={shown} onActive={setActive} />
             <SetupCard setups={setups} sheet={sheet} />
-            <Lineup rows={lineupOf(brief, map, view.side)} sheet={sheet} defending={view.side === 'defense'} />
+            <Lineup rows={lineup} sheet={sheet} defending={side === 'defense'} />
             <p className="text-ink-2 border-line mt-7 border-t pt-4 text-[13px]">
-              {index.words.map((w) => `${capital(w.verdict.toLowerCase())}: said ${percent(w.said)}, came true ${percent(w.was)}`).join('. ')}. Graded on{' '}
+              {index.words.map((w) => `${capital(w.word.toLowerCase())}: said ${percent(w.said)}, came true ${percent(w.was)}`).join('. ')}. Graded on{' '}
               {index.words.reduce((n, w) => n + w.habits, 0).toLocaleString('en')} habits.{' '}
               <a href="#/proof" className="text-ink font-semibold underline print:hidden">
                 See all the proof
@@ -210,21 +238,56 @@ export function BriefPage({ index, maps, view, go }: Props) {
   )
 }
 
-/** Says how much there is on film ([layer] set) or how much of it will come back. */
-function Title({ count, team, map, side, layer, ours = false }: { count: number; team: Team; map: string; side: Side; layer?: Layer; ours?: boolean }) {
-  const n = `${count.toLocaleString('en')} ${count === 1 ? 'thing' : 'things'}`
-  const film = { utility: `${n} ${team.name} did`, operator: `Where ${team.name} held the Operator`, kills: `Where ${team.name} got ${count.toLocaleString('en')} kills` }
-  const things = layer
-    ? film[layer]
-    : ours
-      ? `${count ? n : 'Nothing'} ${team.name} gives away`
-      : count
-        ? `${n} ${team.name} will do again`
-        : `Nothing certain about ${team.name}`
+const things = (n: number) => count(n, 'thing')
+
+/** Says how much there is on film. */
+function filmTitle(layer: Layer, n: number, team: string): string {
+  if (layer === 'operator') return `Where ${team} held the Operator`
+  return layer === 'kills' ? `Where ${team} got ${count(n, 'kill')}` : `${things(n)} ${team} did`
+}
+
+/** Says how much of it will come back. Only what we expect in most rounds counts as "again". */
+function briefTitle(sure: number, lean: number, team: string, ours: boolean): string {
+  if (sure) return `${things(sure)} ${team} ${ours ? 'gives away' : 'will do again'}`
+  return lean ? `${things(lean)} worth a look: ${team}` : `Nothing sets ${team} apart`
+}
+
+function Title({ text, side, map }: { text: string; side: Side; map: string }) {
   return (
     <h1 className="text-[clamp(26px,2.3vw,38px)] leading-[1.05] font-extrabold text-balance font-stretch-[110%]">
-      {things} {side === 'defense' ? 'defending' : 'attacking'} on {map}
+      {text} {side === 'defense' ? 'defending' : 'attacking'} on {map}
     </h1>
+  )
+}
+
+interface SilenceProps {
+  brief: Brief
+  map: MapBrief
+  name: string
+  team: string
+  ours: boolean
+  /** Lines further down the page, which can come from matches for other teams. */
+  spots: number
+  onChange: (part: Partial<View>) => void
+}
+
+/** Most of what a team does is what every team does. Then we say so, and where there is more. */
+function Silence({ brief, map, name, team, ours, spots, onChange }: SilenceProps) {
+  const best = stageOf(brief)
+  const more = numbered(best.map, best.side)
+  return (
+    <>
+      <p className="mt-3 max-w-prose">
+        {map.played
+          ? `${count(map.played, 'earlier match', 'earlier matches')} on ${name}, and nothing in them that ${ours ? 'an opponent could count on' : `sets ${team} apart. Prepare for the average team and spend the hour elsewhere`}.`
+          : `We have never seen ${team} on ${name}.${spots ? ' What follows is film of their players with other teams.' : ''}`}
+      </p>
+      {more > 0 && (
+        <button type="button" onClick={() => onChange({ map: best.map.map, side: best.side })} className="mt-2 font-semibold underline print:hidden">
+          Most to say: {capital(best.map.map)}, {best.side === 'defense' ? 'defending' : 'attacking'} ({count(more, 'habit')})
+        </button>
+      )}
+    </>
   )
 }
 

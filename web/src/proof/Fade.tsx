@@ -17,7 +17,7 @@ export function Fade({ families }: { families: FamilyRecord[] }) {
     <>
     <Legend items={LINES} />
     <Chart
-      label="How much better than the league average we know a defender's place, by seconds into the round. It halves by twenty seconds and is almost gone at thirty."
+      label="How much better than the league average we know a defender’s place, by seconds into the round. It halves by twenty seconds and is almost gone at thirty."
       height={(w) => Math.min(400, Math.max(280, w * 0.5))}
       table={{ head: ['Clock', ...LINES.map((l) => l.name)], rows: TIMES.map((t) => [clock(t), ...LINES.map((l) => share(at(l.id, t)))]) }}
     >

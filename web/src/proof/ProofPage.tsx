@@ -8,6 +8,7 @@ import { Briefs } from './Briefs'
 import { Fade } from './Fade'
 import { Honesty } from './Honesty'
 import { Matches } from './Matches'
+import { Purse } from './Purse'
 import { Repeats } from './Repeats'
 
 const REPO = 'https://github.com/gyulbbe/202612_cloud9'
@@ -16,11 +17,16 @@ const VERBS = { LOCK: 'Lock', LIKELY: 'Likely', LEAN: 'Lean' } as Record<string,
 export function ProofPage({ index }: { index: Index }) {
   const r = useData<LeagueRecord>('record.json')
   const lock = r.words[0]!
-  const worse = r.families.filter((f) => f.film < 0).length
+  /** Only where luck is not a likely excuse. */
+  const worse = r.families.filter((f) => f.film + f.filmWithin < 0).length
   const family = (id: string) => r.families.find((f) => f.id === id)!
   const best = r.answers.find((a) => a.proven)!
-  const opponents = index.scores.filter((s) => !index.home.includes(s.team))
+  const briefs = index.scores.filter((s) => !index.home.includes(s.team))
+  const opponents = briefs.filter((s) => s.expected > 0)
   const sum = (key: 'expected' | 'actual') => Math.round(opponents.reduce((n, s) => n + s[key], 0))
+  const miss = opponents.reduce((n, s) => n + Math.abs(s.expected - s.actual), 0) / opponents.length
+  const kind = (money: string) => r.money.find((m) => m.money === money)!
+  const redrawn = [...r.lines, ...r.buys].map((l) => Math.abs(l.gain))
   const n = (v: number) => v.toLocaleString('en')
   const pts = (v: number) => Math.abs(v * 100).toFixed(0)
 
@@ -36,6 +42,7 @@ export function ProofPage({ index }: { index: Index }) {
               <thead>
                 <tr className="text-ink-2 text-left text-[13px]">
                   <th className="py-1.5 font-medium">Our word</th>
+                  <th className="py-1.5 text-right font-medium">Film said</th>
                   <th className="py-1.5 text-right font-medium">We said</th>
                   <th className="py-1.5 text-right font-medium">It happened</th>
                   <th className="py-1.5 text-right font-medium">Habits graded</th>
@@ -43,10 +50,11 @@ export function ProofPage({ index }: { index: Index }) {
               </thead>
               <tbody>
                 {r.words.map((w) => (
-                  <tr key={w.verdict} className="border-line border-t text-lg">
+                  <tr key={w.word} className="border-line border-t text-lg">
                     <th scope="row" className="py-2 text-left font-extrabold">
-                      {VERBS[w.verdict]}
+                      {VERBS[w.word]}
                     </th>
+                    <td className="text-ink-2 text-right tabular-nums">{percent(w.film)}</td>
                     <td className="text-right tabular-nums">{percent(w.said)}</td>
                     <td className="text-right font-bold tabular-nums">{percent(w.was)}</td>
                     <td className="text-right tabular-nums">{n(w.habits)}</td>
@@ -58,15 +66,22 @@ export function ProofPage({ index }: { index: Index }) {
         }
       >
         <p>
-          We replayed the calendar. Before each of {r.grades.length} professional matches the tool wrote down what both teams would do again, knowing only the matches before
-          it. Then we counted. Every dot is one match.
+          We replayed the calendar. Before each of {r.gradedMatches} professional matches the tool wrote down what sets both teams apart and will come back, knowing only the
+          matches before it. Then we counted. Every dot is one of the {r.grades.length} matches in which a habit got its chance.
+        </p>
+        <p className="text-base">
+          A habit needs its agent. The brief prints the chance that they pick it, and the habit is graded in the rounds in which they did.
         </p>
       </Claim>
 
-      <Claim title={`Cloud9's opponents: we said ${sum('expected')} times. They did it ${sum('actual')} times.`} chart={<Briefs scores={opponents} index={index} />}>
+      <Claim title={`Cloud9’s opponents: we said ${sum('expected')} times. They did it ${sum('actual')} times.`} chart={<Briefs scores={opponents} index={index} />}>
         <p>
-          All {opponents.length} briefs on opponents of Cloud9 and Cloud9 GC that said something we could check, the good days and the bad. Open one and play the match against it,
-          round by round.
+          All {opponents.length} briefs on opponents of Cloud9 and Cloud9 GC with a habit that got its chance, the good days and the bad. A brief was off by {miss.toFixed(0)} on
+          average. Open one and play the match against it, round by round.
+        </p>
+        <p className="text-base">
+          The other {briefs.length - opponents.length} briefs had no numbered habit, or only on agents that stayed home. Most of what a team does is what every team does, and then the
+          brief says so.
         </p>
       </Claim>
 
@@ -80,7 +95,7 @@ export function ProofPage({ index }: { index: Index }) {
           match.
         </p>
         <p className="text-base">
-          The scale is the share of the league average's error (Brier score) that goes away once you use what you know about the team. Too long for the chart: which agent a
+          The scale is the share of the league average’s error (Brier score) that goes away once you use what you know about the team. Too long for the chart: which agent a
           player picks, {percent(family('agent').skill)} for the forecast and {percent(family('agent').film)} for film.
         </p>
       </Claim>
@@ -98,15 +113,31 @@ export function ProofPage({ index }: { index: Index }) {
         </p>
       </Claim>
 
-      <Claim title={`We tested ${r.asked} ideas about running into a setup. Only Cypher's matters.`} chart={<Answers answers={r.answers} />}>
+      <Claim title={`The same habits: ${percent(kind('FULL').was)} of full buys, ${percent(kind('ECO').was)} of ecos`} chart={<Purse money={r.money} />}>
         <p>
-          Attacks that reach a site before 0:35 won {percent(best.into)} of {n(best.intoRounds)} rounds with Cypher set up on it and {percent(best.away)} of {n(best.awayRounds)} with
-          his setup elsewhere. Compared on the same site of the same map, that is {pts(best.gain)} points. With {r.asked} tests something always looks good, so an answer had to
-          survive a correction for that and hold in both halves of the calendar.
+          Utility costs credits, so what they can afford moves the odds. Choose the kind of round above the habits and the brief follows. During a match, a trip that is missing on an
+          eco hardly counts against the habit.
         </p>
         <p>
-          It also works before anyone has seen the setup. Where the forecast for the coming round gave it even odds or better, early attacks won {pts(r.trial.gain)} points less
-          often ({pts(r.trial.high)} to {pts(r.trial.low)}, {n(r.trial.rounds)} rounds).
+          Losing does not make them stop. From one full buy to the next, a habit came back {percent(r.again.afterLoss)} of the time after a lost round and{' '}
+          {percent(r.again.afterWin)} after a won one.
+        </p>
+      </Claim>
+
+      <Claim title={`We tested ${r.asked} ideas about running into a setup. Only Cypher’s could be proven.`} chart={<Answers answers={r.answers} />}>
+        <p>
+          Attacks that reach a site before 0:35 won {percent(best.into)} of {n(best.intoRounds)} rounds with Cypher set up on it and {percent(best.away)} of {n(best.awayRounds)} with
+          his setup elsewhere. Compared on the same site of the same map, that is {pts(best.gain)} points (95% range {pts(best.high)} to {pts(best.low)}). With {r.asked} tests
+          something always looks good, so an answer had to survive a correction for that and hold in both halves of the calendar.
+        </p>
+        <p>
+          We drew two lines by hand: 0:35 for early and 18,000 credits for a full buy. Drawn elsewhere, the cost stays between {pts(Math.min(...redrawn))} and{' '}
+          {pts(Math.max(...redrawn))} points.
+        </p>
+        <p>
+          Would the brief have helped? Where it gave the setup even odds or better and was kept up to date during the match, early attacks won {pts(r.liveTrial.gain)} points less often
+          ({pts(r.liveTrial.high)} to {pts(r.liveTrial.low)}, {n(r.liveTrial.rounds)} rounds). As printed the evening before, the figure is {pts(r.trial.gain)}, but {n(r.trial.rounds)} rounds
+          are too few to prove it.
         </p>
       </Claim>
 
@@ -122,6 +153,10 @@ export function ProofPage({ index }: { index: Index }) {
             <Rule name="No tuning on the test">
               The {r.matches - r.gradedMatches} matches before {longDate(r.gradedFrom)} are for learning only. From then on everything that is learned, down to where the spots on a map are,
               is rebuilt at six points along the calendar from the matches played so far. Only the {r.gradedMatches} matches that came after count.
+            </Rule>
+            <Rule name="Set by hand">
+              When an attack counts as early, what a full buy is, and how close two trips must stand to be the same spot. We chose these with the data in view. The method page
+              shows how little changes when they move.
             </Rule>
             <Rule name="Same code on stage">The forecast you update by tapping squares is the Kotlin engine that was graded here, compiled to JavaScript.</Rule>
             <Rule name="Data">

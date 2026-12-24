@@ -4,7 +4,7 @@ Déjà Vu forecasts which habits a VALORANT team repeats in its next match. Read
 
 ## The one rule that cannot be undone
 
-**Match data never enters this repository.** Not the feeds, not an extract, not a "small sample for a test". GRID's license forbids it and this repository is public. `.githooks/pre-commit` blocks the obvious cases (`git config core.hooksPath .githooks`); do not work around it. Tests use the made-up league in `pipeline/src/test/kotlin/dejavu/World.kt`.
+**Match data never enters this repository.** Not the feeds, not an extract, not a "small sample for a test". GRID's license forbids it and this repository is public. (The demo's aggregates live on the `gh-pages` branch, written by `web/tools/publish.mjs`, and nowhere else.) `.githooks/pre-commit` blocks the obvious cases (`git config core.hooksPath .githooks`); do not work around it. Tests use the made-up league in `pipeline/src/test/kotlin/dejavu/World.kt`.
 
 ## Layout
 
@@ -23,14 +23,14 @@ Inside `pipeline`, packages build on each other in this order: `model`, `feed`, 
 ./gradlew :engine:jsNodeProductionLibraryDistribution       # the engine for the web app
 cd web && npm run typecheck && npm test && npm run build
 npm run dev                                                 # then, in a second terminal:
-npm run tour && npm run match-day                           # opens every view; plays a match day
+npm run tour && npm run match-day                           # opens and prints every view; plays a match day
 ```
 
 Without match data, `npm run demo-data` in `web` fetches the aggregates of the published demo.
 
 ## How we work
 
-- **No forecast sees the future.** `Walk` is the only place that hands out forecasts, and `WalkTest` guards it. Anything learned (spots, temperaments, tells, prices) takes a `learnUntil`.
+- **No forecast sees the future.** `Walk` is the only place that hands out forecasts, and `WalkTest` guards it. What a brief prints never depends on what happened, and `BriefsTest` guards that. Anything learned (spots, temperaments, tells, prices) takes a `learnUntil`.
 - **One engine.** Do not rewrite a formula in TypeScript. Add it to `engine` with a test and export it in `jsMain`.
 - **Say only what the data shows.** If a number has no proof behind it, the screen says so. No invented tactical advice.
 - **The same film gives the same files.** Export twice, compare: they must be byte for byte the same.

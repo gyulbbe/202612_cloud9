@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MapSheet, Score } from '../data/types'
+import { MONEY, PISTOL } from '../engine'
 import { grade, type Habit, type SideRound } from './model'
 
 interface Props {
   rounds: SideRound[]
+  /** How many of them have been played. */
   round: number
   onRound: (round: number) => void
   habits: Habit[]
@@ -58,7 +60,7 @@ export function Timeline({ rounds, round, onRound, habits, sheet, team, attackin
         {round > 0 && soFar.count > 0 && (
           <p className="text-[15px]">
             We said <b className="font-extrabold">{Math.round(soFar.expected)}</b>, they did it <b className="font-extrabold">{soFar.seen}</b> times
-            {round === last && whole && (
+            {round === last && !!whole?.expected && (
               <span className="text-ink-2">
                 {' '}
                 · whole match {Math.round(whole.expected)} and {whole.actual}
@@ -91,7 +93,7 @@ export function Timeline({ rounds, round, onRound, habits, sheet, team, attackin
         </button>
         <ol ref={strip} className="grid flex-1 auto-cols-[minmax(30px,1fr)] grid-flow-col gap-1 overflow-x-auto">
           {rounds.map((r, i) => {
-            const seen = habits.filter((h) => h.kind === 'theirs' && h.spot.actual?.[i] === '1').length
+            const seen = habits.filter((h) => h.kind === 'own' && h.spot.actual?.[i] === '1').length
             const past = i < round
             return (
               <li key={r.number}>
@@ -120,5 +122,6 @@ function sentence(r: SideRound, sheet: MapSheet, team: string, attacking: boolea
   const attackers = attacking ? team : 'The attack'
   const where = r.site === undefined ? `${attackers} never got onto a site` : `${attackers} went ${sheet.sites[r.site]!.label}`
   const when = r.hitAt === undefined || r.site === undefined ? '' : ` at ${Math.floor(r.hitAt / 60)}:${String(r.hitAt % 60).padStart(2, '0')}`
-  return `Round ${r.number}: ${where}${when}. ${team} ${r.won ? 'won' : 'lost'} it.`
+  const money = r.money === PISTOL ? 'pistol' : `${team} ${MONEY[r.money]}`
+  return `Round ${r.number}, ${money}: ${where}${when}. ${team} ${r.won ? 'won' : 'lost'} it.`
 }

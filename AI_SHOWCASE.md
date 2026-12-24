@@ -1,6 +1,17 @@
 # Built with JetBrains tools
 
-Déjà Vu was built by one person directing AI agents. That makes one question more important than any other: *how do you know that what the agent wrote is right?* This page shows the answer. Every step has a commit or a file you can open.
+Déjà Vu was built by one person directing AI agents. Most of the code was written by Claude Code, an agent that works in a terminal. That makes one question more important than any other: *how do you know that what the agent wrote is right?*
+
+JetBrains tools are the answer at every step. Each step below has a commit or a file you can open.
+
+```mermaid
+flowchart LR
+  agent["an agent<br/>writes code"] --> kotlin["Kotlin<br/>one engine, graded on the JVM,<br/>running in the browser"]
+  kotlin --> idea["IntelliJ IDEA<br/>reads everything,<br/>reports as text"]
+  idea -- remarks --> agent
+  idea --> qodana["Qodana<br/>same profile,<br/>on every push"]
+  qodana -- "check fails" --> agent
+```
 
 ## Kotlin: the number on the screen is the number we graded
 
@@ -12,6 +23,8 @@ The forecast is a [Kotlin Multiplatform module](engine/src/commonMain/kotlin/dej
 | JavaScript | runs in the coach's browser and moves the forecast with every round |
 
 The TypeScript side gets [typed declarations](engine/src/jsMain/kotlin/dejavu/engine) from the compiler. There is no second implementation that could drift, and [the same tests](engine/src/commonTest/kotlin/dejavu/engine) run on both targets on every push.
+
+What that is worth showed when we taught the forecast about money. It is [one Kotlin file](engine/src/commonMain/kotlin/dejavu/engine/Budget.kt). On the JVM the backtest said whether it helps: on ecos the briefs had said 50% where 35% came true, and now they say 38%. The same file, compiled to JavaScript, moves the numbers when a coach asks for an eco. Nobody had to write it again.
 
 ## IntelliJ IDEA: a reviewer that reads everything
 
@@ -36,7 +49,7 @@ All tests were green when it first ran. It still had 249 remarks:
 | 85 "unused" fields in the classes we export | Right from Kotlin's side: TypeScript reads them. They live in [one file](pipeline/src/main/kotlin/dejavu/export/Dto.kt) now, which says so |
 | 100 unknown words: Killjoy, trapwire, boombot | [A dictionary](.idea/dictionaries/project.xml), so the next person's IDE knows the game |
 
-Today it has nothing to report.
+We run it before every push. The largest change since then touched more than 70 files and came back with 20 remarks, among them an unused import and two pointless `await`s. Today it has nothing to report.
 
 ### The bug behind the warning
 
@@ -46,7 +59,7 @@ It was not the libraries. Exporting twice in a row *without* a change also gave 
 
 ## Qodana: the same reviewer on every push
 
-[Qodana](qodana.yaml) runs the Kotlin inspections from the same profile [on GitHub](.github/workflows/qodana.yml) and fails the check at the first remark. What the IDE says on the desk and what the check says on the pull request cannot disagree, because it is one file.
+[Qodana](qodana.yaml) runs the Kotlin inspections from the same profile [on GitHub](.github/workflows/qodana.yml) and fails the check at the first remark. The desk and the pull request go by one file. The linter we use there reads Kotlin only, so the TypeScript side is inspected on the desk.
 
 ## The project opens ready to run
 
