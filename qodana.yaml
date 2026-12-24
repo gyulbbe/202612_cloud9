@@ -1,0 +1,14 @@
+# The same inspections as in the IDE, on every push. The community linter needs no token.
+version: "1.0"
+linter: qodana-jvm-community
+projectJDK: "21"
+profile:
+  path: .idea/inspectionProfiles/Project_Default.xml
+exclude:
+  - name: All
+    paths:
+      # Data and generated pages.
+      - pipeline/src/main/resources/maps.json
+      - docs/results
+      - web/package-lock.json
+failThreshold: 0

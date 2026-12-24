@@ -4,12 +4,12 @@
 //   node tools/inspect.mjs "C:/Program Files/JetBrains/IntelliJ IDEA 2026.1"
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { platform, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
-const [home = process.env.IDEA_HOME] = process.argv.slice(2)
+const home = process.argv[2] ?? process.env['IDEA_HOME']
 if (!home) throw new Error('Tell me where IntelliJ IDEA is installed')
 const project = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '')
 const work = mkdtempSync(join(tmpdir(), 'inspect-'))
@@ -21,7 +21,7 @@ writeFileSync(
   ['config', 'system', 'log'].map((d) => `idea.${d}.path=${slashes(join(work, d))}`).join('\n') + '\nidea.trust.all.projects=true\n',
 )
 
-const windows = process.platform === 'win32'
+const windows = platform() === 'win32'
 const quote = (s) => (windows ? `"${s}"` : s)
 const profile = join(project, '.idea', 'inspectionProfiles', 'Project_Default.xml')
 const run = spawnSync(quote(join(home, 'bin', windows ? 'inspect.bat' : 'inspect.sh')), [project, profile, out, '-v1'].map(quote), {
