@@ -100,6 +100,14 @@ object Kit {
     /** Utility that is in place before anybody sees where the attack goes, so it cannot be a reaction to it. */
     fun isPlacedAhead(id: String): Boolean = ability(id).let { it.carries > 0 && it.kind != Kind.MOVE } || id == "toxic-screen"
 
+    /** The way the player faces decides where it ends up. Smokes set on a map and traps put on the floor do not care. */
+    fun isAimed(id: String): Boolean = id !in UNAIMED
+
+    private val UNAIMED = setOf(
+        "trapwire", "alarmbot", "trademark", "sonic-sensor", "shear", "arc-rose", "barrier-orb",
+        "dark-cover", "sky-smoke", "stars", "nebula-dissipate", "nova-pulse", "gravity-well", "ruse",
+    )
+
     /** Utility that says something about where a team expects the fight. Movement and self-buffs do not. */
     fun isPositional(id: String): Boolean = ability(id).kind !in setOf(Kind.MOVE, Kind.OTHER)
 }

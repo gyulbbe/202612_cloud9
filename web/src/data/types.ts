@@ -58,6 +58,8 @@ export interface Spot {
   place: string
   x: number
   y: number
+  /** Which way they face, in degrees clockwise from the right of the map, when it is always the same way. */
+  aim?: number
   p: number
   league: number
   certainty: number
@@ -101,9 +103,24 @@ export interface Price {
   proven: boolean
 }
 
+/** Something the average team does on this map. */
+export interface Default {
+  agent: string
+  /** Share of recent line-ups with the agent. */
+  picked: number
+  what: string
+  place: string
+  x: number
+  y: number
+  rate: number
+  rounds: number
+}
+
 export interface SideBrief {
   spots: Spot[]
   choices: Choice[]
+  /** Only there when we have nothing to say about the team itself. */
+  defaults?: Default[]
 }
 
 export interface MapBrief {

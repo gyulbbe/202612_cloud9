@@ -33,8 +33,21 @@ export function FilmPanel({ reel, side, before, filmSays, filter, onFilter, dots
   return (
     <>
       <p className="text-ink-2 mt-3">
-        {sample.matches} {sample.matches === 1 ? 'match' : 'matches'}, {sample.rounds} rounds. Counting film like this oversells: league-wide, what looks like a{' '}
-        {percent(filmSays.said)} habit comes back {percent(filmSays.was)} of the time.
+        {sample.matches} {sample.matches === 1 ? 'match' : 'matches'}, {sample.rounds} rounds.{' '}
+        {filter.layer === 'utility' && (
+          <>
+            Counting film like this oversells: league-wide, what looks like a {percent(filmSays.said)} habit comes back {percent(filmSays.was)} of the time.
+          </>
+        )}
+        {filter.layer === 'operator' && (
+          <>
+            Enjoy the picture, then let it go: where a team held the Operator said{' '}
+            <a href="#/proof" className="text-ink font-semibold underline">
+              next to nothing
+            </a>{' '}
+            about the next match.
+          </>
+        )}
       </p>
       <div className="mt-4">
         <Segmented<Layer>
@@ -106,7 +119,7 @@ export function FilmPanel({ reel, side, before, filmSays, filter, onFilter, dots
                 onFocus={() => onSpotlight(r)}
                 onBlur={() => onSpotlight()}
                 onClick={() => set(filter.what === r.what && filter.player === r.player ? { what: '', player: '' } : { what: r.what, player: r.player })}
-                className={`grid w-full grid-cols-[minmax(0,11rem)_1fr_4.5rem] items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm ${on ? 'bg-sky-soft' : ''}`}
+                className={`grid w-full grid-cols-[minmax(0,11rem)_1fr_6rem] items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm ${on ? 'bg-sky-soft' : ''}`}
               >
                 <span className="truncate">
                   <b className="font-bold">{names.get(r.player)}</b> {label(r.what)}

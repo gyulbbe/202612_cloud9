@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
-import type { MapSheet } from '../data/types'
-import { percent, points } from '../data/words'
+import type { Default, MapSheet } from '../data/types'
+import { abilityLingo, agentName, percent, placeLine, points, WALL_LENGTH } from '../data/words'
 import type { LiveForecast } from '../engine'
 import { Dots } from './Dots'
 import type { Dot } from './film'
@@ -22,6 +22,8 @@ interface Props {
   /** Habits that showed up in the round on screen. */
   happened: Set<string>
   round: number
+  /** What the average team does, for teams we know nothing about. */
+  defaults?: Default[]
 }
 
 const RING = 4.5
@@ -44,6 +46,16 @@ export function MapStage(p: Props) {
       ),
     [shown, stage, size],
   )
+  const standard = useMemo(
+    () =>
+      spread(
+        (p.defaults ?? []).map((d, i) => {
+          const [x, y] = stage.at(d.x, d.y)
+          return { key: String(i), x, y, r: 12 * size, d, i }
+        }),
+      ),
+    [p.defaults, stage, size],
+  )
   const targets = useMemo(() => {
     const by = new Map(glyphs.map((g) => [g.key, [g.x, g.y] as [number, number]]))
     return habits.map((h) => by.get(h.key) ?? stage.at(h.spot.x, h.spot.y))
@@ -60,6 +72,25 @@ export function MapStage(p: Props) {
               <path d={sheet.floor[1]} className="fill-sky/12" />
               <path d={sheet.floor[2]} className="fill-sky/16" />
             </g>
+            <clipPath id="floor">
+              <path d={sheet.floor[0]} clipRule="evenodd" transform={`translate(${stage.left} ${stage.top}) scale(${stage.scale})`} />
+            </clipPath>
+            <g clipPath="url(#floor)" className={`transition-opacity duration-500 ${gathered ? 'opacity-100 delay-500' : 'opacity-0'}`}>
+              {glyphs.map(({ habit: h, fromX, fromY }) => {
+                const length = WALL_LENGTH[h.spot.what]
+                if (length === undefined || h.spot.aim === undefined) return null
+                const dim = p.active && p.active !== h.key
+                return (
+                  <line
+                    key={h.key}
+                    x2={length * stage.scale}
+                    transform={`translate(${fromX} ${fromY}) rotate(${h.spot.aim})`}
+                    className={`stroke-echo transition-opacity ${dim ? 'opacity-10' : 'opacity-40'}`}
+                    strokeWidth={6 * size}
+                  />
+                )
+              })}
+            </g>
             {sheet.sites.map((s, i) => {
               const [x, y] = stage.at(s.x, s.y)
               const cost = p.costs?.[i]
@@ -68,7 +99,7 @@ export function MapStage(p: Props) {
                   <text textAnchor="middle" dominantBaseline="central" className="fill-ink/85 text-[44px] font-black">
                     {s.label}
                   </text>
-                  {gathered && cost !== undefined && cost < -0.005 && (
+                  {gathered && cost !== undefined && cost <= -0.03 && (
                     <g className="animate-rise" transform="translate(0 38)">
                       <rect x={-46} y={-12} width={92} height={24} rx={12} className="fill-ink" />
                       <text textAnchor="middle" dominantBaseline="central" className="fill-cloud text-[13px] font-bold font-stretch-normal">
@@ -112,11 +143,20 @@ export function MapStage(p: Props) {
                 {habit.kind === 'plant' ? (
                   <Plant label={habit.spot.what} />
                 ) : (
-                  <Echo number={habit.number} rings={ringsOf(habit)} chance={p.forecasts.get(habit.key)!.probability} />
+                  <Echo number={habit.number} rings={ringsOf(habit)} chance={p.forecasts.get(habit.key)!.probability} aim={habit.spot.aim} />
                 )}
                 <circle r={24} className="fill-transparent">
                   <title>{`${habit.who}, ${habit.what}, ${habit.spot.place}: ${percent(p.forecasts.get(habit.key)!.probability)}`}</title>
                 </circle>
+              </g>
+            ))}
+            {standard.map(({ d, i, x, y }) => (
+              <g key={i} transform={`translate(${x} ${y}) scale(${size})`}>
+                <circle r={12} strokeWidth={2} strokeDasharray="4 3" className="fill-cloud stroke-ink" />
+                <text textAnchor="middle" dominantBaseline="central" className="fill-ink text-[12px] font-extrabold">
+                  {i + 1}
+                </text>
+                <title>{`${agentName(d.agent)} ${abilityLingo(d.what)} ${placeLine(d.what, d.place)}: ${percent(d.rate)} of rounds, league-wide`}</title>
               </g>
             ))}
           </svg>
@@ -130,10 +170,12 @@ export function MapStage(p: Props) {
 const ringsOf = (h: Habit) => h.spot.tape.filter((t) => t.rounds.includes('1')).length
 
 /** One ring for every match in which they did it. The disc is full when we expect it again and hollow when we lean that way. */
-function Echo({ number, rings, chance }: { number: number; rings: number; chance: number }) {
+function Echo({ number, rings, chance, aim }: { number: number; rings: number; chance: number; aim?: number }) {
   const full = chance >= 0.5
+  const edge = 13 + RING * Math.min(rings, 5)
   return (
     <g className="font-stretch-expanded">
+      {aim !== undefined && <path d={`M${edge + 3} -6 L${edge + 13} 0 L${edge + 3} 6z`} transform={`rotate(${aim})`} className="fill-echo" />}
       {Array.from({ length: Math.min(rings, 5) }, (_, i) => (
         <circle key={i} r={13 + RING * (i + 1)} className="stroke-echo fill-none" strokeWidth={1.6} opacity={0.75 - i * 0.12} />
       ))}

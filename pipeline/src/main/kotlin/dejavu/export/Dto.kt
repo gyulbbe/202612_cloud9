@@ -29,6 +29,8 @@ class SpotDto(
     val place: String,
     val x: Int,
     val y: Int,
+    /** Which way they face, in degrees clockwise from the right of the map, when it is always the same way. */
+    val aim: Int? = null,
     val p: Double,
     val league: Double,
     val certainty: Double,
@@ -78,7 +80,12 @@ class PriceDto(
 )
 
 @Serializable
-class SideDto(val spots: List<SpotDto>, val choices: List<ChoiceDto>)
+class SideDto(
+    val spots: List<SpotDto>,
+    val choices: List<ChoiceDto>,
+    /** What the average team does here. Only there when we have nothing to say about this one. */
+    val defaults: List<DefaultDto>? = null,
+)
 
 @Serializable
 class MapBriefDto(

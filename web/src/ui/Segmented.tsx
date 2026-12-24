@@ -11,7 +11,7 @@ interface Props<T extends string> {
 /** A row of choices of which exactly one is on. */
 export function Segmented<T extends string>({ label, value, options, onChange, onSky = false, size = 'normal' }: Props<T>) {
   return (
-    <div role="radiogroup" aria-label={label} className={`inline-flex rounded-full p-1 ${onSky ? 'bg-cloud/35' : 'bg-sky-soft'}`}>
+    <div role="radiogroup" aria-label={label} className={`inline-flex rounded-full p-1 ${onSky ? 'bg-sky-pale' : 'bg-sky-soft'}`}>
       {options.map((o) => (
         <button
           key={o.value}

@@ -5,9 +5,10 @@ import type { View } from '../data/view'
 import { capital, percent } from '../data/words'
 import { after } from '../engine'
 import { Segmented } from '../ui/Segmented'
-import { dotsOf, EVERYTHING, type FilmFilter } from './film'
+import { dotsOf, EVERYTHING, type FilmFilter, type Layer } from './film'
 import { FilmPanel } from './FilmPanel'
 import { HabitList } from './HabitList'
+import { Key } from './Key'
 import { Header } from './Header'
 import { Lineup } from './Lineup'
 import { useMarks } from './live'
@@ -16,6 +17,7 @@ import { gradeMatch, habitsOf, lineupOf, roundsOf } from './model'
 import { MinorHabits } from './MinorHabits'
 import { SetupCard } from './SetupCard'
 import { costsOf, setupsOf } from './setups'
+import { Standard } from './Standard'
 import { Timeline } from './Timeline'
 
 interface Props {
@@ -60,6 +62,7 @@ export function BriefPage({ index, maps, view, go }: Props) {
   const happened = useMemo(() => new Set(played ? habits.filter((h) => h.spot.actual?.[played - 1] === '1').map((h) => h.key) : []), [habits, played])
 
   const theirs = habits.filter((h) => h.kind === 'theirs')
+  const defaults = theirs.length || !map[view.side].defaults?.length ? undefined : map[view.side].defaults
   const whole = useMemo(() => gradeMatch(brief), [brief])
   const ours = index.home.includes(brief.team)
   const to = (part: Partial<View>) => {
@@ -73,8 +76,8 @@ export function BriefPage({ index, maps, view, go }: Props) {
     <div className="flex min-h-full flex-col lg:h-full lg:flex-row print:h-auto print:flex-row">
       <main className="bg-sky relative flex flex-col lg:min-w-0 lg:flex-1 print:w-[52%] print:bg-transparent">
         <Header index={index} teams={teams} view={view} fixture={fixture} brief={brief} onChange={to} />
-        <div className="relative min-h-[78vw] flex-1 sm:min-h-[560px] lg:-mt-12 lg:min-h-0 print:h-[165mm] print:min-h-0">
-          <div className="absolute inset-x-3 inset-y-2 lg:inset-x-6">
+        <div className="relative min-h-[78vw] flex-1 sm:min-h-[560px] lg:-mt-12 lg:min-h-0 print:mt-0 print:h-[158mm] print:min-h-0 print:flex-none">
+          <div className="absolute inset-x-3 inset-y-2 lg:inset-x-6 print:scale-130">
             <MapStage
               sheet={sheet}
               habits={habits}
@@ -88,8 +91,10 @@ export function BriefPage({ index, maps, view, go }: Props) {
               costs={costs}
               happened={happened}
               round={played}
+              defaults={defaults}
             />
           </div>
+          {view.mode === 'again' && theirs.length > 0 && <Key plants={habits.some((h) => h.kind === 'plant')} aims={theirs.some((h) => h.spot.aim !== undefined)} />}
         </div>
         <div className="flex flex-col gap-3 p-3 lg:px-6 lg:pb-5 print:hidden">
           <div className="flex justify-center">
@@ -120,10 +125,10 @@ export function BriefPage({ index, maps, view, go }: Props) {
         </div>
       </main>
 
-      <aside className="bg-cloud w-full px-5 py-5 lg:w-[clamp(430px,37vw,620px)] lg:overflow-y-auto lg:px-7 lg:py-6 print:w-[48%] print:py-0">
+      <aside className="bg-cloud w-full px-5 py-5 lg:w-[clamp(430px,37vw,620px)] lg:overflow-y-auto lg:px-7 lg:py-6 print:w-[48%] print:overflow-visible print:py-0 print:pr-0 print:[zoom:0.66]">
         {view.mode === 'did' ? (
           <>
-            <Title count={dots.reduce((n, d) => n + d.n, 0)} team={team} map={sheet.name} side={view.side} did />
+            <Title count={dots.reduce((n, d) => n + d.n, 0)} team={team} map={sheet.name} side={view.side} layer={filter.layer} />
             {reel && (
               <FilmPanel
                 reel={reel}
@@ -173,9 +178,10 @@ export function BriefPage({ index, maps, view, go }: Props) {
               <p className="mt-3 max-w-prose">
                 {map.played
                   ? `${map.played} earlier ${map.played === 1 ? 'match' : 'matches'} on ${sheet.name} and nothing that sets ${team.name} apart. Prepare for the average team and spend the hour elsewhere.`
-                  : `We have never seen ${team.name} on ${sheet.name}. Anything we said now would be a guess.`}
+                  : `We have never seen ${team.name} on ${sheet.name}. Anything we said about them now would be a guess.`}
               </p>
             )}
+            {defaults && <Standard rows={defaults} map={sheet.name} />}
             <MinorHabits habits={habits} forecasts={forecasts} onActive={setActive} />
             <SetupCard setups={setups} sheet={sheet} />
             <Lineup rows={lineupOf(brief, map, view.side)} sheet={sheet} defending={view.side === 'defence'} />
@@ -193,15 +199,17 @@ export function BriefPage({ index, maps, view, go }: Props) {
   )
 }
 
-function Title({ count, team, map, side, did = false, ours = false }: { count: number; team: Team; map: string; side: Side; did?: boolean; ours?: boolean }) {
+/** Says how much there is on film ([layer] set) or how much of it will come back. */
+function Title({ count, team, map, side, layer, ours = false }: { count: number; team: Team; map: string; side: Side; layer?: Layer; ours?: boolean }) {
   const n = `${count.toLocaleString('en')} ${count === 1 ? 'thing' : 'things'}`
-  const things = did
-    ? `${n} ${team.name} did`
+  const film = { utility: `${n} ${team.name} did`, operator: `Where ${team.name} held the Operator`, kills: `Where ${team.name} got ${count.toLocaleString('en')} kills` }
+  const things = layer
+    ? film[layer]
     : ours
       ? `${count ? n : 'Nothing'} ${team.name} gives away`
       : count
         ? `${n} ${team.name} will do again`
-        : `No habit of ${team.name}'s will carry over`
+        : `Nothing certain about ${team.name}`
   return (
     <h1 className="text-[clamp(26px,2.3vw,38px)] leading-[1.05] font-extrabold text-balance font-stretch-[110%]">
       {things} {side === 'defence' ? 'defending' : 'attacking'} on {map}

@@ -21,11 +21,13 @@ class Footprint private constructor(private val x0: Float, private val y0: Float
     /**
      * The walls: outlines of everywhere that saw at least [visits] visits per square metre.
      *
-     * Next to a busy corridor the bar is higher, because more stray sightings end up in its walls.
+     * Next to a busy corridor the bar is higher, because more stray sightings end up in its walls. Blurring the yes/no
+     * picture afterwards takes off whiskers narrower than a player and leaves every corridor open.
      */
     fun walls(visits: Double): List<List<Point>> {
         val level = perCell(visits)
-        return outline(FloatArray(density.size) { density[it] / max(level, 0.3f * surroundings[it]) }, 1f, hole = 6.0, island = 80.0)
+        val floor = FloatArray(density.size) { if (density[it] >= max(level, 0.3f * surroundings[it])) 1f else 0f }
+        return outline(blur(floor, width, height, 2.4), 0.5f, hole = 6.0, island = 80.0)
     }
 
     /** Outlines of everywhere that saw at least [visits] visits per square metre. */

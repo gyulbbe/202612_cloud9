@@ -40,9 +40,11 @@ class Rosters(film: Film) {
  */
 class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set<Int>, private val upcoming: Set<String>, private val dto: (Int) -> MatchDto) {
     private val next = film.matches.size
+    private val aims = Aims(film)
     private val issued = ConcurrentHashMap<Triple<Int, String, Family>, MutableList<Preview>>()
     private val tells = ConcurrentHashMap<Int, TellBook>()
     private val answers = ConcurrentHashMap<Int, AnswerBook>()
+    private val defaults = ConcurrentHashMap<Int, Defaults>()
     private val editionOf: Map<Int, Edition>
 
     init {
@@ -53,8 +55,10 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
         editions.filter { e -> e.window.any { it in wanted } }.parMap { edition ->
             tells[edition.learnUntil] = TellBook(film, edition.learnUntil)
             answers[edition.learnUntil] = AnswerBook(film, edition.learnUntil)
+            val setups = SETUPS.associateWith { it.pools(film, edition.learnUntil) }
+            defaults[edition.learnUntil] = Defaults(film, edition.learnUntil, setups.values.flatten())
             for (family in SPOTS + CHOICES) {
-                val pools = family.pools(film, edition.learnUntil)
+                val pools = setups[family] ?: family.pools(film, edition.learnUntil)
                 val temperaments = study.temperaments(pools, edition.learnUntil)
                 pools.parMap { pool ->
                     fun roster(match: Int): List<String> = when {
@@ -99,9 +103,11 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
         fun previews(family: Family) = roster.flatMap { issued[Triple(match, it, family)].orEmpty() }
         fun side(map: String, side: Side): SideDto {
             fun Preview.here() = pool.key.map == map && pool.key.side == side
+            val spots = SPOTS.flatMap { f -> previews(f).filter { it.here() }.flatMap { spots(it, match, reel) } }.sortedByDescending { it.p }
             return SideDto(
-                spots = SPOTS.flatMap { f -> previews(f).filter { it.here() }.flatMap { spots(it, match, reel) } }.sortedByDescending { it.p },
+                spots = spots,
                 choices = SITES.flatMap { f -> previews(f).filter { it.here() }.map { choice(it, match, reel) } },
+                defaults = if (spots.any { it.verdict != "TRAP" && it.family != Families.PLANTS.id }) null else defaults.getValue(editionOf.getValue(match).learnUntil).of(map, side),
             )
         }
         val briefs = maps.map { map ->
@@ -135,7 +141,7 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
             val at = checkNotNull(p.pool.habits[h].at)
             SpotDto(
                 family = key.family, player = p.line.who, agent = key.agent, what = key.ability!!, place = dejavu.maps.Atlas[key.map!!].label(at),
-                x = at.screenX, y = at.screenY,
+                x = at.screenX, y = at.screenY, aim = if (key.family == Families.PLANTS.id) null else aims.of(key, p.line.who, at, match),
                 p = r3(f.probability), league = r3(f.league), certainty = r3(f.certainty), rounds = f.evidenceRounds, matches = f.evidenceMatches,
                 film = r3(p.filmRates[h]), verdict = if (trap) "TRAP" else f.verdict.name,
                 tape = tape(p, reel) { line, r -> if (line.shows(h, r)) '1' else '0' },
@@ -191,7 +197,8 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
     }
 
     companion object {
-        val SPOTS = listOf(Families.SETUP_DEFENCE, Families.SETUP_ATTACK, Families.PLANTS)
+        val SETUPS = listOf(Families.SETUP_DEFENCE, Families.SETUP_ATTACK)
+        val SPOTS = SETUPS + Families.PLANTS
         val SITES = listOf(Families.SETUP_SITE, Families.GUARDS)
         val CHOICES = SITES + listOf(Families.AGENTS, Families.PISTOLS, Families.OPERATOR_ATTACK, Families.OPERATOR_DEFENCE)
 

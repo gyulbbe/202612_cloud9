@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
-import type { Brief, Verdict } from '../data/types'
-import { percent, shortDate } from '../data/words'
+import type { Brief, Tell, Verdict } from '../data/types'
+import { percent, placeLine, shortDate } from '../data/words'
 import { asked, expected, verdictOf, type LiveForecast } from '../engine'
 import { ChanceBar } from '../ui/Chance'
 import { NumberedSquares, Squares } from '../ui/Squares'
@@ -46,6 +46,7 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
   const today = spot.actual?.slice(0, p.played) ?? ''
   const left = p.total - p.played
   const full = forecast.probability >= 0.5
+  const lead = leadsTo(spot.tell)
 
   useEffect(() => {
     if (isOpen) ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
@@ -75,7 +76,14 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
           <span className="block text-[17px] leading-tight">
             <b className="font-bold">{habit.who}</b> {habit.what}
           </span>
-          <span className="text-ink-2 block text-sm">{spot.place}</span>
+          <span className="text-ink-2 block text-sm">
+            {placeLine(spot.what, spot.place)}
+            {lead && (
+              <span className="text-ink">
+                , then <b className="font-bold">{lead.site}</b> {percent(lead.chance)} <span className="text-ink-2">(usually {percent(lead.usual)})</span>
+              </span>
+            )}
+          </span>
         </span>
         <span className="text-right leading-none">
           <span className="flex items-baseline justify-end gap-2">
@@ -131,6 +139,7 @@ function Evidence({ habit, brief, names }: { habit: Habit; brief: Brief; names: 
   const { spot } = habit
   const opponent = (ids: string[]) => ids.filter((id) => id !== brief.team).map((id) => names[id])[0]
   const thin = spot.matches <= 4
+  const lead = leadsTo(spot.tell)
   return (
     <div className="animate-rise text-ink-2 pb-4 pl-[42px] text-sm">
       <p>
@@ -138,9 +147,10 @@ function Evidence({ habit, brief, names }: { habit: Habit; brief: Brief; names: 
         {thin ? `${spot.matches} ${spot.matches === 1 ? 'match is' : 'matches are'} thin evidence and ` : 'recent matches count more and '}
         the league does it {percent(spot.league)} of the time.
       </p>
-      {spot.tell && (
+      {lead && (
         <p className="text-ink mt-2">
-          <b>When you see it:</b> {siteLine(spot.tell.sites, spot.tell.base)} <span className="text-ink-2">({spot.tell.rounds.toLocaleString('en')} league rounds)</span>
+          <b>When you see it:</b> the round went to {lead.site} in {percent(lead.chance)} of {spot.tell!.rounds.toLocaleString('en')} league rounds, instead of{' '}
+          {percent(lead.usual)}.
         </p>
       )}
       <table className="mt-3 w-full">
@@ -170,7 +180,10 @@ function Evidence({ habit, brief, names }: { habit: Habit; brief: Brief; names: 
   )
 }
 
-function siteLine(sites: number[], base: number[]): string {
-  const top = sites.indexOf(Math.max(...sites))
-  return `the round goes to ${'ABC'[top]} ${percent(sites[top]!)} of the time, instead of ${percent(base[top]!)}.`
+/** The site this gives away, when it moves the odds by enough to act on. */
+function leadsTo(tell?: Tell) {
+  if (!tell) return undefined
+  const lift = tell.sites.map((s, i) => s - tell.base[i]!)
+  const top = lift.indexOf(Math.max(...lift))
+  return lift[top]! >= 0.1 ? { site: 'ABC'[top]!, chance: tell.sites[top]!, usual: tell.base[top]! } : undefined
 }

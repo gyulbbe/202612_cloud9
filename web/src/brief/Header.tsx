@@ -32,7 +32,7 @@ export function Header({ index, teams, view, fixture, brief, onChange }: Props) 
               if (v.startsWith('next/')) onChange({ match: 'next', team: v.slice(5), map: '' })
               else onChange({ match: v, team: opponentOf(index.fixtures.find((f) => f.id === v)!.teams), map: '' })
             }}
-            className="bg-cloud/35 hover:bg-cloud/50 h-10 max-w-full rounded-full border-r-[12px] border-transparent pl-4 text-[15px] font-semibold"
+            className="bg-sky-pale h-10 max-w-full rounded-full border-r-[12px] border-transparent pl-4 text-[15px] font-semibold"
           >
             <optgroup label="Replay a match">
               {index.fixtures.toReversed().map((f) => (

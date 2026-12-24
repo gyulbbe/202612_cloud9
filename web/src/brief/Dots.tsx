@@ -18,6 +18,46 @@ interface Props {
 const TRAVEL = 1100
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
 
+/** From the sky to the ink: one hue, darker where more time was spent. */
+const RAMP = [
+  [88, 189, 243],
+  [11, 99, 206],
+  [7, 28, 51],
+] as const
+
+/** Time spent in a place, spread over the two metres around it. */
+function heatOf(stage: Stage, dots: Dot[]): HTMLCanvasElement {
+  const canvas = document.createElement('canvas')
+  const w = (canvas.width = Math.round(stage.width))
+  const h = (canvas.height = Math.round(stage.height))
+  if (!dots.length) return canvas
+  const field = new Float32Array(w * h)
+  const reach = Math.max(6, Math.round(stage.scale * 420))
+  const spread = 2 * (reach / 2.4) ** 2
+  for (const d of dots) {
+    const [cx, cy] = stage.at(d.x, d.y).map(Math.round) as [number, number]
+    for (let y = Math.max(0, cy - reach); y <= Math.min(h - 1, cy + reach); y++) {
+      for (let x = Math.max(0, cx - reach); x <= Math.min(w - 1, cx + reach); x++) {
+        field[y * w + x]! += d.n * Math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / spread)
+      }
+    }
+  }
+  const most = field.reduce((a, b) => Math.max(a, b), 0)
+  const g = canvas.getContext('2d')!
+  const image = g.createImageData(w, h)
+  field.forEach((v, i) => {
+    // The square root keeps the quieter places visible next to the favourite one.
+    const share = Math.sqrt(v / most)
+    if (share < 0.08) return
+    const step = Math.min(share * 2, 1.999)
+    const [from, to] = [RAMP[Math.floor(step)]!, RAMP[Math.floor(step) + 1]!]
+    for (let c = 0; c < 3; c++) image.data[i * 4 + c] = from[c]! + (to[c]! - from[c]!) * (step % 1)
+    image.data[i * 4 + 3] = 255 * Math.min(0.88, share * 1.6)
+  })
+  g.putImageData(image, 0, 0)
+  return canvas
+}
+
 /**
  * The film as a cloud of dots. Switching to the forecast pulls every dot that belongs to a habit into it and lets go of
  * the rest, so you can see how little of the film is left.
@@ -42,6 +82,12 @@ export function Dots({ stage, dots, targets, gathered, spotlight, heat }: Props)
     const draw = (t: number) => {
       g.clearRect(0, 0, width, height)
       if (t >= 1) return
+      if (heat) {
+        g.globalAlpha = 1 - t
+        g.drawImage(heatOf(stage, spotlight ? dots.filter((d) => d.player === spotlight.player) : dots), 0, 0, width, height)
+        g.globalAlpha = 1
+        return
+      }
       const size = Math.max(1.7, Math.min(3, stage.scale * 34))
       // One pass per look keeps canvas state changes rare.
       for (const loud of [false, true]) {
@@ -51,7 +97,7 @@ export function Dots({ stage, dots, targets, gathered, spotlight, heat }: Props)
           if (lit !== loud) continue
           let [x, y] = stage.at(d.x, d.y)
           const target = d.habit >= 0 ? targets[d.habit] : undefined
-          let alpha = heat ? Math.min(0.85, 0.12 + d.n * 0.07) : spotlight && !lit ? 0.1 : 0.42
+          let alpha = spotlight && !lit ? 0.1 : 0.42
           if (target) {
             x += (target[0] - x) * t
             y += (target[1] - y) * t
@@ -62,14 +108,9 @@ export function Dots({ stage, dots, targets, gathered, spotlight, heat }: Props)
           }
           if (alpha <= 0) continue
           g.globalAlpha = alpha
-          if (heat) {
-            const w = Math.max(2, stage.scale * 100)
-            g.fillRect(x - w / 2, y - w / 2, w, w)
-          } else {
-            g.beginPath()
-            g.arc(x, y, size * Math.min(1.9, Math.sqrt(d.n)), 0, Math.PI * 2)
-            g.fill()
-          }
+          g.beginPath()
+          g.arc(x, y, size * Math.min(1.9, Math.sqrt(d.n)), 0, Math.PI * 2)
+          g.fill()
         }
       }
       g.globalAlpha = 1
