@@ -2,13 +2,15 @@
 
 Déjà Vu was built by one person directing AI agents. Most of the code was written by Claude Code, an agent that works in a terminal. That makes one question more important than any other: *how do you know that what the agent wrote is right?*
 
-For the forecast, the answer is the backtest and the tests: it is graded on matches it has not seen. For the code, the answer is JetBrains tools. One language carries the forecast from the backtest to the coach's screen, and an IDE reads everything the agent writes. Each step below has a commit or a file you can open.
+For the forecast, the answer is the backtest and the tests: it is graded on matches it has not seen. For the code, the answer is JetBrains tools. One language carries the forecast from the backtest to the coach's screen, an IDE reads everything the agent writes, and a coverage tool shows what no test runs. Each step below has a commit or a file you can open.
 
 ```mermaid
 flowchart LR
   agent["an agent<br/>writes code"] --> kotlin["Kotlin<br/>one engine, graded on the JVM,<br/>running in the browser"]
   kotlin --> idea["IntelliJ IDEA<br/>reads everything,<br/>reports as text"]
+  kotlin --> kover["Kover<br/>shows what<br/>no test runs"]
   idea -- remarks --> agent
+  kover -- gaps --> agent
   idea --> qodana["Qodana<br/>same profile,<br/>on GitHub"]
   qodana -- "check fails" --> agent
 ```
