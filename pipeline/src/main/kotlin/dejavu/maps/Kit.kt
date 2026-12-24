@@ -97,6 +97,9 @@ object Kit {
 
     fun ability(id: String): Ability = known[id] ?: Ability(id, Kind.OTHER)
 
+    /** Utility that is in place before anybody sees where the attack goes, so it cannot be a reaction to it. */
+    fun isPlacedAhead(id: String): Boolean = ability(id).let { it.carries > 0 && it.kind != Kind.MOVE } || id == "toxic-screen"
+
     /** Utility that says something about where a team expects the fight. Movement and self-buffs do not. */
     fun isPositional(id: String): Boolean = ability(id).kind !in setOf(Kind.MOVE, Kind.OTHER)
 }

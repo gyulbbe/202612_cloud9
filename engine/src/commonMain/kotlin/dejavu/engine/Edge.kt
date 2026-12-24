@@ -15,8 +15,8 @@ public data class Edge(val gain: Double, val error: Double, val rounds: Int) {
     /** How sure we are that the gain is real and points this way. */
     public val confidence: Double get() = if (error <= 0.0) 1.0 else normalCdf(abs(gain) / error)
 
-    /** We only tell a coach to change the plan when the 90 % interval stays on one side of zero. */
-    public val proven: Boolean get() = low > 0 || high < 0
+    /** How often a gain this far from zero turns up by luck alone, in either direction. */
+    public val luck: Double get() = if (error <= 0.0) 0.0 else 2 * (1 - normalCdf(abs(gain) / error))
 
     /**
      * Pulls a small, noisy sample towards what we know from the wider [parent] group.
@@ -33,6 +33,33 @@ public data class Edge(val gain: Double, val error: Double, val rounds: Int) {
             rounds = rounds,
         )
     }
+}
+
+/**
+ * Which of [edges] still stand after asking that many questions at once (Benjamini-Hochberg).
+ *
+ * Eighty honest looks at pure noise produce eight "90 % certain" findings. This keeps the share of such flukes among
+ * everything we report to a coach below [flukes].
+ */
+public fun survivors(edges: List<Edge>, flukes: Double = 0.05): List<Boolean> {
+    val ranked = edges.indices.sortedBy { edges[it].luck }
+    val last = ranked.indices.lastOrNull { edges[ranked[it]].luck <= flukes * (it + 1) / edges.size } ?: -1
+    val kept = ranked.take(last + 1).toSet()
+    return edges.indices.map { it in kept }
+}
+
+/**
+ * How much the groups behind [edges] really differ from each other (standard deviation), once the noise in each of
+ * them is taken out (DerSimonian-Laird). Zero when noise alone explains the differences.
+ */
+public fun spreadBetween(edges: List<Edge>): Double {
+    val sure = edges.filter { it.error > 0 }
+    if (sure.size < 2) return 0.0
+    val weights = sure.map { 1 / (it.error * it.error) }
+    val total = weights.sum()
+    val centre = sure.indices.sumOf { weights[it] * sure[it].gain } / total
+    val excess = sure.indices.sumOf { weights[it] * (sure[it].gain - centre).let { d -> d * d } } - (sure.size - 1)
+    return sqrt((excess / (total - weights.sumOf { it * it } / total)).coerceAtLeast(0.0))
 }
 
 internal const val Z90: Double = 1.6448536269514722

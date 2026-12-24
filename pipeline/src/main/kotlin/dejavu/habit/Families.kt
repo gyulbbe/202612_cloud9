@@ -1,9 +1,12 @@
 package dejavu.habit
 
+import dejavu.maps.Atlas
 import dejavu.maps.Kit
 import dejavu.model.Cast
 import dejavu.model.Point
+import dejavu.model.Round
 import dejavu.model.Side
+import dejavu.store.parMap
 
 /** The barriers have dropped but nobody has made contact yet. */
 const val SETUP_ENDS = 15f
@@ -12,7 +15,14 @@ const val SETUP_ENDS = 15f
 class UtilitySpots(private val side: Side, private val from: Float, private val until: Float, override val id: String, override val title: String) : Family {
     private class Use(val clip: Int, val slot: Int, val match: Int, val at: Point)
 
-    override fun pools(film: Film, learnUntil: Int): List<Pool> {
+    /** Which spots were used in every round, together with the [spots] themselves. */
+    class Trace(val spots: Map<PoolKey, Spots>, private val used: Map<PoolKey, Map<Long, Long>>) {
+        /** The spots [slot] used in round [clip], as a bitmask. */
+        fun used(key: PoolKey, clip: Int, slot: Int): Long = used.getValue(key)[clip * 10L + slot] ?: 0L
+    }
+
+    /** Learns the spots from the matches before [learnUntil] and then looks them up in all matches. */
+    fun trace(film: Film, learnUntil: Int): Trace {
         val uses = HashMap<PoolKey, ArrayList<Use>>()
         film.clips.forEachIndexed { i, clip ->
             for (slot in side.slots) {
@@ -23,34 +33,34 @@ class UtilitySpots(private val side: Side, private val from: Float, private val 
                 }
             }
         }
-        val kept = uses.filterValues { u -> u.count { it.match < learnUntil } >= ENOUGH_USES }
-        val byAgent = kept.keys.groupBy { it.map to it.agent }
-        val builders = kept.keys.associateWith { PoolBuilder(it) }
-        val spots = kept.entries.toList().parallelStream()
-            .map { (k, u) -> k to Spots.find(u.filter { it.match < learnUntil }.map { it.at }) }
-            .toList().toMap()
-        val answers = kept.mapValues { (k, u) ->
-            val s = spots.getValue(k)
+        val kept = uses.filterValues { u -> u.count { it.match < learnUntil } >= ENOUGH_USES }.toList()
+        val spots = kept.parMap { (k, u) -> k to Spots.find(u.filter { it.match < learnUntil }.map { it.at }) }
+            .filter { it.second.centres.isNotEmpty() }.toMap()
+        val used = kept.filter { it.first in spots }.associate { (k, u) ->
             val out = HashMap<Long, Long>()
             for (x in u) {
-                val spot = s.of(x.at)
+                val spot = spots.getValue(k).of(x.at)
                 if (spot >= 0) out.merge(x.clip * 10L + x.slot, 1L shl spot) { a, b -> a or b }
             }
-            out
+            k to out
         }
+        return Trace(spots, used)
+    }
+
+    override fun pools(film: Film, learnUntil: Int): List<Pool> {
+        val trace = trace(film, learnUntil)
+        val byAgent = trace.spots.keys.groupBy { it.map to it.agent }
+        val builders = trace.spots.keys.associateWith { PoolBuilder(it) }
         // Rounds in which the agent was there but did nothing are answers too: every question gets a "no".
         film.clips.forEachIndexed { i, clip ->
             for (slot in side.slots) {
                 val player = clip.round.players[slot]
                 for (key in byAgent[clip.game.map to player.agent].orEmpty()) {
-                    builders.getValue(key).add(clip.match, player.id, answers.getValue(key)[i * 10L + slot] ?: 0L)
+                    builders.getValue(key).add(clip.match, player.id, trace.used(key, i, slot))
                 }
             }
         }
-        return builders.mapNotNull { (key, b) ->
-            val s = spots.getValue(key)
-            if (s.centres.isEmpty()) null else b.build(s.centres.map { Habit(dejavu.maps.Atlas[key.map!!].label(it), it) })
-        }
+        return builders.map { (key, b) -> b.build(trace.spots.getValue(key).centres.map { Habit(Atlas[key.map!!].label(it), it) }) }
     }
 
     /** What was really out when the window closed: utility that was picked up again does not count. */
@@ -83,8 +93,8 @@ abstract class ChoiceFamily : Family {
         return builders.map { (k, b) -> b.build(choices(k)) }
     }
 
-    protected fun siteChoices(map: String): List<Habit> = dejavu.maps.Atlas[map].sites.map { Habit(it.site, it.at) }
-    protected fun calloutChoices(map: String): List<Habit> = dejavu.maps.Atlas[map].callouts.map { Habit(it.label, it.at) }
+    protected fun siteChoices(map: String): List<Habit> = Atlas[map].sites.map { Habit(it.site, it.at) }
+    protected fun calloutChoices(map: String): List<Habit> = Atlas[map].callouts.map { Habit(it.label, it.at) }
 }
 
 /** Which site the sentinel locks down: the site closest to most of their placed utility. */
@@ -155,7 +165,7 @@ class OperatorBuyer(private val side: Side) : ChoiceFamily() {
     override val title = "Who holds the Operator on ${if (side == Side.ATTACK) "attack" else "defence"}"
     override fun choices(key: PoolKey) = listOf(Habit("Operator"))
     override fun answers(clip: Clip): List<Answer> {
-        if (clip.round.loadout(side) < dejavu.model.Round.FULL_BUY) return emptyList()
+        if (clip.round.loadout(side) < Round.FULL_BUY) return emptyList()
         return side.slots.map { slot ->
             val p = clip.round.players[slot]
             Answer(PoolKey(id, null, side, p.agent, null), p.id, if (clip.round.track.holdsOperator(0, slot)) 0 else -1)
@@ -169,7 +179,7 @@ class WeaponChoice(private val pistol: Boolean) : ChoiceFamily() {
     override val title = if (pistol) "What they buy in pistol rounds" else "Vandal, Phantom or something else"
     override fun choices(key: PoolKey) = WEAPONS.map { Habit(it) }
     override fun answers(clip: Clip): List<Answer> = Side.entries.flatMap { side ->
-        val applies = if (pistol) clip.round.pistol else clip.round.loadout(side) >= dejavu.model.Round.FULL_BUY
+        val applies = if (pistol) clip.round.pistol else clip.round.loadout(side) >= Round.FULL_BUY
         if (!applies) return@flatMap emptyList()
         side.slots.map { slot ->
             val p = clip.round.players[slot]
@@ -233,7 +243,7 @@ class PlantSpot : Family {
             val learn = all.filter { it.first.match < learnUntil }.map { it.second.at }
             if (learn.size < 200) return@mapNotNull null
             val spots = Spots.find(learn, radius = 200f, share = 0.03)
-            val site = dejavu.maps.Atlas[k.first].sites[k.second].site
+            val site = Atlas[k.first].sites[k.second].site
             val b = PoolBuilder(PoolKey(id, k.first, Side.ATTACK, null, site))
             for ((clip, plant, _) in all) {
                 val s = spots.of(plant.at)

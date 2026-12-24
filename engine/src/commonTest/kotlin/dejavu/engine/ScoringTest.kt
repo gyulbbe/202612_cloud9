@@ -59,10 +59,30 @@ class ScoringTest {
     }
 
     @Test
-    fun anEdgeIsProvenOnlyWhenTheIntervalExcludesZero() {
-        assertTrue(Edge(-0.16, 0.03, 2000).proven)
-        assertFalse(Edge(-0.03, 0.03, 2000).proven)
-        near(0.95, normalCdf(1.6448536), 1e-6)
-        near(0.5, normalCdf(0.0), 1e-6)
+    fun luckShrinksAsTheGainOutgrowsItsError() {
+        near(1.0, Edge(0.0, 0.03, 2000).luck, 1e-6)
+        near(0.05, Edge(-1.96 * 0.03, 0.03, 2000).luck, 1e-3)
+        assertTrue(Edge(-0.16, 0.03, 2000).luck < 1e-6)
+    }
+
+    @Test
+    fun oneCertainFindingSurvivesManyQuestionsButABorderlineOneDoesNot() {
+        val noise = List(38) { Edge(0.01 * (it % 3), 0.03, 500) }
+        val kept = survivors(listOf(Edge(-0.16, 0.025, 2283), Edge(0.06, 0.03, 500)) + noise)
+        assertTrue(kept[0])
+        assertFalse(kept.drop(1).any { it })
+    }
+
+    @Test
+    fun nothingSurvivesWhenThereIsNothingToFind() {
+        assertFalse(survivors(List(20) { Edge(0.02, 0.03, 500) }).any { it })
+        assertTrue(survivors(emptyList()).isEmpty())
+    }
+
+    @Test
+    fun spreadBetweenGroupsIgnoresTheirNoise() {
+        near(0.0, spreadBetween(List(6) { Edge(0.05, 0.04, 300) }), 1e-12)
+        val apart = listOf(-0.2, -0.1, 0.0, 0.1, 0.2).map { Edge(it, 0.001, 9000) }
+        near(0.158, spreadBetween(apart), 0.001)
     }
 }

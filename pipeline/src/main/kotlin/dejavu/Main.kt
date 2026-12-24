@@ -1,5 +1,7 @@
 package dejavu
 
+import dejavu.answer.AnswerBook
+import dejavu.answer.TellBook
 import dejavu.habit.Edition
 import dejavu.habit.Families
 import dejavu.habit.Film
@@ -47,6 +49,35 @@ fun main(args: Array<String>) {
                     println("  $name")
                     c.bins.forEach { println("    %.1f-%.1f said %5.1f%% was %5.1f%%  rounds %d".format(it.from, it.to, 100 * it.said, 100 * it.was, it.rounds)) }
                 }
+            }
+        }
+        "answers" -> {
+            val book = AnswerBook(Film(library.load()))
+            println("${book.asked} questions asked; * = survives all of them and holds in both halves of the calendar")
+            for (a in book.sentinels + book.abilities) {
+                val e = a.league.edge
+                println(
+                    "%-13s %-12s %+6.1f (%+5.1f..%+5.1f)%s halves %s  into %4.1f%% of %4d, away %4.1f%% of %4d  maps±%.0f %s".format(
+                        a.subject, a.tempo.label, 100 * e.gain, 100 * e.low, 100 * e.high, if (a.proven) "*" else " ",
+                        a.halves.joinToString("/") { h -> h?.let { "%+.0f".format(100 * it.edge.gain) } ?: "?" },
+                        100 * a.league.into.rate, a.league.into.rounds, 100 * a.league.away.rate, a.league.away.rounds, 100 * a.betweenMaps,
+                        a.byMap.keys.sorted().joinToString(" ") { m -> "$m %+.0f".format(100 * a.on(m).gain) },
+                    ),
+                )
+            }
+        }
+        "tells" -> {
+            val film = Film(library.load())
+            val half = film.cut(0.5)
+            for (k in listOf(5.0, 10.0, 20.0, 40.0, 80.0, 160.0)) {
+                val (all, strong) = TellBook(film, film.cut(0.3), k).grade(film.cut(0.3) until half)
+                val (all2, strong2) = TellBook(film, half, k).grade(half until film.matches.size)
+                println("steadiness %5.0f tuning %.2f%% (strong %.1f%% of %d) test %.2f%% (strong %.1f%% of %d)".format(
+                    k, 100 * all.skill, 100 * strong.skill, strong.rounds, 100 * all2.skill, 100 * strong2.skill, strong2.rounds))
+            }
+            TellBook(film).tells.values.filter { it.rounds >= 60 }.sortedByDescending { it.information }.take(30).forEach { t ->
+                println("%.3f bits n=%4d %-9s %-10s %-14s %-22s %s (base %s)".format(t.information, t.rounds, t.key.map, t.key.agent, t.key.ability,
+                    dejavu.maps.Atlas[t.key.map!!].label(t.at), t.sites.joinToString("/") { "%.0f".format(100 * it) }, t.base.joinToString("/") { "%.0f".format(100 * it) }))
             }
         }
         else -> println("usage: extract [seriesId...] | check | study [family...] | calibration [family...]")
