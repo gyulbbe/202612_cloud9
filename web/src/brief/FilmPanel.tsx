@@ -66,39 +66,41 @@ export function FilmPanel({ reel, side, before, filmSays, lineup, filter, onFilt
           ]}
         />
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2.5 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none">
-        <Pick label="Player" value={filter.player} onChange={(player) => set({ player })} all="All five">
-          {reel.players
-            .filter((p) => dots.some((d) => d.player === p.id) || p.id === filter.player)
-            .map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-        </Pick>
-        {filter.layer !== 'operator' && (
-          <Pick label={filter.layer === 'utility' ? 'Ability' : 'Weapon'} value={filter.what} onChange={(what) => set({ what })} all="Everything">
-            {[...new Set([...rows.map((r) => r.what), filter.what].filter(Boolean))].map((w) => (
-              <option key={w} value={w}>
-                {label(w)}
+      <div className="@container mt-4">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 @min-[440px]:auto-cols-fr @min-[440px]:grid-flow-col @min-[440px]:grid-cols-none">
+          <Pick label="Player" value={filter.player} onChange={(player) => set({ player })} all="All five">
+            {reel.players
+              .filter((p) => dots.some((d) => d.player === p.id) || p.id === filter.player)
+              .map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+          </Pick>
+          {filter.layer !== 'operator' && (
+            <Pick label={filter.layer === 'utility' ? 'Ability' : 'Weapon'} value={filter.what} onChange={(what) => set({ what })} all="Everything">
+              {[...new Set([...rows.map((r) => r.what), filter.what].filter(Boolean))].map((w) => (
+                <option key={w} value={w}>
+                  {label(w)}
+                </option>
+              ))}
+            </Pick>
+          )}
+          <Pick label="Line-up with" value={filter.comp} onChange={(comp) => set({ comp })} all="Any agent">
+            {agents.map((a) => (
+              <option key={a} value={a}>
+                {agentName(a)}
               </option>
             ))}
           </Pick>
-        )}
-        <Pick label="Line-up with" value={filter.comp} onChange={(comp) => set({ comp })} all="Any agent">
-          {agents.map((a) => (
-            <option key={a} value={a}>
-              {agentName(a)}
-            </option>
-          ))}
-        </Pick>
-        <Pick label="Patch" value={filter.patch} onChange={(patch) => set({ patch })} all="All patches">
-          {patches.map((p) => (
-            <option key={p} value={p}>
-              {p}
-            </option>
-          ))}
-        </Pick>
+          <Pick label="Patch" value={filter.patch} onChange={(patch) => set({ patch })} all="All patches">
+            {patches.map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
+          </Pick>
+        </div>
       </div>
       <fieldset className="mt-3 flex flex-wrap gap-2">
         <legend className="text-ink-2 mb-1.5 text-[13px]">Round clock</legend>

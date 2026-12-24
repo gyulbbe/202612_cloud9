@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { spread } from './stage'
+import { legible, spread, tagSide } from './stage'
 
 describe('marks on the map', () => {
   const at = (key: string, x: number, y: number) => ({ key, x, y, r: 10 })
@@ -19,5 +19,32 @@ describe('marks on the map', () => {
       [4, 0],
       [0, 0],
     ])
+  })
+})
+
+describe('the tag with the cost of a site', () => {
+  const site = { x: 100, y: 100 }
+
+  it('hangs below the letter', () => {
+    expect(tagSide(site, [{ x: 100, y: 60 }], 1)).toBe(1)
+  })
+
+  it('goes above it when a mark is in the way, unless one is there as well', () => {
+    expect(tagSide(site, [{ x: 90, y: 125 }], 1)).toBe(-1)
+    expect(tagSide(site, [{ x: 90, y: 125 }, { x: 100, y: 60 }], 1)).toBe(1)
+  })
+})
+
+describe('callouts', () => {
+  const at = (label: string, x: number, y: number) => ({ label, x, y })
+
+  it('all stay when there is room', () => {
+    const callouts = [at('Mid Courtyard', 0, 0), at('Mid Window', 0, 14), at('A Lobby', 100, 0)]
+    expect(legible(callouts, [])).toEqual(callouts)
+  })
+
+  it('give way to the letter of a site and to the callouts before them', () => {
+    const callouts = [at('Mid Courtyard', 0, 0), at('Mid Window', 40, 4), at('B Back', 200, 5)]
+    expect(legible(callouts, [{ x: 210, y: 0, w: 44, h: 36 }])).toEqual([callouts[0]])
   })
 })

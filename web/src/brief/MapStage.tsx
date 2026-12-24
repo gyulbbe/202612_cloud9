@@ -6,7 +6,7 @@ import { Dots } from './Dots'
 import type { Dot } from './film'
 import { leadsTo, type Habit } from './model'
 import { enlarged } from './paper'
-import { spread, useFloor, useStage } from './stage'
+import { legible, spread, TAG, tagSide, useFloor, useStage } from './stage'
 
 interface Props {
   sheet: MapSheet
@@ -58,6 +58,16 @@ export function MapStage(p: Props) {
       ),
     [p.defaults, stage, size, floor],
   )
+  const callouts = useMemo(() => {
+    // The big letters name the sites. On a phone there is no room for more.
+    if (stage.width <= 560) return []
+    const here = <T extends { x: number; y: number }>(c: T) => {
+      const [x, y] = stage.at(c.x, c.y)
+      return { ...c, x, y }
+    }
+    const named = sheet.callouts.filter((c) => !/ (Site|Spawn)$/.test(c.label)).map(here)
+    return legible(named, sheet.sites.map(here).map(({ x, y }) => ({ x, y, w: 44 * size, h: 36 * size })))
+  }, [sheet, stage, size])
   const targets = useMemo(() => {
     const by = new Map(glyphs.map((g) => [g.key, [g.x, g.y] as [number, number]]))
     return habits.map((h) => by.get(h.key) ?? stage.at(h.spot.x, h.spot.y))
@@ -67,25 +77,18 @@ export function MapStage(p: Props) {
     <div ref={ref} className="absolute inset-0 print:scale-(--on-paper)" style={{ '--on-paper': enlarged(stage, sheet.box) } as CSSProperties}>
       {stage.width > 0 && (
         <>
-          <svg aria-hidden className="absolute inset-0 size-full" viewBox={`0 0 ${stage.width} ${stage.height}`}>
+          <svg aria-hidden className="absolute inset-0 size-full overflow-visible" viewBox={`0 0 ${stage.width} ${stage.height}`}>
             <g transform={`translate(${stage.left} ${stage.top}) scale(${stage.scale})`} fillRule="evenodd">
               <path d={sheet.floor[0]} className="fill-ink/15" transform="translate(70 120)" />
               <path d={sheet.floor[0]} className="fill-cloud stroke-ink" strokeWidth={1.6 / stage.scale} strokeLinejoin="round" />
               <path d={sheet.floor[1]} className="fill-sky/12" />
               <path d={sheet.floor[2]} className="fill-sky/16" />
             </g>
-            {/* Callouts help to find your way; on a phone there is no room for them. The big letters name the sites. */}
-            {stage.width > 560 &&
-              sheet.callouts
-                .filter((c) => !/ (Site|Spawn)$/.test(c.label))
-                .map((c) => {
-                  const [x, y] = stage.at(c.x, c.y)
-                  return (
-                    <text key={c.label} x={x} y={y} textAnchor="middle" dominantBaseline="central" className="fill-ink/50 text-[10px] font-medium">
-                      {c.label}
-                    </text>
-                  )
-                })}
+            {callouts.map((c) => (
+              <text key={c.label} x={c.x} y={c.y} textAnchor="middle" dominantBaseline="central" className="fill-ink/50 text-[10px] font-medium">
+                {c.label}
+              </text>
+            ))}
             <clipPath id="floor">
               <path d={sheet.floor[0]} clipRule="evenodd" transform={`translate(${stage.left} ${stage.top}) scale(${stage.scale})`} />
             </clipPath>
@@ -114,8 +117,8 @@ export function MapStage(p: Props) {
                     {s.label}
                   </text>
                   {gathered && cost !== undefined && cost <= -0.03 && (
-                    <g className="animate-rise" transform="translate(0 38)">
-                      <rect x={-46} y={-12} width={92} height={24} rx={12} className="fill-ink" />
+                    <g className="animate-rise" transform={`translate(0 ${TAG.away * tagSide({ x, y }, [...glyphs, ...standard], size)})`}>
+                      <rect x={-TAG.w / 2} y={-TAG.h / 2} width={TAG.w} height={TAG.h} rx={TAG.h / 2} className="fill-ink" />
                       <text textAnchor="middle" dominantBaseline="central" className="fill-cloud text-[13px] font-bold font-stretch-normal">
                         {points(cost)} pts early
                       </text>

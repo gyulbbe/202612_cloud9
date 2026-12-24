@@ -34,8 +34,8 @@ const problems = []
 /** Accessibility rules are slow to check, and the same components are on every page: every fiftieth will do. */
 const audited = new Set(stops.filter((_, i) => i % 50 === 0))
 const seen = { marks: 0, sheets: 0 }
-/** Every map and side is meant to be handed out on one sheet of paper. Phones do not print. */
-const isPrinted = (stop) => +width >= 1024 && /^#\/brief(\/[^/?]+){4}$/.test(stop)
+/** Every map and side is meant to be handed out on one sheet of paper. It is the same sheet at every size, so one tour prints them. */
+const isPrinted = (stop) => +width >= 1400 && /^#\/brief(\/[^/?]+){4}$/.test(stop)
 const browser = await chromium.launch({ channel: 'chrome' })
 const total = stops.length
 await Promise.all(Array.from({ length: 5 }, async () => {
@@ -57,6 +57,12 @@ await Promise.all(Array.from({ length: 5 }, async () => {
       if (odd) out.push(`odd text "${odd[0]}"`)
       if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`${document.documentElement.scrollWidth - innerWidth}px too wide`)
       for (const b of document.querySelectorAll('button, select, a')) if (!(b.textContent.trim() || b.getAttribute('aria-label') || ('labels' in b && b.labels.length))) out.push(`a control without a name: ${b.outerHTML.slice(0, 80)}`)
+      const panel = document.querySelector('aside')
+      if (panel && panel.scrollWidth > panel.clientWidth + 1) out.push(`${panel.scrollWidth - panel.clientWidth}px of the panel are cut off`)
+      const controls = [...document.querySelectorAll('header :is(button, select, a)')].map((e) => [e.textContent, e.getBoundingClientRect()]).filter(([, r]) => r.width)
+      for (const [i, [name, a]] of controls.entries()) for (const [other, b] of controls.slice(i + 1)) {
+        if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) out.push(`"${name.slice(0, 20)}" and "${other.slice(0, 20)}" are on top of each other`)
+      }
       const stage = document.querySelector('main')?.getBoundingClientRect()
       const marks = [...document.querySelectorAll('main [data-mark]')]
       for (const m of marks) {

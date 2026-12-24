@@ -65,3 +65,4 @@ jobs:
           curl --silent --output /dev/null --retry 30 --retry-delay 1 --retry-connrefused http://localhost:5177/
           npm run match-day
           npm run tour
+          npm run tour -- http://localhost:5177/ 1200 680

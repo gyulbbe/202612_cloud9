@@ -11,7 +11,7 @@ interface Props<T extends string> {
 }
 
 const SIZES = {
-  small: 'px-2 py-1.5 text-sm sm:px-3.5',
+  small: 'px-2 py-1.5 text-sm sm:px-3',
   normal: 'px-3.5 py-1.5 text-sm',
   big: 'px-5 py-2.5 text-[17px]',
 }

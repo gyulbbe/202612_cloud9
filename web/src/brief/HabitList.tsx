@@ -49,7 +49,7 @@ const IN_ROUNDS = ['in pistol rounds', 'on ecos', 'on half buys', 'on full buys'
 /** How to read a row. */
 export function Legend() {
   return (
-    <ul className="text-ink-2 mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+    <ul className="text-ink-2 mt-3 flex flex-wrap gap-x-3.5 gap-y-1 text-[13px]">
       <li className="flex items-center gap-1.5">
         <span className="bg-echo h-2 w-5 rounded-full" /> chance in a round
       </li>

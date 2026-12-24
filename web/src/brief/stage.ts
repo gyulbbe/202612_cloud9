@@ -54,6 +54,35 @@ export function useFloor(sheet: MapSheet): (x: number, y: number) => [number, nu
   }, [sheet])
 }
 
+interface Box {
+  /** Its center. */
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+const apart = (a: Box, b: Box) => Math.abs(a.x - b.x) * 2 >= a.w + b.w || Math.abs(a.y - b.y) * 2 >= a.h + b.h
+
+/** On a small map the callouts run into each other. Each one stays only if it is clear of what is already there. */
+export function legible<T extends { label: string; x: number; y: number }>(callouts: T[], taken: Box[]): T[] {
+  const boxes = [...taken]
+  return callouts.filter(({ label, x, y }) => {
+    const box = { x, y, w: label.length * 5.4 + 4, h: 12 }
+    if (!boxes.every((b) => apart(b, box))) return false
+    boxes.push(box)
+    return true
+  })
+}
+
+/** What a site costs is written on a tag below its letter, or above it when a mark is in the way. */
+export const TAG = { w: 92, h: 24, away: 38 }
+export function tagSide(site: { x: number; y: number }, marks: { x: number; y: number }[], size: number): 1 | -1 {
+  const free = (side: number) =>
+    marks.every((m) => apart({ x: site.x, y: site.y + side * TAG.away * size, w: TAG.w * size, h: TAG.h * size }, { x: m.x, y: m.y, w: 28 * size, h: 28 * size }))
+  return !free(1) && free(-1) ? -1 : 1
+}
+
 export interface Glyph {
   key: string
   x: number

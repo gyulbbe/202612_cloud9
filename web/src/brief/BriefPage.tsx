@@ -127,7 +127,7 @@ export function BriefPage({ index, maps, view, go }: Props) {
               defaults={defaults}
             />
           </div>
-          {view.mode === 'again' && own.length > 0 && <Key plants={habits.some((h) => h.kind === 'plant')} aims={own.some((h) => h.spot.aim !== undefined)} />}
+          {view.mode === 'again' && <Key numbers={own.length > 0} plants={habits.some((h) => h.kind === 'plant')} aims={own.some((h) => h.spot.aim !== undefined)} />}
           {view.mode === 'did' && <FilmKey layer={filter.layer} />}
         </div>
         <div className="flex flex-col gap-3 p-3 lg:px-6 lg:pb-5 print:hidden">

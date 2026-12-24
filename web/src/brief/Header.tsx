@@ -25,7 +25,7 @@ export function Header({ index, teams, view, fixture, brief, onChange }: Props) 
 
   return (
     <header className="relative z-10 flex flex-col gap-3 px-3 pt-3 lg:px-6 lg:pt-5 print:px-0 print:pt-0">
-      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 min-[1120px]:flex-nowrap">
         <Wordmark />
         <label className="order-3 w-full min-w-0 sm:order-none sm:w-auto print:hidden">
           <span className="sr-only">Match</span>
@@ -36,7 +36,7 @@ export function Header({ index, teams, view, fixture, brief, onChange }: Props) 
               if (v.startsWith('next/')) onChange({ match: 'next', team: v.slice(5), ...elsewhere })
               else onChange({ match: v, team: opponentOf(index.fixtures.find((f) => f.id === v)!.teams), ...elsewhere })
             }}
-            className="bg-sky-pale h-10 w-full rounded-full sm:w-auto border-r-[12px] border-transparent pl-4 text-[15px] font-semibold"
+            className="bg-sky-pale h-10 w-full max-w-full rounded-full border-r-[12px] border-transparent pl-4 text-[15px] font-semibold text-ellipsis sm:w-auto"
           >
             <optgroup label="Replay a match">
               {index.fixtures.toReversed().map((f) => (
@@ -54,7 +54,7 @@ export function Header({ index, teams, view, fixture, brief, onChange }: Props) 
             </optgroup>
           </select>
         </label>
-        <nav className="flex items-center gap-4 text-[15px] font-semibold print:hidden">
+        <nav className="flex items-center gap-4 text-[15px] font-semibold whitespace-nowrap print:hidden">
           <button type="button" onClick={() => window.print()} className="hover:underline">
             Print
           </button>
