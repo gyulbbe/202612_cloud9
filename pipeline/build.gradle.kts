@@ -18,7 +18,11 @@ dependencies {
 
 application {
     mainClass = "dejavu.MainKt"
-    applicationDefaultJvmArgs = listOf("-Xmx10g", "-XX:+UseParallelGC", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8")
+    applicationDefaultJvmArgs = listOf(
+        "-Xmx10g", "-XX:+UseParallelGC", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8",
+        // Leave a few cores for the person at the keyboard.
+        "-Djava.util.concurrent.ForkJoinPool.common.parallelism=${(Runtime.getRuntime().availableProcessors() - 4).coerceAtLeast(1)}",
+    )
 }
 
 tasks.named<JavaExec>("run") {

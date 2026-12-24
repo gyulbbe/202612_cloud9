@@ -18,6 +18,21 @@ public fun logBetaBinomial(k: Int, n: Int, alpha: Double, beta: Double): Double 
     logGamma(n + 1.0) - logGamma(k + 1.0) - logGamma(n - k + 1.0) +
         logBeta(k + alpha, n - k + beta) - logBeta(alpha, beta)
 
+/**
+ * How well a Beta-binomial explains [seen] of [rounds], up to a constant that does not depend on [alpha] and [beta].
+ *
+ * Tuning calls this hundreds of millions of times, so it multiplies the rising factorials and takes a single logarithm.
+ * Safe from underflow for the few dozen rounds a match can have.
+ */
+public fun logLikelihood(seen: Int, rounds: Int, alpha: Double, beta: Double): Double {
+    val a = alpha.coerceAtLeast(EPS)
+    val b = beta.coerceAtLeast(EPS)
+    var product = 1.0
+    for (i in 0 until seen) product *= (a + i) / (a + b + i)
+    for (i in 0 until rounds - seen) product *= (b + i) / (a + b + seen + i)
+    return ln(product.coerceAtLeast(1e-300))
+}
+
 private fun logBeta(a: Double, b: Double): Double = logGamma(a) + logGamma(b) - logGamma(a + b)
 
 private val LANCZOS = doubleArrayOf(

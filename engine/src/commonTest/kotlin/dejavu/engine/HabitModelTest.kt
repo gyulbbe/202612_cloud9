@@ -94,6 +94,13 @@ class HabitModelTest {
     }
 
     @Test
+    fun theFastLikelihoodDiffersFromTheExactOneByAConstantOnly() {
+        fun gap(a: Double, b: Double) = logBetaBinomial(5, 12, a, b) - logLikelihood(5, 12, a, b)
+        near(gap(1.0, 1.0), gap(0.3, 7.0), 1e-9)
+        near(ln(792.0), gap(2.0, 3.0), 1e-9) // 12 choose 5
+    }
+
+    @Test
     fun logGammaMatchesFactorials() {
         near(ln(24.0), logGamma(5.0), 1e-10)
         near(ln(3628800.0), logGamma(11.0), 1e-9)

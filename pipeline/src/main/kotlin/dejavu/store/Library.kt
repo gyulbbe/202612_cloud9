@@ -116,16 +116,12 @@ class Library(private val places: Places) {
         DataInputStream(ZstdInputStream(Files.newInputStream(path)).buffered(1 shl 16)).use { it.series() }
 }
 
-/** Runs [work] on all cores but one, keeping the order of the input. */
-fun <T, R> List<T>.parMap(work: (T) -> R): List<R> {
-    val threads = (Runtime.getRuntime().availableProcessors() - 2).coerceIn(1, 12)
-    val pool = java.util.concurrent.Executors.newFixedThreadPool(threads)
-    try {
-        return map { pool.submit(java.util.concurrent.Callable { work(it) }) }.map { it.get() }
-    } finally {
-        pool.shutdown()
-    }
-}
+/** Runs [work] in parallel and keeps the order of the input. Calls may be nested; they share one pool. */
+fun <T, R> List<T>.parMap(work: (T) -> R): List<R> =
+    if (size < 2) map(work) else parallelStream().map { Box(work(it)) }.toList().map { it.value }
+
+/** Java streams do not accept null results, Kotlin code does. */
+private class Box<R>(val value: R)
 
 private const val FORMAT = 3
 

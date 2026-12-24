@@ -104,25 +104,45 @@ public object HabitModel {
      * @param history this player's earlier matches
      */
     public fun forecast(league: Double, history: List<MatchTally>, temperament: Temperament): Forecast {
-        require(league in 0.0..1.0) { "league=$league must be a probability" }
-        val (k, s, halfLife) = temperament
         var weight = 0.0
         var weightedRate = 0.0
         var rounds = 0
         var matches = 0
         for (m in history) {
             if (m.rounds == 0) continue
-            // Rounds of one match resemble each other, so 12 rounds of one match say less than 12 rounds of twelve.
-            val worth = m.rounds * (s + 1) / (s + m.rounds) * 0.5.pow(m.ageDays / halfLife)
+            val worth = worth(m.rounds, m.ageDays, temperament)
             weight += worth
             weightedRate += worth * m.seen / m.rounds
             rounds += m.rounds
             matches++
         }
-        val total = k + weight
-        val p = (k * league + weightedRate) / total
+        return conclude(league, weightedRate, weight, rounds, matches, temperament)
+    }
+
+    /**
+     * How many independent rounds of evidence one earlier match is worth.
+     *
+     * Rounds of one match resemble each other, so 12 rounds of one match say less than 12 rounds of twelve matches.
+     */
+    public fun worth(rounds: Int, ageDays: Double, temperament: Temperament): Double {
+        val s = temperament.spread
+        return rounds * (s + 1) / (s + rounds) * 0.5.pow(ageDays / temperament.halfLifeDays)
+    }
+
+    /** Blends the player's own rate with the league average. [weightedRate] is the sum of worth x rate over matches. */
+    public fun conclude(
+        league: Double,
+        weightedRate: Double,
+        weight: Double,
+        rounds: Int,
+        matches: Int,
+        temperament: Temperament,
+    ): Forecast {
+        require(league in 0.0..1.0) { "league=$league must be a probability" }
+        val total = temperament.strength + weight
+        val p = (temperament.strength * league + weightedRate) / total
         // Two reasons to be unsure about the next match: matches differ (spread), and we may misjudge the player (total).
-        val betweenMatches = 1 / (s + 1)
+        val betweenMatches = 1 / (temperament.spread + 1)
         val variance = betweenMatches + (1 - betweenMatches) / (total + 1)
         return Forecast(p, league, 1 / variance - 1, rounds, matches)
     }
