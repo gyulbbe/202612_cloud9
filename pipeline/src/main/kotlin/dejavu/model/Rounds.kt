@@ -1,5 +1,7 @@
 package dejavu.model
 
+import dejavu.engine.Money
+
 /** Which half of the round a team is playing. Attackers always take player slots 0..4, defenders 5..9. */
 enum class Side(val slots: IntRange) {
     ATTACK(0..4),
@@ -47,7 +49,6 @@ class Track(val seconds: Int, private val xy: ShortArray, private val alive: Sho
 
     fun isAlive(t: Int, slot: Int): Boolean = alive[clamp(t)].toInt() shr slot and 1 == 1
     fun holdsOperator(t: Int, slot: Int): Boolean = operator[clamp(t)].toInt() shr slot and 1 == 1
-    fun aliveCount(t: Int, side: Side): Int = side.slots.count { isAlive(t, it) }
 
     private fun clamp(t: Int) = (t - FIRST).coerceIn(0, seconds - 1)
     private fun index(t: Int, slot: Int) = (clamp(t) * 10 + slot) * 2
@@ -83,12 +84,21 @@ class Round(
     fun team(side: Side): String = if (side == Side.ATTACK) attackers else defenders
     fun loadout(side: Side): Int = side.slots.sumOf { players[it].loadout }
 
+    fun money(side: Side): Money = when {
+        pistol -> Money.PISTOL
+        loadout(side) < ECO -> Money.ECO
+        loadout(side) < FULL_BUY -> Money.HALF
+        else -> Money.FULL
+    }
+
     /** Both teams could buy what they wanted, so tactics rather than money decide the round. */
     val fullBuy: Boolean get() = loadout(Side.ATTACK) >= FULL_BUY && loadout(Side.DEFENSE) >= FULL_BUY
     val pistol: Boolean get() = number == 1 || number == 13
 
     companion object {
+        /** Credits of equipment on a whole team. These are the lines that VLR.gg draws, so nobody has to learn new ones. */
         const val FULL_BUY = 18_000
+        const val ECO = 10_000
     }
 }
 

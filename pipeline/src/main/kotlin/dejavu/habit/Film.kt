@@ -1,5 +1,6 @@
 package dejavu.habit
 
+import dejavu.engine.Money
 import dejavu.maps.Atlas
 import dejavu.maps.MapSheet
 import dejavu.model.Game
@@ -46,6 +47,12 @@ class Film(series: List<Series>) {
     fun daysBetween(earlier: Int, later: Int): Double {
         val now = if (later < matches.size) matches[later].startedAt else matches.last().startedAt + DAY.toLong()
         return ((now - matches[earlier].startedAt) / DAY).coerceAtLeast(0.0)
+    }
+
+    /** What the side that [key] is about could afford in each round of [line]. */
+    fun money(key: PoolKey, line: Line): List<Money> {
+        val rounds = matches[line.match].games.first { it.map == key.map }.rounds.associateBy { it.number }
+        return line.numbers.map { rounds.getValue(it).money(checkNotNull(key.side)) }
     }
 
     /** The first match that started at least [share] of the way through the calendar of matches. */

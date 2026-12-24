@@ -1,36 +1,59 @@
 package dejavu.engine
 
+import kotlin.math.sqrt
+
 /**
  * Grades forecasts against what happened.
  *
- * [skill] is the share of the league-average forecast's error that knowing the player removes: 0 means "scouting him
+ * [skill] is the share of the league-average forecast's error that knowing the player removes: 0 means "scouting them
  * told you nothing", 1 means "you knew exactly what was coming", below 0 means "you would have been better off guessing".
  */
 public class Scorecard {
-    private var squaredError = 0.0
-    private var leagueSquaredError = 0.0
+    private class Errors(var own: Double = 0.0, var league: Double = 0.0)
+
+    private val byMatch = HashMap<Int, Errors>()
 
     public var forecasts: Int = 0
         private set
     public var rounds: Int = 0
         private set
 
-    /** One forecast for one match in which the habit showed up in [seen] of [played] rounds. */
-    public fun add(probability: Double, league: Double, seen: Int, played: Int) {
-        squaredError += brier(probability, seen, played)
-        leagueSquaredError += brier(league, seen, played)
+    /**
+     * One forecast for one match in which the habit showed up in [seen] of [played] rounds.
+     * @param match keeps the rounds of one match together, because they are not independent of each other
+     */
+    public fun add(probability: Double, league: Double, seen: Int, played: Int, match: Int = 0) {
+        add(match, brier(probability, seen, played), brier(league, seen, played))
         forecasts++
         rounds += played
     }
 
     public fun add(other: Scorecard) {
-        squaredError += other.squaredError
-        leagueSquaredError += other.leagueSquaredError
+        for ((match, errors) in other.byMatch) add(match, errors.own, errors.league)
         forecasts += other.forecasts
         rounds += other.rounds
     }
 
-    public val skill: Double get() = if (leagueSquaredError == 0.0) 0.0 else 1 - squaredError / leagueSquaredError
+    private fun add(match: Int, own: Double, league: Double) {
+        val errors = byMatch.getOrPut(match) { Errors() }
+        errors.own += own
+        errors.league += league
+    }
+
+    private val leagueError: Double get() = byMatch.values.sumOf { it.league }
+    private val ratio: Double get() = byMatch.values.sumOf { it.own } / leagueError
+
+    public val skill: Double get() = if (leagueError == 0.0) 0.0 else 1 - ratio
+
+    /** Standard error of [skill]: how much it would move if other matches had been played. Infinite with fewer than two of them. */
+    public val uncertainty: Double
+        get() {
+            val matches = byMatch.size
+            if (matches < 2 || leagueError == 0.0) return Double.POSITIVE_INFINITY
+            val ratio = ratio
+            val scatter = byMatch.values.sumOf { (it.own - ratio * it.league).let { d -> d * d } }
+            return sqrt(scatter * matches / (matches - 1)) / leagueError
+        }
 
     private fun brier(p: Double, seen: Int, played: Int): Double = seen * (1 - p) * (1 - p) + (played - seen) * p * p
 }

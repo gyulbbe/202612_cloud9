@@ -5,6 +5,7 @@ import kotlin.math.ln
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class HabitModelTest {
@@ -106,6 +107,15 @@ class HabitModelTest {
         assertEquals(49, printed(0.499), "50% would be likely")
         assertEquals(29, printed(0.298), "30% would be on the list")
         for (i in 0..1000) Forecast(i / 1000.0, 0.1, 5.0, 0, 0).let { assertEquals(it.verdict, Verdict.of(it.percent / 100.0, 0.1), "$i") }
+    }
+
+    @Test
+    fun somethingEverybodyDoesIsNotTheirOwnHabit() {
+        fun own(p: Double, league: Double) = Forecast(p, league, 5.0, 0, 0).ownHabit
+        assertTrue(own(0.79, 0.10))
+        assertTrue(own(0.95, 0.78), "a lot more often than an already common thing")
+        assertFalse(own(0.90, 0.88))
+        assertFalse(own(0.40, 0.35))
     }
 
     @Test

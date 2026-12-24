@@ -3,6 +3,8 @@ package dejavu.export
 import dejavu.habit.Film
 import dejavu.habit.Pool
 import dejavu.maps.Atlas
+import dejavu.maps.screenX
+import dejavu.maps.screenY
 import dejavu.model.Side
 
 /** What everybody does, seen from match [until]: the honest answer when we know nothing about a team. */

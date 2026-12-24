@@ -9,6 +9,7 @@ import dejavu.habit.SETUP_ENDS
 import dejavu.habit.setupSite
 import dejavu.maps.Kit
 import dejavu.model.Cast
+import dejavu.model.Round
 import dejavu.model.Side
 import kotlin.math.sqrt
 
@@ -110,16 +111,12 @@ class Answer(
  * cause and effect trade places.
  */
 class AnswerBook(film: Film, learnUntil: Int = film.matches.size) {
-    private val attacks = film.clips.filter { it.match < learnUntil && it.round.fullBuy && it.hit != null }
+    private val hits = film.clips.filter { it.match < learnUntil && it.hit != null }
+    private val attacks = hits.filter { it.round.fullBuy }
     private val half = learnUntil / 2
 
     /** By sentinel: attacking the site their utility guards, versus attacking another one. */
-    val sentinels: List<Answer> = Kit.SENTINELS.keys.flatMap { agent ->
-        answers(agent) { clip ->
-            val slot = Side.DEFENSE.slots.firstOrNull { clip.round.players[it].agent == agent } ?: return@answers null
-            setupSite(clip, slot)?.takeIf { it >= 0 }
-        }
-    }
+    val sentinels: List<Answer> = Kit.SENTINELS.keys.flatMap { agent -> answers(agent) { guardedBy(agent, it) } }
 
     /** By ability: the same question for every piece of utility that defenders put down early. */
     val abilities: List<Answer> = attacks.asSequence()
@@ -141,15 +138,25 @@ class AnswerBook(film: Film, learnUntil: Int = film.matches.size) {
 
     val asked: Int get() = sentinels.size + abilities.size
 
+    /**
+     * What running into [agent]'s setup costs, had we drawn our lines elsewhere: at another [second], or at another idea
+     * of what a full [buy] is. A finding that hangs on where we drew them would be none.
+     */
+    fun redrawn(agent: String, second: Int = FAST_UNTIL, buy: Int = Round.FULL_BUY): Price? =
+        price(hits.filter { c -> c.hit!!.time < second && Side.entries.all { c.round.loadout(it) >= buy } }.mapNotNull { c -> guardedBy(agent, c)?.let { attack(c, it) } })
+
+    private fun guardedBy(agent: String, clip: Clip): Int? =
+        Side.DEFENSE.slots.firstOrNull { clip.round.players[it].agent == agent }?.let { setupSite(clip, it) }?.takeIf { it >= 0 }
+
+    private fun attack(c: Clip, guarded: Int) = Attack("${c.game.map}/${c.hit!!.site}", c.game.id, c.hit!!.site == guarded, c.round.attackersWon)
+
     private fun Cast.isSetup() = slot in Side.DEFENSE.slots && time < SETUP_ENDS && Kit.isPlacedAhead(ability)
 
     private fun answers(subject: String, siteOf: (Clip) -> Int?): List<Answer> {
         val rounds = attacks.mapNotNull { c -> siteOf(c)?.let { c to it } }
         return Tempo.entries.mapNotNull { tempo ->
             val some = rounds.filter { (c, _) -> Tempo.of(c.hit!!.time) == tempo }
-            fun price(part: List<Pair<Clip, Int>>) = price(
-                part.map { (c, site) -> Attack("${c.game.map}/${c.hit!!.site}", c.game.id, c.hit!!.site == site, c.round.attackersWon) },
-            )
+            fun price(part: List<Pair<Clip, Int>>) = price(part.map { (c, site) -> attack(c, site) })
             val (early, late) = some.partition { it.first.match < half }
             Answer(
                 subject, tempo,

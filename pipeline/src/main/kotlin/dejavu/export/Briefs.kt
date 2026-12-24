@@ -4,7 +4,8 @@ import dejavu.answer.AnswerBook
 import dejavu.answer.TellBook
 import dejavu.answer.Tempo
 import dejavu.answer.attackedSite
-import dejavu.engine.Verdict
+import dejavu.engine.Budget
+import dejavu.engine.Money
 import dejavu.habit.Edition
 import dejavu.habit.Families
 import dejavu.habit.Family
@@ -13,6 +14,9 @@ import dejavu.habit.Line
 import dejavu.habit.Preview
 import dejavu.habit.Study
 import dejavu.habit.Walk
+import dejavu.maps.Atlas
+import dejavu.maps.screenX
+import dejavu.maps.screenY
 import dejavu.model.Side
 import dejavu.store.parMap
 import java.util.concurrent.ConcurrentHashMap
@@ -26,6 +30,8 @@ class Rosters(film: Film) {
     private val lastMatch = HashMap<String, Int>().also { l -> film.matches.forEachIndexed { i, m -> m.teams.forEach { l[it.id] = i } } }
 
     fun name(player: String): String = names.getValue(player)
+
+    fun lastMatch(team: String): Int = lastMatch.getValue(team)
 
     /** The team's players in [match]; for a match that is still to come, the five who played last. */
     fun of(team: String, match: Int): List<String> {
@@ -60,6 +66,7 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
             for (family in SPOTS + CHOICES) {
                 val pools = setups[family] ?: family.pools(film, edition.learnUntil)
                 val temperaments = study.temperaments(pools, edition.learnUntil)
+                val budgets = study.budgets(pools, temperaments, edition.learnUntil)
                 pools.parMap { pool ->
                     fun roster(match: Int): List<String> = when {
                         match !in wanted -> emptyList()
@@ -67,7 +74,8 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
                         pool.key.map != null && film.matches[match].games.none { it.map == pool.key.map } -> emptyList()
                         else -> film.matches[match].teams.flatMap { rosters.of(it.id, match) }
                     }
-                    Walk(film, pool).forEach(temperaments.getValue(Study.groupOf(pool.key)), edition.window, Study.evidence(family.id), ::roster) { p ->
+                    val group = Study.groupOf(pool.key)
+                    Walk(film, pool).forEach(temperaments.getValue(group), edition.window, Study.evidence(family.id), ::roster, budgets.getValue(group)) { p ->
                         if (p.line.match in wanted) {
                             issued.getOrPut(Triple(p.line.match, p.line.who, family)) { java.util.Collections.synchronizedList(ArrayList()) } += p
                         }
@@ -92,7 +100,8 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
         val teams = film.matches[match].teams.map { it.id }
         val rounds = film.clips.filter { it.game === g }.map { c ->
             val attackers = teams.indexOf(c.round.attackers)
-            RoundDto(c.round.number, attackers, if (c.round.attackersWon) attackers else 1 - attackers, c.attackedSite(), c.hit?.time)
+            val money = teams.map { t -> c.round.money(Side.entries.first { c.round.team(it) == t }).ordinal }
+            RoundDto(c.round.number, attackers, if (c.round.attackersWon) attackers else 1 - attackers, c.attackedSite(), c.hit?.time, money)
         }
         return GameDto(g.map, listOf(0, 1).map { t -> rounds.count { it.winner == t } }, rounds)
     }
@@ -102,13 +111,14 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
         val reel = Reel()
         // Sorted, because they were issued by many threads and the same film has to give the same brief every time.
         fun previews(family: Family) = roster.flatMap { who -> issued[Triple(match, who, family)].orEmpty().sortedBy { it.pool.key.toString() } }
+        val picks = Picks(previews(Families.AGENTS))
         fun side(map: String, side: Side): SideDto {
-            fun Preview.here() = pool.key.map == map && pool.key.side == side
-            val spots = SPOTS.flatMap { f -> previews(f).filter { it.here() }.flatMap { spots(it, match, reel) } }.sortedByDescending { it.p }
+            fun here(family: Family) = previews(family).filter { it.pool.key.map == map && it.pool.key.side == side && picks.isWorthSaying(it) }
+            val spots = SPOTS.flatMap { f -> here(f).flatMap { spots(it, picks.chance(it), match, reel) } }.sortedByDescending { it.p }
             return SideDto(
                 spots = spots,
-                choices = SITES.flatMap { f -> previews(f).filter { it.here() }.map { choice(it, reel) } },
-                defaults = if (spots.any { it.verdict != "TRAP" && it.family != Families.PLANTS.id }) null else defaults.getValue(editionOf.getValue(match).learnUntil).of(map, side),
+                choices = SITES.flatMap { f -> here(f).map { choice(it, reel, picks.chance(it)) } },
+                defaults = if (spots.any { it.kind == Kind.OWN.id || it.kind == Kind.STANDARD.id }) null else defaults.getValue(editionOf.getValue(match).learnUntil).of(map, side),
             )
         }
         val briefs = maps.map { map ->
@@ -133,33 +143,34 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
         fun index(match: Int): Int = matches.indexOf(match).takeIf { it >= 0 } ?: matches.size.also { matches += match }
     }
 
-    private fun spots(p: Preview, match: Int, reel: Reel): List<SpotDto> {
+    private fun spots(p: Preview, pick: Double?, match: Int, reel: Reel): List<SpotDto> {
         val key = p.pool.key
-        return p.pool.habits.indices.mapNotNull { h ->
+        val said = p.pool.habits.indices.mapNotNull { h -> Kind.of(key.family, p.forecasts[h], p.filmRates[h])?.let { h to it } }
+        val places = Atlas[key.map!!].labels(said.map { (h, _) -> checkNotNull(p.pool.habits[h].at) })
+        return said.zip(places) { (h, kind), place ->
             val f = p.forecasts[h]
-            val trap = f.verdict == Verdict.NOISE && p.filmRates[h] >= TRAP
-            if (f.verdict == Verdict.NOISE && !trap) return@mapNotNull null
             val at = checkNotNull(p.pool.habits[h].at)
             SpotDto(
-                family = key.family, player = p.line.who, agent = key.agent, what = key.ability!!, place = dejavu.maps.Atlas[key.map!!].label(at),
+                family = key.family, player = p.line.who, agent = key.agent, pick = pick?.let(::r3), what = key.ability!!, place = place,
                 x = at.screenX, y = at.screenY, aim = if (key.family == Families.PLANTS.id) null else aims.of(key, p.line.who, at, match),
                 p = r3(f.probability), league = r3(f.league), certainty = r3(f.certainty), rounds = f.evidenceRounds, matches = f.evidenceMatches,
-                film = r3(p.filmRates[h]), verdict = if (trap) "TRAP" else f.verdict.name,
+                film = r3(p.filmRates[h]), kind = kind.id, verdict = f.verdict.name,
                 tape = tape(p, reel) { line, r -> if (line.shows(h, r)) '1' else '0' },
                 actual = actual(p) { line, r -> if (line.shows(h, r)) '1' else '0' },
                 tell = if (key.family != Families.SETUP_ATTACK.id) null else tells.getValue(editionOf.getValue(match).learnUntil).tells[key to h]
                     ?.let { t -> TellDto(t.sites.map(::r3), t.base.map(::r3), t.rounds, r3(t.information)) },
+                shifts = if (p.budget === Budget.INDIFFERENT) null else Money.entries.map { r3(p.budget[it]) },
             )
         }
     }
 
-    private fun choice(p: Preview, reel: Reel): ChoiceDto {
+    private fun choice(p: Preview, reel: Reel, pick: Double? = null): ChoiceDto {
         val order = p.pool.habits.indices.sortedByDescending { p.forecasts[it].probability }
             .let { o -> if (p.pool.key.family in SITES.map { it.id }) o.sorted() else o.filter { p.forecasts[it].probability >= 0.05 }.take(5).ifEmpty { o.take(1) } }
         fun mark(line: Line, r: Int): Char = order.indexOfFirst { line.shows(it, r) }.let { if (it < 0) '.' else '0' + it }
         val f = p.forecasts.first()
         return ChoiceDto(
-            family = p.pool.key.family, player = p.line.who, agent = p.pool.key.agent, side = p.pool.key.side?.name?.lowercase(),
+            family = p.pool.key.family, player = p.line.who, agent = p.pool.key.agent, pick = pick?.let(::r3), side = p.pool.key.side?.name?.lowercase(),
             options = order.map { OptionDto(p.pool.habits[it].label, r3(p.forecasts[it].probability), r3(p.league[it]), r3(p.filmRates[it])) },
             certainty = r3(f.certainty), rounds = f.evidenceRounds, matches = f.evidenceMatches,
             tape = tape(p, reel, ::mark), actual = actual(p, ::mark),
@@ -191,7 +202,7 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
 
     private fun prices(map: String, match: Int): List<PriceDto> {
         val book = answers.getValue(editionOf.getValue(match).learnUntil)
-        return book.sentinels.filter { it.tempo == Tempo.FAST }.map { a ->
+        return (book.sentinels + book.abilities).filter { it.tempo == Tempo.FAST }.map { a ->
             val e = a.on(map)
             PriceDto(a.subject, r3(e.gain), r3(e.low), r3(e.high), a.league.edge.rounds, r3(a.league.into.rate), r3(a.league.away.rate), a.proven)
         }
@@ -202,9 +213,6 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
         val SPOTS = SETUPS + Families.PLANTS
         val SITES = listOf(Families.SETUP_SITE, Families.GUARDS)
         val CHOICES = SITES + listOf(Families.AGENTS, Families.PISTOLS, Families.OPERATOR_ATTACK, Families.OPERATOR_DEFENSE)
-
-        /** Film says "a third of the time", the model says noise: a trap for whoever trusts percentages. */
-        const val TRAP = 0.35
 
         /** How many earlier matches the screen shows per habit. */
         const val TAPE = 8

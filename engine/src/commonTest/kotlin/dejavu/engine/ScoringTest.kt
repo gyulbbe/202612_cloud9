@@ -34,6 +34,27 @@ class ScoringTest {
     }
 
     @Test
+    fun aSkillIsAsCertainAsTheMatchesBehindItAgree() {
+        fun card(vararg seen: Int) = Scorecard().apply { seen.forEachIndexed { match, n -> add(0.6, 0.3, n, 12, match) } }
+        near(0.0, card(7, 7, 7, 7).uncertainty)
+        val split = card(12, 0, 12, 0)
+        assertTrue(split.uncertainty > 0.3, "was ${split.uncertainty}")
+        val long = card(*IntArray(100) { if (it % 2 == 0) 12 else 0 })
+        near(split.skill, long.skill)
+        near(split.uncertainty / 5, long.uncertainty, 0.01 + split.uncertainty / 30)
+        assertTrue(card(7).uncertainty.isInfinite(), "one match says nothing about the next")
+    }
+
+    @Test
+    fun roundsOfOneMatchCountAsOnePieceOfEvidence() {
+        val apart = Scorecard().apply { repeat(24) { add(0.6, 0.3, it % 2, 1, match = it) } }
+        val together = Scorecard().apply { repeat(24) { add(0.6, 0.3, it % 2, 1, match = it / 12) } }
+        near(apart.skill, together.skill)
+        near(0.0, together.uncertainty, 1e-9)
+        assertTrue(apart.uncertainty > 0.1)
+    }
+
+    @Test
     fun calibrationPutsForecastsInTheRightBin() {
         val c = Calibration()
         c.add(0.70, 8, 10)
@@ -56,6 +77,14 @@ class ScoringTest {
         assertTrue(shrunk.error < noisy.error)
         val precise = Edge(0.05, 0.005, 90000).shrunkTo(parent, between = 0.03)
         assertTrue(precise.gain > 0.03)
+    }
+
+    @Test
+    fun theIntervalLeavesOutOneChanceInTwenty() {
+        val edge = Edge(-0.16, 0.025, 2283)
+        near(-0.209, edge.low, 1e-3)
+        near(-0.111, edge.high, 1e-3)
+        near(0.05, Edge(Z95 * 0.025, 0.025, 2283).luck, 1e-4)
     }
 
     @Test

@@ -3,16 +3,10 @@ package dejavu.export
 import dejavu.habit.Film
 import dejavu.maps.Atlas
 import dejavu.maps.Footprint
+import dejavu.maps.screenX
+import dejavu.maps.screenY
 import dejavu.model.Point
 import dejavu.store.parMap
-import kotlin.math.roundToInt
-
-/**
- * The screen shows maps the way the in-game minimap does: the game's Y axis runs to the right and its X axis up.
- * Everything we export is already turned that way, in centimeters, with y growing downwards like on any screen.
- */
-val Point.screenX: Int get() = y.roundToInt()
-val Point.screenY: Int get() = -x.roundToInt()
 
 object Maps {
     /**

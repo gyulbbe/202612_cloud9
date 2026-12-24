@@ -7,10 +7,12 @@ import kotlin.math.sqrt
 /**
  * What a choice is worth, in win probability: [gain] is the best estimate and [error] its standard error.
  * Everything here is measured on league rounds in which the same habit was on the map.
+ *
+ * [low] and [high] are the ends of the 95% interval.
  */
 public data class Edge(val gain: Double, val error: Double, val rounds: Int) {
-    public val low: Double get() = gain - Z90 * error
-    public val high: Double get() = gain + Z90 * error
+    public val low: Double get() = gain - Z95 * error
+    public val high: Double get() = gain + Z95 * error
 
     /** How sure we are that the gain is real and points this way. */
     public val confidence: Double get() = if (error <= 0.0) 1.0 else normalCdf(abs(gain) / error)
@@ -62,7 +64,8 @@ public fun spreadBetween(edges: List<Edge>): Double {
     return sqrt((excess / (total - weights.sumOf { it * it } / total)).coerceAtLeast(0.0))
 }
 
-internal const val Z90: Double = 1.6448536269514722
+/** This many standard errors to either side hold 95% of a normal distribution. */
+public const val Z95: Double = 1.959963984540054
 
 /** Standard normal distribution function (Abramowitz & Stegun 26.2.17, error below 1e-7). */
 public fun normalCdf(z: Double): Double {

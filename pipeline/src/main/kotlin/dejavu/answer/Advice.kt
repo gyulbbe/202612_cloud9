@@ -9,11 +9,12 @@ import dejavu.model.Side
 /**
  * The whole tool on trial: would a coach who read our forecast have won more rounds?
  *
- * Takes every early full-buy attack on a Cypher in the graded matches, looks up what we would have said about that site
- * just before the round, and prices attacking where we expected the setup.
+ * Takes every early full-buy attack on a Cypher in the graded matches, looks up what we said about that site, and
+ * prices attacking where we expected the setup.
  */
 class Advice(film: Film, study: Study) {
-    private val informed = ArrayList<Attack>()
+    private val fromBrief = ArrayList<Attack>()
+    private val keptUpToDate = ArrayList<Attack>()
 
     init {
         val clips = film.clips.groupBy { it.match }
@@ -27,8 +28,10 @@ class Advice(film: Film, study: Study) {
                 val site = setupSite(clip, slot) ?: continue
                 val hit = clip.hit
                 if (hit != null && clip.round.fullBuy && Tempo.of(hit.time) == Tempo.FAST) {
-                    val expected = p.forecasts[hit.site].afterSeeing(seen[hit.site], rounds).probability
-                    synchronized(informed) { informed += Attack("${clip.game.map}/${hit.site}", clip.game.id, expected, clip.round.attackersWon) }
+                    val said = p.forecasts[hit.site]
+                    fun attack(expected: Double) = Attack("${clip.game.map}/${hit.site}", clip.game.id, expected >= 0.5, clip.round.attackersWon)
+                    fromBrief += attack(said.probability)
+                    keptUpToDate += attack(said.afterSeeing(seen[hit.site], rounds).probability)
                 }
                 if (site >= 0) seen[site]++
                 rounds++
@@ -36,6 +39,9 @@ class Advice(film: Film, study: Study) {
         }
     }
 
-    /** Win probability lost by attacking a site where we gave the setup at least even odds. */
-    val atEvenOdds: Price? = price(informed.map { Attack(it.stratum, it.game, it.exposure >= 0.5, it.won) })
+    /** Win probability lost by attacking a site where the brief of the evening before gave the setup at least even odds. */
+    val eveningBefore: Price? = price(fromBrief)
+
+    /** The same for a coach who also counts the rounds of the match so far. */
+    val duringTheMatch: Price? = price(keptUpToDate)
 }

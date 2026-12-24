@@ -12,9 +12,11 @@ public class LiveForecast internal constructor(private val inner: Forecast) {
     public val evidenceMatches: Int get() = inner.evidenceMatches
     public val verdict: String get() = inner.verdict.name
     public val percent: Int get() = inner.percent
+    public val ownHabit: Boolean get() = inner.ownHabit
     public val surprise: Double get() = inner.surprise()
 
-    public fun afterSeeing(seen: Int, rounds: Int): LiveForecast = LiveForecast(inner.afterSeeing(seen, rounds))
+    public fun afterRound(seen: Boolean, shift: Double): LiveForecast = LiveForecast(inner.afterRound(seen, shift))
+    public fun inRoundsWith(shift: Double): LiveForecast = LiveForecast(inner.inRoundsWith(shift))
     public fun distribution(rounds: Int): Array<Double> = inner.distribution(rounds).toTypedArray()
     public fun range(rounds: Int, mass: Double): Array<Int> = inner.range(rounds, mass).let { arrayOf(it.first, it.last) }
 }

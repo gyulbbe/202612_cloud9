@@ -20,8 +20,14 @@ object World {
     const val MAP = "haven"
 
     /** Five players per side. Slot 5 anchors a site on [sentinel]. */
-    fun players(attack: String, defense: String, sentinel: String = "cypher", loadout: Int = 4_000): List<Player> {
-        val agents = listOf("jett", "sova", "omen", "breach", "viper", sentinel, "omen", "sova", "jett", "skye")
+    fun players(
+        attack: String,
+        defense: String,
+        sentinel: String = "cypher",
+        loadout: Int = 4_000,
+        attackers: List<String> = listOf("jett", "sova", "omen", "breach", "viper"),
+    ): List<Player> {
+        val agents = attackers + listOf(sentinel, "omen", "sova", "jett", "skye")
         return List(10) { slot ->
             val team = if (slot < 5) attack else defense
             Player("$team-${slot % 5}", "$team ${slot % 5}", agents[slot], money = 0, loadout = loadout, items = listOf("vandal"))

@@ -6,6 +6,8 @@ import dejavu.habit.PoolKey
 import dejavu.habit.SETUP_ENDS
 import dejavu.habit.UtilitySpots
 import dejavu.maps.Atlas
+import dejavu.maps.screenX
+import dejavu.maps.screenY
 import dejavu.model.Cast
 import dejavu.model.Point
 import dejavu.model.Side

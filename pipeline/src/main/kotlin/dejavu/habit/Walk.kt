@@ -1,5 +1,6 @@
 package dejavu.habit
 
+import dejavu.engine.Budget
 import dejavu.engine.Forecast
 import dejavu.engine.HabitModel
 import dejavu.engine.Temperament
@@ -15,6 +16,8 @@ class Preview(
     val forecasts: Array<Forecast>,
     /** The percentages an ordinary scouting report would print: how often it happened on film. */
     val filmRates: DoubleArray,
+    /** What money does to these habits. */
+    val budget: Budget,
 )
 
 /**
@@ -32,12 +35,14 @@ class Walk(private val film: Film, private val pool: Pool) {
      *
      * The window may run one past the last match: that is the match still to be played.
      * @param roster players to ask about even if they turn out to do something else in that match
+     * @param budget handed on to every preview; the forecasts themselves are averages over all kinds of rounds
      */
     fun forEach(
         temperament: Temperament,
         window: IntRange,
         evidence: Int,
         roster: (Int) -> Collection<String> = { emptyList() },
+        budget: Budget = Budget.INDIFFERENT,
         visit: (Preview) -> Unit,
     ) {
         check(leagueRounds == 0) { "a walk can only be taken once" }
@@ -47,10 +52,10 @@ class Walk(private val film: Film, private val pool: Pool) {
             while (next < pool.lines.size && pool.lines[next].match == match) next++
             if (match in window && leagueRounds >= LEAGUE_ROUNDS) {
                 val league = league()
-                for (l in from until next) preview(pool.lines[l], league, temperament, evidence)?.let(visit)
+                for (l in from until next) preview(pool.lines[l], league, temperament, evidence, budget)?.let(visit)
                 for (who in roster(match)) {
                     if ((from until next).any { pool.lines[it].who == who }) continue
-                    preview(Line(who, match, LongArray(0), IntArray(0), n), league, temperament, evidence)?.let(visit)
+                    preview(Line(who, match, LongArray(0), IntArray(0), n), league, temperament, evidence, budget)?.let(visit)
                 }
             }
             for (l in from until next) learn(pool.lines[l])
@@ -59,10 +64,10 @@ class Walk(private val film: Film, private val pool: Pool) {
 
     private fun league(): DoubleArray = DoubleArray(n) { (leagueSeen[it] + 0.5 / (n + 1)) / (leagueRounds + 0.5) }
 
-    private fun preview(line: Line, league: DoubleArray, t: Temperament, evidence: Int): Preview? {
+    private fun preview(line: Line, league: DoubleArray, t: Temperament, evidence: Int, budget: Budget): Preview? {
         val past = pasts[line.who] ?: return null
         if (past.sumOf { it.rounds.size } < evidence) return null
-        return Preview(pool, line, past.toList(), league, forecasts(past, line.match, league, t), filmRates(past))
+        return Preview(pool, line, past.toList(), league, forecasts(past, line.match, league, t), filmRates(past), budget)
     }
 
     private fun forecasts(past: List<Line>, match: Int, league: DoubleArray, t: Temperament): Array<Forecast> {

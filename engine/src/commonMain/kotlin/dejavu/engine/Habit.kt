@@ -45,6 +45,22 @@ public data class Forecast(
         return copy(probability = (certainty * probability + seen) / total, certainty = total)
     }
 
+    /** The same habit in rounds that move everybody's odds by [shift], see [Budget]. */
+    public fun inRoundsWith(shift: Double): Forecast =
+        if (shift == 0.0) this else copy(probability = shifted(probability, shift), league = shifted(league, shift))
+
+    /**
+     * The same habit after one more round of the match.
+     * @param shift what the money in that round did to the odds. A trip that is missing on an eco says next to nothing.
+     */
+    public fun afterRound(seen: Boolean, shift: Double = 0.0): Forecast {
+        val expected = shifted(probability, shift)
+        val total = certainty + 1
+        val moved = probability + ((if (seen) 1.0 else 0.0) - expected) / total
+        // Without a shift this can never leave 0..1. With one, a surprise could push it over the edge.
+        return copy(probability = moved.coerceIn(minOf(probability, NEVER), maxOf(probability, 1 - NEVER)), certainty = total)
+    }
+
     /** Probability of seeing the habit exactly k times in the next [rounds] rounds, for k = 0..[rounds]. */
     public fun distribution(rounds: Int): DoubleArray =
         betaBinomial(rounds, certainty * probability, certainty * (1 - probability))
@@ -71,6 +87,10 @@ public data class Forecast(
 
     public val verdict: Verdict
         get() = Verdict.of(probability, league)
+
+    /** Whether it is this player's own: clearly more than anybody else would do in the same place. */
+    public val ownHabit: Boolean
+        get() = probability >= 1.5 * league || probability - league >= 0.15
 
     /** The whole number to print. 69.6% is "Likely 69%": rounded up it would contradict the word next to it. */
     public val percent: Int
@@ -157,3 +177,6 @@ public object HabitModel {
 }
 
 internal const val EPS: Double = 1e-9
+
+/** We never call anything rarer or more certain than this because of a single round. */
+private const val NEVER = 0.005

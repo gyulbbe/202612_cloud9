@@ -12,7 +12,17 @@ import dejavu.store.parMap
 const val SETUP_ENDS = 15f
 
 /** Placed and thrown utility: "their Cypher trips A Main". One question per spot. */
-class UtilitySpots(private val side: Side, private val from: Float, private val until: Float, override val id: String, override val title: String) : Family {
+class UtilitySpots(
+    private val side: Side,
+    private val from: Float,
+    private val until: Float,
+    override val id: String,
+    override val title: String,
+    private val radius: Float = Spots.RADIUS,
+) : Family {
+    /** The same question with a different idea of how close two uses must be to count as the same. */
+    fun within(radius: Float) = UtilitySpots(side, from, until, id, title, radius)
+
     private class Use(val clip: Int, val slot: Int, val match: Int, val at: Point)
 
     /** Which spots were used in every round, together with the [spots] themselves. */
@@ -34,7 +44,7 @@ class UtilitySpots(private val side: Side, private val from: Float, private val 
             }
         }
         val kept = uses.filterValues { u -> u.count { it.match < learnUntil } >= ENOUGH_USES }.toList()
-        val spots = kept.parMap { (k, u) -> k to Spots.find(u.filter { it.match < learnUntil }.map { it.at }) }
+        val spots = kept.parMap { (k, u) -> k to Spots.find(u.filter { it.match < learnUntil }.map { it.at }, radius) }
             .filter { it.second.centers.isNotEmpty() }.toMap()
         val used = kept.filter { it.first in spots }.associate { (k, u) ->
             val out = HashMap<Long, Long>()
@@ -201,10 +211,11 @@ class AgentPick : Family {
     override val id = "agent"
     override val title = "Which agent a player picks"
     override fun pools(film: Film, learnUntil: Int): List<Pool> {
-        val agents = film.clips.flatMap { c -> c.round.players.map { it.agent } }.distinct().sorted()
+        // An agent that comes out later is "none of these" until the next time we learn.
+        val agents = film.clips.filter { it.match < learnUntil }.flatMap { c -> c.round.players.map { it.agent } }.distinct().sorted()
         return film.clips.filter { it.round === it.game.rounds.first() }.groupBy { it.game.map }.map { (map, openings) ->
             val b = PoolBuilder(PoolKey(id, map, null, null, null))
-            for (c in openings) for (p in c.round.players) b.add(c, p.id, 1L shl agents.indexOf(p.agent))
+            for (c in openings) for (p in c.round.players) b.add(c, p.id, agents.indexOf(p.agent).let { if (it < 0) 0L else 1L shl it })
             b.build(agents.map { Habit(it) })
         }
     }

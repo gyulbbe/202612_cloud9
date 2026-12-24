@@ -3,6 +3,8 @@ package dejavu.export
 import dejavu.habit.Clip
 import dejavu.habit.Film
 import dejavu.maps.Kit
+import dejavu.maps.screenX
+import dejavu.maps.screenY
 import dejavu.model.Point
 import dejavu.model.Side
 import kotlin.math.floor

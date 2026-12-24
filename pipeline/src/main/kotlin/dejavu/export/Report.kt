@@ -19,18 +19,41 @@ class Report(private val r: RecordDto, private val scores: List<ScoreDto>, priva
         appendLine()
         appendLine("## Did our words come true?")
         appendLine()
-        table("Our word", "We said", "It happened", "Habits", "Rounds", "Count inside the range we printed (should be at least 80%)")
-        for (w in r.words) row(w.verdict.lowercase().replaceFirstChar(Char::uppercase), percent(w.said), percent(w.was), count(w.habits), count(w.rounds), percent(w.inRange))
+        appendLine("The numbered habits on the briefs: what a player does clearly more often than others in the same place, on an agent they were at least 20% likely to pick. Graded in the rounds in which they did pick it.")
+        appendLine()
+        words("Our word", r.words) { it.lowercase().replaceFirstChar(Char::uppercase) }
+        appendLine()
+        appendLine("The rest of the page, which has no word next to it:")
+        appendLine()
+        words("Part of the brief", r.rest) { REST.getValue(it) }
         appendLine()
         appendLine("For the same kinds of habits, film percentages between 70% and 80% averaged ${percent(r.filmSays.said)} and came back ${percent(r.filmSays.was)} of the time (${count(r.filmSays.rounds)} rounds).")
 
         appendLine()
+        appendLine("## What money does")
+        appendLine()
+        appendLine("The numbered utility habits, by what the team could afford in the round: pistol rounds, ecos (less than 10,000 credits of equipment on the whole team), full buys (18,000 or more) and half buys in between.")
+        appendLine()
+        table("Round", "We said for any round", "Knowing what they can afford", "It happened", "Rounds")
+        for (m in r.money) row(m.money.lowercase().replaceFirstChar(Char::uppercase), percent(m.said), percent(m.knowing), percent(m.was), count(m.rounds))
+        appendLine()
+        appendLine("Losing does not make them stop. From one full buy to the next, a numbered habit that had just been seen came back ${percent(r.again.afterLoss)} of the time after a lost round (${count(r.again.losses)}) and ${percent(r.again.afterWin)} after a won one (${count(r.again.wins)}).")
+
+        appendLine()
         appendLine("## What repeats")
         appendLine()
-        appendLine("Share of the league average's error (Brier score) that goes away. 0 = no better than calling the opponent an average team, negative = worse.")
+        appendLine("Share of the league average's error (Brier score) that goes away. 0 = no better than calling the opponent an average team, negative = worse. ± is the 95% interval, with whole matches as the unit.")
         appendLine()
-        table("Tendency", "Forecast", "During the match", "Film percentages", "Calibration error")
-        for (f in r.families.sortedByDescending { it.skill }) row(f.title, tenth(f.skill), if (f.id == "agent") "–" else tenth(f.live), tenth(f.film), tenth(f.error))
+        table("Tendency", "Forecast", "±", "During the match", "Film percentages", "±", "Calibration error")
+        for (f in r.families.sortedByDescending { it.skill }) {
+            row(f.title, tenth(f.skill), tenth(f.skillWithin), if (f.id == "agent") "–" else tenth(f.live), tenth(f.film), tenth(f.filmWithin), tenth(f.error))
+        }
+
+        appendLine()
+        appendLine("How close must two uses be to count as the same spot? We say 3 meters. What the forecasts for setup and opening utility would look like otherwise:")
+        appendLine()
+        table("Spots of", "Forecast, defense", "Forecast, attack", "Numbered habits", "We said", "It happened")
+        for (s in r.radii) row("${s.meters} m", tenth(s.defense), tenth(s.attack), count(s.habits), percent(s.said), percent(s.was))
 
         appendLine()
         appendLine("## What attacking into it costs")
@@ -42,26 +65,41 @@ class Report(private val r: RecordDto, private val scores: List<ScoreDto>, priva
             row(name(a.subject), a.tempo, points(a.gain), "${points(a.low)} to ${points(a.high)}", points(a.halves[0]), points(a.halves[1]), count(a.intoRounds), count(a.awayRounds), if (a.proven) "**yes**" else "no")
         }
         appendLine()
-        appendLine("The whole tool on trial: early attacks into a Cypher setup that the forecast for the round gave even odds or better, against early attacks on the same site without one: ${points(r.trial.gain)} points (${points(r.trial.low)} to ${points(r.trial.high)}, ${count(r.trial.rounds)} rounds).")
+        appendLine("Two lines were drawn by hand: attacks before 0:35 are early, and 18,000 credits make a full buy. The price of running into a Cypher setup, had we drawn them elsewhere:")
+        appendLine()
+        table("Line", "Cost", "Interval", "Rounds")
+        for (l in r.lines) row("Early until 0:${l.at}", points(l.gain), "${points(l.low)} to ${points(l.high)}", count(l.rounds))
+        for (l in r.buys) row("Full buy from ${count(l.at)}", points(l.gain), "${points(l.low)} to ${points(l.high)}", count(l.rounds))
+        appendLine()
+        appendLine("The whole tool on trial: early attacks on a site where we gave a Cypher setup even odds or better, against early attacks on the same site when we did not. 95% intervals.")
+        appendLine()
+        table("What the coach went by", "Cost of going there anyway", "Interval", "Rounds")
+        for ((what, t) in listOf("The brief, as printed the evening before" to r.trial, "The brief, kept up to date during the match" to r.liveTrial)) row(what, points(t.gain), "${points(t.low)} to ${points(t.high)}", count(t.rounds))
         appendLine()
         appendLine("Reading the opening utility removes ${percent(r.tellSkill)} of the error of the plain site split, on matches it had not seen.")
 
         appendLine()
         appendLine("## Matches of Cloud9 and Cloud9 GC")
         appendLine()
-        appendLine("How often the printed habits of both teams should have shown up, and how often they did.")
+        appendLine("How often the numbered habits of both teams should have shown up, and how often they did.")
         appendLine()
-        table("Date", "Match", "Habits printed", "We said", "It happened")
+        table("Date", "Match", "Numbered habits", "We said", "It happened")
         for (g in r.grades.filter { g -> g.match.teams.any { it in home } }) row(g.match.date, g.match.teams.joinToString(" v ") { names.getValue(it) }, "${g.habits}", "${g.expected.roundToInt()}", "${g.actual}")
 
-        val opponents = scores.filter { it.team !in home }
+        val briefs = scores.filter { it.team !in home }
+        val opponents = briefs.filter { it.expected > 0 }
         appendLine()
         appendLine("## Briefs on their opponents")
         appendLine()
-        appendLine("The same for one team only. ${opponents.size} briefs, ${opponents.sumOf { it.expected }.roundToInt()} expected, ${opponents.sumOf { it.actual }} seen.")
+        appendLine("The same for one team only. ${opponents.size} briefs, ${opponents.sumOf { it.expected }.roundToInt()} expected, ${opponents.sumOf { it.actual }} seen. The other ${briefs.size - opponents.size} had no numbered habit that got its chance: too little film, or nothing that sets the team apart.")
         appendLine()
         table("Date", "Opponent", "We said", "They did")
         for (s in opponents) row(r.grades.first { it.match.id == s.match }.match.date, names.getValue(s.team), "${s.expected.roundToInt()}", "${s.actual}")
+    }
+
+    private fun StringBuilder.words(first: String, words: List<WordDto>, name: (String) -> String) {
+        table(first, "Film said", "We said", "It happened", "Habits", "Rounds", "Count inside the range we printed (should be at least 80%)")
+        for (w in words) row(name(w.word), percent(w.film), percent(w.said), percent(w.was), count(w.habits), count(w.rounds), percent(w.inRange))
     }
 
     private fun StringBuilder.table(vararg head: String) {
@@ -78,4 +116,9 @@ class Report(private val r: RecordDto, private val scores: List<ScoreDto>, priva
     private fun tenth(p: Double) = "%.1f%%".format(Locale.ROOT, p * 100)
     private fun points(p: Double?) = if (p == null) "too few" else "%+.0f".format(Locale.ROOT, p * 100).let { if (it == "-0" || it == "+0") "0" else it }
     private fun name(id: String) = id.split('-').joinToString(" ") { it.replaceFirstChar(Char::uppercase) }
+
+    private companion object {
+        /** The headlines on the brief. */
+        val REST = mapOf(Kind.PLANT.id to "Where the spike goes down", Kind.STANDARD.id to "Things that every team does here", Kind.TRAP.id to "Looks like a habit, isn't")
+    }
 }

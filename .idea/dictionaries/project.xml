@@ -20,6 +20,7 @@
       <w>dejavu</w>
       <w>dersimonian</w>
       <w>douglas</w>
+      <w>ecos</w>
       <w>edgewise</w>
       <w>eSports</w>
       <w>evenodd</w>
@@ -39,6 +40,8 @@
       <w>kayo</w>
       <w>killjoy</w>
       <w>lanczos</w>
+      <w>latin</w>
+      <w>leftarrow</w>
       <w>leviatán</w>
       <w>mada</w>
       <w>melya</w>
@@ -56,6 +59,7 @@
       <w>playoffs</w>
       <w>postplant</w>
       <w>prowler</w>
+      <w>qquad</w>
       <w>raze</w>
       <w>razorvine</w>
       <w>selfkilled</w>
@@ -73,6 +77,7 @@
       <w>waylay</w>
       <w>wingman</w>
       <w>xeppaa</w>
+      <w>yoru</w>
       <w>zstd</w>
     </words>
   </dictionary>

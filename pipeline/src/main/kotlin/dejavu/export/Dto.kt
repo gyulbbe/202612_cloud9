@@ -27,6 +27,8 @@ class SpotDto(
     val family: String,
     val player: String,
     val agent: String?,
+    /** Chance that they pick [agent] on this map. Everything else in here is about the rounds in which they did. */
+    val pick: Double? = null,
     /** The ability, or the site for a plant. */
     val what: String,
     val place: String,
@@ -41,12 +43,16 @@ class SpotDto(
     val matches: Int,
     /** The percentage a normal report would print. */
     val film: Double,
+    /** Where on the brief it goes, see [Kind]. */
+    val kind: String,
     val verdict: String,
     val tape: List<TapeDto>,
     /** For matches that have been played: one character per round, 1 when it happened. */
     val actual: String? = null,
     /** Which site the attack goes to once this is seen, league-wide. */
     val tell: TellDto? = null,
+    /** What money does to the odds: one shift for each kind of round, in the order of [dejavu.engine.Money]. Not there for plants. */
+    val shifts: List<Double>? = null,
 )
 
 @Serializable
@@ -61,6 +67,8 @@ class ChoiceDto(
     val family: String,
     val player: String,
     val agent: String?,
+    /** Chance that they pick [agent] on this map. Null when the question is not tied to one map. */
+    val pick: Double? = null,
     val side: String?,
     val options: List<OptionDto>,
     val certainty: Double,
@@ -87,7 +95,8 @@ class DefaultDto(
 
 @Serializable
 class PriceDto(
-    val agent: String,
+    /** A sentinel, or one of their abilities. */
+    val subject: String,
     val gain: Double,
     val low: Double,
     val high: Double,
@@ -113,7 +122,7 @@ class MapBriefDto(
     val lineup: List<ChoiceDto>,
     val attack: SideDto,
     val defense: SideDto,
-    /** What an early attack into each sentinel's setup costs on this map. */
+    /** What an early attack costs on this map when it runs into a sentinel's setup, or into one kind of utility. */
     val prices: List<PriceDto>,
 )
 
@@ -129,8 +138,9 @@ class BriefDto(
     val operators: List<ChoiceDto>,
 )
 
+/** @property money what each team could afford, see [dejavu.engine.Money] */
 @Serializable
-class RoundDto(val number: Int, val attackers: Int, val winner: Int, val site: Int? = null, val hitAt: Int? = null)
+class RoundDto(val number: Int, val attackers: Int, val winner: Int, val site: Int? = null, val hitAt: Int? = null, val money: List<Int>)
 
 @Serializable
 class GameDto(val map: String, val score: List<Int>, val rounds: List<RoundDto>)
@@ -208,6 +218,9 @@ class FamilyDto(
     val skill: Double,
     val live: Double,
     val film: Double,
+    /** Half the width of the 95% intervals around [skill] and [film]. */
+    val skillWithin: Double,
+    val filmWithin: Double,
     val rounds: Int,
     val error: Double,
     val bins: List<BinDto>,
@@ -230,16 +243,58 @@ class AnswerDto(
     val maps: Map<String, Double>,
 )
 
-/** All habits we would have printed with this word, and how often they came true. */
+/** All habits we would have printed with this [word], or in this part of the brief, and how often they came true. */
 @Serializable
-class WordDto(val verdict: String, val habits: Int, val rounds: Int, val said: Double, val was: Double, val inRange: Double)
+class WordDto(
+    val word: String,
+    val habits: Int,
+    val rounds: Int,
+    /** The percentage counted from film. */
+    val film: Double,
+    val said: Double,
+    val was: Double,
+    val inRange: Double,
+)
 
-/** One graded match: how many times the printed habits should have shown up, and how many times they did. */
+/** One graded match: how many times the numbered habits should have shown up, and how many times they did. */
 @Serializable
 class GradeDto(val match: MatchDto, val habits: Int, val expected: Double, val actual: Int)
 
 @Serializable
 class TrialDto(val gain: Double, val low: Double, val high: Double, val rounds: Int)
+
+/** The price of attacking into a Cypher setup, had we drawn a line [at] another second or another number of credits. */
+@Serializable
+class LineDto(val at: Int, val gain: Double, val low: Double, val high: Double, val rounds: Int)
+
+/** The numbered utility habits, had we said that two uses within [meters] of each other are the same thing. */
+@Serializable
+class RadiusDto(
+    val meters: Int,
+    /** Share of the league average's error that goes away, for each side's setup utility. */
+    val defense: Double,
+    val attack: Double,
+    val habits: Int,
+    val said: Double,
+    val was: Double,
+)
+
+/** The numbered utility habits in one kind of round. */
+@Serializable
+class MoneyDto(
+    /** See [dejavu.engine.Money]. */
+    val money: String,
+    val rounds: Int,
+    /** What the brief says on average over all rounds. */
+    val said: Double,
+    /** The same once we know what they can afford. */
+    val knowing: Double,
+    val was: Double,
+)
+
+/** How often a numbered habit came back in the next round after it had been seen, both rounds being full buys. */
+@Serializable
+class AgainDto(val afterWin: Double, val wins: Int, val afterLoss: Double, val losses: Int)
 
 @Serializable
 class RecordDto(
@@ -253,7 +308,12 @@ class RecordDto(
     val gradedFrom: String,
     val gradedMatches: Int,
     val families: List<FamilyDto>,
+    /** The numbered habits, by the word next to them. */
     val words: List<WordDto>,
+    /** The rest of the brief, by [Kind]. */
+    val rest: List<WordDto>,
+    val money: List<MoneyDto>,
+    val again: AgainDto,
     /** What counting film calls "70 to 80 %" for the same kinds of habits, and how often that happened in the next match. */
     val filmSays: BinDto,
     val grades: List<GradeDto>,
@@ -261,8 +321,16 @@ class RecordDto(
     val answers: List<AnswerDto>,
     /** Share of the error of the plain site split that reading the opening utility removes, on unseen matches. */
     val tellSkill: Double,
-    /** Early attacks into a Cypher setup we expected (at least even odds), against early attacks elsewhere. */
+    /** The price of running into a Cypher setup, had we called something else than 0:35 "early". */
+    val lines: List<LineDto>,
+    /** The same, had we called something else a full buy. */
+    val buys: List<LineDto>,
+    /** The forecasts, had we called something else the same spot. */
+    val radii: List<RadiusDto>,
+    /** Early attacks where the brief gave a Cypher setup at least even odds, against early attacks elsewhere. */
     val trial: TrialDto,
+    /** The same with the forecast kept up to date during the match. */
+    val liveTrial: TrialDto,
 )
 
 // index.json
@@ -270,9 +338,16 @@ class RecordDto(
 @Serializable
 class TeamDto(val id: String, val name: String, val matches: Int, val maps: List<String>, val last: String)
 
-/** What one brief promised for a match that has been played, over all maps and both sides, and what happened. */
+/**
+ * What one brief promised for a match that has been played, over all maps and both sides, and what happened.
+ * @property habits how many numbered habits the brief had. Some may be on agents that were not picked in the end.
+ */
 @Serializable
-class ScoreDto(val match: String, val team: String, val expected: Double, val actual: Int)
+class ScoreDto(val match: String, val team: String, val habits: Int, val expected: Double, val actual: Int)
+
+/** A team whose next match we can prepare for, and how many numbered habits we have on it. */
+@Serializable
+class NextDto(val team: String, val habits: Int)
 
 @Serializable
 class IndexDto(
@@ -283,6 +358,9 @@ class IndexDto(
     val names: Map<String, String>,
     /** Matches that can be replayed with the brief as it would have been the evening before. */
     val fixtures: List<MatchDto>,
+    /** Only teams that have played lately. Most habits first. */
+    val next: List<NextDto>,
+    /** One for every brief of a match that has been played, including those that had nothing to say. */
     val scores: List<ScoreDto>,
     /** How often our words came true, league-wide. */
     val words: List<WordDto>,

@@ -1,6 +1,9 @@
 package dejavu.habit
 
+import dejavu.engine.Budget
 import dejavu.engine.Calibration
+import dejavu.engine.Money
+import dejavu.engine.MoneyTally
 import dejavu.engine.Scorecard
 import dejavu.engine.Temperament
 import dejavu.engine.logLikelihood
@@ -53,9 +56,11 @@ class Study(private val film: Film, private val editions: List<Edition> = Editio
         for (edition in editions) {
             val pools = family.pools(film, edition.learnUntil)
             val temperaments = temperaments(pools, edition.learnUntil)
+            val budgets = budgets(pools, temperaments, edition.learnUntil)
             r.temperaments = temperaments
             for (pool in pools) {
-                Walk(film, pool).forEach(temperaments.getValue(groupOf(pool.key)), edition.window, evidence(family.id)) { p ->
+                val group = groupOf(pool.key)
+                Walk(film, pool).forEach(temperaments.getValue(group), edition.window, evidence(family.id), budget = budgets.getValue(group)) { p ->
                     score(p, r)
                     visit(p)
                 }
@@ -66,23 +71,30 @@ class Study(private val film: Film, private val editions: List<Edition> = Editio
 
     private fun score(p: Preview, r: FamilyResult) {
         val rounds = p.line.rounds.size
+        val shifts = shifts(p)
         for (h in p.pool.habits.indices) {
             val f = p.forecasts[h]
             val seen = p.line.seen[h]
-            r.before.add(f.probability, p.league[h], seen, rounds)
-            r.film.add(p.filmRates[h], p.league[h], seen, rounds)
+            r.before.add(f.probability, p.league[h], seen, rounds, p.line.match)
+            r.film.add(p.filmRates[h], p.league[h], seen, rounds, p.line.match)
             r.calibration.add(f.probability, seen, rounds)
             r.filmCalibration.add(p.filmRates[h], seen, rounds)
-            var sofar = 0
+            var live = f
             for (i in 0 until rounds) {
-                val now = if (p.line.shows(h, i)) 1 else 0
+                val now = p.line.shows(h, i)
                 if (i > 0) {
-                    r.live.add(f.afterSeeing(sofar, i).probability, p.league[h], now, 1)
-                    r.liveBaseline.add(f.probability, p.league[h], now, 1)
+                    r.live.add(live.inRoundsWith(shifts[i]).probability, p.league[h], if (now) 1 else 0, 1, p.line.match)
+                    r.liveBaseline.add(f.probability, p.league[h], if (now) 1 else 0, 1, p.line.match)
                 }
-                sofar += now
+                live = live.afterRound(now, shifts[i])
             }
         }
+    }
+
+    /** What the money in each round of the match did to the odds. */
+    private fun shifts(p: Preview): DoubleArray {
+        if (p.budget === Budget.INDIFFERENT) return DoubleArray(p.line.rounds.size)
+        return film.money(p.pool.key, p.line).map { p.budget[it] }.toDoubleArray()
     }
 
     /** Learns how each kind of habit behaves from the matches before [until]. */
@@ -94,6 +106,29 @@ class Study(private val film: Film, private val editions: List<Edition> = Editio
             val enough = members.sumOf { p -> p.lines.count { it.match in tuning } } >= 150
             group to if (enough) tune(members, family, tuning) else family
         }.toMap()
+    }
+
+    /**
+     * Learns what money does to each kind of utility from the matches before [until]: how far off the forecasts were in
+     * the rounds of every kind. Where a player stands or whom they pick does not cost credits, so only utility gets one.
+     */
+    fun budgets(pools: List<Pool>, temperaments: Map<String, Temperament>, until: Int): Map<String, Budget> {
+        val groups = pools.groupBy { groupOf(it.key) }
+        if (pools.none { it.key.family in PAID_FOR }) return groups.mapValues { Budget.INDIFFERENT }
+        val tallies = groups.toList().parMap { (group, members) -> group to members.flatMap { moneyTallies(it, temperaments.getValue(group), until / 4 until until) } }.toMap()
+        val family = Budget.learn(tallies.values.flatten())
+        return tallies.mapValues { Budget.learn(it.value, family) }
+    }
+
+    private fun moneyTallies(pool: Pool, t: Temperament, tuning: IntRange): List<MoneyTally> = buildList {
+        Walk(film, pool).forEach(t, tuning, evidence(pool.key.family)) { p ->
+            val money = film.money(pool.key, p.line)
+            val byMoney = Money.entries.associateWith { m -> money.indices.filter { money[it] == m } }.filterValues { it.isNotEmpty() }
+            for (h in pool.habits.indices) {
+                val said = p.forecasts[h].probability
+                if (said >= RARE) byMoney.forEach { (m, rounds) -> add(MoneyTally(m, said, rounds.count { p.line.shows(h, it) }, rounds.size)) }
+            }
+        }
     }
 
     /** Climbs, one setting at a time, to the temperament under which the tuning matches were least surprising. */
@@ -130,6 +165,10 @@ class Study(private val film: Film, private val editions: List<Edition> = Editio
         private val START = Temperament(16.0, 32.0, 60.0)
         private val STRENGTHS = listOf(1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0, 128.0, 256.0)
         private val SPREADS = listOf(0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0, 128.0)
+        private val PAID_FOR = setOf(Families.SETUP_DEFENSE.id, Families.SETUP_ATTACK.id)
+
+        /** Things that hardly ever happen say nothing about money. */
+        private const val RARE = 0.05
         private val HALF_LIVES = listOf(7.0, 14.0, 30.0, 60.0, 120.0, 240.0, 480.0, 960.0)
 
         /** Setup utility differs by ability; every other family behaves as one. */
@@ -137,7 +176,7 @@ class Study(private val film: Film, private val editions: List<Edition> = Editio
 
         /** Rounds of film we want on a player before we say anything about them. */
         fun evidence(family: String): Int = when (family) {
-            "agent" -> 2
+            "agent" -> 1
             "pistol-weapon", "plant-spot" -> 4
             else -> 8
         }
