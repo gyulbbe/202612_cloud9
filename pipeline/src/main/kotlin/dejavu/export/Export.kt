@@ -19,6 +19,10 @@ class IndexDto(
     val teams: List<TeamDto>,
     /** Matches that can be replayed with the brief as it would have been the evening before. */
     val fixtures: List<MatchDto>,
+    /** How often our words came true, league-wide. */
+    val words: List<WordDto>,
+    /** What counting film calls "70 to 80 %", and how often that happened in the next match. */
+    val filmSays: BinDto,
 )
 
 /**
@@ -42,8 +46,9 @@ class Export(private val film: Film, private val out: Path) {
         val b = briefs.get()
         fixtures.parMap { write("fixture/${film.matches[it].id}.json", b.fixture(it)) }
         teams.toList().parMap { write("upcoming/$it.json", b.upcoming(it)) }
-        write("record.json", record.get())
-        write("index.json", IndexDto(HOME, teams.map(::team).sortedByDescending { it.last }, fixtures.map(::dto)))
+        val r = record.get()
+        write("record.json", r)
+        write("index.json", IndexDto(HOME, teams.map(::team).sortedByDescending { it.last }, fixtures.map(::dto), r.words, r.filmSays))
     }
 
     private fun dto(match: Int): MatchDto = film.matches[match].let { m ->

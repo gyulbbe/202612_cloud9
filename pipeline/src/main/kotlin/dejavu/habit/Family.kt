@@ -7,8 +7,9 @@ import dejavu.model.Side
  * The rounds of one match, seen as answers to the yes/no questions of a [Pool].
  *
  * Bit c of [rounds]`[i]` is set when habit c showed up in the i-th round this player (or team) took part in.
+ * [numbers] says which rounds of the game those were, because not every question comes up in every round.
  */
-class Line(val who: String, val match: Int, val rounds: LongArray, habits: Int) {
+class Line(val who: String, val match: Int, val rounds: LongArray, val numbers: IntArray, habits: Int) {
     /** In how many of the rounds each habit showed up. */
     val seen: IntArray = IntArray(habits).also { n ->
         for (round in rounds) {
@@ -50,14 +51,19 @@ interface Family {
 
 /** Collects one line per player and match while walking through the rounds in order. */
 class PoolBuilder(private val key: PoolKey) {
-    private val lines = LinkedHashMap<Pair<Int, String>, ArrayList<Long>>()
+    private class Draft { val answers = ArrayList<Long>(13); val numbers = ArrayList<Int>(13) }
 
-    fun add(match: Int, who: String, answer: Long) {
-        lines.getOrPut(match to who) { ArrayList(13) } += answer
+    private val lines = LinkedHashMap<Pair<Int, String>, Draft>()
+
+    /** @param answer bitmask of the habits that [who] showed in this round */
+    fun add(clip: Clip, who: String, answer: Long) {
+        val draft = lines.getOrPut(clip.match to who) { Draft() }
+        draft.answers += answer
+        draft.numbers += clip.round.number
     }
 
-    val matches: Int get() = lines.size
-
-    fun build(habits: List<Habit>): Pool =
-        Pool(key, habits, lines.map { (k, v) -> Line(k.second, k.first, v.toLongArray(), habits.size) }.sortedBy { it.match })
+    fun build(habits: List<Habit>): Pool = Pool(
+        key, habits,
+        lines.map { (k, d) -> Line(k.second, k.first, d.answers.toLongArray(), d.numbers.toIntArray(), habits.size) }.sortedBy { it.match },
+    )
 }

@@ -1,0 +1,145 @@
+import { useMemo, type ReactNode } from 'react'
+import type { Bin, Reel, Side } from '../data/types'
+import { abilityLingo, agentName, capital, percent } from '../data/words'
+import { Segmented } from '../ui/Segmented'
+import { EVERYTHING, sampleOf, tallies, type Dot, type FilmFilter, type Layer } from './film'
+
+interface Props {
+  reel: Reel
+  side: Side
+  before?: string
+  filmSays: Bin
+  filter: FilmFilter
+  onFilter: (f: FilmFilter) => void
+  dots: Dot[]
+  spotlight?: { player: string; what: string }
+  onSpotlight: (s?: { player: string; what: string }) => void
+}
+
+/** The picture every other tool stops at, with the filters a coach expects. */
+export function FilmPanel({ reel, side, before, filmSays, filter, onFilter, dots, spotlight, onSpotlight }: Props) {
+  const names = useMemo(() => new Map(reel.players.map((p) => [p.id, p.name])), [reel])
+  const rows = useMemo(() => tallies(dots), [dots])
+  const sample = sampleOf(reel, side, filter, before)
+  const known = reel.matches.map((m) => !before || m.date < before)
+  const patches = [...new Set(reel.patches.filter((_, i) => known[i]))].toSorted().toReversed()
+  const agents = [...new Set(reel.agents.filter((_, i) => known[i]).flat())].filter(Boolean).toSorted()
+  const set = (part: Partial<FilmFilter>) => onFilter({ ...filter, ...part })
+  const most = rows[0]?.n ?? 1
+  const unit = filter.layer === 'operator' ? 'seconds' : filter.layer === 'kills' ? 'kills' : 'uses'
+  const label = (what: string) => capital(filter.layer === 'utility' ? abilityLingo(what) : what)
+  const bands = filter.layer === 'operator' ? ['0:00–0:20', '0:20–0:40', 'later'] : ['before 0:15', '0:15–0:40', 'later']
+
+  return (
+    <>
+      <p className="text-ink-2 mt-3">
+        {sample.matches} {sample.matches === 1 ? 'match' : 'matches'}, {sample.rounds} rounds. Counting film like this oversells: league-wide, what looks like a{' '}
+        {percent(filmSays.said)} habit comes back {percent(filmSays.was)} of the time.
+      </p>
+      <div className="mt-4">
+        <Segmented<Layer>
+          label="Film layer"
+          value={filter.layer}
+          onChange={(layer) => onFilter({ ...EVERYTHING, layer })}
+          options={[
+            { value: 'utility', label: 'Utility' },
+            { value: 'operator', label: 'Operator' },
+            { value: 'kills', label: 'Kills' },
+          ]}
+        />
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2.5 sm:grid-cols-4">
+        <Pick label="Player" value={filter.player} onChange={(player) => set({ player })} all="All five">
+          {reel.players
+            .filter((p) => dots.some((d) => d.player === p.id) || p.id === filter.player)
+            .map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+        </Pick>
+        <Pick label={filter.layer === 'utility' ? 'Ability' : 'Weapon'} value={filter.what} onChange={(what) => set({ what })} all="Everything">
+          {[...new Set([...rows.map((r) => r.what), filter.what].filter(Boolean))].map((w) => (
+            <option key={w} value={w}>
+              {label(w)}
+            </option>
+          ))}
+        </Pick>
+        <Pick label="Line-up with" value={filter.comp} onChange={(comp) => set({ comp })} all="Any agent">
+          {agents.map((a) => (
+            <option key={a} value={a}>
+              {agentName(a)}
+            </option>
+          ))}
+        </Pick>
+        <Pick label="Patch" value={filter.patch} onChange={(patch) => set({ patch })} all="All patches">
+          {patches.map((p) => (
+            <option key={p} value={p}>
+              {p}
+            </option>
+          ))}
+        </Pick>
+      </div>
+      <fieldset className="mt-3 flex flex-wrap gap-2">
+        <legend className="text-ink-2 mb-1.5 text-[13px]">Round clock</legend>
+        {bands.map((b, i) => (
+          <button
+            key={b}
+            type="button"
+            aria-pressed={filter.bands[i]}
+            onClick={() => set({ bands: filter.bands.map((on, j) => (i === j ? !on : on)) as FilmFilter['bands'] })}
+            className={`rounded-full px-3 py-1.5 text-sm font-medium ${filter.bands[i] ? 'bg-ink text-cloud' : 'bg-sky-soft'}`}
+          >
+            {b}
+          </button>
+        ))}
+      </fieldset>
+      <ol className="mt-5">
+        {rows.slice(0, 16).map((r) => {
+          const on = spotlight?.player === r.player && spotlight.what === r.what
+          return (
+            <li key={r.player + r.what}>
+              <button
+                type="button"
+                onPointerEnter={() => onSpotlight(r)}
+                onPointerLeave={() => onSpotlight()}
+                onFocus={() => onSpotlight(r)}
+                onBlur={() => onSpotlight()}
+                onClick={() => set(filter.what === r.what && filter.player === r.player ? { what: '', player: '' } : { what: r.what, player: r.player })}
+                className={`grid w-full grid-cols-[minmax(0,11rem)_1fr_4.5rem] items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm ${on ? 'bg-sky-soft' : ''}`}
+              >
+                <span className="truncate">
+                  <b className="font-bold">{names.get(r.player)}</b> {label(r.what)}
+                </span>
+                <span className="h-2">
+                  <span className={`block h-full rounded-r-[4px] ${on ? 'bg-echo' : 'bg-ink/70'}`} style={{ width: `${(r.n / most) * 100}%` }} />
+                </span>
+                <span className="text-right tabular-nums">
+                  {r.n.toLocaleString('en')}
+                  {r === rows[0] && <span className="text-ink-2"> {unit}</span>}
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+      {!rows.length && <p className="mt-4">Nothing on film with these filters. Widen the round clock or choose all patches.</p>}
+    </>
+  )
+}
+
+function Pick({ label, value, onChange, all, children }: { label: string; value: string; onChange: (v: string) => void; all: string; children: ReactNode }) {
+  return (
+    <label className="text-ink-2 block text-[13px]">
+      {label}
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="border-line text-ink bg-cloud mt-1 block h-9 w-full rounded-lg border px-2 text-sm font-medium"
+      >
+        <option value="">{all}</option>
+        {children}
+      </select>
+    </label>
+  )
+}

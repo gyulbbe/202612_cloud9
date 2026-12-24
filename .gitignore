@@ -48,3 +48,6 @@ Thumbs.db
 
 # Tools
 node_modules/
+
+# Personal assistant settings
+.claude/

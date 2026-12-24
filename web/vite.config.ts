@@ -1,0 +1,21 @@
+/// <reference types="vitest/config" />
+import tailwindcss from '@tailwindcss/vite'
+import react from '@vitejs/plugin-react'
+import { fileURLToPath } from 'node:url'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  // The demo lives in a sub-folder on GitHub Pages.
+  base: './',
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    preserveSymlinks: true,
+    alias: {
+      // The forecasting engine is the Kotlin module next door, compiled to JavaScript by Gradle.
+      'dejavu-engine': fileURLToPath(new URL('../engine/build/dist/js/productionLibrary/dejavu-engine.mjs', import.meta.url)),
+    },
+  },
+  server: { port: 5177, fs: { allow: ['..'] } },
+  build: { target: 'es2022', chunkSizeWarningLimit: 700 },
+  test: { environment: 'node', include: ['src/**/*.test.ts'] },
+})

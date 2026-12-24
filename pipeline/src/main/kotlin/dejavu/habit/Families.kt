@@ -56,7 +56,7 @@ class UtilitySpots(private val side: Side, private val from: Float, private val 
             for (slot in side.slots) {
                 val player = clip.round.players[slot]
                 for (key in byAgent[clip.game.map to player.agent].orEmpty()) {
-                    builders.getValue(key).add(clip.match, player.id, trace.used(key, i, slot))
+                    builders.getValue(key).add(clip, player.id, trace.used(key, i, slot))
                 }
             }
         }
@@ -88,7 +88,7 @@ abstract class ChoiceFamily : Family {
     override fun pools(film: Film, learnUntil: Int): List<Pool> {
         val builders = LinkedHashMap<PoolKey, PoolBuilder>()
         for (clip in film.clips) for (a in answers(clip)) {
-            builders.getOrPut(a.key) { PoolBuilder(a.key) }.add(clip.match, a.who, if (a.choice < 0) 0L else 1L shl a.choice)
+            builders.getOrPut(a.key) { PoolBuilder(a.key) }.add(clip, a.who, if (a.choice < 0) 0L else 1L shl a.choice)
         }
         return builders.map { (k, b) -> b.build(choices(k)) }
     }
@@ -204,7 +204,7 @@ class AgentPick : Family {
         val agents = film.clips.flatMap { c -> c.round.players.map { it.agent } }.distinct().sorted()
         return film.clips.filter { it.round === it.game.rounds.first() }.groupBy { it.game.map }.map { (map, openings) ->
             val b = PoolBuilder(PoolKey(id, map, null, null, null))
-            for (c in openings) for (p in c.round.players) b.add(c.match, p.id, 1L shl agents.indexOf(p.agent))
+            for (c in openings) for (p in c.round.players) b.add(c, p.id, 1L shl agents.indexOf(p.agent))
             b.build(agents.map { Habit(it) })
         }
     }
@@ -247,7 +247,7 @@ class PlantSpot : Family {
             val b = PoolBuilder(PoolKey(id, k.first, Side.ATTACK, null, site))
             for ((clip, plant, _) in all) {
                 val s = spots.of(plant.at)
-                b.add(clip.match, clip.round.players[plant.slot].id, if (s < 0) 0L else 1L shl s)
+                b.add(clip, clip.round.players[plant.slot].id, if (s < 0) 0L else 1L shl s)
             }
             b.build(spots.centres.map { Habit("$site plant", it) })
         }

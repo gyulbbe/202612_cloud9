@@ -1,0 +1,169 @@
+import { useEffect, useRef } from 'react'
+import type { Brief, Team } from '../data/types'
+import { longDate, percent } from '../data/words'
+import { expected, type LiveForecast } from '../engine'
+import { ChanceBar } from '../ui/Chance'
+import { Squares } from '../ui/Squares'
+import type { Marks } from './live'
+import type { Habit } from './model'
+
+interface Props {
+  habits: Habit[]
+  brief: Brief
+  teams: Map<string, Team>
+  forecasts: Map<string, LiveForecast>
+  active: string | null
+  onActive: (key: string | null) => void
+  open: string | null
+  onOpen: (key: string | null) => void
+  /** Rounds of this side that have been played, of the total. Zero before the match. */
+  played: number
+  total: number
+  /** Set while tracking a match by hand. */
+  marks?: Marks
+}
+
+export function HabitList(p: Props) {
+  return (
+    <ol className="divide-line divide-y">
+      {p.habits.map((h) => (
+        <Row key={h.key} habit={h} {...p} />
+      ))}
+    </ol>
+  )
+}
+
+function Row({ habit, ...p }: { habit: Habit } & Props) {
+  const ref = useRef<HTMLLIElement>(null)
+  const { spot } = habit
+  const forecast = p.forecasts.get(habit.key)!
+  const isOpen = p.open === habit.key
+  const isActive = p.active === habit.key
+  const today = spot.actual?.slice(0, p.played) ?? ''
+  const left = p.total - p.played
+  const full = forecast.probability >= 0.5
+
+  useEffect(() => {
+    if (isOpen) ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [isOpen])
+
+  return (
+    <li
+      ref={ref}
+      onPointerEnter={() => p.onActive(habit.key)}
+      onPointerLeave={() => p.onActive(null)}
+      className={`-mx-3 rounded-lg px-3 transition-colors ${isActive ? 'bg-sky-soft/60' : ''}`}
+    >
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        onClick={() => p.onOpen(isOpen ? null : habit.key)}
+        onFocus={() => p.onActive(habit.key)}
+        onBlur={() => p.onActive(null)}
+        className="grid w-full grid-cols-[30px_minmax(0,1fr)_auto] items-start gap-x-3 py-3 text-left"
+      >
+        <span
+          className={`border-echo mt-0.5 grid size-[30px] place-items-center rounded-full border-[2.5px] text-sm font-extrabold ${full ? 'bg-echo text-cloud' : 'bg-cloud text-ink'}`}
+        >
+          {habit.number}
+        </span>
+        <span className="min-w-0">
+          <span className="block text-[17px] leading-tight">
+            <b className="font-bold">{habit.who}</b> {habit.what}
+          </span>
+          <span className="text-ink-2 block text-sm">{spot.place}</span>
+        </span>
+        <span className="text-right leading-none">
+          <span className="block text-[28px] font-extrabold font-stretch-expanded">{percent(forecast.probability)}</span>
+          <span className="text-ink-2 mt-1 block text-[13px]">
+            {left > 0 && p.total > 0 ? expected(forecast, left) + (p.played ? ' to come' : ' rounds') : p.total === 0 ? expected(forecast, 12) + ' rounds' : 'side over'}
+          </span>
+        </span>
+        <span className="col-span-2 col-start-2 mt-2">
+          <ChanceBar p={forecast.probability} league={forecast.league} />
+        </span>
+        <span className="col-span-2 col-start-2 mt-2 flex min-h-4 flex-wrap items-center gap-x-2 gap-y-1">
+          {p.played > 0 && spot.actual ? (
+            <Squares rounds={today} ahead={spot.actual.length - today.length} size="big" now={p.played - 1} />
+          ) : (
+            spot.tape.slice(0, 3).map((t) => <Squares key={t.match} rounds={t.rounds} />)
+          )}
+          <span className="text-ink-2 ml-auto text-[13px]">league {percent(forecast.league)}</span>
+          {p.played > 0 && !spot.actual && <span className="text-ink-2 text-[13px]">Did not play {habit.what.split(' ')[0]} this time</span>}
+        </span>
+      </button>
+      {p.marks && <Tracker habit={habit} marks={p.marks} />}
+      {isOpen && <Evidence habit={habit} brief={p.brief} teams={p.teams} />}
+    </li>
+  )
+}
+
+/** Twelve squares to tap while the match is on. */
+function Tracker({ habit, marks }: { habit: Habit; marks: Marks }) {
+  const rounds = marks.of(habit.key)
+  return (
+    <div className="flex flex-wrap gap-1 pb-3 pl-[42px]" role="group" aria-label={`Rounds of ${habit.who}'s ${habit.what}`}>
+      {[...rounds].map((c, i) => (
+        <button
+          key={i}
+          type="button"
+          onClick={() => marks.turn(habit.key, i)}
+          aria-label={`Round ${i + 1}: ${c === '1' ? 'seen' : c === '0' ? 'not seen' : 'not marked'}`}
+          className={`grid size-8 place-items-center rounded-md text-[13px] font-semibold ${
+            c === '1' ? 'bg-echo text-cloud' : c === '0' ? 'bg-ink-3 text-cloud' : 'border-line text-ink-3 hover:border-ink-3 border'
+          }`}
+        >
+          {c === '1' ? '✓' : c === '0' ? '✕' : i + 1}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function Evidence({ habit, brief, teams }: { habit: Habit; brief: Brief; teams: Map<string, Team> }) {
+  const { spot } = habit
+  const opponent = (ids: string[]) => ids.map((id) => id !== brief.team && (teams.get(id)?.name ?? 'another team')).find(Boolean)
+  const thin = spot.matches <= 4
+  return (
+    <div className="animate-rise text-ink-2 pb-4 pl-[42px] text-sm">
+      <p>
+        On film it happened in {percent(spot.film)} of {spot.rounds} rounds. We {spot.p < spot.film ? 'say less' : 'say more'} because{' '}
+        {thin ? `${spot.matches} ${spot.matches === 1 ? 'match is' : 'matches are'} thin evidence and ` : 'recent matches count more and '}
+        the league does it {percent(spot.league)} of the time.
+      </p>
+      {spot.tell && (
+        <p className="text-ink mt-2">
+          <b>When you see it:</b> {siteLine(spot.tell.sites, spot.tell.base)} <span className="text-ink-2">({spot.tell.rounds.toLocaleString('en')} league rounds)</span>
+        </p>
+      )}
+      <table className="mt-3 w-full">
+        <caption className="sr-only">Every earlier match with this player, agent, map and side</caption>
+        <tbody>
+          {spot.tape.map((t) => {
+            const m = brief.film[t.match]!
+            const seen = [...t.rounds].filter((c) => c === '1').length
+            return (
+              <tr key={t.match}>
+                <th scope="row" className="py-1 pr-3 text-left font-normal whitespace-nowrap">
+                  {longDate(m.date)}
+                </th>
+                <td className="max-w-40 truncate py-1 pr-3">v {opponent(m.teams)}</td>
+                <td className="py-1 pr-3">
+                  <Squares rounds={t.rounds} />
+                </td>
+                <td className="text-ink py-1 text-right whitespace-nowrap tabular-nums">
+                  {seen} of {t.rounds.length}
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+function siteLine(sites: number[], base: number[]): string {
+  const top = sites.indexOf(Math.max(...sites))
+  return `the round goes to ${'ABC'[top]} ${percent(sites[top]!)} of the time, instead of ${percent(base[top]!)}.`
+}

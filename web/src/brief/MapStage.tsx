@@ -1,0 +1,188 @@
+import { useMemo } from 'react'
+import type { MapSheet } from '../data/types'
+import { percent, points } from '../data/words'
+import type { LiveForecast } from '../engine'
+import { Dots } from './Dots'
+import type { Dot } from './film'
+import type { Habit } from './model'
+import { spread, useStage } from './stage'
+
+interface Props {
+  sheet: MapSheet
+  habits: Habit[]
+  forecasts: Map<string, LiveForecast>
+  dots: Dot[]
+  gathered: boolean
+  heat: boolean
+  spotlight?: { player: string; what: string }
+  active: string | null
+  onActive: (key: string | null) => void
+  /** Win probability an early attack gives up per site, when there is proof. */
+  costs?: number[]
+  /** Habits that showed up in the round on screen. */
+  happened: Set<string>
+  round: number
+}
+
+const RING = 4.5
+
+/** The floor plan, drawn from where players walked, with the film or the forecast on top. */
+export function MapStage(p: Props) {
+  const { sheet, habits, gathered } = p
+  const [ref, stage] = useStage(sheet.box)
+  // Glyphs keep their size on a laptop and shrink with the map on a phone.
+  const size = Math.min(1, Math.max(0.68, stage.width / 620))
+  const shown = useMemo(() => habits.filter((h) => h.kind === 'theirs' || h.kind === 'plant'), [habits])
+
+  const glyphs = useMemo(
+    () =>
+      spread(
+        shown.map((h) => {
+          const [x, y] = stage.at(h.spot.x, h.spot.y)
+          return { key: h.key, x, y, r: size * (h.kind === 'plant' ? 11 : 13 + RING * Math.min(ringsOf(h), 3)), habit: h }
+        }),
+      ),
+    [shown, stage, size],
+  )
+  const targets = useMemo(() => {
+    const by = new Map(glyphs.map((g) => [g.key, [g.x, g.y] as [number, number]]))
+    return habits.map((h) => by.get(h.key) ?? stage.at(h.spot.x, h.spot.y))
+  }, [glyphs, habits, stage])
+
+  return (
+    <div ref={ref} className="absolute inset-0">
+      {stage.width > 0 && (
+        <>
+          <svg aria-hidden className="absolute inset-0 size-full" viewBox={`0 0 ${stage.width} ${stage.height}`}>
+            <g transform={`translate(${stage.left} ${stage.top}) scale(${stage.scale})`} fillRule="evenodd">
+              <path d={sheet.floor[0]} className="fill-ink/15" transform="translate(70 120)" />
+              <path d={sheet.floor[0]} className="fill-cloud stroke-ink" strokeWidth={1.6 / stage.scale} strokeLinejoin="round" />
+              <path d={sheet.floor[1]} className="fill-sky/12" />
+              <path d={sheet.floor[2]} className="fill-sky/16" />
+            </g>
+            {sheet.sites.map((s, i) => {
+              const [x, y] = stage.at(s.x, s.y)
+              const cost = p.costs?.[i]
+              return (
+                <g key={s.label} transform={`translate(${x} ${y}) scale(${size})`} className="font-stretch-expanded">
+                  <text textAnchor="middle" dominantBaseline="central" className="fill-ink/85 text-[44px] font-black">
+                    {s.label}
+                  </text>
+                  {gathered && cost !== undefined && cost < -0.005 && (
+                    <g className="animate-rise" transform="translate(0 38)">
+                      <rect x={-46} y={-12} width={92} height={24} rx={12} className="fill-ink" />
+                      <text textAnchor="middle" dominantBaseline="central" className="fill-cloud text-[13px] font-bold font-stretch-normal">
+                        {points(cost)} pts early
+                      </text>
+                    </g>
+                  )}
+                </g>
+              )
+            })}
+          </svg>
+
+          <Dots stage={stage} dots={p.dots} targets={targets} gathered={gathered} spotlight={p.spotlight} heat={p.heat} />
+
+          <svg
+            role="group"
+            aria-label="Habits on the map"
+            viewBox={`0 0 ${stage.width} ${stage.height}`}
+            className={`absolute inset-0 size-full transition-opacity duration-500 ${gathered ? 'opacity-100 delay-500' : 'pointer-events-none opacity-0'}`}
+          >
+            {glyphs.map(({ habit, x, y, fromX, fromY }) => (
+              <g key={habit.key}>
+                {Math.hypot(x - fromX, y - fromY) > 6 && (
+                  <>
+                    <line x1={fromX} y1={fromY} x2={x} y2={y} className="stroke-echo" strokeWidth={1.25} />
+                    <circle cx={fromX} cy={fromY} r={3} className="fill-echo" />
+                  </>
+                )}
+                {p.active === habit.key && habit.spot.tell && <TellArrow habit={habit} sheet={sheet} from={[x, y]} at={stage.at} />}
+              </g>
+            ))}
+            {glyphs.map(({ habit, x, y }) => (
+              <g
+                key={habit.key}
+                transform={`translate(${x} ${y}) scale(${size})`}
+                className={`cursor-pointer transition-opacity duration-200 ${p.active && p.active !== habit.key ? 'opacity-35' : ''}`}
+                onPointerEnter={() => p.onActive(habit.key)}
+                onPointerLeave={() => p.onActive(null)}
+              >
+                {p.happened.has(habit.key) && <circle key={p.round} r={20} className="fill-echo/60 animate-ripple" />}
+                {habit.kind === 'plant' ? (
+                  <Plant label={habit.spot.what} />
+                ) : (
+                  <Echo number={habit.number} rings={ringsOf(habit)} chance={p.forecasts.get(habit.key)!.probability} />
+                )}
+                <circle r={24} className="fill-transparent">
+                  <title>{`${habit.who}, ${habit.what}, ${habit.spot.place}: ${percent(p.forecasts.get(habit.key)!.probability)}`}</title>
+                </circle>
+              </g>
+            ))}
+          </svg>
+        </>
+      )}
+    </div>
+  )
+}
+
+/** Matches in which the habit was seen. */
+const ringsOf = (h: Habit) => h.spot.tape.filter((t) => t.rounds.includes('1')).length
+
+/** One ring for every match in which they did it. The disc is full when we expect it again and hollow when we lean that way. */
+function Echo({ number, rings, chance }: { number: number; rings: number; chance: number }) {
+  const full = chance >= 0.5
+  return (
+    <g className="font-stretch-expanded">
+      {Array.from({ length: Math.min(rings, 5) }, (_, i) => (
+        <circle key={i} r={13 + RING * (i + 1)} className="stroke-echo fill-none" strokeWidth={1.6} opacity={0.75 - i * 0.12} />
+      ))}
+      <circle r={13} className={`stroke-echo ${full ? 'fill-echo' : 'fill-cloud'}`} strokeWidth={2.5} />
+      <text textAnchor="middle" dominantBaseline="central" className={`text-[13px] font-extrabold ${full ? 'fill-cloud' : 'fill-ink'}`}>
+        {number}
+      </text>
+    </g>
+  )
+}
+
+function Plant({ label }: { label: string }) {
+  return (
+    <g>
+      <rect x={-9} y={-9} width={18} height={18} rx={3} transform="rotate(45)" className="fill-cloud stroke-ink" strokeWidth={2} />
+      <text textAnchor="middle" dominantBaseline="central" className="fill-ink text-[11px] font-extrabold">
+        {label}
+      </text>
+    </g>
+  )
+}
+
+/** Once this lands, this is where the round goes. */
+function TellArrow({ habit, sheet, from, at }: { habit: Habit; sheet: MapSheet; from: [number, number]; at: (x: number, y: number) => [number, number] }) {
+  const { sites } = habit.spot.tell!
+  const top = sites.indexOf(Math.max(...sites))
+  const site = sheet.sites[top]!
+  const [x, y] = at(site.x, site.y)
+  const [dx, dy] = [x - from[0], y - from[1]]
+  const d = Math.hypot(dx, dy)
+  if (d < 90) return null
+  const [ux, uy] = [dx / d, dy / d]
+  const start = [from[0] + ux * 34, from[1] + uy * 34] as const
+  const end = [x - ux * 34, y - uy * 34] as const
+  const bend = [(start[0] + end[0]) / 2 - uy * d * 0.14, (start[1] + end[1]) / 2 + ux * d * 0.14] as const
+  return (
+    <g className="pointer-events-none">
+      <defs>
+        <marker id="tell" viewBox="0 0 8 8" refX={6} refY={4} markerWidth={5} markerHeight={5} orient="auto-start-reverse">
+          <path d="M0 0 8 4 0 8z" className="fill-ink" />
+        </marker>
+      </defs>
+      <path d={`M${start}Q${bend} ${end}`} className="stroke-ink fill-none" strokeWidth={3} markerEnd="url(#tell)" />
+      <g transform={`translate(${bend})`}>
+        <rect x={-40} y={-13} width={80} height={26} rx={13} className="fill-ink" />
+        <text textAnchor="middle" dominantBaseline="central" className="fill-cloud text-[13px] font-bold">
+          {site.label} {percent(sites[top]!)}
+        </text>
+      </g>
+    </g>
+  )
+}

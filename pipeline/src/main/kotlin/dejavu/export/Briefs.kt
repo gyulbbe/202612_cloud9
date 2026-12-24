@@ -139,7 +139,7 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
                 p = r3(f.probability), league = r3(f.league), certainty = r3(f.certainty), rounds = f.evidenceRounds, matches = f.evidenceMatches,
                 film = r3(p.filmRates[h]), verdict = if (trap) "TRAP" else f.verdict.name,
                 tape = tape(p.past, reel) { line, r -> if (line.shows(h, r)) '1' else '0' },
-                actual = actual(p.line) { line, r -> if (line.shows(h, r)) '1' else '0' },
+                actual = actual(p) { line, r -> if (line.shows(h, r)) '1' else '0' },
                 tell = if (key.family != Families.SETUP_ATTACK.id) null else tells.getValue(editionOf.getValue(match).learnUntil).tells[key to h]
                     ?.let { t -> TellDto(t.sites.map(::r3), t.base.map(::r3), t.rounds, r3(t.information)) },
             )
@@ -155,15 +155,26 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
             family = p.pool.key.family, player = p.line.who, agent = p.pool.key.agent, side = p.pool.key.side?.name?.lowercase(),
             options = order.map { OptionDto(p.pool.habits[it].label, r3(p.forecasts[it].probability), r3(p.league[it]), r3(p.filmRates[it])) },
             certainty = r3(f.certainty), rounds = f.evidenceRounds, matches = f.evidenceMatches,
-            tape = tape(p.past, reel, ::mark), actual = actual(p.line, ::mark),
+            tape = tape(p.past, reel, ::mark), actual = actual(p, ::mark),
         )
     }
 
     private fun tape(past: List<Line>, reel: Reel, mark: (Line, Int) -> Char): List<TapeDto> =
         past.takeLast(TAPE).reversed().map { line -> TapeDto(reel.index(line.match), String(CharArray(line.rounds.size) { mark(line, it) })) }
 
-    private fun actual(line: Line, mark: (Line, Int) -> Char): String? =
-        if (line.rounds.isEmpty()) null else String(CharArray(line.rounds.size) { mark(line, it) })
+    /**
+     * What happened in the match itself, one character for every round the team played on this side of the map, so that
+     * all habits line up. "-" stands for rounds in which the question did not come up.
+     */
+    private fun actual(p: Preview, mark: (Line, Int) -> Char): String? {
+        val line = p.line
+        if (line.rounds.isEmpty()) return null
+        val key = p.pool.key
+        if (key.map == null || key.side == null) return String(CharArray(line.rounds.size) { mark(line, it) })
+        val rounds = film.matches[line.match].games.first { it.map == key.map }.rounds
+            .filter { r -> key.side.slots.any { r.players[it].id == line.who } }.map { it.number }
+        return String(CharArray(rounds.size) { i -> line.numbers.indexOf(rounds[i]).let { if (it < 0) '-' else mark(line, it) } })
+    }
 
     private fun prices(map: String, match: Int): List<PriceDto> {
         val book = answers.getValue(editionOf.getValue(match).learnUntil)

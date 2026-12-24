@@ -50,7 +50,7 @@ class Walk(private val film: Film, private val pool: Pool) {
                 for (l in from until next) preview(pool.lines[l], league, temperament, evidence)?.let(visit)
                 for (who in roster(match)) {
                     if ((from until next).any { pool.lines[it].who == who }) continue
-                    preview(Line(who, match, LongArray(0), n), league, temperament, evidence)?.let(visit)
+                    preview(Line(who, match, LongArray(0), IntArray(0), n), league, temperament, evidence)?.let(visit)
                 }
             }
             for (l in from until next) learn(pool.lines[l])

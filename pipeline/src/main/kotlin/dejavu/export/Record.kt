@@ -73,6 +73,8 @@ class RecordDto(
     val gradedMatches: Int,
     val families: List<FamilyDto>,
     val words: List<WordDto>,
+    /** What counting film calls "70 to 80 %" for the same kinds of habits, and how often that happened in the next match. */
+    val filmSays: BinDto,
     val grades: List<GradeDto>,
     val asked: Int,
     val answers: List<AnswerDto>,
@@ -99,7 +101,7 @@ object Record {
             matches = film.matches.size, games = film.matches.sumOf { it.games.size }, rounds = film.clips.size, casts = film.clips.sumOf { it.round.casts.size },
             teams = film.matches.flatMap { m -> m.teams.map { it.id } }.distinct().size,
             from = dto(0).date, to = dto(film.matches.size - 1).date, gradedFrom = dto(first).date, gradedMatches = film.matches.size - first,
-            families = families.map(::family), words = words.summary(), grades = words.byMatch(dto),
+            families = families.map(::family), words = words.summary(), filmSays = filmSays(families), grades = words.byMatch(dto),
             asked = book.asked, answers = (book.sentinels + book.abilities).map(::answer),
             tellSkill = r3(tells.get()), trial = trial(checkNotNull(advice.get().atEvenOdds)),
         )
@@ -135,6 +137,12 @@ object Record {
         }
 
         fun byMatch(dto: (Int) -> MatchDto): List<GradeDto> = byMatch.toSortedMap().map { (m, t) -> GradeDto(dto(m), t.habits, r3(t.expected), t.seen) }
+    }
+
+    private fun filmSays(families: List<FamilyResult>): BinDto {
+        val bins = families.filter { it.family.id in PRINTED }.map { r -> r.filmCalibration.bins.first { it.from == 0.7 } }
+        val rounds = bins.sumOf { it.rounds }
+        return BinDto(r3(bins.sumOf { it.said * it.rounds } / rounds), r3(bins.sumOf { it.was * it.rounds } / rounds), rounds)
     }
 
     private fun family(r: FamilyResult) = FamilyDto(

@@ -1,0 +1,44 @@
+import { startTransition, useCallback, useMemo } from 'react'
+import { BriefPage } from './brief/BriefPage'
+import { load, useData } from './data/load'
+import type { Index, MapSheet } from './data/types'
+import { useHash, type View } from './data/view'
+import { ProofPage } from './proof/ProofPage'
+
+/** Cloud9 v NRG, the last match of the 2025 season. */
+const OPENING = '2843069'
+
+export function App() {
+  const index = useData<Index>('index.json')
+  const maps = useData<MapSheet[]>('maps.json')
+  const [asked, setHash] = useHash()
+  const view = useMemo(() => complete(asked, index), [asked, index])
+
+  /** Fetches first and switches then, so the page never blanks between two briefs. */
+  const go = useCallback(
+    (v: View, replace?: boolean) => {
+      const show = () => startTransition(() => setHash(v, replace))
+      if (v.page === 'proof') show()
+      else load(v.match === 'next' ? `upcoming/${v.team}.json` : `fixture/${v.match}.json`).then(show, show)
+    },
+    [setHash],
+  )
+
+  return view.page === 'proof' ? <ProofPage /> : <BriefPage index={index} maps={maps} view={view} go={go} />
+}
+
+/** Fills the gaps of an address with sensible defaults. */
+function complete(asked: Partial<View>, index: Index): View {
+  const fixture = index.fixtures.find((f) => f.id === (asked.match ?? OPENING)) ?? index.fixtures.at(-1)!
+  const next = asked.match === 'next' && index.teams.some((t) => t.id === asked.team)
+  const team = next || fixture.teams.includes(asked.team ?? '') ? asked.team! : (fixture.teams.find((t) => !index.home.includes(t)) ?? fixture.teams[0]!)
+  return {
+    page: asked.page ?? 'brief',
+    match: next ? 'next' : fixture.id,
+    team,
+    map: asked.map || '',
+    side: asked.side ?? 'defence',
+    mode: asked.mode ?? 'again',
+    round: asked.round || 0,
+  }
+}

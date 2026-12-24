@@ -1,0 +1,60 @@
+@import '@fontsource-variable/archivo/standard.css';
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-sky: #58bdf3;
+  --color-sky-deep: #2b9fe0;
+  --color-sky-soft: #dcf1fd;
+  --color-cloud: #ffffff;
+  --color-ink: #071c33;
+  --color-ink-2: #41546a;
+  --color-ink-3: #64768a;
+  --color-line: #d9e4ee;
+  --color-echo: #f0432a;
+  --color-echo-soft: #fde4df;
+  --color-league: #0b63ce;
+
+  --animate-ripple: ripple 900ms ease-out both;
+  --animate-rise: rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes ripple {
+    from {
+      transform: scale(0.5);
+      opacity: 0.9;
+    }
+    to {
+      transform: scale(2.4);
+      opacity: 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(8px);
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-cloud text-ink font-sans text-[15px] leading-snug antialiased;
+  }
+  button {
+    @apply cursor-pointer;
+  }
+  :focus-visible {
+    @apply outline-ink outline-2 outline-offset-2;
+  }
+}
+
+@page {
+  size: A4 landscape;
+  margin: 9mm;
+}
