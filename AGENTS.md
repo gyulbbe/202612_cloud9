@@ -4,7 +4,7 @@ Déjà Vu forecasts which habits a VALORANT team repeats in its next match. Read
 
 ## The one rule that cannot be undone
 
-**Match data never enters this repository.** Not the feeds, not an extract, not a "small sample for a test". GRID's license forbids it and this repository is public. (The demo's aggregates live on the `gh-pages` branch, written by `web/tools/publish.mjs`, and nowhere else.) `.githooks/pre-commit` blocks the obvious cases (`git config core.hooksPath .githooks`); do not work around it. Tests use the made-up league in `pipeline/src/test/kotlin/dejavu/World.kt`.
+**Match data never enters this repository.** Not the feeds, not an extract, not a "small sample for a test". GRID's license forbids it and this repository is public. (The demo's aggregates live on the `gh-pages` branch, written by `web/tools/publish.mjs`, and nowhere else.) `.githooks/pre-commit` blocks the obvious cases (`git config core.hooksPath .githooks`); do not work around it. Tests use the made-up league in `pipeline/src/test/kotlin/dejavu`: single rounds from `World.kt`, a whole season in which the truth is known from `Season.kt`.
 
 ## Layout
 
@@ -20,6 +20,7 @@ Inside `pipeline`, packages build on each other in this order: `model`, `feed`, 
 
 ```sh
 ./gradlew :engine:jvmTest :pipeline:test                    # Kotlin tests; CI also runs :engine:jsNodeTest
+./gradlew :koverLog :koverVerify                            # how much of the Kotlin code they run; below 90% fails
 ./gradlew :engine:jsNodeProductionLibraryDistribution       # the engine for the web app
 cd web && npm run typecheck && npm test && npm run build
 npm run dev                                                 # then, in a second terminal:

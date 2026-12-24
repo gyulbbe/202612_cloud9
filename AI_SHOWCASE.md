@@ -76,6 +76,23 @@ The best find came from following up. After replacing the vulnerable libraries w
 
 It was not the libraries. Exporting twice in a row *without* any change gave different files too, 18 of them that time. Briefs are computed on many threads, and habits with equal percentages were listed in whatever order the threads finished. No test had noticed, because every single brief was correct. Now they are sorted, and two exports are byte for byte the same ([commit](https://github.com/gyulbbe/202612_cloud9/commit/56aeb2a)).
 
+## Kover: the code that no test had ever run
+
+An inspection reads code. It cannot tell whether a test runs it. [Kover](https://github.com/Kotlin/kotlinx-kover), JetBrains' coverage tool for Kotlin, can. It said 72% of lines, and showed what was missing: not one test ran [`Record.kt`](pipeline/src/main/kotlin/dejavu/export/Record.kt), the code that says our locks come true 81% of the time.
+
+How do you test a program that grades you? Give it a league in which you know the answers. [`Season.kt`](pipeline/src/test/kotlin/dejavu/Season.kt) makes one up: every Sova opens three attacks of four with the same dart, running into a Cypher's traps costs 50 points, and which site gets attacked is a roll of the dice. The whole pipeline has to [find that and nothing else](pipeline/src/test/kotlin/dejavu/export/RecordTest.kt):
+
+| Planted | Found |
+|---|---|
+| A habit in 75% of rounds | "Lock". We said 75%, it happened 75% |
+| Traps that cost 50 points | −50 (−55 to −45), proven |
+| Traps that cost nothing | −1 (−6 to +5), not proven |
+| Attacks by a roll of the dice | Does not repeat |
+
+[Another test](pipeline/src/test/kotlin/dejavu/export/ExportTest.kt) exports that season twice and compares the files. We put the bug from above back in, and the test failed five times out of five.
+
+The tests now run 96% of the lines of Kotlin. Most of the rest is the command line. Below 90%, [the check on GitHub](.github/workflows/check.yml) fails.
+
 ## Qodana: the same reviewer on GitHub
 
 [Qodana](qodana.yaml) runs the Kotlin inspections from the same profile [on GitHub](.github/workflows/qodana.yml), for every push to `main` and every pull request, and fails the check at the first remark. The desk and the pull request go by one file. The linter we use there reads Kotlin only, so the TypeScript side is inspected on the desk.
