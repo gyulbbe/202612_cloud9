@@ -89,14 +89,17 @@ export function tallies(dots: Dot[]): Tally[] {
   return [...by.values()].sort((a, b) => b.n - a.n)
 }
 
-/** Matches and rounds behind the picture. */
-export function sampleOf(reel: Reel, side: Side, filter: FilmFilter, before?: string): { matches: number; rounds: number } {
+/** Matches and rounds behind the picture, and for how long they were played. */
+export function sampleOf(reel: Reel, side: Side, filter: FilmFilter, before?: string): { matches: number; rounds: number; seconds: number } {
+  const s = side === 'attack' ? 0 : 1
   let matches = 0
   let rounds = 0
+  let seconds = 0
   known(reel, before).forEach((ok, m) => {
     if (!ok || (filter.patch && reel.patches[m] !== filter.patch) || (filter.comp && !reel.agents[m]!.includes(filter.comp))) return
     matches++
-    rounds += reel.rounds[m]![side === 'attack' ? 0 : 1]!
+    rounds += reel.rounds[m]![s]!
+    seconds += reel.seconds[m]![s]!
   })
-  return { matches, rounds }
+  return { matches, rounds, seconds }
 }

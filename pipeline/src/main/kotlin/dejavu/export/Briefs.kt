@@ -22,6 +22,7 @@ import dejavu.maps.screenY
 import dejavu.model.Side
 import dejavu.store.parMap
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.roundToInt
 
 /** Who played for whom, match by match. */
 class Rosters(film: Film) {
@@ -192,8 +193,8 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
         fun strip(of: (Int) -> Char) = CharArray(line.numbers.last() - from + 1) { '-' }.also { marks -> line.numbers.forEachIndexed { i, n -> marks[n - from] = of(i) } }.concatToString()
         val clips = rounds.getValue(line.match).filter { it.game.map == p.pool.key.map }.associateBy { it.round.number }
         val attack = if (p.pool.key.ability == null) null else strip { clips.getValue(line.numbers[it]).attack() }
-        val hit = if (timed) (from..line.numbers.last()).map { n -> if (n in line.numbers) clips.getValue(n).attackedAt() else null } else null
-        TapeDto(reel.index(line.match), strip { mark(line, it) }, from, attack, hit, other)
+        fun each(of: (Clip) -> Int?) = if (timed) (from..line.numbers.last()).map { n -> if (n in line.numbers) of(clips.getValue(n)) else null } else null
+        TapeDto(reel.index(line.match), strip { mark(line, it) }, from, attack, each { it.attackedAt() }, each { it.round.end.roundToInt() }, other)
     }
 
     /** Where the attack went, "x" when it never got onto a site, as a capital letter when it won the round. */

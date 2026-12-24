@@ -8,6 +8,7 @@ import dejavu.maps.screenY
 import dejavu.model.Point
 import dejavu.model.Side
 import kotlin.math.floor
+import kotlin.math.roundToInt
 
 object Reels {
     private data class Cell(val match: Int, val side: Int, val player: Int, val what: Int, val band: Int, val x: Int, val y: Int)
@@ -52,6 +53,7 @@ object Reels {
                 players.map { id -> side(c).slots.firstOrNull { c.round.players[it].id == id }?.let { c.round.players[it].agent } ?: "" }
             },
             matches.map { m -> Side.entries.map { s -> clips.count { it.match == m && side(it) == s } } },
+            matches.map { m -> Side.entries.map { s -> clips.filter { it.match == m && side(it) == s }.sumOf { it.round.end.roundToInt() } } },
             names, columns(casts), columns(kills), columns(operator),
         )
     }

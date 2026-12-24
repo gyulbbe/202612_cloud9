@@ -46,9 +46,19 @@ export function condition(own: Habit[]): string | undefined {
   return `If ${all.format(agents.map((a, i) => `${a.who} ${i ? '' : 'picks '}${a.agent} (${percent(a.pick)})`))}.`
 }
 
-/** How much of the film to start with. [all] is zero when the team has not played here and the film is of its players elsewhere. */
-export const watchFirst = (some: number, all: number, ours: boolean) =>
-  `${ours ? 'They will watch' : 'Watch'} ${all ? `${some} of ${ours ? 'our' : 'their'} ${count(all, 'round')}` : count(some, 'round')} first.`
+interface Footage {
+  rounds: number
+  seconds: number
+}
+
+const minutes = ({ seconds }: Footage) => Math.max(1, Math.round(seconds / 60))
+
+/** How much of the film to start with. There is no [all] when some of it shows a player with another team. */
+export function watchFirst(some: Footage, all: Footage | undefined, ours: boolean): string {
+  const start = ours ? 'They will watch' : 'Watch'
+  if (!all) return `${start} ${count(some.rounds, 'round')} first: ${count(minutes(some), 'minute')}.`
+  return `${start} ${some.rounds} of ${ours ? 'our' : 'their'} ${count(all.rounds, 'round')} first: ${minutes(some)} of ${count(minutes(all), 'minute')}.`
+}
 
 /** They will rather pick something else. Then "will do again" would promise too much. */
 const isRemote = (sure: Habit[]) => sure.every((h) => (h.spot.pick ?? 1) < 0.5)

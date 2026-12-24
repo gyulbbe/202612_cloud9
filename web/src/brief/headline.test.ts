@@ -42,9 +42,10 @@ describe('the headline', () => {
 })
 
 it('says how much of the film to start with', () => {
-  expect(watchFirst(6, 65, false)).toBe('Watch 6 of their 65 rounds first.')
-  expect(watchFirst(6, 65, true)).toBe('They will watch 6 of our 65 rounds first.')
-  expect(watchFirst(1, 0, false)).toBe('Watch 1 round first.')
+  const all = { rounds: 65, seconds: 5400 }
+  expect(watchFirst({ rounds: 6, seconds: 500 }, all, false)).toBe('Watch 6 of their 65 rounds first: 8 of 90 minutes.')
+  expect(watchFirst({ rounds: 6, seconds: 500 }, all, true)).toBe('They will watch 6 of our 65 rounds first: 8 of 90 minutes.')
+  expect(watchFirst({ rounds: 1, seconds: 20 }, undefined, false)).toBe('Watch 1 round first: 1 minute.')
 })
 
 it('names the teams that film of the players comes from', () => {

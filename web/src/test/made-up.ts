@@ -90,6 +90,10 @@ export const reel: Reel = {
     [12, 9],
     [11, 12],
   ],
+  seconds: [
+    [1000, 800],
+    [900, 1000],
+  ],
   names: ['toxic-screen', 'cloudburst'],
   casts: {
     match: [0, 0, 1, 0],

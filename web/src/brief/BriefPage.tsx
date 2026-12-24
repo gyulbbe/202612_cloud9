@@ -86,12 +86,12 @@ export function BriefPage({ index, maps, view, go }: Props) {
   const whole = index.scores.find((s) => s.match === view.match && s.team === brief.team)
   const ours = index.home.includes(brief.team)
   const onFilm = dots.reduce((n, d) => n + d.n, 0)
-  /** Rounds of this side on film. */
-  const onSide = reel ? sampleOf(reel, side, EVERYTHING, before).rounds : 0
   const elsewhere = map.played ? undefined : borrowed(own, index.names)
   const player = filter.player && reel?.players.find((p) => p.id === filter.player)?.name
   const price = useRef<HTMLElement>(null)
   const clips = useMemo(() => watchList(habits.filter((h) => h.kind === 'own'), brief.film), [habits, brief])
+  const evening = { rounds: clips.length, seconds: clips.reduce((sum, c) => sum + c.seconds, 0) }
+  const allFilm = reel && !clips.some((c) => c.team) ? sampleOf(reel, side, EVERYTHING, before) : undefined
   const watch = useRef<HTMLElement>(null)
   const versus: Versus = (ids, other) => `${other ? `${index.names[other]} ` : ''}v ${index.names[ids.find((id) => id !== (other ?? brief.team))!]}`
   /** Nothing newer is known about one of our own teams. */
@@ -225,7 +225,7 @@ export function BriefPage({ index, maps, view, go }: Props) {
             <WorstEarly setups={setups} sheet={sheet} onWhy={() => bring(price)} />
             {clips.length > 0 && (
               <p className="mt-1.5 text-[15px] print:hidden">
-                {watchFirst(clips.length, onSide, ours)}{' '}
+                {watchFirst(evening, allFilm, ours)}{' '}
                 <button type="button" onClick={() => bring(watch)} className="font-semibold underline">
                   Show {clips.length === 1 ? 'it' : 'them'}
                 </button>

@@ -92,6 +92,7 @@ class BriefsTest {
         assertEquals(expected.joinToString(""), latest.attack)
         assertEquals(latest.rounds.length, latest.attack?.length)
         assertEquals(latest.rounds.map { 0 }, latest.hit)
+        assertEquals(latest.rounds.map { 90 }, latest.seconds)
         assertEquals(-10, trip.second)
     }
 

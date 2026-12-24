@@ -63,6 +63,8 @@ export interface Tape {
   attack?: string
   /** For numbered habits: the second at which the attack was on that site. */
   hit?: (number | null)[]
+  /** For numbered habits: for how many seconds each round was played. */
+  seconds?: (number | null)[]
   /** Whom the player played for, when it was another team. */
   team?: string
 }
@@ -233,6 +235,8 @@ export interface Reel {
   players: Person[]
   agents: string[][]
   rounds: number[][]
+  /** For how many seconds those were played, without the buy phases. */
+  seconds: number[][]
   names: string[]
   casts: Cells
   kills: Cells

@@ -14,9 +14,9 @@ Built for Cloud9's VALORANT and Game Changers coaches, for the Cloud9 x JetBrain
 
 ## What a coach does with it
 
-**The evening before.** Pick the opponent. It opens on the map and side with most to say. Hundreds of dots of film gather into a handful of spots: who puts what where, how likely it is tomorrow if they pick that agent, and how often everybody else does it. Where running into a setup early has a proven price, the brief opens with it: "Worst site to hit before 0:35: C, −9 points of win chance if tex picks Cypher." Then it plans your evening: "Watch 6 of their 65 rounds first." They lost those with the habits on the map, and the list says which site the attack got onto and when. Open a habit for all its rounds. Ask for a pistol round, an eco or a full buy and the percentages follow. Print it: one sheet per map and side.
+**The evening before.** Pick the opponent. It opens on the map and side with most to say. Hundreds of dots of film gather into a handful of spots: who puts what where, how likely it is tomorrow if they pick that agent, and how often everybody else does it. Where running into a setup early has a proven price, the brief opens with it: "Worst site to hit before 0:35: C, −9 points of win chance if tex picks Cypher." Then it plans your evening: "Watch 6 of their 65 rounds first: 8 of 92 minutes." They lost those with the habits on the map, and the list says which site the attack got onto and when. Open a habit for all its rounds. Ask for a pistol round, an eco or a full buy and the percentages follow. Print it: one sheet per map and side.
 
-**During the match.** After a round, tap its number and say which habits you saw. It all fits on the screen of a phone. The forecast follows, and by round five you have a good idea whether they came with something new.
+**During the match.** After a round, tap its number and say which habits you saw. It all fits on the screen of a phone. The forecast follows: five rounds without FlyQuest Red's Viper wall take it from 71% to 30%.
 
 **Afterward.** Replay the match round by round and see what we said against what they did. Nine briefs on opponents of Cloud9 and Cloud9 GC had a habit that got its chance. They expected 24 sightings each and were off by 2 on average. [All nine are listed](https://gyulbbe.github.io/202612_cloud9/#/proof), the good days and the bad.
 
@@ -57,10 +57,10 @@ npm run dev                                             # http://localhost:5177
 ./gradlew :pipeline:installDist
 pipeline/build/install/pipeline/bin/pipeline extract    # 857 feeds, 157 GB of JSON unpacked: one to two minutes
 pipeline/build/install/pipeline/bin/pipeline study      # does knowing the player beat assuming they are average?
-pipeline/build/install/pipeline/bin/pipeline export     # the app's data and docs/results, 30 seconds
+pipeline/build/install/pipeline/bin/pipeline export     # the app's data and docs/results, under a minute
 ```
 
-`export` covers the matches of Cloud9 and Cloud9 GC, like the demo. `export --all` covers every team. Either way, a *next* match is only prepared for teams that played in the last 180 days of the data.
+`export` covers the matches of Cloud9 and Cloud9 GC, like the demo. `export --all` covers every team in the same time: all 491 graded matches, and a brief for the next match against each of the 67 teams that played in the last 180 days of the data.
 
 In IntelliJ IDEA, open the folder; the run configurations are in `.run`.
 

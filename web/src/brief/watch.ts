@@ -10,6 +10,8 @@ export interface Clip {
   end: string
   /** The second at which it got onto that site. */
   hit?: number
+  /** For how long the round was played. */
+  seconds: number
   /** Whom the player played for, when it was another team. */
   team?: string
 }
@@ -39,12 +41,12 @@ export function watchList(habits: Habit[], film: MatchRef[]): Clip[] {
 function lostWith(habits: Habit[], film: MatchRef[]): Clip[] {
   const clips = new Map<string, Clip>()
   for (const habit of habits) {
-    for (const { match, rounds, from, attack, hit, team } of habit.spot.tape) {
+    for (const { match, rounds, from, attack, hit, seconds, team } of habit.spot.tape) {
       if (from === undefined || !attack) continue
       for (const [i, seen] of [...rounds].entries()) {
         if (seen !== '1' || !lostIn(habit.spot.family, attack[i]!)) continue
         const round = from + i
-        const clip = clips.get(`${match}/${round}`) ?? { match: film[match]!, round, habits: [], end: attack[i]!, hit: hit?.[i] ?? undefined, team }
+        const clip = clips.get(`${match}/${round}`) ?? { match: film[match]!, round, habits: [], end: attack[i]!, hit: hit?.[i] ?? undefined, seconds: seconds?.[i] ?? 0, team }
         clip.habits.push(habit)
         clips.set(`${match}/${round}`, clip)
       }

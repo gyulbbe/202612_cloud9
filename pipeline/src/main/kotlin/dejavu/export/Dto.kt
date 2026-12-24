@@ -27,6 +27,8 @@ class TapeDto(
     val attack: String? = null,
     /** For numbered habits: the second at which the attack was on that site. */
     val hit: List<Int?>? = null,
+    /** For numbered habits: for how many seconds each of these rounds was played. */
+    val seconds: List<Int?>? = null,
     /** Whom the player played for, when it was another team. */
     val team: String? = null,
 )
@@ -212,6 +214,8 @@ class ReelDto(
     val agents: List<List<String>>,
     /** Rounds per match on attack and on defense. */
     val rounds: List<List<Int>>,
+    /** For how many seconds those were played, without the buy phases. */
+    val seconds: List<List<Int>>,
     val names: List<String>,
     val casts: CellsDto,
     val kills: CellsDto,

@@ -27,12 +27,12 @@ describe('what to watch first', () => {
     expect(rounds(list({ family: 'attack-setup', tape: [tape('11', 'aB', { from: 13 })] }))).toEqual([['new', 13, [1]]])
   })
 
-  it('says where the attack got onto a site, and when', () => {
-    const clips = list({ tape: [tape('111', 'AXC', { hit: [41, null, 63], team: '5' })] })
-    expect(clips.map((c) => [c.end, c.hit, c.team])).toEqual([
-      ['A', 41, '5'],
-      ['X', undefined, '5'],
-      ['C', 63, '5'],
+  it('says where the attack got onto a site, when, and how long the round was', () => {
+    const clips = list({ tape: [tape('111', 'AXC', { hit: [41, null, 63], seconds: [80, 95, 120], team: '5' })] })
+    expect(clips.map((c) => [c.end, c.hit, c.seconds, c.team])).toEqual([
+      ['A', 41, 80, '5'],
+      ['X', undefined, 95, '5'],
+      ['C', 63, 120, '5'],
     ])
   })
 

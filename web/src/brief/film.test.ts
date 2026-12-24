@@ -10,7 +10,7 @@ describe('film', () => {
   it('never shows a match from after the evening of the brief', () => {
     expect(dotsOf(reel, 'defense', EVERYTHING, habits, '2025-08-29').reduce((n, d) => n + d.n, 0)).toBe(4)
     expect(dotsOf(reel, 'defense', EVERYTHING, habits).reduce((n, d) => n + d.n, 0)).toBe(9)
-    expect(sampleOf(reel, 'defense', EVERYTHING, '2025-08-29')).toEqual({ matches: 1, rounds: 9 })
+    expect(sampleOf(reel, 'defense', EVERYTHING, '2025-08-29')).toEqual({ matches: 1, rounds: 9, seconds: 800 })
   })
 
   it('knows which dots are part of a habit', () => {
