@@ -35,14 +35,19 @@ object World {
     }
 
     /** Everybody stands still at [where] for the whole round. */
-    fun still(where: (Int) -> Point): Track {
+    fun still(where: (Int) -> Point): Track = track { _, slot -> where(slot) }
+
+    /** Everybody is wherever [where] says in that second of the round. [snipers] hold an Operator all the time. */
+    fun track(vararg snipers: Int, where: (second: Int, slot: Int) -> Point): Track {
         val seconds = 146
         val xy = ShortArray(seconds * 20)
         for (s in 0 until seconds) for (slot in 0 until 10) {
-            xy[(s * 10 + slot) * 2] = where(slot).x.toInt().toShort()
-            xy[(s * 10 + slot) * 2 + 1] = where(slot).y.toInt().toShort()
+            val at = where(s + Track.FIRST, slot)
+            xy[(s * 10 + slot) * 2] = at.x.toInt().toShort()
+            xy[(s * 10 + slot) * 2 + 1] = at.y.toInt().toShort()
         }
-        return Track(seconds, xy, ShortArray(seconds) { 0x3FF }, ShortArray(seconds))
+        val operators = snipers.sumOf { 1 shl it }.toShort()
+        return Track(seconds, xy, ShortArray(seconds) { 0x3FF }, ShortArray(seconds) { operators })
     }
 
     fun round(
@@ -57,6 +62,6 @@ object World {
         track: Track = still { Point(0f, 0f) },
     ) = Round(number, 0L, 90f, attack, defense, attackersWon, WinType.ELIMINATION, plant, players, casts, kills, track)
 
-    fun series(day: Int, rounds: List<Round>, map: String = MAP, guest: String = "blue"): Series =
-        Series("s$day", day * DAY, "Test Cup", listOf(Team("red", "Red"), Team(guest, guest.replaceFirstChar(Char::uppercase))), listOf(Game("g$day", 1, map, "11.0", rounds)))
+    fun series(day: Int, rounds: List<Round>, map: String = MAP, guest: String = "blue", host: String = "red"): Series =
+        Series("s$day", day * DAY, "Test Cup", listOf(host, guest).map { Team(it, it.replaceFirstChar(Char::uppercase)) }, listOf(Game("g$day", 1, map, "11.0", rounds)))
 }

@@ -90,6 +90,15 @@ We replay the calendar. The first 40% of the matches (326) are only learned from
 
 Two tests guard this. Forecasts are handed out by one class, [`Walk`](../pipeline/src/main/kotlin/dejavu/habit/Walk.kt), and [`WalkTest`](../pipeline/src/test/kotlin/dejavu/habit/WalkTest.kt) changes the future and checks that no forecast moves. [`BriefsTest`](../pipeline/src/test/kotlin/dejavu/export/BriefsTest.kt) does the same from the outside: it turns a match and everything after it upside down and checks that the brief of the evening before is the same, line by line.
 
+**Does it find what is there, and nothing else?** In the real league nobody knows the truth. So we made up a league in which we do ([`Season`](../pipeline/src/test/kotlin/dejavu/Season.kt)) and put it through everything on this page. Tests hold the pipeline to it ([`RecordTest`](../pipeline/src/test/kotlin/dejavu/export/RecordTest.kt)):
+
+| What is true there | What comes out |
+|---|---|
+| Every Sova opens three attacks of four with the same dart | "Lock". We said 75%, it happened 75% |
+| Which site they attack is a roll of the dice | Does not repeat: the forecast is no better than the league average (−0.1%) |
+| Running into a Cypher's traps costs 50 points | −50 (−55 to −45), proven |
+| The same league, but the traps cost nothing | −1 (−6 to +5), not proven, and neither is anything else |
+
 **Is the percentage right?** The numbered habits of all 491 matches:
 
 | Our word | Film said | We said | It happened | Habits |
@@ -135,7 +144,9 @@ Knowing that their Cypher will be on C is only useful if it matters. So we price
 - **Rounds of one map are not independent**, so errors are clustered by map played.
 - **38 questions were asked at once.** An answer counts as proven only if it survives a Benjamini-Hochberg correction for all of them *and* holds in both halves of the calendar.
 
-What survived is Cypher, and only early: **−16 points** of win probability (−21 to −11; first half −15, second half −17). Attacks into the setup won 55% of 1,252 rounds, attacks elsewhere 67% of 1,030; the gap of −16 is the one that remains when sites are compared with themselves. After 35 seconds the gap is −4 and no longer proven.
+Would this method notice a price if there was one, and keep quiet if there was none? We tried it on seasons of the made-up league from [section 5](#5-how-it-was-graded). In 400 seasons with a true price of 16 points it found 15.9 on average, called it proven in 394, and the 95% interval held the truth in 390. In 400 seasons without any price, something passed as proven in 4. (A [test](../pipeline/src/test/kotlin/dejavu/answer/AnswerBookTest.kt) repeats 40 of them.)
+
+What survived in the real league is Cypher, and only early: **−16 points** of win probability (−21 to −11; first half −15, second half −17). Attacks into the setup won 55% of 1,252 rounds, attacks elsewhere 67% of 1,030; the gap of −16 is the one that remains when sites are compared with themselves. After 35 seconds the gap is −4 and no longer proven.
 
 The brief takes the price for its map, which is what the rounds on that map say, steadied by those on all others, and multiplies it with the chance that the setup is there. Before Cloud9 played Leviatán the price for Haven stood at 14 points and tex was 64% likely to set up on C, so the map said "−9 pts early" on C. Like every number on the map, that is for the rounds in which they brought the agent. The chance of that is printed next to it.
 

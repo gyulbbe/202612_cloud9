@@ -1,5 +1,6 @@
 package dejavu.feed
 
+import dejavu.model.Plant
 import dejavu.model.Point
 import dejavu.model.Round
 import dejavu.model.Side
@@ -62,6 +63,38 @@ class SeriesReaderTest {
     }
 
     @Test
+    fun aRevivedPlayerIsBackButTheKillCounts() {
+        val round = rounds(Script().startGame().round(1, at = 0) { t ->
+            kill(t + 20, "red-1", "blue-3")
+            revive(t + 30, "blue-3", by = "blue-2")
+            kill(t + 40, "red-1", "blue-4")
+            revive(t + 42, "blue-4", by = "blue-4")
+        }).single()
+        assertEquals(listOf(8, 9), round.kills.map { it.victim })
+        assertEquals(listOf(true, false, true), listOf(19, 25, 31).map { round.track.isAlive(it, 8) })
+        assertEquals(listOf(false, true), listOf(41, 43).map { round.track.isAlive(it, 9) })
+    }
+
+    @Test
+    fun knowsWhoPlantedWhereAndHowItEnded() {
+        val rounds = rounds(
+            Script().startGame()
+                .round(1, at = 0, how = "bombExploded") { t -> plant(t + 40, "red-2", 640) }
+                .round(2, at = 200, redWon = false, how = "timeExpired") { t -> plant(t + 40, "red-2", 640); plant(t + 41, "red-2", 640, undo = true) }
+                .round(3, at = 400, redWon = false, how = "bombDefused") { t -> plant(t + 50, "red-0", 20) },
+        )
+        assertEquals(listOf(Plant(40f, Point(640f, 5f), 2), null, Plant(50f, Point(20f, 5f), 0)), rounds.map { it.plant })
+        assertEquals(listOf(WinType.EXPLOSION, WinType.TIME, WinType.DEFUSE), rounds.map { it.winType })
+    }
+
+    @Test
+    fun theClockStartsWhenTheBarriersDropForGood() {
+        val round = rounds(Script().startGame().round(1, at = 0) { t -> barriers(t + 5, 1, undo = true); barriers(t + 8, 1); cast(t + 13, "blue-0", "trapwire", 100) }).single()
+        assertEquals(5f, round.casts.single().time)
+        assertEquals(82f, round.end)
+    }
+
+    @Test
     fun aRoundIsOverOnceItIsWon() {
         val round = rounds(Script().startGame().round(1, at = 0) { t ->
             cast(t + 30, "red-1", "recon-bolt", 100)
@@ -92,6 +125,14 @@ class SeriesReaderTest {
         assertEquals(222f, rounds[1].casts.single().at.x)
         assertTrue(!rounds[1].attackersWon)
         assertEquals(1, reader.quality.undoneRounds)
+    }
+
+    @Test
+    fun aMapThatIsStartedOverCountsOnce() {
+        val script = Script().startGame().round(1, at = 0).round(2, at = 200).startGame(undo = true).startGame().round(1, at = 400, redWon = false)
+        val again = rounds(script).single()
+        assertEquals(1, again.number)
+        assertTrue(!again.attackersWon)
     }
 
     @Test

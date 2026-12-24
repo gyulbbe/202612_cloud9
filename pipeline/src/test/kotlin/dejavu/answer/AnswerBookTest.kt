@@ -1,5 +1,6 @@
 package dejavu.answer
 
+import dejavu.Season
 import dejavu.World
 import dejavu.habit.Film
 import dejavu.maps.Atlas
@@ -41,6 +42,21 @@ class AnswerBookTest {
         assertTrue(assertNotNull(book.redrawn("cypher", second = 45)).edge.high < 0)
         assertNull(book.redrawn("cypher", buy = 30_000), "nobody carried that much")
         assertNull(book.redrawn("cypher", second = 0), "nobody was that early")
+    }
+
+    /** Season after season with a price as large as the one we found in the real league. */
+    @Test
+    fun theIntervalHoldsTheTruthAboutNineteenTimesOutOfTwenty() {
+        val prices = List(40) { seed -> AnswerBook(Season.film(toll = 0.16, seed)).sentinels.single { it.subject == "cypher" && it.tempo == Tempo.FAST } }
+        val held = prices.count { -0.16 in it.league.edge.low..it.league.edge.high }
+        assertTrue(held in 35..40, "$held of 40")
+        assertTrue(prices.count { it.proven } >= 35, "${prices.count { it.proven }} of 40")
+    }
+
+    @Test
+    fun aPriceThatIsNotThereIsHardlyEverProven() {
+        val fooled = (0 until 40).count { seed -> AnswerBook(Season.film(toll = 0.0, seed)).let { b -> (b.sentinels + b.abilities).any { it.proven } } }
+        assertTrue(fooled <= 2, "$fooled of 40")
     }
 
     @Test
