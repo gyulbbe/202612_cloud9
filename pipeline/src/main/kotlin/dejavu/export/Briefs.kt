@@ -1,0 +1,187 @@
+package dejavu.export
+
+import dejavu.answer.AnswerBook
+import dejavu.answer.TellBook
+import dejavu.answer.Tempo
+import dejavu.answer.attackedSite
+import dejavu.engine.Verdict
+import dejavu.habit.Edition
+import dejavu.habit.Families
+import dejavu.habit.Family
+import dejavu.habit.Film
+import dejavu.habit.Line
+import dejavu.habit.Preview
+import dejavu.habit.Study
+import dejavu.habit.Walk
+import dejavu.model.Side
+import dejavu.store.parMap
+import java.util.concurrent.ConcurrentHashMap
+
+/** Who played for whom, match by match. */
+class Rosters(film: Film) {
+    private val teams: List<Map<String, String>> = film.matches.map { m ->
+        buildMap { for (g in m.games) g.rounds.first().let { r -> Side.entries.forEach { s -> s.slots.forEach { put(r.players[it].id, r.team(s)) } } } }
+    }
+    private val names = HashMap<String, String>().also { n -> film.clips.forEach { c -> c.round.players.forEach { n[it.id] = it.name } } }
+    private val lastMatch = HashMap<String, Int>().also { l -> film.matches.forEachIndexed { i, m -> m.teams.forEach { l[it.id] = i } } }
+
+    fun name(player: String): String = names.getValue(player)
+
+    /** The team's players in [match]; for a match that is still to come, the five who played last. */
+    fun of(team: String, match: Int): List<String> {
+        val known = if (match < teams.size) match else lastMatch.getValue(team)
+        return teams[known].filterValues { it == team }.keys.toList()
+    }
+}
+
+/**
+ * Writes the briefs for [fixtures]: past matches, as they would have looked the evening before, and for every team in
+ * [upcoming] the match that has not been played yet.
+ */
+class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set<Int>, private val upcoming: Set<String>, private val dto: (Int) -> MatchDto) {
+    private val next = film.matches.size
+    private val issued = ConcurrentHashMap<Triple<Int, String, Family>, MutableList<Preview>>()
+    private val tells = ConcurrentHashMap<Int, TellBook>()
+    private val answers = ConcurrentHashMap<Int, AnswerBook>()
+    private val editionOf: Map<Int, Edition>
+
+    init {
+        val editions = Edition.rolling(film) + Edition(next..next)
+        editionOf = editions.flatMap { e -> e.window.map { it to e } }.toMap()
+        val study = Study(film, editions)
+        val wanted = fixtures + next
+        editions.filter { e -> e.window.any { it in wanted } }.parMap { edition ->
+            tells[edition.learnUntil] = TellBook(film, edition.learnUntil)
+            answers[edition.learnUntil] = AnswerBook(film, edition.learnUntil)
+            for (family in SPOTS + CHOICES) {
+                val pools = family.pools(film, edition.learnUntil)
+                val temperaments = study.temperaments(pools, edition.learnUntil)
+                pools.parMap { pool ->
+                    fun roster(match: Int): List<String> = when {
+                        match !in wanted -> emptyList()
+                        match == next -> upcoming.flatMap { rosters.of(it, next) }
+                        pool.key.map != null && film.matches[match].games.none { it.map == pool.key.map } -> emptyList()
+                        else -> film.matches[match].teams.flatMap { rosters.of(it.id, match) }
+                    }
+                    Walk(film, pool).forEach(temperaments.getValue(Study.groupOf(pool.key)), edition.window, Study.evidence(family.id), ::roster) { p ->
+                        if (p.line.match in wanted) {
+                            issued.getOrPut(Triple(p.line.match, p.line.who, family)) { java.util.Collections.synchronizedList(ArrayList()) } += p
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    fun fixture(match: Int): FixtureDto {
+        val m = film.matches[match]
+        return FixtureDto(dto(match), m.teams.map { brief(it.id, match, m.games.map { g -> g.map }) }, m.games.map(::game))
+    }
+
+    fun upcoming(team: String): BriefDto {
+        val maps = film.clips.filter { it.round.attackers == team || it.round.defenders == team }.map { it.game.map }.distinct().sorted()
+        return brief(team, next, maps)
+    }
+
+    private fun game(g: dejavu.model.Game): GameDto {
+        val match = film.clips.first { it.game === g }.match
+        val teams = film.matches[match].teams.map { it.id }
+        val rounds = film.clips.filter { it.game === g }.map { c ->
+            val attackers = teams.indexOf(c.round.attackers)
+            RoundDto(c.round.number, attackers, if (c.round.attackersWon) attackers else 1 - attackers, c.attackedSite(), c.hit?.time)
+        }
+        return GameDto(g.map, listOf(0, 1).map { t -> rounds.count { it.winner == t } }, rounds)
+    }
+
+    private fun brief(team: String, match: Int, maps: List<String>): BriefDto {
+        val roster = rosters.of(team, match)
+        val reel = Reel()
+        fun previews(family: Family) = roster.flatMap { issued[Triple(match, it, family)].orEmpty() }
+        fun side(map: String, side: Side): SideDto {
+            fun Preview.here() = pool.key.map == map && pool.key.side == side
+            return SideDto(
+                spots = SPOTS.flatMap { f -> previews(f).filter { it.here() }.flatMap { spots(it, match, reel) } }.sortedByDescending { it.p },
+                choices = SITES.flatMap { f -> previews(f).filter { it.here() }.map { choice(it, match, reel) } },
+            )
+        }
+        val briefs = maps.map { map ->
+            MapBriefDto(
+                map = map,
+                played = film.matches.take(match).count { m -> m.games.any { it.map == map } && m.teams.any { it.id == team } },
+                lineup = previews(Families.AGENTS).filter { it.pool.key.map == map }.map { choice(it, match, reel) },
+                attack = side(map, Side.ATTACK),
+                defence = side(map, Side.DEFENCE),
+                prices = prices(map, match),
+            )
+        }
+        val pistols = previews(Families.PISTOLS).map { choice(it, match, reel) }
+        val operators = (previews(Families.OPERATOR_ATTACK) + previews(Families.OPERATOR_DEFENCE)).map { choice(it, match, reel) }
+        // Comes last: everything above adds the matches it refers to.
+        return BriefDto(team, roster.map { PersonDto(it, rosters.name(it)) }, reel.matches.map(dto), briefs, pistols, operators)
+    }
+
+    /** The earlier matches a brief refers to, each stored once. */
+    private class Reel {
+        val matches = ArrayList<Int>()
+        fun index(match: Int): Int = matches.indexOf(match).takeIf { it >= 0 } ?: matches.size.also { matches += match }
+    }
+
+    private fun spots(p: Preview, match: Int, reel: Reel): List<SpotDto> {
+        val key = p.pool.key
+        return p.pool.habits.indices.mapNotNull { h ->
+            val f = p.forecasts[h]
+            val trap = f.verdict == Verdict.NOISE && p.filmRates[h] >= TRAP
+            if (f.verdict == Verdict.NOISE && !trap) return@mapNotNull null
+            val at = checkNotNull(p.pool.habits[h].at)
+            SpotDto(
+                family = key.family, player = p.line.who, agent = key.agent, what = key.ability!!, place = dejavu.maps.Atlas[key.map!!].label(at),
+                x = at.screenX, y = at.screenY,
+                p = r3(f.probability), league = r3(f.league), certainty = r3(f.certainty), rounds = f.evidenceRounds, matches = f.evidenceMatches,
+                film = r3(p.filmRates[h]), verdict = if (trap) "TRAP" else f.verdict.name,
+                tape = tape(p.past, reel) { line, r -> if (line.shows(h, r)) '1' else '0' },
+                actual = actual(p.line) { line, r -> if (line.shows(h, r)) '1' else '0' },
+                tell = if (key.family != Families.SETUP_ATTACK.id) null else tells.getValue(editionOf.getValue(match).learnUntil).tells[key to h]
+                    ?.let { t -> TellDto(t.sites.map(::r3), t.base.map(::r3), t.rounds, r3(t.information)) },
+            )
+        }
+    }
+
+    private fun choice(p: Preview, match: Int, reel: Reel): ChoiceDto {
+        val order = p.pool.habits.indices.sortedByDescending { p.forecasts[it].probability }
+            .let { o -> if (p.pool.key.family in SITES.map { it.id }) o.sorted() else o.filter { p.forecasts[it].probability >= 0.05 }.take(5).ifEmpty { o.take(1) } }
+        fun mark(line: Line, r: Int): Char = order.indexOfFirst { line.shows(it, r) }.let { if (it < 0) '.' else '0' + it }
+        val f = p.forecasts.first()
+        return ChoiceDto(
+            family = p.pool.key.family, player = p.line.who, agent = p.pool.key.agent, side = p.pool.key.side?.name?.lowercase(),
+            options = order.map { OptionDto(p.pool.habits[it].label, r3(p.forecasts[it].probability), r3(p.league[it]), r3(p.filmRates[it])) },
+            certainty = r3(f.certainty), rounds = f.evidenceRounds, matches = f.evidenceMatches,
+            tape = tape(p.past, reel, ::mark), actual = actual(p.line, ::mark),
+        )
+    }
+
+    private fun tape(past: List<Line>, reel: Reel, mark: (Line, Int) -> Char): List<TapeDto> =
+        past.takeLast(TAPE).reversed().map { line -> TapeDto(reel.index(line.match), String(CharArray(line.rounds.size) { mark(line, it) })) }
+
+    private fun actual(line: Line, mark: (Line, Int) -> Char): String? =
+        if (line.rounds.isEmpty()) null else String(CharArray(line.rounds.size) { mark(line, it) })
+
+    private fun prices(map: String, match: Int): List<PriceDto> {
+        val book = answers.getValue(editionOf.getValue(match).learnUntil)
+        return book.sentinels.filter { it.tempo == Tempo.FAST }.map { a ->
+            val e = a.on(map)
+            PriceDto(a.subject, r3(e.gain), r3(e.low), r3(e.high), a.league.edge.rounds, r3(a.league.into.rate), r3(a.league.away.rate), a.proven)
+        }
+    }
+
+    companion object {
+        val SPOTS = listOf(Families.SETUP_DEFENCE, Families.SETUP_ATTACK, Families.PLANTS)
+        val SITES = listOf(Families.SETUP_SITE, Families.GUARDS)
+        val CHOICES = SITES + listOf(Families.AGENTS, Families.PISTOLS, Families.OPERATOR_ATTACK, Families.OPERATOR_DEFENCE)
+
+        /** Film says "a third of the time", the model says noise: a trap for whoever trusts percentages. */
+        const val TRAP = 0.35
+
+        /** How many earlier matches the screen shows per habit. */
+        const val TAPE = 8
+    }
+}

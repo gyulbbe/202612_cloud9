@@ -12,8 +12,13 @@ import dejavu.model.Cast
 import dejavu.model.Side
 import kotlin.math.sqrt
 
-/** One attack on a site and the fact we want to price: did it run into the thing (true) or go elsewhere (false)? */
-class Attack(val stratum: String, val game: String, val into: Boolean, val won: Boolean)
+/**
+ * One attack on a site and the fact we want to price.
+ * @property exposure how much it ran into the thing: 1 = right into it, 0 = went elsewhere, or our forecast in between
+ */
+class Attack(val stratum: String, val game: String, val exposure: Double, val won: Boolean) {
+    constructor(stratum: String, game: String, into: Boolean, won: Boolean) : this(stratum, game, if (into) 1.0 else 0.0, won)
+}
 
 /** Raw counts behind an [Edge], so a coach can see the sample and not just the conclusion. */
 class Record(val rounds: Int, val won: Int) {
@@ -29,17 +34,17 @@ class Price(val edge: Edge, val into: Record, val away: Record)
  * independent of each other, so the error is clustered by game.
  */
 fun price(attacks: List<Attack>): Price? {
-    val strata = attacks.groupBy { it.stratum }.values.filter { s -> s.any { it.into } && s.any { !it.into } }
+    val strata = attacks.groupBy { it.stratum }.values.filter { s -> s.any { it.exposure != s[0].exposure } }
     val used = strata.flatten()
     if (used.size < MIN_ROUNDS) return null
     var xx = 0.0
     var xy = 0.0
     val centred = ArrayList<Triple<String, Double, Double>>(used.size)
     for (s in strata) {
-        val mx = s.count { it.into }.toDouble() / s.size
+        val mx = s.sumOf { it.exposure } / s.size
         val my = s.count { it.won }.toDouble() / s.size
         for (a in s) {
-            val x = (if (a.into) 1.0 else 0.0) - mx
+            val x = a.exposure - mx
             val y = (if (a.won) 1.0 else 0.0) - my
             xx += x * x
             xy += x * y
@@ -51,7 +56,7 @@ fun price(attacks: List<Attack>): Price? {
     val scores = HashMap<String, Double>()
     for ((game, x, y) in centred) scores.merge(game, x * (y - gain * x), Double::plus)
     val error = sqrt(scores.values.sumOf { it * it }) / xx
-    fun record(into: Boolean) = used.filter { it.into == into }.let { r -> Record(r.size, r.count { it.won }) }
+    fun record(into: Boolean) = used.filter { (it.exposure >= 0.5) == into }.let { r -> Record(r.size, r.count { it.won }) }
     val into = record(true)
     val away = record(false)
     // A handful of rounds on either side makes the clustered error look far smaller than it is.
@@ -104,9 +109,9 @@ class Answer(
  * Only looks at utility that is placed before the attack shows itself. Utility used in reaction to an attack would make
  * cause and effect trade places.
  */
-class AnswerBook(film: Film) {
-    private val attacks = film.clips.filter { it.round.fullBuy && it.hit != null }
-    private val half = film.cut(0.5)
+class AnswerBook(film: Film, learnUntil: Int = film.matches.size) {
+    private val attacks = film.clips.filter { it.match < learnUntil && it.round.fullBuy && it.hit != null }
+    private val half = learnUntil / 2
 
     /** By sentinel: attacking the site their utility guards, versus attacking another one. */
     val sentinels: List<Answer> = Kit.SENTINELS.keys.flatMap { agent ->
@@ -133,6 +138,8 @@ class AnswerBook(film: Film) {
         val all = sentinels + abilities
         survivors(all.map { it.league.edge }).forEachIndexed { i, survives -> all[i].proven = survives && all[i].repeats }
     }
+
+    fun sentinel(agent: String, tempo: Tempo): Answer? = sentinels.find { it.subject == agent && it.tempo == tempo }
 
     val asked: Int get() = sentinels.size + abilities.size
 

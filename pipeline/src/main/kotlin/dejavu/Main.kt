@@ -2,6 +2,7 @@ package dejavu
 
 import dejavu.answer.AnswerBook
 import dejavu.answer.TellBook
+import dejavu.export.Export
 import dejavu.habit.Edition
 import dejavu.habit.Families
 import dejavu.habit.Film
@@ -79,6 +80,12 @@ fun main(args: Array<String>) {
                 println("%.3f bits n=%4d %-9s %-10s %-14s %-22s %s (base %s)".format(t.information, t.rounds, t.key.map, t.key.agent, t.key.ability,
                     dejavu.maps.Atlas[t.key.map!!].label(t.at), t.sites.joinToString("/") { "%.0f".format(100 * it) }, t.base.joinToString("/") { "%.0f".format(100 * it) }))
             }
+        }
+        "export" -> {
+            val out = java.nio.file.Path.of("web/public/data")
+            Export(Film(library.load()), out).run(everybody = "--all" in args)
+            val files = java.nio.file.Files.walk(out).use { w -> w.filter { java.nio.file.Files.isRegularFile(it) }.map { java.nio.file.Files.size(it) }.toList() }
+            println("${files.size} files, ${files.sum() / 1_000_000} MB in $out")
         }
         else -> println("usage: extract [seriesId...] | check | study [family...] | calibration [family...]")
     }

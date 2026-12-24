@@ -45,3 +45,6 @@ submission/
 *.log
 .DS_Store
 Thumbs.db
+
+# Tools
+node_modules/

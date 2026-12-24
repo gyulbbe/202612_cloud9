@@ -1,0 +1,69 @@
+package dejavu.export
+
+import dejavu.habit.Edition
+import dejavu.habit.Film
+import dejavu.store.parMap
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.concurrent.CompletableFuture
+
+@Serializable
+class TeamDto(val id: String, val name: String, val matches: Int, val maps: List<String>, val last: String)
+
+@Serializable
+class IndexDto(
+    /** The teams this tool works for. Everybody else is an opponent. */
+    val home: List<String>,
+    val teams: List<TeamDto>,
+    /** Matches that can be replayed with the brief as it would have been the evening before. */
+    val fixtures: List<MatchDto>,
+)
+
+/**
+ * Writes everything the web app needs.
+ *
+ * By default this covers the matches of our own teams and their opponents, which is also all the public demo contains.
+ * `export --all` covers every team, for use on a machine that has the data.
+ */
+class Export(private val film: Film, private val out: Path) {
+    private val rosters = Rosters(film)
+    private val names = film.matches.flatMap { it.teams }.associate { it.id to it.name.replace(Regex("""\s\(\d+\)$"""), "").trim() }
+
+    fun run(everybody: Boolean) {
+        val graded = Edition.rolling(film).first().learnUntil until film.matches.size
+        val fixtures = graded.filter { m -> everybody || film.matches[m].teams.any { it.id in HOME } }
+        val teams = fixtures.flatMap { m -> film.matches[m].teams.map { it.id } }.toSet() + HOME
+        val briefs = CompletableFuture.supplyAsync { Briefs(film, rosters, fixtures.toSet(), teams, ::dto) }
+        val record = CompletableFuture.supplyAsync { Record.of(film) { dto(it) } }
+        write("maps.json", Maps.of(film))
+        teams.toList().parMap { team -> Reels.of(film, rosters, team, ::dto).forEach { write("reel/$team/${it.map}.json", it) } }
+        val b = briefs.get()
+        fixtures.parMap { write("fixture/${film.matches[it].id}.json", b.fixture(it)) }
+        teams.toList().parMap { write("upcoming/$it.json", b.upcoming(it)) }
+        write("record.json", record.get())
+        write("index.json", IndexDto(HOME, teams.map(::team).sortedByDescending { it.last }, fixtures.map(::dto)))
+    }
+
+    private fun dto(match: Int): MatchDto = film.matches[match].let { m ->
+        MatchDto(m.id, java.time.Instant.ofEpochMilli(m.startedAt).toString().take(10), m.event, m.teams.map { it.id }, m.games.map { it.map })
+    }
+
+    private fun team(id: String): TeamDto {
+        val matches = film.matches.filter { m -> m.teams.any { it.id == id } }
+        return TeamDto(id, names.getValue(id), matches.size, matches.flatMap { m -> m.games.map { it.map } }.distinct().sorted(), dto(film.matches.indexOf(matches.last())).date)
+    }
+
+    private inline fun <reified T> write(name: String, value: T) {
+        val file = out.resolve(name)
+        Files.createDirectories(file.parent)
+        Files.writeString(file, JSON.encodeToString(value))
+    }
+
+    companion object {
+        /** Cloud9 and Cloud9 GC. */
+        val HOME = listOf("79", "3429")
+        private val JSON = Json { explicitNulls = false }
+    }
+}
