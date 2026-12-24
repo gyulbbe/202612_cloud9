@@ -2,7 +2,7 @@
 
 Déjà Vu answers one question before a match: **which of the things this opponent did on film will they do again?**
 
-This page explains how a match feed becomes a percentage, how we know the percentage can be trusted, and where it cannot. Every number here comes out of `pipeline export`; the full tables are in [results/README.md](results/README.md). Intervals are 95% intervals throughout.
+This page explains how a match feed becomes a percentage, how we know the percentage can be trusted, and where it cannot. The numbers here come out of the pipeline (`extract`, `study` and `export`); the main tables are in [results/README.md](results/README.md). Intervals are 95% intervals throughout.
 
 - [1. From feed to rounds](#1-from-feed-to-rounds)
 - [2. What counts as the same thing](#2-what-counts-as-the-same-thing)
@@ -68,10 +68,11 @@ Code: [`HabitModel`](../engine/src/commonMain/kotlin/dejavu/engine/Habit.kt), wi
 
 ## 4. What goes on the brief
 
-Most forecasts say nothing a coach does not know. Three rules decide what is printed, and none of them looks at the match being forecast.
+Most forecasts say nothing a coach does not know. These rules decide what is printed, and none of them looks at the match being forecast.
 
 - **The agent has to be likely.** Nearly every habit belongs to an agent. It is printed when the player is at least 20% likely to pick that agent on the map, and the brief shows the chance: "if they pick Viper, 60%". The percentage next to the habit is for the rounds in which they did.
 - **Numbered habits are their own.** A habit is numbered when it is at least 30% likely *and* clearly above the league: one and a half times as often or, from 50% up, 15 points more. *Lock* starts at 70%, *Likely* at 50%, *Lean* is the rest. Only habits above 50% count in the headline "2 things NRG will do again".
+- **How it was beaten is counted, not forecast.** Next to a habit stands in how many of the rounds with it the team lost, by the site the attack went to: "beaten in 8 of 26 rounds: A 4 of 10, B 0 of 5, C 4 of 7". Those rounds are outlined in the list for the VOD. They show a coach where to look. Why they do not tell where to go is in [section 7](#two-hunches-that-did-not-pass).
 - **The rest is sorted, not hidden.** What is just as likely but common goes under "every team does this here". If film says 35% or more and the forecast is at least a quarter lower, the brief lists it under "Looks like a habit, isn't".
 
 On many maps nothing sets an opponent apart. Then the brief says that, and where there is more to say.
@@ -116,7 +117,7 @@ A few percent sounds small. It is an average over every spot of every player, mo
 
 Two findings shaped the product:
 
-- **On 25 of 37 questions film percentages do worse than the league average**, by more than luck explains. They are too sure of themselves: for the kinds of habits on the brief, what film called 75% came back 61% of the time.
+- **On 25 of 37 questions film percentages do worse than the league average**, by more than luck explains. They are too sure of themselves: for the kinds of habits on the brief, what film called 75% came back 61% of the time. The 37 are not equally different from each other: 21 of them ask where somebody stands at one moment of the round.
 - **Habits fade as the round goes on.** Where a defender stands is worth knowing when the barriers drop and worth nothing 45 seconds later. That is why the brief covers setups and openings, says *who* will have the Operator, and refuses to guess *where*.
 
 ## 7. What to do about it
@@ -133,7 +134,7 @@ What survived is Cypher, and only early: **−16 points** of win probability (�
 
 The brief multiplies the price with the chance that the setup is there. Before Cloud9 played Leviatán the price stood at 14 points and tex was 64% likely to set up on C, so the map said "−9 pts early" on C. Like every number on the map, that is for the rounds in which they brought the agent. The chance of that is printed next to it.
 
-For Killjoy, Vyse, Chamber and Deadlock we **could not prove** a price. That is not the same as "it is free": for Killjoy anything from −10 to +1 fits the data. The brief prints that range and draws no conclusion.
+For Killjoy, Vyse, Chamber and Deadlock we **could not prove** a price. That is not the same as "it is free": for Killjoy anything from −10 to +1 fits the data. The brief prints that range and draws no conclusion. It does the same for a single map: where the league's price is proven but the range for this map includes zero, the brief says so and puts no number on the sites.
 
 **The whole tool on trial.** Take every early attack on a Cypher in the graded matches and look up what we had said about the site. Where the forecast gave the setup even odds or better, how much worse did attackers do than on the same site otherwise?
 
@@ -144,7 +145,22 @@ For Killjoy, Vyse, Chamber and Deadlock we **could not prove** a price. That is 
 
 So following it round by round would have pointed away from bad attacks. For the printed page alone the effect looks the same, but 251 rounds are too few to prove it.
 
-**Tells.** Where a team attacks does not repeat, but what they open with gives it away. Which site the round goes to after a given piece of opening utility is learned league-wide and removes 14% of the error of the plain site split on matches it had not seen. The brief shows it only when it moves a site by ten points or more.
+### Two hunches that did not pass
+
+A price says where not to go. A coach would rather know where to go, so we tried two ways to pick the site to attack. Both are priced like the setups above, on early attacks in the graded matches, and judged together with the 38 questions.
+
+| Attacking the site that | Points | Interval | Halves of the calendar | Rounds |
+|---|---:|---:|---:|---:|
+| this team should guard less than others do, by the forecast for 0:05 | −1 | −4 to +3 | +3, −5 | 3,616 |
+| was won more often than usual in earlier matches while the same utility was up | +4 | +1 to +7 | +5, +3 | 4,458 |
+
+The first is nothing. The second points the right way, but with 40 questions on the table luck alone produces about one like it, and in the later half of the calendar it cannot be told from zero. By the rule we hold every other answer to, it is not proven. So the brief counts how each setup was beaten and outlines those rounds, and does not name a site.
+
+Code: [`Hunches`](../pipeline/src/main/kotlin/dejavu/answer/Hunches.kt).
+
+### Tells
+
+Where a team attacks does not repeat, but what they open with gives it away. Which site the round goes to after a given piece of opening utility is learned league-wide and removes 14% of the error of the plain site split on matches it had not seen. The brief shows it only when it moves a site by ten points or more.
 
 Code: [`Answers`](../pipeline/src/main/kotlin/dejavu/answer/Answers.kt), [`Advice`](../pipeline/src/main/kotlin/dejavu/answer/Advice.kt), [`Tells`](../pipeline/src/main/kotlin/dejavu/answer/Tells.kt).
 
@@ -199,7 +215,7 @@ Most numbers in the model are learned from earlier matches. These are not. We pi
 
 ## 11. Data and credits
 
-- Match data by [GRID](https://grid.gg), provided for this hackathon. © GRID eSports GmbH and Riot Games. The match data is not in this repository, and neither is anything it could be rebuilt from. The published demo contains counts per square meter, shares and round marks for matches of Cloud9, Cloud9 GC and their opponents.
+- Match data by [GRID](https://grid.gg), provided for this hackathon. © GRID eSports GmbH and Riot Games. Ability supplements © 2026 Cloud9 Esports, Inc. The match data is not in this repository. The published demo, on the `gh-pages` branch, holds what its pages show: counts per square meter, shares, and marks per round for matches of Cloud9, Cloud9 GC and their opponents.
 - Callout names and their coordinates come from the community project [valorant-api.com](https://valorant-api.com), retrieved on December 25, 2026. They are the in-game region names.
 - The floor plans are ours. Nobody handed us a picture of the maps: where ten players walked for forty thousand rounds is floor, and where nobody ever stood is wall ([`Footprint`](../pipeline/src/main/kotlin/dejavu/maps/Footprint.kt)).
 - Déjà Vu isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties.

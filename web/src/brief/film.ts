@@ -33,7 +33,7 @@ function known(reel: Reel, before: string | undefined): boolean[] {
   return reel.matches.map((m) => !before || m.date < before)
 }
 
-/** The dots every scouting tool draws: what this team did, on one side of one map. */
+/** The dots scouting tools draw: what this team did, on one side of one map. */
 export function dotsOf(reel: Reel, side: Side, filter: FilmFilter, habits: Habit[], before?: string): Dot[] {
   const c = cellsOf(reel, filter.layer)
   const s = side === 'attack' ? 0 : 1

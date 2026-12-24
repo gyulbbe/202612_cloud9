@@ -1,13 +1,13 @@
 import type { MapSheet, Price } from '../data/types'
 import { agentName, percent, points } from '../data/words'
-import type { Setup } from './setups'
+import { holds, type Setup } from './setups'
 
 /** Which site their sentinel locks down, and what running into it costs. */
 export function SetupCard({ setups, sheet }: { setups: Setup[]; sheet: MapSheet }) {
   if (!setups.length) return null
   return (
     <section className="mt-7">
-      <h2 className="text-xl font-extrabold">{setups.some((s) => s.price?.proven) ? 'Where not to run early' : 'Where they set up'}</h2>
+      <h2 className="text-xl font-extrabold">{setups.some((s) => s.price && holds(s.price)) ? 'Where not to run early' : 'Where they set up'}</h2>
       {setups.map((s) => (
         <div key={s.who + s.agent} className="mt-3">
           <p className="text-[15px]">
@@ -23,13 +23,13 @@ export function SetupCard({ setups, sheet }: { setups: Setup[]; sheet: MapSheet 
                 <span className="bg-cloud mt-1.5 block h-1.5 overflow-hidden rounded-full">
                   <span className="bg-league block h-full rounded-full transition-[width] duration-500" style={{ width: percent(f.probability) }} />
                 </span>
-                {s.price?.proven && <span className="mt-1.5 block text-[13px]">{points(f.probability * s.price.gain)} pts if hit early</span>}
+                {s.price && holds(s.price) && <span className="mt-1.5 block text-[13px]">{points(f.probability * s.price.gain)} pts if hit early</span>}
               </li>
             ))}
           </ul>
           {s.price && (
             <p className="text-ink-2 mt-2 text-sm">
-              <Cost price={s.price} into={agentName(s.agent)} />
+              <Cost price={s.price} into={agentName(s.agent)} /> {holds(s.price) && <Sum setup={s} sheet={sheet} gain={s.price.gain} />}
             </p>
           )}
         </div>
@@ -38,16 +38,45 @@ export function SetupCard({ setups, sheet }: { setups: Setup[]; sheet: MapSheet 
   )
 }
 
+/** How a price and a chance make the number on a site, shown for the likeliest one. */
+function Sum({ setup, sheet, gain }: { setup: Setup; sheet: MapSheet; gain: number }) {
+  const chances = setup.sites.map((f) => f.probability)
+  const top = chances.indexOf(Math.max(...chances))
+  return (
+    <>
+      The number on a site is that price times the chance: {percent(chances[top]!)} of {Math.abs(gain * 100).toFixed(0)} is about {Math.abs(chances[top]! * gain * 100).toFixed(0)} on{' '}
+      {sheet.sites[top]!.label}.
+    </>
+  )
+}
+
 /** What the league's rounds say about attacking a site early while [into] is set up on it. No advice where there is no proof. */
 export function Cost({ price, into }: { price: Price; into: string }) {
   const rounds = `${price.rounds.toLocaleString('en')} league rounds before this match`
   const range = `${points(price.low)} to ${points(price.high)}`
-  return price.proven ? (
-    <>
-      Attacks that reach a site before 0:35 win {Math.abs(price.gain * 100).toFixed(0)} points less often with {into} set up on it (95% range {range}). Measured on {rounds}, and it held in
-      both halves of them.
-    </>
-  ) : (
+  const less = `${Math.abs(price.gain * 100).toFixed(0)} percentage points ${price.gain < 0 ? 'less' : 'more'} often`
+  if (holds(price)) {
+    return (
+      <>
+        Attacks that reach a site before 0:35 win {less} with {into} set up on it (95% range {range}). Measured on {rounds}, and it held in both halves of them.
+      </>
+    )
+  }
+  if (price.proven) {
+    return (
+      <>
+        League-wide, attacks that run into {into} before 0:35 win less often. How much less on this map we cannot say: {points(price.gain)} points, but {range} all fit the {rounds}.
+      </>
+    )
+  }
+  if (price.low * price.high > 0) {
+    return (
+      <>
+        Attacks that ran into {into} before 0:35 won {less} (95% range {range}, {rounds}). With this many questions asked at once that can still be luck, so do not count on it.
+      </>
+    )
+  }
+  return (
     <>
       We could not prove that running into {into} early costs anything: {points(price.gain)} points, but {range} all fit the {rounds}.
     </>

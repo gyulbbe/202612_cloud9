@@ -2,6 +2,7 @@ package dejavu
 
 import dejavu.answer.Answer
 import dejavu.answer.AnswerBook
+import dejavu.answer.Hunches
 import dejavu.answer.Tell
 import dejavu.answer.TellBook
 import dejavu.export.Export
@@ -79,6 +80,8 @@ private fun answers(film: Film) {
     val book = AnswerBook(film)
     println("${book.asked} questions asked; * = survives all of them and holds in both halves of the calendar")
     (book.sentinels + book.abilities).forEach { println(line(it)) }
+    println("two hunches on top, priced in the graded matches")
+    Hunches(film, Study(film), book).all.forEach { println(line(it)) }
 }
 
 private fun line(a: Answer): String {

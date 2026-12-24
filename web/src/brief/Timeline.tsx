@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MapSheet, Score } from '../data/types'
+import { count } from '../data/words'
 import { MONEY, PISTOL } from '../engine'
 import { grade, type Habit, type SideRound } from './model'
 
@@ -14,12 +15,14 @@ interface Props {
   attacking: boolean
   /** Promise and outcome over all maps and both sides. */
   whole?: Score
+  /** Our team, if this is the last match of theirs in the data. */
+  latest?: string
 }
 
 const BEAT = 1100
 
 /** From the evening before to the last round of the side. Dragging through it is replaying the match. */
-export function Timeline({ rounds, round, onRound, habits, sheet, team, attacking, whole }: Props) {
+export function Timeline({ rounds, round, onRound, habits, sheet, team, attacking, whole, latest }: Props) {
   const [playing, setPlaying] = useState(false)
   const last = rounds.length
 
@@ -56,7 +59,16 @@ export function Timeline({ rounds, round, onRound, habits, sheet, team, attackin
   return (
     <div className="bg-cloud flex flex-col gap-2.5 rounded-2xl px-4 py-3 print:hidden">
       <div className="flex min-h-6 flex-wrap items-baseline justify-between gap-x-4 text-sm">
-        <p>{now ? sentence(now, sheet, team, attacking) : <b className="font-semibold">The evening before. Nothing below has happened yet.</b>}</p>
+        <p>
+          {now ? (
+            sentence(now, sheet, team, attacking)
+          ) : (
+            <>
+              <b className="font-semibold">The evening before. Nothing below has happened yet.</b>
+              {latest && <span className="text-ink-2"> {latest}’s latest match in the data.</span>}
+            </>
+          )}
+        </p>
         {round > 0 && soFar.count > 0 && (
           <p className="text-[15px]">
             We said <b className="font-extrabold">{Math.round(soFar.expected)}</b>, they did it <b className="font-extrabold">{soFar.seen}</b> times
@@ -100,7 +112,7 @@ export function Timeline({ rounds, round, onRound, habits, sheet, team, attackin
                 <button
                   type="button"
                   aria-pressed={round === i + 1}
-                  aria-label={`Round ${r.number}, ${team} ${r.won ? 'won' : 'lost'}, ${seen} habits seen`}
+                  aria-label={`Round ${r.number}, ${team} ${r.won ? 'won' : 'lost'}, ${count(seen, 'habit')} seen`}
                   onClick={() => onRound(i + 1)}
                   className={`flex h-9 w-full flex-col items-center justify-center rounded-lg text-sm font-semibold tabular-nums ${
                     round === i + 1 ? 'bg-ink text-cloud' : past ? 'bg-sky/45' : 'bg-sky-soft hover:bg-sky/40'

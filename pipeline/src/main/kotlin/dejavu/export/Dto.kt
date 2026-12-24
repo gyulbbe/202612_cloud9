@@ -19,7 +19,13 @@ class PersonDto(val id: String, val name: String)
  * Where a habit belongs to a side of a map, [from] is the number of the first round, so a coach can find it on the VOD.
  */
 @Serializable
-class TapeDto(val match: Int, val rounds: String, val from: Int? = null)
+class TapeDto(
+    val match: Int,
+    val rounds: String,
+    val from: Int? = null,
+    /** For utility: the site each of these rounds was about, "x" for none, as a capital letter when the attackers won. */
+    val attack: String? = null,
+)
 
 /** Something that happens at one spot: a trip, a wall, a plant. */
 @Serializable
@@ -36,6 +42,8 @@ class SpotDto(
     val y: Int,
     /** Which way they face, in degrees clockwise from the right of the map, when it is always the same way. */
     val aim: Int? = null,
+    /** The second at which it usually happens. Negative while the barriers are up. */
+    val second: Int? = null,
     val p: Double,
     val league: Double,
     val certainty: Double,
@@ -186,7 +194,7 @@ class CellsDto(
     val n: List<Int>,
 )
 
-/** What one team did on one map, counted per square meter: the picture every scouting tool draws. */
+/** What one team did on one map, counted per square meter: the picture scouting tools draw. */
 @Serializable
 class ReelDto(
     val team: String,
@@ -319,6 +327,8 @@ class RecordDto(
     val grades: List<GradeDto>,
     val asked: Int,
     val answers: List<AnswerDto>,
+    /** Advice that would follow from the forecasts, priced like the answers. See [dejavu.answer.Hunches]. */
+    val hunches: List<AnswerDto>,
     /** Share of the error of the plain site split that reading the opening utility removes, on unseen matches. */
     val tellSkill: Double,
     /** The price of running into a Cypher setup, had we called something else than 0:35 "early". */
@@ -340,10 +350,11 @@ class TeamDto(val id: String, val name: String, val matches: Int, val maps: List
 
 /**
  * What one brief promised for a match that has been played, over all maps and both sides, and what happened.
+ * @property film how many earlier matches there were on these maps, all maps together
  * @property habits how many numbered habits the brief had. Some may be on agents that were not picked in the end.
  */
 @Serializable
-class ScoreDto(val match: String, val team: String, val habits: Int, val expected: Double, val actual: Int)
+class ScoreDto(val match: String, val team: String, val film: Int, val habits: Int, val expected: Double, val actual: Int)
 
 /** A team whose next match we can prepare for, and how many numbered habits we have on it. */
 @Serializable

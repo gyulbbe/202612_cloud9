@@ -28,6 +28,9 @@ class Record(val rounds: Int, val won: Int) {
 
 class Price(val edge: Edge, val into: Record, val away: Record)
 
+/** How the attack of this round ended, and whether it went to [site]. Only for rounds with a hit. */
+internal fun Clip.attack(site: Int): Attack = checkNotNull(hit).let { Attack("${game.map}/${it.site}", game.id, it.site == site, round.attackersWon) }
+
 /**
  * What running into something costs the attackers, in win probability.
  *
@@ -143,12 +146,10 @@ class AnswerBook(film: Film, learnUntil: Int = film.matches.size) {
      * of what a full [buy] is. A finding that hangs on where we drew them would be none.
      */
     fun redrawn(agent: String, second: Int = FAST_UNTIL, buy: Int = Round.FULL_BUY): Price? =
-        price(hits.filter { c -> c.hit!!.time < second && Side.entries.all { c.round.loadout(it) >= buy } }.mapNotNull { c -> guardedBy(agent, c)?.let { attack(c, it) } })
+        price(hits.filter { c -> c.hit!!.time < second && Side.entries.all { c.round.loadout(it) >= buy } }.mapNotNull { c -> guardedBy(agent, c)?.let(c::attack) })
 
     private fun guardedBy(agent: String, clip: Clip): Int? =
         Side.DEFENSE.slots.firstOrNull { clip.round.players[it].agent == agent }?.let { setupSite(clip, it) }?.takeIf { it >= 0 }
-
-    private fun attack(c: Clip, guarded: Int) = Attack("${c.game.map}/${c.hit!!.site}", c.game.id, c.hit!!.site == guarded, c.round.attackersWon)
 
     private fun Cast.isSetup() = slot in Side.DEFENSE.slots && time < SETUP_ENDS && Kit.isPlacedAhead(ability)
 
@@ -156,7 +157,7 @@ class AnswerBook(film: Film, learnUntil: Int = film.matches.size) {
         val rounds = attacks.mapNotNull { c -> siteOf(c)?.let { c to it } }
         return Tempo.entries.mapNotNull { tempo ->
             val some = rounds.filter { (c, _) -> Tempo.of(c.hit!!.time) == tempo }
-            fun price(part: List<Pair<Clip, Int>>) = price(part.map { (c, site) -> attack(c, site) })
+            fun price(part: List<Pair<Clip, Int>>) = price(part.map { (c, site) -> c.attack(site) })
             val (early, late) = some.partition { it.first.match < half }
             Answer(
                 subject, tempo,

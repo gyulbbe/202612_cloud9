@@ -30,7 +30,8 @@ export function MinorHabits({ habits, forecasts, onActive }: { habits: Habit[]; 
         </section>
       )}
       {standard.length > 0 && (
-        <details>
+        // Paper cannot be unfolded.
+        <details className="print:not-open:hidden">
           <summary className="cursor-pointer font-semibold">
             {standard.length} {habits.some((h) => h.kind === 'own') ? 'more' : standard.length === 1 ? 'thing' : 'things'} that every team does here
           </summary>

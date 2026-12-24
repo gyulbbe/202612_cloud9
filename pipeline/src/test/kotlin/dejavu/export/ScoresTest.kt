@@ -19,6 +19,7 @@ class ScoresTest {
     fun aBriefIsHeldToWhatItPromisedOverAllMaps() {
         val score = fixture(spot(0.75, "1101"), spot(0.5, "0-1-")).scores().single()
         assertEquals("m1" to "a", score.match to score.team)
+        assertEquals(2 * 4, score.film, "earlier matches on both maps")
         assertEquals(4, score.habits)
         assertEquals(2 * (0.75 * 4 + 0.5 * 2), score.expected, "rounds in which the question did not come up do not count")
         assertEquals(2 * (3 + 1), score.actual)

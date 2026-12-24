@@ -21,8 +21,19 @@ await step('opens with what the next opponent will do again', async () => {
 
 await step('a habit opens its evidence: matches, opponents and round numbers', async () => {
   await page.locator('ol > li button[aria-expanded]').first().click()
-  await page.getByText('Rounds to look up on the VOD').waitFor()
-  assert.ok((await page.locator('h3 + ul > li').count()) >= 2)
+  await page.getByRole('heading', { name: 'Rounds to look up on the VOD' }).waitFor()
+  assert.ok((await page.getByText(/^[A-Z][a-z]{2} \d+, \d{4}: v /).count()) >= 2)
+})
+
+await step('the rounds they lost with it are outlined, as many as the row says', async () => {
+  const [, lost] = (await page.getByText(/^Beaten in \d+ of \d+ rounds/).first().innerText()).match(/in (\d+) of/)
+  assert.equal(await page.locator('[title^="Round"].outline-ink').count(), Number(lost))
+})
+
+await step('the headline leads to all the film, and back', async () => {
+  await page.getByRole('button', { name: 'See them all, with filters' }).click()
+  await page.getByLabel('Patch').waitFor()
+  await page.getByRole('radio', { name: 'What they’ll do again' }).click()
 })
 
 await step('the match can be replayed to the end, and is graded', async () => {
@@ -75,7 +86,7 @@ await step('the tabs work with the keyboard', async () => {
 await step('during the next match, squares move the forecast and survive a reload', async () => {
   await page.getByRole('combobox', { name: 'Match' }).selectOption('next/52324')
   await page.getByText('The evening before').waitFor({ state: 'hidden' })
-  await page.getByText('Tap a square per round').waitFor()
+  await page.getByText('tap its square under each habit').waitFor()
   const start = await chance()
   const square = (n) => page.getByRole('button', { name: new RegExp(`^Round ${n}:`) }).first()
   await square(1).click()
@@ -85,7 +96,7 @@ await step('during the next match, squares move the forecast and survive a reloa
   const down = await chance()
   assert.ok(down < start, `${down} should be less than ${start}`)
   await page.reload()
-  await page.getByText('Tap a square per round').waitFor()
+  await page.getByText('tap its square under each habit').waitFor()
   assert.equal(await chance(), down)
   await page.getByRole('button', { name: 'Clear all squares' }).click()
   assert.equal(await chance(), start)

@@ -26,9 +26,19 @@ class UtilitySpots(
     private class Use(val clip: Int, val slot: Int, val match: Int, val at: Point)
 
     /** Which spots were used in every round, together with the [spots] themselves. */
-    class Trace(val spots: Map<PoolKey, Spots>, private val used: Map<PoolKey, Map<Long, Long>>) {
+    class Trace(private val side: Side, val spots: Map<PoolKey, Spots>, private val used: Map<PoolKey, Map<Long, Long>>) {
+        private val byAgent = spots.keys.groupBy { it.map to it.agent }
+
         /** The spots [slot] used in round [clip], as a bitmask. */
         fun used(key: PoolKey, clip: Int, slot: Int): Long = used.getValue(key)[clip * 10L + slot] ?: 0L
+
+        /** Every spot that anybody on this side used in [round], which is number [clip] on film. */
+        fun seen(clip: Int, round: Clip): List<Pair<PoolKey, Int>> = side.slots.flatMap { slot ->
+            byAgent[round.game.map to round.round.players[slot].agent].orEmpty().flatMap { key ->
+                val bits = used(key, clip, slot)
+                spots.getValue(key).centers.indices.filter { bits ushr it and 1L == 1L }.map { key to it }
+            }
+        }
     }
 
     /** Learns the spots from the matches before [learnUntil] and then looks them up in all matches. */
@@ -54,7 +64,7 @@ class UtilitySpots(
             }
             k to out
         }
-        return Trace(spots, used)
+        return Trace(side, spots, used)
     }
 
     override fun pools(film: Film, learnUntil: Int): List<Pool> {

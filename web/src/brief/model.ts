@@ -58,6 +58,34 @@ export function leadsTo(tell?: Tell) {
   return lift[top]! >= 0.1 ? { site: 'ABC'[top]!, chance: tell.sites[top]!, usual: tell.base[top]! } : undefined
 }
 
+/** Whether the scouted team lost a round, by how the attack ended. */
+export const lostIn = (family: Spot['family'], attack: string) => (attack === attack.toUpperCase()) === (family === 'defense-setup')
+
+/** The rounds in which a habit was on the map, and how many of them they lost anyway. */
+export interface Fate {
+  rounds: number
+  lost: number
+  /** By site, in the order of the map. Rounds in which the attack never got onto a site are left out. */
+  sites: { site: string; rounds: number; lost: number }[]
+}
+
+/** What the rounds on tape say about beating it. Where to look, not what to do: see "Two hunches" in docs/METHODOLOGY.md. */
+export function fateOf({ family, tape }: Spot, sites: string[]): Fate {
+  const ends = tape.flatMap((t) => [...(t.attack ?? '')].filter((_, i) => t.rounds[i] === '1'))
+  const lost = (some: string[]) => some.filter((end) => lostIn(family, end)).length
+  const bySite = sites.map((site) => ({ site, ends: ends.filter((end) => end.toUpperCase() === site) }))
+  return { rounds: ends.length, lost: lost(ends), sites: bySite.filter((s) => s.ends.length).map((s) => ({ site: s.site, rounds: s.ends.length, lost: lost(s.ends) })) }
+}
+
+/** The agents that habits hang on, each player once. Only where there is doubt about them. */
+export function hangsOn(habits: Habit[]): { who: string; agent: string; pick: number }[] {
+  const by = new Map(habits.flatMap(({ who, spot }) => (spot.agent && (spot.pick ?? 1) < SAFE_PICK ? [[who + spot.agent, { who, agent: agentName(spot.agent), pick: spot.pick! }]] : [])))
+  return [...by.values()]
+}
+
+/** From here on we take the agent for granted. */
+export const SAFE_PICK = 0.9
+
 export interface LineupRow {
   id: string
   name: string

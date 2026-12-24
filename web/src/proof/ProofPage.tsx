@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useData } from '../data/load'
-import type { Index, LeagueRecord } from '../data/types'
-import { longDate, percent } from '../data/words'
+import type { AnswerRecord, Index, LeagueRecord } from '../data/types'
+import { longDate, percent, points } from '../data/words'
 import { Wordmark } from '../ui/Wordmark'
 import { Answers } from './Answers'
 import { Briefs } from './Briefs'
@@ -19,6 +19,9 @@ export function ProofPage({ index }: { index: Index }) {
   const lock = r.words[0]!
   /** Only where luck is not a likely excuse. */
   const worse = r.families.filter((f) => f.film + f.filmWithin < 0).length
+  /** Their ids end in the second they ask about. */
+  const places = r.families.filter((f) => /-\d+$/.test(f.id)).length
+  const [thin, beaten] = r.hunches
   const family = (id: string) => r.families.find((f) => f.id === id)!
   const best = r.answers.find((a) => a.proven)!
   const briefs = index.scores.filter((s) => !index.home.includes(s.team))
@@ -29,6 +32,7 @@ export function ProofPage({ index }: { index: Index }) {
   const redrawn = [...r.lines, ...r.buys].map((l) => Math.abs(l.gain))
   const n = (v: number) => v.toLocaleString('en')
   const pts = (v: number) => Math.abs(v * 100).toFixed(0)
+  const range = (a: AnswerRecord) => `${points(a.gain)} points (${points(a.low)} to ${points(a.high)})`
 
   return (
     <main className="min-h-full">
@@ -74,10 +78,10 @@ export function ProofPage({ index }: { index: Index }) {
         </p>
       </Claim>
 
-      <Claim title={`Cloud9’s opponents: we said ${sum('expected')} times. They did it ${sum('actual')} times.`} chart={<Briefs scores={opponents} index={index} />}>
+      <Claim title={`Briefs on Cloud9’s opponents: off by ${miss.toFixed(0)} in ${(sum('expected') / opponents.length).toFixed(0)}, on average`} chart={<Briefs scores={opponents} index={index} />}>
         <p>
-          All {opponents.length} briefs on opponents of Cloud9 and Cloud9 GC with a habit that got its chance, the good days and the bad. A brief was off by {miss.toFixed(0)} on
-          average. Open one and play the match against it, round by round.
+          All {opponents.length} briefs on opponents of Cloud9 and Cloud9 GC with a habit that got its chance, the good days and the bad. Too many here and too few there cancel out: over
+          all of them we said {sum('expected')} times and they did it {sum('actual')} times. Open one and play the match against it, round by round.
         </p>
         <p className="text-base">
           The other {briefs.length - opponents.length} briefs had no numbered habit, or only on agents that stayed home. Most of what a team does is what every team does, and then the
@@ -85,10 +89,11 @@ export function ProofPage({ index }: { index: Index }) {
         </p>
       </Claim>
 
-      <Claim title={`For ${worse} of ${r.families.length} things teams scout, film percentages did worse than the league average`} chart={<Repeats families={r.families} />}>
+      <Claim title={`On ${worse} of ${r.families.length} questions about a team, film percentages did worse than the league average`} chart={<Repeats families={r.families} />}>
         <p>
           Something seen in 8 of 12 rounds is part habit and part chance, and only the habit comes back. Counting cannot tell them apart. On {worse} questions you would
-          have prepared better by assuming the opponent is an average team.
+          have prepared better by assuming the opponent is an average team. We asked all {r.families.length} about every team; {places} of them ask where somebody stands at one moment
+          of the round.
         </p>
         <p>
           The top of this list deserves your evening. The bottom does not: which site they attack, how fast, who dies first and where the Operator holds change from match to
@@ -134,6 +139,12 @@ export function ProofPage({ index }: { index: Index }) {
           We drew two lines by hand: 0:35 for early and 18,000 credits for a full buy. Drawn elsewhere, the cost stays between {pts(Math.min(...redrawn))} and{' '}
           {pts(Math.max(...redrawn))} points.
         </p>
+        {thin && beaten && (
+          <p>
+            Two hunches did not pass either. Hit the site they should guard less than others do: {range(thin)}. Hit the site that fell most often to the same utility before:{' '}
+            {range(beaten)}, too close to luck after so many questions. So a brief shows you the rounds in which a setup was beaten. It does not tell you where to go.
+          </p>
+        )}
         <p>
           Would the brief have helped? Where it gave the setup even odds or better and was kept up to date during the match, early attacks won {pts(r.liveTrial.gain)} points less often
           ({pts(r.liveTrial.high)} to {pts(r.liveTrial.low)}, {n(r.liveTrial.rounds)} rounds). As printed the evening before, the figure is {pts(r.trial.gain)}, but {n(r.trial.rounds)} rounds

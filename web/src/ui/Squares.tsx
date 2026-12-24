@@ -8,8 +8,8 @@ interface Props {
   now?: number
 }
 
-/** The same squares with the round numbers in them, to find the moment on the VOD. */
-export function NumberedSquares({ rounds, from }: { rounds: string; from: number }) {
+/** The same squares with the round numbers in them, to find the moment on the VOD. Some rounds can be [marked] as the ones to watch. */
+export function NumberedSquares({ rounds, from, marked, title }: { rounds: string; from: number; marked: (round: number) => boolean; title: (round: number) => string }) {
   return (
     <span className="inline-flex flex-wrap gap-0.5">
       {[...rounds].map(
@@ -18,10 +18,10 @@ export function NumberedSquares({ rounds, from }: { rounds: string; from: number
           c !== '-' && (
             <span
               key={i}
-              title={`Round ${from + i}: ${c === '1' ? 'yes' : 'no'}`}
+              title={`Round ${from + i}: ${title(i)}`}
               className={`grid h-[18px] w-[19px] place-items-center rounded-[4px] text-[11px] leading-none font-semibold tabular-nums ${
                 c === '1' ? 'bg-echo text-cloud' : 'bg-line text-ink-2'
-              }`}
+              } ${marked(i) ? 'outline-ink outline-2 -outline-offset-2' : ''}`}
             >
               {from + i}
             </span>

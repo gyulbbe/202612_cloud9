@@ -6,6 +6,7 @@ import dejavu.answer.Tempo
 import dejavu.answer.attackedSite
 import dejavu.engine.Budget
 import dejavu.engine.Money
+import dejavu.habit.Clip
 import dejavu.habit.Edition
 import dejavu.habit.Families
 import dejavu.habit.Family
@@ -46,7 +47,8 @@ class Rosters(film: Film) {
  */
 class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set<Int>, private val upcoming: Set<String>, private val dto: (Int) -> MatchDto) {
     private val next = film.matches.size
-    private val aims = Aims(film)
+    private val uses = Uses(film)
+    private val rounds = film.clips.groupBy { it.match }
     private val issued = ConcurrentHashMap<Triple<Int, String, Family>, MutableList<Preview>>()
     private val tells = ConcurrentHashMap<Int, TellBook>()
     private val answers = ConcurrentHashMap<Int, AnswerBook>()
@@ -150,9 +152,10 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
         return said.zip(places) { (h, kind), place ->
             val f = p.forecasts[h]
             val at = checkNotNull(p.pool.habits[h].at)
+            val used = if (key.family == Families.PLANTS.id) emptyList() else uses.of(key, p.line.who, at, match)
             SpotDto(
                 family = key.family, player = p.line.who, agent = key.agent, pick = pick?.let(::r3), what = key.ability!!, place = place,
-                x = at.screenX, y = at.screenY, aim = if (key.family == Families.PLANTS.id) null else aims.of(key, p.line.who, at, match),
+                x = at.screenX, y = at.screenY, aim = used.aim(), second = used.second(),
                 p = r3(f.probability), league = r3(f.league), certainty = r3(f.certainty), rounds = f.evidenceRounds, matches = f.evidenceMatches,
                 film = r3(p.filmRates[h]), kind = kind.id, verdict = f.verdict.name,
                 tape = tape(p, reel) { line, r -> if (line.shows(h, r)) '1' else '0' },
@@ -181,10 +184,13 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
         if (p.pool.key.map == null) return@map TapeDto(reel.index(line.match), String(CharArray(line.rounds.size) { mark(line, it) }))
         val from = line.numbers.first()
         // In overtime sides alternate, so there are gaps to fill.
-        val marks = CharArray(line.numbers.last() - from + 1) { '-' }
-        line.numbers.forEachIndexed { i, n -> marks[n - from] = mark(line, i) }
-        TapeDto(reel.index(line.match), String(marks), from)
+        fun strip(of: (Int) -> Char) = CharArray(line.numbers.last() - from + 1) { '-' }.also { marks -> line.numbers.forEachIndexed { i, n -> marks[n - from] = of(i) } }.concatToString()
+        val clips = rounds.getValue(line.match).filter { it.game.map == p.pool.key.map }.associateBy { it.round.number }
+        TapeDto(reel.index(line.match), strip { mark(line, it) }, from, if (p.pool.key.ability == null) null else strip { clips.getValue(line.numbers[it]).attack() })
     }
+
+    /** Where the attack went, "x" when it never got onto a site, as a capital letter when it won the round. */
+    private fun Clip.attack(): Char = (attackedSite()?.let { 'a' + it } ?: 'x').let { if (round.attackersWon) it.uppercaseChar() else it }
 
     /**
      * What happened in the match itself, one character for every round the team played on this side of the map, so that

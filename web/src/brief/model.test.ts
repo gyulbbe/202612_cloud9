@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { brief, fixture, map, spot } from '../test/made-up'
 import type { Choice } from '../data/types'
-import { grade, habitsOf, isSure, leadsTo, lineupOf, roundsOf, stageOf, whereOf } from './model'
+import { fateOf, grade, habitsOf, hangsOn, isSure, leadsTo, lineupOf, roundsOf, stageOf, whereOf } from './model'
 import { costsOf, setupsOf } from './setups'
 
 const habits = (...spots: ReturnType<typeof spot>[]) => {
@@ -104,10 +104,44 @@ describe('where a sentinel sets up', () => {
     expect(costsOf(played(setup({ actual: '00' }), 1))![0]).toBeCloseTo(((8 * 0.8 + 1) / 9) * -0.16, 12)
   })
 
-  it('puts no price on what could not be proven', () => {
-    const m = map({ defense: { spots: [], choices: [setup()] }, prices: [{ ...price, proven: false }] })
-    expect(costsOf(setupsOf(brief({ maps: [m] }), m, 0))).toBeUndefined()
+  it('puts no price on what could not be proven, in the league or on this map', () => {
+    const costs = (over: Partial<typeof price>) => {
+      const m = map({ defense: { spots: [], choices: [setup()] }, prices: [{ ...price, ...over }] })
+      return costsOf(setupsOf(brief({ maps: [m] }), m, 0))
+    }
+    expect(costs({ proven: false })).toBeUndefined()
+    expect(costs({ gain: -0.06, low: -0.14, high: 0.03 })).toBeUndefined()
   })
+})
+
+describe('how a habit fared', () => {
+  const sites = ['A', 'B', 'C']
+  // Lower case: the attack lost. The question did not come up in the third round, and in the last one the habit was missing.
+  const tape = [
+    { match: 0, rounds: '11-10', from: 13, attack: 'aA-xC' },
+    { match: 1, rounds: '111', attack: 'cXc' },
+  ]
+
+  it('counts the rounds with it, and says where the attack went', () => {
+    expect(fateOf(spot({ tape }), sites)).toEqual({ rounds: 6, lost: 2, sites: [{ site: 'A', rounds: 2, lost: 1 }, { site: 'C', rounds: 2, lost: 0 }] })
+  })
+
+  it('is read from the other side for an attacker’s habit', () => {
+    expect(fateOf(spot({ family: 'attack-setup', tape }), sites)).toMatchObject({ rounds: 6, lost: 4, sites: [{ site: 'A', lost: 1 }, { site: 'C', lost: 2 }] })
+  })
+
+  it('knows nothing where nothing is on tape', () => {
+    expect(fateOf(spot(), sites)).toEqual({ rounds: 0, lost: 0, sites: [] })
+    expect(fateOf(spot({ tape: [{ match: 0, rounds: '11' }] }), sites).rounds).toBe(0)
+  })
+})
+
+it('names every agent the headline hangs on once, unless it is as good as certain', () => {
+  const list = habits(spot({ pick: 0.6 }), spot({ pick: 0.6, what: 'poison-cloud' }), spot({ pick: 0.7, agent: 'omen', what: 'dark-cover' }), spot({ pick: 0.95, agent: 'sova', what: 'recon-bolt' }))
+  expect(hangsOn(list)).toEqual([
+    { who: 'skuba', agent: 'Viper', pick: 0.6 },
+    { who: 'skuba', agent: 'Omen', pick: 0.7 },
+  ])
 })
 
 it('names the site a habit gives away only when it moves the odds', () => {

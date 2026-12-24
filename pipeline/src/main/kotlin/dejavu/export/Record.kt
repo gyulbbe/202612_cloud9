@@ -3,6 +3,7 @@ package dejavu.export
 import dejavu.answer.Advice
 import dejavu.answer.Answer
 import dejavu.answer.AnswerBook
+import dejavu.answer.Hunches
 import dejavu.answer.Price
 import dejavu.answer.TellBook
 import dejavu.engine.Calibration
@@ -27,6 +28,7 @@ object Record {
         val study = Study(film, editions)
         val advice = CompletableFuture.supplyAsync { Advice(film, study) }
         val answers = CompletableFuture.supplyAsync { AnswerBook(film) }
+        val hunches = answers.thenApplyAsync { Hunches(film, study, it, editions).all }
         val half = film.cut(0.5)
         val tells = CompletableFuture.supplyAsync { TellBook(film, half).grade(half until film.matches.size).first.skill }
         val lineups = ArrayList<Preview>()
@@ -41,7 +43,7 @@ object Record {
             teams = film.matches.flatMap { m -> m.teams.map { it.id } }.distinct().size,
             from = dto(0).date, to = dto(film.matches.size - 1).date, gradedFrom = dto(first).date, gradedMatches = film.matches.size - first,
             families = families.map(::family), words = words.numbered(), rest = words.rest(), money = words.byMoney(), again = words.again(), filmSays = filmSays(families), grades = words.byMatch(dto),
-            asked = book.asked, answers = (book.sentinels + book.abilities).map(::answer),
+            asked = book.asked, answers = (book.sentinels + book.abilities).map(::answer), hunches = hunches.get().map(::answer),
             tellSkill = r3(tells.get()),
             lines = LINES.map { line(it, book.redrawn("cypher", second = it)) }, buys = BUYS.map { line(it, book.redrawn("cypher", buy = it)) },
             radii = RADII.parMap { radius(it, study, Words(film, picks)) },

@@ -156,6 +156,13 @@ Two lines were drawn by hand: attacks before 0:35 are early, and 18,000 credits 
 | Full buy from 20,000 | -17 | -22 to -13 | 2,019 |
 | Full buy from 22,000 | -17 | -22 to -11 | 1,578 |
 
+Two hunches that would tell a coach where to go, priced on early attacks in the graded matches and judged together with the 38 questions above. A forecast that has not been proven to win rounds is not printed as advice.
+
+| Attacking the site that | Gain | Interval | First half | Second half | Rounds there | Rounds elsewhere | Proven |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| this team was expected to guard less than others do | -1 | -4 to +3 | +3 | -5 | 1,519 | 2,097 | no |
+| had been won more often than usual while the same utility was up | +4 | +1 to +7 | +5 | +3 | 1,750 | 2,708 | no |
+
 The whole tool on trial: early attacks on a site where we gave a Cypher setup even odds or better, against early attacks on the same site when we did not. 95% intervals.
 
 | What the coach went by | Cost of going there anyway | Interval | Rounds |

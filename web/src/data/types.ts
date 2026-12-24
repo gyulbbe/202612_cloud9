@@ -25,6 +25,8 @@ export interface Team {
 export interface Score {
   match: string
   team: string
+  /** Earlier matches on these maps, all maps together. */
+  film: number
   /** Numbered habits on the brief. Some may be on agents that were not picked in the end. */
   habits: number
   expected: number
@@ -57,6 +59,8 @@ export interface Tape {
   rounds: string
   /** Number of the first round, for habits that belong to a side of a map. */
   from?: number
+  /** For utility: the site each round was about, "x" for none, as a capital letter when the attackers won. */
+  attack?: string
 }
 
 export interface Tell {
@@ -78,6 +82,8 @@ export interface Spot {
   y: number
   /** Which way they face, in degrees clockwise from the right of the map, when it is always the same way. */
   aim?: number
+  /** The second at which it usually happens. Negative while the barriers are up. */
+  second?: number
   p: number
   league: number
   certainty: number
@@ -324,6 +330,8 @@ export interface LeagueRecord {
   grades: Grade[]
   asked: number
   answers: AnswerRecord[]
+  /** Advice that would follow from the forecasts, priced like the answers. */
+  hunches: AnswerRecord[]
   tellSkill: number
   lines: Line[]
   buys: Line[]

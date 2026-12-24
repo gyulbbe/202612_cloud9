@@ -8,5 +8,5 @@ fun FixtureDto.scores(): List<ScoreDto> = briefs.map { brief ->
     val habits = brief.numbered()
     // A habit of an agent the player did not pick never got its chance.
     val tried = habits.mapNotNull { s -> s.actual?.let { s.p to it.replace("-", "") } }
-    ScoreDto(match.id, brief.team, habits.size, r3(tried.sumOf { (p, rounds) -> p * rounds.length }), tried.sumOf { (_, rounds) -> rounds.count { it == '1' } })
+    ScoreDto(match.id, brief.team, brief.maps.sumOf { it.played }, habits.size, r3(tried.sumOf { (p, rounds) -> p * rounds.length }), tried.sumOf { (_, rounds) -> rounds.count { it == '1' } })
 }

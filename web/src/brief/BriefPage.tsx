@@ -13,7 +13,7 @@ import { Header } from './Header'
 import { Lineup } from './Lineup'
 import { useMarks } from './live'
 import { MapStage } from './MapStage'
-import { habitsOf, isSure, lineupOf, numbered, roundsOf, stageOf, type Habit } from './model'
+import { habitsOf, hangsOn, isSure, lineupOf, numbered, roundsOf, stageOf, type Habit } from './model'
 import { MinorHabits } from './MinorHabits'
 import { SetupCard } from './SetupCard'
 import { useOneSheet } from './paper'
@@ -78,6 +78,9 @@ export function BriefPage({ index, maps, view, go }: Props) {
   const defaults = own.length || !map[side].defaults?.length ? undefined : map[side].defaults
   const whole = index.scores.find((s) => s.match === view.match && s.team === brief.team)
   const ours = index.home.includes(brief.team)
+  const onFilm = dots.reduce((n, d) => n + d.n, 0)
+  /** Nothing newer is known about one of our own teams. */
+  const latest = fixture && index.home.find((id) => index.fixtures.findLast((f) => f.teams.includes(id))?.id === fixture.match.id)
   const to = (part: Partial<View>) => {
     setOpen(null)
     setSpotlight(undefined)
@@ -102,8 +105,13 @@ export function BriefPage({ index, maps, view, go }: Props) {
       total={rounds.length}
       marks={fixture ? undefined : marks}
       ours={ours}
+      sites={sheet.sites.map((s) => s.label)}
     />
   )
+  const show = (mode: View['mode']) => {
+    setSpotlight(undefined)
+    go({ ...here, mode })
+  }
 
   return (
     <div className="flex min-h-full flex-col lg:h-full lg:flex-row print:h-auto print:flex-row">
@@ -137,10 +145,7 @@ export function BriefPage({ index, maps, view, go }: Props) {
               onSky
               size="big"
               value={view.mode}
-              onChange={(mode) => {
-                setSpotlight(undefined)
-                go({ ...here, mode })
-              }}
+              onChange={show}
               options={[
                 { value: 'did', label: `What ${ours ? 'we' : 'they'} did` },
                 { value: 'again', label: `What ${ours ? 'we' : 'they'}’ll do again` },
@@ -157,6 +162,7 @@ export function BriefPage({ index, maps, view, go }: Props) {
               team={team.name}
               attacking={side === 'attack'}
               whole={whole}
+              latest={latest && index.names[latest]}
             />
           )}
           {/* The film has no rounds to replay. The room stays, so that neither the map nor the switch above jumps. */}
@@ -167,8 +173,9 @@ export function BriefPage({ index, maps, view, go }: Props) {
       <aside ref={sheetOfPaper} className="bg-cloud w-full px-5 py-5 lg:w-[clamp(430px,37vw,620px)] lg:overflow-y-auto lg:px-7 lg:py-6 print:w-[48%] print:overflow-visible print:py-0 print:pr-0 print:[zoom:var(--print,0.66)]">
         {view.mode === 'did' ? (
           <>
-            <Title text={filmTitle(filter.layer, dots.reduce((n, d) => n + d.n, 0), team.name)} side={side} map={sheet.name} />
-            {reel && (
+            <Title text={map.played ? filmTitle(filter.layer, onFilm, team.name) : `No film of ${team.name}`} side={side} map={sheet.name} />
+            {map.played === 0 && <p className="mt-3 max-w-prose">{unseen(team.name, sheet.name)}</p>}
+            {reel && map.played > 0 && (
               <FilmPanel
                 reel={reel}
                 side={side}
@@ -185,12 +192,13 @@ export function BriefPage({ index, maps, view, go }: Props) {
           </>
         ) : (
           <>
-            <Title text={briefTitle(sure.length, lean.length, team.name, ours)} side={side} map={sheet.name} />
+            <Title text={briefTitle(sure.length, lean.length, team.name, ours, map.played > 0)} side={side} map={sheet.name} />
+            <Basis habits={played ? [] : sure} onFilm={onFilm} onShow={() => show('did')} />
             {own.length ? (
               <>
                 {!fixture && (
                   <p className="text-ink-2 mt-2 text-sm print:hidden">
-                    Match on? Tap a square per round and the forecast follows.{' '}
+                    Match on? After a round, tap its square under each habit: once if you saw it, twice if not. The forecast follows.{' '}
                     {marks.any && (
                       <button type="button" onClick={marks.clear} className="text-ink font-semibold underline">
                         Clear all squares
@@ -239,6 +247,7 @@ export function BriefPage({ index, maps, view, go }: Props) {
 }
 
 const things = (n: number) => count(n, 'thing')
+const unseen = (team: string, map: string) => `The data has no earlier match of ${team} on ${map}.`
 
 /** Says how much there is on film. */
 function filmTitle(layer: Layer, n: number, team: string): string {
@@ -247,9 +256,10 @@ function filmTitle(layer: Layer, n: number, team: string): string {
 }
 
 /** Says how much of it will come back. Only what we expect in most rounds counts as "again". */
-function briefTitle(sure: number, lean: number, team: string, ours: boolean): string {
+function briefTitle(sure: number, lean: number, team: string, ours: boolean, seen: boolean): string {
   if (sure) return `${things(sure)} ${team} ${ours ? 'gives away' : 'will do again'}`
-  return lean ? `${things(lean)} worth a look: ${team}` : `Nothing sets ${team} apart`
+  if (lean) return `${things(lean)} worth a look: ${team}`
+  return seen ? `Nothing sets ${team} apart` : `No film of ${team}`
 }
 
 function Title({ text, side, map }: { text: string; side: Side; map: string }) {
@@ -257,6 +267,26 @@ function Title({ text, side, map }: { text: string; side: Side; map: string }) {
     <h1 className="text-[clamp(26px,2.3vw,38px)] leading-[1.05] font-extrabold text-balance font-stretch-[110%]">
       {text} {side === 'defense' ? 'defending' : 'attacking'} on {map}
     </h1>
+  )
+}
+
+const all = new Intl.ListFormat('en')
+
+/** What the headline hangs on, and what it was taken from. */
+function Basis({ habits, onFilm, onShow }: { habits: Habit[]; onFilm: number; onShow: () => void }) {
+  const agents = hangsOn(habits)
+  return (
+    <p className="mt-2 text-[15px]">
+      {agents.length > 0 && <b className="font-bold">If {all.format(agents.map((a, i) => `${a.who} ${i ? '' : 'picks '}${a.agent} (${percent(a.pick)})`))}. </b>}
+      {onFilm > 0 && (
+        <span className="text-ink-2 print:hidden">
+          From {things(onFilm)} on film.{' '}
+          <button type="button" onClick={onShow} className="text-ink font-semibold underline">
+            See them all, with filters
+          </button>
+        </span>
+      )}
+    </p>
   )
 }
 
@@ -280,7 +310,7 @@ function Silence({ brief, map, name, team, ours, spots, onChange }: SilenceProps
       <p className="mt-3 max-w-prose">
         {map.played
           ? `${count(map.played, 'earlier match', 'earlier matches')} on ${name}, and nothing in them that ${ours ? 'an opponent could count on' : `sets ${team} apart. Prepare for the average team and spend the hour elsewhere`}.`
-          : `We have never seen ${team} on ${name}.${spots ? ' What follows is film of their players with other teams.' : ''}`}
+          : `${unseen(team, name)}${spots ? ' What follows is film of their players with other teams.' : ''}`}
       </p>
       {more > 0 && (
         <button type="button" onClick={() => onChange({ map: best.map.map, side: best.side })} className="mt-2 font-semibold underline print:hidden">

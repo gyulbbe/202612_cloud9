@@ -23,26 +23,33 @@ class OpponentTest {
 
     private fun degrees(d: Int) = Point(cos(Math.toRadians(d.toDouble())).toFloat(), sin(Math.toRadians(d.toDouble())).toFloat())
 
-    /** The defending Viper of "blue" casts a wall from the first site, once per match, looking in these directions. */
-    private fun aims(vararg looks: Int): Aims = Aims(
-        Film(looks.mapIndexed { day, d ->
-            World.series(day, listOf(World.round(players = World.players("red", "blue", "viper"), casts = listOf(Cast(5, 2f, "toxic-screen", sites[0], degrees(d))))))
-        }),
-    )
+    /** The defending Viper of "blue" casts these walls, one per match. */
+    private fun season(walls: List<Cast>): Film = Film(walls.mapIndexed { day, wall -> World.series(day, listOf(World.round(players = World.players("red", "blue", "viper"), casts = listOf(wall)))) })
 
-    private fun wall(aims: Aims, before: Int) = aims.of(PoolKey("defense-setup", World.MAP, Side.DEFENSE, "viper", "toxic-screen"), "blue-0", sites[0], before)
+    private fun wall(at: Point = sites[0], look: Int = 0, second: Float = 2f) = Cast(5, second, "toxic-screen", at, degrees(look))
+
+    private fun looks(vararg looks: Int): Film = season(looks.map { wall(look = it) })
+
+    private fun walls(film: Film, before: Int) = Uses(film).of(PoolKey("defense-setup", World.MAP, Side.DEFENSE, "viper", "toxic-screen"), "blue-0", sites[0], before)
 
     @Test
     fun aWallAlwaysCastTheSameWayHasADirection() {
         // The game's x-axis points up on the minimap, so looking along it means minus 90 degrees on the screen.
-        assertEquals(-90, wall(aims(0, 4, -4, 0), before = 4))
-        assertEquals(0, wall(aims(90, 90, 90), before = 3))
+        assertEquals(-90, walls(looks(0, 4, -4, 0), before = 4).aim())
+        assertEquals(0, walls(looks(90, 90, 90), before = 3).aim())
     }
 
     @Test
     fun noDirectionWithoutAgreementOrWithoutEnoughEarlierMatches() {
-        assertNull(wall(aims(0, 90, 180, 270), before = 4))
-        assertNull(wall(aims(0, 0, 0, 0), before = 2), "only two of them were played before")
+        assertNull(walls(looks(0, 90, 180, 270), before = 4).aim())
+        assertNull(walls(looks(0, 0, 0, 0), before = 2).aim(), "only two of them were played before")
+    }
+
+    @Test
+    fun theUsualMomentIsTheOneInTheMiddle() {
+        val film = season(listOf(-20f, 9f, -17.6f, -18f, -16f).map { wall(second = it) } + wall(at = sites[2], second = 1f))
+        assertEquals(-18, walls(film, before = 6).second(), "one late wall and one somewhere else change nothing")
+        assertNull(walls(film, before = 2).second())
     }
 
     @Test

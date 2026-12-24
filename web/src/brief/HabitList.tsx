@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react'
-import type { Brief, MapBrief, Verdict } from '../data/types'
+import type { Brief, MapBrief, Spot, Verdict } from '../data/types'
 import { abilityName, agentName, capital, count, longDate, percent } from '../data/words'
 import { asked, expected, inRoundsWith, MONEY, verdictOf, type LiveForecast } from '../engine'
 import { ChanceBar } from '../ui/Chance'
 import { NumberedSquares, Squares } from '../ui/Squares'
 import { HALF, type Marks } from './live'
-import { leadsTo, whereOf, type Habit } from './model'
+import { fateOf, leadsTo, lostIn, SAFE_PICK, whereOf, type Habit } from './model'
 import { Cost } from './SetupCard'
 
 interface Props {
@@ -30,6 +30,8 @@ interface Props {
   marks?: Marks
   /** This is our own team, so the others are reading it. */
   ours: boolean
+  /** The letters of the map's sites. */
+  sites: string[]
 }
 
 export function HabitList(p: Props) {
@@ -116,7 +118,7 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
           <span className="block text-[17px] leading-tight">
             <b className="font-bold">{habit.who}</b> {habit.what} {whereOf(habit)}
           </span>
-          <Consequence habit={habit} off={off} played={p.played} ours={p.ours} />
+          <Condition spot={spot} off={off} played={p.played} />
         </span>
         <span className="text-right leading-none">
           <span className="flex items-baseline justify-end gap-2">
@@ -125,6 +127,7 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
           </span>
           <span className="text-ink-2 mt-1 block text-[13px]">{when()}</span>
         </span>
+        <Consequence spot={spot} ours={p.ours} sites={p.sites} />
         <span className="col-span-2 col-start-2 mt-2">
           <ChanceBar p={forecast.percent / 100} league={forecast.league} />
         </span>
@@ -140,29 +143,52 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
         </span>
       </button>
       {p.marks && <Tracker habit={habit} marks={p.marks} />}
-      {isOpen && <Evidence habit={habit} brief={p.brief} map={p.map} names={p.names} forecast={p.forecasts.get(habit.key)!} ours={p.ours} />}
+      {isOpen && <Evidence habit={habit} brief={p.brief} map={p.map} names={p.names} forecast={p.forecasts.get(habit.key)!} ours={p.ours} sites={p.sites} />}
     </li>
   )
 }
 
-/** The line under a habit: what it depends on, and what it gives away. */
-function Consequence({ habit: { spot }, off, played, ours }: { habit: Habit; off: boolean; played: number; ours: boolean }) {
-  const lead = leadsTo(spot.tell)
+/** What a habit depends on. */
+function Condition({ spot, off, played }: { spot: Spot; off: boolean; played: number }) {
   const agent = agentName(spot.agent)
+  if (off) return <span className="text-ink-2 block text-sm">Did not pick {agent} this time</span>
+  if (played || (spot.pick ?? 1) >= SAFE_PICK) return null
   return (
-    <>
-      {off ? (
-        <span className="text-ink-2 block text-sm">Did not pick {agent} this time</span>
-      ) : (
-        !played && spot.pick !== undefined && spot.pick < 0.9 && <span className="text-ink-2 block text-sm">if they pick {agent}, {percent(spot.pick)}</span>
-      )}
+    <span className="text-ink-2 block text-sm">
+      if they pick {agent}, {percent(spot.pick!)}
+    </span>
+  )
+}
+
+/** Rounds a habit has to be on the map before the brief says how they ended. */
+const ENOUGH = 8
+
+/** What a habit gives away, and how it has fared. */
+function Consequence({ spot, ours, sites }: { spot: Spot; ours: boolean; sites: string[] }) {
+  const lead = leadsTo(spot.tell)
+  const fate = fateOf(spot, sites)
+  return (
+    <span className="col-span-2 col-start-2 text-[15px]">
       {lead && (
-        <span className="mt-0.5 block text-[15px]">
+        <span className="mt-0.5 block">
           When {ours ? 'they see' : 'you see'} it: <b className="font-extrabold">{lead.site}</b> <b className="font-bold">{percent(lead.chance)}</b>
           <span className="text-ink-2">, usually {percent(lead.usual)}</span>
         </span>
       )}
-    </>
+      {fate.rounds >= ENOUGH && (
+        <span className="mt-0.5 block">
+          {spot.family === 'defense-setup' ? 'Beaten' : 'Stopped'} in <b className="font-bold">{`${fate.lost} of ${fate.rounds}`}</b> rounds
+          <span className="text-ink-2">
+            {fate.sites.map((s, i) => (
+              <span key={s.site}>
+                {i ? ', ' : ': '}
+                <span className="whitespace-nowrap">{`${s.site} ${s.lost} of ${s.rounds}`}</span>
+              </span>
+            ))}
+          </span>
+        </span>
+      )}
+    </span>
   )
 }
 
@@ -195,11 +221,14 @@ interface EvidenceProps {
   names: Record<string, string>
   forecast: LiveForecast
   ours: boolean
+  sites: string[]
 }
 
-function Evidence({ habit: { spot }, brief, map, names, forecast, ours }: EvidenceProps) {
+function Evidence({ habit: { spot }, brief, map, names, forecast, ours, sites }: EvidenceProps) {
   const price = map.prices.find((p) => p.subject === spot.what)
   const lead = leadsTo(spot.tell)
+  const fate = fateOf(spot, sites)
+  const defending = spot.family === 'defense-setup'
   /** Film can be from a match for another team; then both names are needed. */
   const versus = (ids: string[]) => (ids.includes(brief.team) ? `v ${names[ids.find((id) => id !== brief.team)!]}` : ids.map((id) => names[id]).join(' v '))
   return (
@@ -214,14 +243,20 @@ function Evidence({ habit: { spot }, brief, map, names, forecast, ours }: Eviden
           {percent(lead.usual)}.
         </p>
       )}
+      {spot.second !== undefined && <p>{moment(spot.second)}</p>}
       {spot.shifts && <ByMoney spot={spot} forecast={forecast} />}
-      {price && spot.family === 'defense-setup' && (
+      {price && defending && (
         <p>
           <Cost price={price} into={`a ${abilityName(spot.what)}`} />
         </p>
       )}
       <section>
         <h3 className="text-ink font-semibold">Rounds to look up on the VOD</h3>
+        {fate.lost > 0 && (
+          <p>
+            {ours ? 'We' : 'They'} lost {fate.lost} of {fate.rounds} rounds with it. Those are outlined: watch them first, they show how it is {defending ? 'beaten' : 'stopped'}.
+          </p>
+        )}
         <ul>
           {spot.tape.map((t) => {
             const m = brief.film[t.match]!
@@ -236,7 +271,12 @@ function Evidence({ habit: { spot }, brief, map, names, forecast, ours }: Eviden
                     {seen} of {asked(t.rounds).length}
                   </span>
                 </span>
-                <NumberedSquares rounds={t.rounds} from={t.from ?? 1} />
+                <NumberedSquares
+                  rounds={t.rounds}
+                  from={t.from ?? 1}
+                  marked={(i) => t.rounds[i] === '1' && !!t.attack && lostIn(spot.family, t.attack[i]!)}
+                  title={(i) => [t.rounds[i] === '1' ? 'seen' : 'not seen', t.attack && ending(t.attack[i]!)].filter(Boolean).join(', ')}
+                />
               </li>
             )
           })}
@@ -244,6 +284,14 @@ function Evidence({ habit: { spot }, brief, map, names, forecast, ours }: Eviden
       </section>
     </div>
   )
+}
+
+/** "attack went to A and won" */
+const ending = (end: string) => `attack ${end.toUpperCase() === 'X' ? 'never got onto a site' : `went to ${end.toUpperCase()}`} and ${end === end.toUpperCase() ? 'won' : 'lost'}`
+
+function moment(second: number): string {
+  if (second < -1) return `Usually set up ${-second} seconds before the barriers drop.`
+  return second < 1 ? 'Usually the moment the barriers drop.' : `Usually at 0:${String(second).padStart(2, '0')}.`
 }
 
 /** Below this difference between the best and the worst kind of round, money is not worth a word. */

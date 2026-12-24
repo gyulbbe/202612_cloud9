@@ -6,7 +6,6 @@ import dejavu.habit.Families
 import dejavu.habit.Film
 import dejavu.habit.PoolKey
 import dejavu.model.Point
-import dejavu.model.Side
 import kotlin.math.ln
 
 /** The site a round was about: where the spike went down, or else where the attackers showed up in numbers. */
@@ -30,7 +29,6 @@ class Tell(val key: PoolKey, val at: Point, val counts: IntArray, val base: Doub
  */
 class TellBook(private val film: Film, learnUntil: Int = film.matches.size, steadiness: Double = STEADINESS) {
     private val trace = Families.SETUP_ATTACK.trace(film, learnUntil)
-    private val keysByAgent = trace.spots.keys.groupBy { it.map to it.agent }
 
     /** How often each site is attacked on a map, whatever was thrown. */
     val base: Map<String, DoubleArray>
@@ -43,21 +41,14 @@ class TellBook(private val film: Film, learnUntil: Int = film.matches.size, stea
             DoubleArray(n) { s -> (rounds.count { it.value.attackedSite() == s } + 1.0) / (rounds.size + n) }
         }
         val counts = HashMap<Pair<PoolKey, Int>, IntArray>()
-        for ((i, clip) in learned) for (seen in seen(i, clip)) {
+        for ((i, clip) in learned) for (seen in trace.seen(i, clip)) {
             counts.getOrPut(seen) { IntArray(clip.sheet.sites.size) }[clip.attackedSite()!!]++
         }
         tells = counts.map { (k, n) -> k to Tell(k.first, trace.spots.getValue(k.first).centers[k.second], n, base.getValue(k.first.map!!), steadiness) }.toMap()
     }
 
-    private fun seen(index: Int, clip: Clip): List<Pair<PoolKey, Int>> = Side.ATTACK.slots.flatMap { slot ->
-        keysByAgent[clip.game.map to clip.round.players[slot].agent].orEmpty().flatMap { key ->
-            val used = trace.used(key, index, slot)
-            trace.spots.getValue(key).centers.indices.filter { used ushr it and 1L == 1L }.map { key to it }
-        }
-    }
-
     /** Reads one round: the most telling piece of utility that was used, or null when nothing told us anything. */
-    fun read(index: Int): Tell? = seen(index, film.clips[index]).mapNotNull { tells[it] }.maxByOrNull { it.information }
+    fun read(index: Int): Tell? = trace.seen(index, film.clips[index]).mapNotNull { tells[it] }.maxByOrNull { it.information }
 
     /** How much of the error of the plain site split disappears by reading the tells in [matches]. */
     fun grade(matches: IntRange): Pair<Scorecard, Scorecard> {

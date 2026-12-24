@@ -1,5 +1,6 @@
 package dejavu.export
 
+import dejavu.answer.Hunches
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -71,6 +72,13 @@ class Report(private val r: RecordDto, private val scores: List<ScoreDto>, priva
         for (l in r.lines) row("Early until 0:${l.at}", points(l.gain), "${points(l.low)} to ${points(l.high)}", count(l.rounds))
         for (l in r.buys) row("Full buy from ${count(l.at)}", points(l.gain), "${points(l.low)} to ${points(l.high)}", count(l.rounds))
         appendLine()
+        appendLine("Two hunches that would tell a coach where to go, priced on early attacks in the graded matches and judged together with the ${r.asked} questions above. A forecast that has not been proven to win rounds is not printed as advice.")
+        appendLine()
+        table("Attacking the site that", "Gain", "Interval", "First half", "Second half", "Rounds there", "Rounds elsewhere", "Proven")
+        for (a in r.hunches) {
+            row(HUNCHES.getValue(a.subject), points(a.gain), "${points(a.low)} to ${points(a.high)}", points(a.halves[0]), points(a.halves[1]), count(a.intoRounds), count(a.awayRounds), if (a.proven) "**yes**" else "no")
+        }
+        appendLine()
         appendLine("The whole tool on trial: early attacks on a site where we gave a Cypher setup even odds or better, against early attacks on the same site when we did not. 95% intervals.")
         appendLine()
         table("What the coach went by", "Cost of going there anyway", "Interval", "Rounds")
@@ -118,6 +126,11 @@ class Report(private val r: RecordDto, private val scores: List<ScoreDto>, priva
     private fun name(id: String) = id.split('-').joinToString(" ") { it.replaceFirstChar(Char::uppercase) }
 
     private companion object {
+        val HUNCHES = mapOf(
+            Hunches.THIN to "this team was expected to guard less than others do",
+            Hunches.BEATEN to "had been won more often than usual while the same utility was up",
+        )
+
         /** The headlines on the brief. */
         val REST = mapOf(Kind.PLANT.id to "Where the spike goes down", Kind.STANDARD.id to "Things that every team does here", Kind.TRAP.id to "Looks like a habit, isn't")
     }

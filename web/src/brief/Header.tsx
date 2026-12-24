@@ -19,38 +19,42 @@ export function Header({ index, teams, view, fixture, brief, onChange }: Props) 
   const name = (id: string) => teams.get(id)?.name ?? 'Unknown'
   const opponentOf = (ids: string[]) => ids.find((t) => !index.home.includes(t)) ?? ids[1]!
   const homeOf = (ids: string[]) => ids.find((t) => index.home.includes(t)) ?? ids[0]!
-  const said = new Map(index.scores.map((s) => [`${s.match}/${s.team}`, s.habits]))
-  const habits = (n: number) => (n ? count(n, 'habit') : 'nothing that repeats')
-  const elsewhere = { map: undefined, side: undefined }
+  const scores = new Map(index.scores.map((s) => [`${s.match}/${s.team}`, s]))
+  const said = (habits = 0, film = 0) => (habits ? count(habits, 'habit') : film ? 'nothing that repeats' : 'no film on these maps')
+  /** Another match starts with the forecast, on the map with most to say. */
+  const afresh = { map: undefined, side: undefined, mode: 'again' } as const
 
   return (
     <header className="relative z-10 flex flex-col gap-3 px-3 pt-3 lg:px-6 lg:pt-5 print:px-0 print:pt-0">
-      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 min-[1120px]:flex-nowrap">
+      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
         <Wordmark />
-        <label className="order-3 w-full min-w-0 sm:order-none sm:w-auto print:hidden">
+        <label className="order-3 w-full min-w-0 sm:order-none sm:w-auto sm:max-w-[30rem] sm:flex-1 sm:basis-60 print:hidden">
           <span className="sr-only">Match</span>
           <select
             value={view.match === 'next' ? `next/${view.team}` : view.match}
             onChange={(e) => {
               const v = e.target.value
-              if (v.startsWith('next/')) onChange({ match: 'next', team: v.slice(5), ...elsewhere })
-              else onChange({ match: v, team: opponentOf(index.fixtures.find((f) => f.id === v)!.teams), ...elsewhere })
+              if (v.startsWith('next/')) onChange({ match: 'next', team: v.slice(5), ...afresh })
+              else onChange({ match: v, team: opponentOf(index.fixtures.find((f) => f.id === v)!.teams), ...afresh })
             }}
-            className="bg-sky-pale h-10 w-full max-w-full rounded-full border-r-[12px] border-transparent pl-4 text-[15px] font-semibold text-ellipsis sm:w-auto"
+            className="bg-sky-pale h-10 w-full rounded-full border-r-[12px] border-transparent pl-4 text-[15px] font-semibold text-ellipsis"
           >
-            <optgroup label="Replay a match">
-              {index.fixtures.toReversed().map((f) => (
-                <option key={f.id} value={f.id}>
-                  {name(homeOf(f.teams))} v {name(opponentOf(f.teams))}, {longDate(f.date)}: {habits(said.get(`${f.id}/${opponentOf(f.teams)}`) ?? 0)}
+            <optgroup label="Prepare for the next match">
+              {index.next.map((n) => (
+                <option key={n.team} value={`next/${n.team}`}>
+                  {index.home.includes(n.team) ? `Us, ${name(n.team)}` : `Next match v ${name(n.team)}`}: {said(n.habits, teams.get(n.team)?.matches)}
                 </option>
               ))}
             </optgroup>
-            <optgroup label="Prepare for the next one">
-              {index.next.map((n) => (
-                <option key={n.team} value={`next/${n.team}`}>
-                  {index.home.includes(n.team) ? `Us, ${name(n.team)}` : `Next match v ${name(n.team)}`}: {habits(n.habits)}
-                </option>
-              ))}
+            <optgroup label="Replay a match">
+              {index.fixtures.toReversed().map((f) => {
+                const score = scores.get(`${f.id}/${opponentOf(f.teams)}`)
+                return (
+                  <option key={f.id} value={f.id}>
+                    {name(homeOf(f.teams))} v {name(opponentOf(f.teams))}, {longDate(f.date)}: {said(score?.habits, score?.film)}
+                  </option>
+                )
+              })}
             </optgroup>
           </select>
         </label>
