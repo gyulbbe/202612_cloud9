@@ -78,3 +78,6 @@ jobs:
           npm run match-day
           npm run tour
           npm run tour -- http://localhost:5177/ 1200 680
+          # Without a Korean font every letter would be the same box, and nothing would be too long.
+          fc-list :lang=ko | grep --quiet . || { sudo apt-get update --quiet && sudo apt-get install --yes --quiet fonts-noto-cjk; }
+          npm run tour -- http://localhost:5177/ 1440 900 ko

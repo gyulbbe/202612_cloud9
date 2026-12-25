@@ -1,6 +1,7 @@
 import type { Brief, Fixture, Index, Side, Team } from '../data/types'
 import type { View } from '../data/view'
-import { capital, count, longDate } from '../data/words'
+import { capital } from '../data/words'
+import { LanguageSwitch, useLanguage } from '../language/Languages'
 import { Segmented } from '../ui/Segmented'
 import { Wordmark } from '../ui/Wordmark'
 import { numbered, sheetsOf, SIDES } from './model'
@@ -17,12 +18,13 @@ interface Props {
 }
 
 export function Header({ index, teams, view, fixture, brief, onChange, onPrintAll }: Props) {
-  const name = (id: string) => teams.get(id)?.name ?? 'Unknown'
-  const opponentOf = (ids: string[]) => ids.find((t) => !index.home.includes(t)) ?? ids[1]!
-  const homeOf = (ids: string[]) => ids.find((t) => index.home.includes(t)) ?? ids[0]!
+  const t = useLanguage()
+  const name = (id: string) => teams.get(id)?.name ?? '?'
+  const opponentOf = (ids: string[]) => ids.find((id) => !index.home.includes(id)) ?? ids[1]!
+  const homeOf = (ids: string[]) => ids.find((id) => index.home.includes(id)) ?? ids[0]!
   const sheets = sheetsOf(brief).length
   const scores = new Map(index.scores.map((s) => [`${s.match}/${s.team}`, s]))
-  const said = (habits = 0, film = 0) => (habits ? count(habits, 'habit') : film ? 'nothing that repeats' : 'no film on these maps')
+  const said = (habits = 0, film = 0) => (habits ? t.header.habits(habits) : film ? t.header.nothing : t.header.noFilm)
   /** Another match starts with the forecast, on the map with most to say. */
   const afresh = { map: undefined, side: undefined, mode: 'again' } as const
 
@@ -31,7 +33,7 @@ export function Header({ index, teams, view, fixture, brief, onChange, onPrintAl
       <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
         <Wordmark />
         <label className="order-3 w-full min-w-0 sm:order-none sm:w-auto sm:max-w-[30rem] sm:flex-1 sm:basis-60 print:hidden">
-          <span className="sr-only">Match</span>
+          <span className="sr-only">{t.header.match}</span>
           <select
             value={view.match === 'next' ? `next/${view.team}` : view.match}
             onChange={(e) => {
@@ -41,70 +43,70 @@ export function Header({ index, teams, view, fixture, brief, onChange, onPrintAl
             }}
             className="bg-sky-pale h-10 w-full rounded-full border-r-[12px] border-transparent pl-4 text-[15px] font-semibold text-ellipsis"
           >
-            <optgroup label="Prepare for the next match">
+            <optgroup label={t.header.prepare}>
               {index.next.map((n) => (
                 <option key={n.team} value={`next/${n.team}`}>
-                  {index.home.includes(n.team) ? `Us, ${name(n.team)}` : `Next match v ${name(n.team)}`}: {said(n.habits, teams.get(n.team)?.matches)}
+                  {(index.home.includes(n.team) ? t.header.ourNext : t.header.next)(name(n.team))}: {said(n.habits, teams.get(n.team)?.matches)}
                 </option>
               ))}
             </optgroup>
-            <optgroup label="Replay a match">
+            <optgroup label={t.header.replay}>
               {index.fixtures.toReversed().map((f) => {
                 const score = scores.get(`${f.id}/${opponentOf(f.teams)}`)
                 return (
                   <option key={f.id} value={f.id}>
-                    {name(homeOf(f.teams))} v {name(opponentOf(f.teams))}, {longDate(f.date)}: {said(score?.habits, score?.film)}
+                    {t.game(name(homeOf(f.teams)), name(opponentOf(f.teams)))}, {t.date(f.date)}: {said(score?.habits, score?.film)}
                   </option>
                 )
               })}
             </optgroup>
           </select>
         </label>
-        <nav className="flex items-center gap-4 text-[15px] font-semibold whitespace-nowrap print:hidden">
+        <nav className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] font-semibold whitespace-nowrap print:hidden">
           <button type="button" onClick={() => window.print()} className="hover:underline">
-            Print
+            {t.header.print}
           </button>
           {sheets > 1 && (
             <button type="button" onClick={onPrintAll} className="hover:underline">
-              Print all {sheets}
+              {t.header.printAll(sheets)}
             </button>
           )}
           <a href="#/proof" className="hover:underline">
-            Does it work?
+            {t.header.proof}
           </a>
+          <LanguageSwitch />
         </nav>
       </div>
       <p className="hidden text-lg font-bold print:block">
-        {name(brief.team)} · {capital(view.map)} · {view.side}
-        {fixture ? ` · ${longDate(fixture.match.date)}` : ' · next match'}
+        {name(brief.team)} · {t.map(view.map)} · {t.side[view.side]} · {fixture ? t.date(fixture.match.date) : t.header.nextMatch}
       </p>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 print:hidden">
         <Segmented
-          label="Map"
+          label={t.header.map}
           onSky
           value={view.map}
           onChange={(map) => onChange({ map })}
-          options={brief.maps.map((m) => ({ value: m.map, label: capital(m.map), count: SIDES.reduce((n, s) => n + numbered(m, s), 0) }))}
+          options={brief.maps.map((m) => ({ value: m.map, label: t.map(m.map), count: SIDES.reduce((n, s) => n + numbered(m, s), 0) }))}
         />
         <div className="flex flex-wrap gap-2">
           {fixture && (
             <Segmented
-              label="Team to scout"
+              label={t.header.team}
               onSky
               value={view.team}
               onChange={(team) => onChange({ team })}
               options={fixture.briefs
                 .map((b) => b.team)
                 .toSorted((a, b) => Number(index.home.includes(a)) - Number(index.home.includes(b)))
-                .map((id) => ({ value: id, label: index.home.includes(id) ? 'Us' : name(id) }))}
+                .map((id) => ({ value: id, label: index.home.includes(id) ? t.header.us : name(id) }))}
             />
           )}
           <Segmented
-            label="Side"
+            label={t.header.side}
             onSky
             value={view.side}
             onChange={(side) => onChange({ side })}
-            options={SIDES.map((s) => ({ value: s, label: s === 'defense' ? 'Defending' : 'Attacking', count: numbered(brief.maps.find((m) => m.map === view.map)!, s) }))}
+            options={SIDES.map((s) => ({ value: s, label: capital(t.doing[s]), count: numbered(brief.maps.find((m) => m.map === view.map)!, s) }))}
           />
         </div>
       </div>

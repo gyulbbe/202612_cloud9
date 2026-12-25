@@ -19,7 +19,7 @@ export function useOneSheet() {
       let size = 0.8
       do {
         size -= 0.02
-        el.style.cssText = `position:absolute;height:auto;padding-block:0;columns:2;column-gap:2rem;width:${BRIEF.width / size}px`
+        el.style.cssText = `position:absolute;height:auto;padding:0 0 0 1.75rem;columns:2;column-gap:2rem;width:${BRIEF.width / size}px`
       } while (size > 0.4 && el.scrollHeight * size > BRIEF.height)
       el.style.cssText = `--print:${size.toFixed(2)}`
       for (const e of leftOut) e.hidden = false

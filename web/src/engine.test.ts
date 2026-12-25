@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { after, asked, expected, inRoundsWith, MONEY, verdictOf } from './engine'
+import { after, asked, expected, inRoundsWith, verdictOf } from './engine'
 
 const seed = { p: 0.6, league: 0.1, certainty: 8, rounds: 40, matches: 5 }
 
@@ -23,8 +23,7 @@ describe('the Kotlin engine in the browser', () => {
 
   it('expects less on an eco, and holds an eco less against them', () => {
     const trip = { ...seed, shifts: [-0.7, -1.4, -0.1, 0.2] }
-    const eco = MONEY.indexOf('eco')
-    const full = MONEY.indexOf('full buy')
+    const [eco, full] = [1, 3]
     const chance = (money?: number) => inRoundsWith(money, trip, after(trip, '')).probability
     expect(chance()).toBeCloseTo(0.6, 12)
     expect(chance(eco)).toBeLessThan(0.3)
@@ -38,8 +37,11 @@ describe('the Kotlin engine in the browser', () => {
   })
 
   it('gives a range that narrows as rounds run out', () => {
-    expect(expected(after(seed, ''), 12)).toMatch(/^\d+–\d+ of 12$/)
-    expect(expected(after({ ...seed, p: 1, league: 1 }, ''), 3)).toBe('3 of 3')
-    expect(expected(after(seed, ''), 0)).toBe('')
+    const width = (rounds: number) => {
+      const [low, high] = expected(after(seed, ''), rounds)
+      return high - low
+    }
+    expect(width(12)).toBeGreaterThan(width(4))
+    expect(expected(after({ ...seed, p: 1, league: 1 }, ''), 3)).toEqual([3, 3])
   })
 })

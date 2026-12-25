@@ -24,6 +24,8 @@ Built for Cloud9's VALORANT and Game Changers coaches, for the Cloud9 x JetBrain
 
 Often there is nothing to say. Most of what a team does is what every team does, and then the brief says so instead of filling the page.
 
+The app speaks English and Korean. The country of the visitor's IP address decides which comes first, or the language of the browser if nobody can tell the country. A button at the top right switches, and that choice stays.
+
 ## What it found
 
 | | |
@@ -82,7 +84,7 @@ flowchart LR
 |---|---|
 | [`engine`](engine/src/commonMain/kotlin/dejavu/engine) | The forecast. Kotlin Multiplatform without dependencies: graded on the JVM, used in the browser. |
 | [`pipeline`](pipeline/src/main/kotlin/dejavu) | Feed to rounds, rounds to habits, the walk-forward backtest, what a setup costs, the export. |
-| [`web`](web/src) | React, TypeScript and Tailwind. The maps are drawn from where players walked. |
+| [`web`](web/src) | React, TypeScript and Tailwind. The maps are drawn from where players walked. Every word on screen is in [`language`](web/src/language), in English and in Korean. |
 | [`docs`](docs) | Methodology and generated results. |
 
 ## How it is checked
@@ -92,9 +94,9 @@ flowchart LR
 | Kotlin tests | The engine's run on the JVM and again in JavaScript. The pipeline's use a made-up league, because match data never enters this repository. Two of them turn the future upside down and check that no forecast moves. Others plant habits and prices, and check that we find those and nothing else. Eight properties have to hold for 2,000 random cases each. |
 | [A second forecast](docs/junie/5-from-the-text-alone.md) | Junie, JetBrains' coding agent, wrote the forecast again from [the methodology](docs/METHODOLOGY.md#to-build-it-again) alone. [A test](pipeline/src/test/kotlin/dejavu/habit/RebuildTest.kt) compares its program with the engine: 88,735 forecasts in 41 made-up leagues, all the same. |
 | `./gradlew :koverLog :koverVerify` | [Kover](https://github.com/Kotlin/kotlinx-kover) counts what these tests run: 96% of the lines of Kotlin. Below 90% [the check on GitHub](.github/workflows/check.yml) fails. |
-| Web tests | What goes on a brief and how it is graded. |
+| Web tests | What goes on a brief, how it is graded, and which language a visitor gets. |
 | `npm run match-day` | Does what a coach does on a match day and checks that the screen answers. Also [on GitHub](.github/workflows/check.yml), for every push to `main` and every pull request, against the published data. |
-| `npm run tour` | Opens every view of the app and looks for errors, odd text, marks off the map and briefs that do not fit on one sheet of paper. Every fiftieth view also gets an accessibility audit. |
+| `npm run tour` | Opens every view of the app, in English or in Korean, and looks for errors, odd text, forgotten translations, marks off the map and briefs that do not fit on one sheet of paper. Every fiftieth view also gets an accessibility audit. |
 | `node tools/inspect.mjs <IDEA>` | IntelliJ IDEA reads the whole project without opening a window. |
 | `node tools/rebuild.mjs 5` | Five sessions of Junie write the forecast from the methodology once more, and the test compares their numbers with ours. |
 
@@ -104,6 +106,8 @@ The last four need Google Chrome, IntelliJ IDEA, or Python 3 and the Junie CLI o
 
 The code is under the [MIT license](LICENSE).
 
-Match data by [GRID](https://grid.gg). © GRID eSports GmbH and Riot Games. Ability supplements © 2026 Cloud9 Esports, Inc. The raw data is not part of this repository. A [commit hook](.githooks/pre-commit) helps to keep it that way: `git config core.hooksPath .githooks` turns it on. The published demo shows aggregates and round marks for matches of Cloud9, Cloud9 GC and their opponents. Callout names come from [valorant-api.com](https://valorant-api.com). The typeface is [Archivo](https://github.com/Omnibus-Type/Archivo), under the SIL Open Font License.
+Match data by [GRID](https://grid.gg). © GRID eSports GmbH and Riot Games. Ability supplements © 2026 Cloud9 Esports, Inc. The raw data is not part of this repository. A [commit hook](.githooks/pre-commit) helps to keep it that way: `git config core.hooksPath .githooks` turns it on. The published demo shows aggregates and round marks for matches of Cloud9, Cloud9 GC and their opponents. Until a visitor chooses a language with the button, the browser asks [country.is](https://country.is) which country their IP address is from.
+
+Callout names come from [valorant-api.com](https://valorant-api.com). The typeface is [Archivo](https://github.com/Omnibus-Type/Archivo), under the SIL Open Font License.
 
 Déjà Vu is a hackathon entry. It is not made or endorsed by Cloud9, JetBrains, GRID or Riot Games. Déjà Vu isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.

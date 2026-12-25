@@ -1,3 +1,5 @@
+import { useLanguage } from '../language/Languages'
+
 interface Props {
   /** 1 = seen, 0 = not seen, - = the question did not come up. */
   rounds: string
@@ -18,7 +20,7 @@ export function NumberedSquares({ rounds, from, marked, title }: { rounds: strin
           c !== '-' && (
             <span
               key={i}
-              title={`Round ${from + i}: ${title(i)}`}
+              title={title(i)}
               className={`grid h-[18px] w-[19px] place-items-center rounded-[4px] text-[11px] leading-none font-semibold tabular-nums ${
                 c === '1' ? 'bg-echo-deep text-cloud' : 'bg-line text-ink-2'
               } ${marked(i) ? 'outline-ink outline-2 -outline-offset-2' : ''}`}
@@ -37,7 +39,7 @@ export function Squares({ rounds, ahead = 0, size = 'small', now }: Props) {
   const seen = [...rounds].filter((c) => c === '1').length
   const asked = [...rounds].filter((c) => c !== '-').length
   return (
-    <span className={`inline-flex flex-wrap ${size === 'big' ? 'gap-[3px]' : 'gap-0.5'}`} role="img" aria-label={`${seen} of ${asked} rounds`}>
+    <span className={`inline-flex flex-wrap ${size === 'big' ? 'gap-[3px]' : 'gap-0.5'}`} role="img" aria-label={useLanguage().seenIn(seen, asked)}>
       {[...rounds].map((c, i) => (
         <span
           key={i}

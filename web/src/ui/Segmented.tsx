@@ -1,4 +1,5 @@
 import type { KeyboardEvent } from 'react'
+import { useLanguage } from '../language/Languages'
 
 interface Props<T extends string> {
   label: string
@@ -18,6 +19,7 @@ const SIZES = {
 
 /** A row of choices of which exactly one is on. Works like any other radio group: Tab to reach it, arrow keys to change it. */
 export function Segmented<T extends string>({ label, value, options, onChange, onSky = false, size = 'normal' }: Props<T>) {
+  const t = useLanguage()
   const step = (e: KeyboardEvent<HTMLDivElement>) => {
     const by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]
     if (!by) return
@@ -47,7 +49,7 @@ export function Segmented<T extends string>({ label, value, options, onChange, o
           {!!o.count && (
             <span className="ml-1.5 text-[0.88em] font-semibold tabular-nums opacity-75">
               {o.count}
-              <span className="sr-only">{o.count === 1 ? ' habit' : ' habits'}</span>
+              <span className="sr-only">{t.header.counted(o.count)}</span>
             </span>
           )}
         </button>

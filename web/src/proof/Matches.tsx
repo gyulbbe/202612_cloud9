@@ -1,11 +1,13 @@
 import type { Grade } from '../data/types'
-import { longDate } from '../data/words'
+import { useLanguage } from '../language/Languages'
 import { Chart, Legend, scale } from './Chart'
 
 /** One dot per match: how often we said a habit would show up, and how often it did. */
 export function Matches({ grades, home, names }: { grades: Grade[]; home: string[]; names: Record<string, string> }) {
-  const ours = (g: Grade) => g.match.teams.some((t) => home.includes(t))
-  const title = (g: Grade) => g.match.teams.map((t) => names[t]).join(' v ')
+  const t = useLanguage()
+  const { lock } = t.proof
+  const ours = (g: Grade) => g.match.teams.some((id) => home.includes(id))
+  const title = ({ match: { teams } }: Grade) => t.game(names[teams[0]!]!, names[teams[1]!]!)
   const top = Math.ceil(Math.max(...grades.map((g) => Math.max(g.expected, g.actual))) / 50) * 50
   const ticks = Array.from({ length: top / 50 + 1 }, (_, i) => i * 50)
   const sorted = grades.toSorted((a, b) => Number(ours(a)) - Number(ours(b)))
@@ -13,19 +15,19 @@ export function Matches({ grades, home, names }: { grades: Grade[]; home: string
     <>
       <Legend
         items={[
-          { name: 'Matches of Cloud9 and Cloud9 GC', swatch: 'bg-echo rounded-full' },
-          { name: 'All other matches', swatch: 'bg-ink-3 rounded-full' },
+          { name: lock.ours, swatch: 'bg-echo rounded-full' },
+          { name: lock.others, swatch: 'bg-ink-3 rounded-full' },
         ]}
       />
       <Chart
-        label={`${grades.length} matches. The number of times we said habits would show up against the number of times they did. The dots lie along the diagonal.`}
+        label={lock.label(grades.length)}
         height={(w) => Math.min(520, Math.max(300, w * 0.72))}
         table={{
-          head: ['Match', 'We said', 'They did'],
+          head: [lock.match, t.proof.said, t.proof.did],
           rows: grades
             .filter(ours)
             .toReversed()
-            .map((g) => [`${title(g)}, ${longDate(g.match.date)}`, Math.round(g.expected), g.actual]),
+            .map((g) => [`${title(g)}, ${t.date(g.match.date)}`, Math.round(g.expected), g.actual]),
         }}
       >
         {(w, h, tip) => {
@@ -33,26 +35,26 @@ export function Matches({ grades, home, names }: { grades: Grade[]; home: string
           const y = scale(0, top, h - 42, 8)
           return (
             <>
-              {ticks.map((t) => (
-                <g key={t}>
-                  <line x1={x(0)} x2={x(top)} y1={y(t)} y2={y(t)} className="stroke-line" />
-                  <text x={x(0) - 8} y={y(t)} textAnchor="end" dominantBaseline="central" className="fill-ink-2">
-                    {t}
+              {ticks.map((n) => (
+                <g key={n}>
+                  <line x1={x(0)} x2={x(top)} y1={y(n)} y2={y(n)} className="stroke-line" />
+                  <text x={x(0) - 8} y={y(n)} textAnchor="end" dominantBaseline="central" className="fill-ink-2">
+                    {n}
                   </text>
-                  <text x={x(t)} y={y(0) + 18} textAnchor="middle" className="fill-ink-2">
-                    {t}
+                  <text x={x(n)} y={y(0) + 18} textAnchor="middle" className="fill-ink-2">
+                    {n}
                   </text>
                 </g>
               ))}
               <line x1={x(0)} y1={y(0)} x2={x(top)} y2={y(top)} className="stroke-ink" strokeWidth={1.5} strokeDasharray="4 4" />
-              <text transform={`translate(${x(top * 0.9)} ${y(top * 0.9) + 16}) rotate(${(Math.atan2(y(1) - y(0), x(1) - x(0)) * 180) / Math.PI})`} textAnchor="end" className="fill-ink">
-                exactly as said
+              <text transform={`translate(${x(top * 0.9)} ${y(top * 0.9) + 22}) rotate(${(Math.atan2(y(1) - y(0), x(1) - x(0)) * 180) / Math.PI})`} textAnchor="end" className="fill-ink">
+                {lock.diagonal}
               </text>
               <text x={x(top)} y={h - 4} textAnchor="end" className="fill-ink font-semibold">
-                times we said it would happen
+                {lock.x}
               </text>
               <text x={x(0) + 8} y={y(top) + 4} dominantBaseline="hanging" className="fill-ink font-semibold">
-                times it happened
+                {lock.y}
               </text>
               {sorted.map((g) => (
                 <circle
@@ -70,9 +72,9 @@ export function Matches({ grades, home, names }: { grades: Grade[]; home: string
                         <>
                           <b className="font-semibold">{title(g)}</b>
                           <br />
-                          {longDate(g.match.date)}
+                          {t.date(g.match.date)}
                           <br />
-                          said {Math.round(g.expected)}, did {g.actual}
+                          {lock.tip(Math.round(g.expected), g.actual)}
                         </>
                       ),
                     })

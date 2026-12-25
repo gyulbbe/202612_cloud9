@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useLanguage } from '../language/Languages'
 
 export interface Tip {
   x: number
@@ -21,6 +22,7 @@ interface Props {
 
 /** A frame that measures itself, shows one tooltip at a time and keeps the numbers one click away. */
 export function Chart({ label, height, table, children }: Props) {
+  const t = useLanguage()
   const ref = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
   const [tip, setTip] = useState<Tip>()
@@ -53,7 +55,7 @@ export function Chart({ label, height, table, children }: Props) {
         )}
       </div>
       <details className="mt-3 text-sm">
-        <summary className="text-ink-2 cursor-pointer font-semibold">Show the numbers</summary>
+        <summary className="text-ink-2 cursor-pointer font-semibold">{t.proof.numbers}</summary>
         <div className="mt-2 max-h-96 overflow-auto">
           <table className="w-full">
             <thead>

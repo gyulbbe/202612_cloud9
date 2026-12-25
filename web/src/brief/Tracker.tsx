@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { agentName, count, percent } from '../data/words'
 import type { LiveForecast } from '../engine'
+import { useLanguage } from '../language/Languages'
 import type { Mark, Marks } from './live'
-import { whereOf, type Doubt, type Habit } from './model'
+import type { Doubt, Habit } from './model'
 import { NumberMark } from './NumberMark'
 import { RoundCell } from './RoundCell'
 
@@ -24,6 +24,7 @@ export const pickKey = ({ player, agent }: { player: string; agent?: string }) =
 
 /** Where a coach says, round by round, what just happened. All of it fits on the screen of a phone. */
 export function Tracker({ habits, forecasts, marks, doubts, picks, ours, onActive }: Props) {
+  const t = useLanguage()
   const [round, setRound] = useState<number>()
   const said = (i: number) => habits.map((h) => marks.of(h.key)[i])
   const isPast = (i: number) => said(i).some((m) => m !== '.')
@@ -47,11 +48,11 @@ export function Tracker({ habits, forecasts, marks, doubts, picks, ours, onActiv
   )
 
   return (
-    <section ref={card} aria-label="During the match" className="bg-cloud flex scroll-my-3 flex-col gap-2.5 rounded-2xl px-4 py-3 print:hidden">
+    <section ref={card} aria-label={t.live.label} className="bg-cloud flex scroll-my-3 flex-col gap-2.5 rounded-2xl px-4 py-3 print:hidden">
       <div className="flex min-h-6 items-center gap-x-4 text-sm">
         <p className="flex-1">
-          <b className="font-semibold">{round === undefined ? 'Match on?' : `Round ${round + 1}: did ${ours ? 'we' : 'they'} do it?`}</b>
-          {round === undefined && <span className="text-ink-2"> After a round, tap its number and say what {ours ? 'we' : 'they'} did. The forecast follows.</span>}
+          <b className="font-semibold">{round === undefined ? t.live.start : t.live.ask(round + 1, ours)}</b>
+          {round === undefined && <span className="text-ink-2"> {t.live.how(ours)}</span>}
         </p>
         <div className="hidden lg:block">{onward}</div>
         {(marks.any || picks.any) && (
@@ -64,7 +65,7 @@ export function Tracker({ habits, forecasts, marks, doubts, picks, ours, onActiv
             }}
             className="shrink-0 font-semibold underline"
           >
-            Clear all
+            {t.live.clear}
           </button>
         )}
       </div>
@@ -73,9 +74,9 @@ export function Tracker({ habits, forecasts, marks, doubts, picks, ours, onActiv
           {doubts.map((d) => (
             <li key={pickKey(d)} className="flex min-h-10 items-center gap-2.5 text-sm leading-tight">
               <span className="min-w-0 flex-1">
-                Is <b className="font-bold">{d.who}</b> on {agentName(d.agent)}? <span className="text-ink-2">{percent(d.pick)}</span>
+                {t.live.picked(<b className="font-bold">{d.who}</b>, d.agent)} <span className="text-ink-2 whitespace-nowrap">{t.live.likely(d.pick)}</span>
               </span>
-              <Answer about={`${d.who} on ${agentName(d.agent)}`} mark={picks.of(pickKey(d))[0] as Mark} set={(mark) => picks.set(0, mark, pickKey(d))} />
+              <Answer about={t.live.pickedLabel(d.who, d.agent)} mark={picks.of(pickKey(d))[0] as Mark} set={(mark) => picks.set(0, mark, pickKey(d))} />
             </li>
           ))}
         </ul>
@@ -88,7 +89,7 @@ export function Tracker({ habits, forecasts, marks, doubts, picks, ours, onActiv
             <li key={i}>
               <RoundCell
                 number={i + 1}
-                label={`Round ${i + 1}, ${past ? `${count(seen, 'habit')} seen` : 'nothing said yet'}`}
+                label={past ? t.live.seen(i + 1, seen) : t.live.unsaid(i + 1)}
                 seen={seen}
                 past={past}
                 now={round === i}
@@ -99,7 +100,7 @@ export function Tracker({ habits, forecasts, marks, doubts, picks, ours, onActiv
         })}
         {isPast(cells - 1) && (
           <li>
-            <RoundCell number="+" label="Add a round of overtime" onClick={() => setRound(cells)} />
+            <RoundCell number="+" label={t.live.overtime} onClick={() => setRound(cells)} />
           </li>
         )}
       </ol>
@@ -110,10 +111,10 @@ export function Tracker({ habits, forecasts, marks, doubts, picks, ours, onActiv
               <li key={h.key} onPointerEnter={() => onActive(h.key)} onPointerLeave={() => onActive()} className="flex min-h-10 items-center gap-2.5">
                 <NumberMark number={h.number} forecast={forecasts.get(h.key)!} look="size-6 border-2 text-xs" />
                 <span className="min-w-0 flex-1 text-sm leading-tight">
-                  <b className="font-bold">{h.who}</b> {h.what} {whereOf(h)}
+                  <b className="font-bold">{h.who}</b> {t.habit.full(h.spot)}
                 </span>
                 <b className="font-extrabold tabular-nums">{forecasts.get(h.key)!.percent}%</b>
-                <Answer about={`Round ${round + 1}, ${h.who}, ${h.what}`} mark={marks.of(h.key)[round] as Mark} set={(mark) => marks.set(round, mark, h.key)} />
+                <Answer about={t.live.habit(round + 1, h.who, h.spot)} mark={marks.of(h.key)[round] as Mark} set={(mark) => marks.set(round, mark, h.key)} />
               </li>
             ))}
           </ul>
@@ -137,8 +138,8 @@ interface OnwardProps {
 
 /** Most rounds show one habit or none. So one tap says no to the rest and moves on. */
 function Onward({ round, open, all, last, onRest, onRound }: OnwardProps) {
-  const no = open.length === 0 ? '' : open.length === all ? 'None of these' : 'No to the rest'
-  const next = last ? '' : `on to round ${round + 2}`
+  const t = useLanguage().live
+  const no = open.length === 0 ? undefined : open.length === all ? t.none : t.rest
   return (
     <button
       type="button"
@@ -148,28 +149,29 @@ function Onward({ round, open, all, last, onRest, onRound }: OnwardProps) {
       }}
       className="bg-ink text-cloud h-10 w-full rounded-lg px-5 text-sm font-semibold sm:w-auto lg:h-8 lg:px-4"
     >
-      {no && next ? `${no}, ${next}` : no || (next ? `On to round ${round + 2}` : 'Done')}
+      {last ? (no ?? t.done) : no ? t.andOn(no, round + 2) : t.onward(round + 2)}
     </button>
   )
 }
 
 /** Yes or no. The same button again takes it back. */
 function Answer({ about, mark, set }: { about: string; mark: Mark; set: (mark: Mark) => void }) {
+  const t = useLanguage().live
   const button = (own: Mark, text: string, pressed: string) => (
     <button
       type="button"
       aria-pressed={mark === own}
       aria-label={`${about}: ${text}`}
       onClick={() => set(mark === own ? '.' : own)}
-      className={`h-9 w-11 rounded-lg text-sm font-semibold ${mark === own ? pressed : 'bg-sky-soft hover:bg-sky/40'}`}
+      className={`h-9 w-11 rounded-lg ko:w-14 text-sm font-semibold ${mark === own ? pressed : 'bg-sky-soft hover:bg-sky/40'}`}
     >
       {text}
     </button>
   )
   return (
     <span className="flex shrink-0 gap-1">
-      {button('1', 'Yes', 'bg-echo-deep text-cloud')}
-      {button('0', 'No', 'bg-ink-2 text-cloud')}
+      {button('1', t.yes, 'bg-echo-deep text-cloud')}
+      {button('0', t.no, 'bg-ink-2 text-cloud')}
     </span>
   )
 }

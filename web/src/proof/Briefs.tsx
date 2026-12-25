@@ -1,26 +1,28 @@
 import type { Index, Score } from '../data/types'
-import { longDate } from '../data/words'
+import { useLanguage } from '../language/Languages'
 import { Legend } from './Chart'
 
 /** Every graded brief: how many times we said they would do it, and how many times they did. */
 export function Briefs({ scores, index }: { scores: Score[]; index: Index }) {
+  const t = useLanguage()
+  const { said, did, briefs } = t.proof
   const top = Math.max(...scores.flatMap((s) => [s.expected, s.actual]))
   const date = (s: Score) => index.fixtures.find((f) => f.id === s.match)!.date
   return (
     <>
       <Legend
         items={[
-          { name: 'We said', swatch: 'bg-echo' },
-          { name: 'They did', swatch: 'bg-ink-3' },
+          { name: said, swatch: 'bg-echo' },
+          { name: did, swatch: 'bg-ink-3' },
         ]}
       />
       <table className="w-full max-w-3xl">
         <thead>
           <tr className="text-ink-2 text-left text-[13px]">
-            <th className="py-1.5 font-medium">Opponent</th>
+            <th className="py-1.5 font-medium">{briefs.opponent}</th>
             <td />
-            <th className="py-1.5 pl-3 text-right font-medium">We said</th>
-            <th className="py-1.5 pl-3 text-right font-medium">They did</th>
+            <th className="py-1.5 pl-3 text-right font-medium">{said}</th>
+            <th className="py-1.5 pl-3 text-right font-medium">{did}</th>
           </tr>
         </thead>
         <tbody>
@@ -32,7 +34,7 @@ export function Briefs({ scores, index }: { scores: Score[]; index: Index }) {
                   <a href={`#/brief/${s.match}/${s.team}`} className="font-bold underline decoration-1 underline-offset-3 hover:decoration-2">
                     {index.names[s.team]}
                   </a>
-                  <span className="text-ink-2 block text-[13px]">{longDate(date(s))}</span>
+                  <span className="text-ink-2 block text-[13px]">{t.date(date(s))}</span>
                 </th>
                 <td className="w-full py-1.5">
                   <Bar share={s.expected / top} look="bg-echo" />

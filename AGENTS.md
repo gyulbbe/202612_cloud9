@@ -25,6 +25,7 @@ Inside `pipeline`, packages build on each other in this order: `model`, `feed`, 
 cd web && npm run typecheck && npm test && npm run build
 npm run dev                                                 # then, in a second terminal:
 npm run tour && npm run match-day                           # opens and prints every view; plays a match day
+npm run tour -- http://localhost:5177/ 1440 900 ko          # every view in Korean; also finds what nobody translated
 ```
 
 Without match data, `npm run demo-data` in `web` fetches the aggregates of the published demo.
@@ -38,6 +39,7 @@ Without match data, `npm run demo-data` in `web` fetches the aggregates of the p
 - **The same film gives the same files.** Export twice, compare: they must be byte for byte the same.
 - Style with Tailwind classes; the few tokens are in `web/src/app.css`.
 - American English. Players are "they": the data includes Game Changers.
+- **Every word on screen is in `web/src/language`.** `en.tsx` says what there is to say, and TypeScript refuses a language that leaves something out. A new sentence needs its Korean twin in `ko.tsx`: 합니다체, names of players and teams in Latin letters, and never a particle right behind them ("s0m 선수가", not "s0m이"). Agents, maps, weapons, abilities and places have Korean names in `ko-names.ts`.
 - Short, plain sentences on screen. Coral is a forecast or a habit, gray is counted from film, blue is a chance per site.
 - A comment says why, never what.
 - When you are done: tests pass, `npm run tour` reports 0 problems, and `node tools/inspect.mjs <IntelliJ IDEA>` has nothing to report.

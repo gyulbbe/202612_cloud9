@@ -1,25 +1,26 @@
 import type { FamilyRecord } from '../data/types'
+import { useLanguage } from '../language/Languages'
 import { Chart, Legend, scale } from './Chart'
 
 const TIMES = [0, 5, 10, 20, 30, 45]
-const LINES = [
-  { id: 'guards', name: 'Which site a defender guards', stroke: 'stroke-echo', fill: 'fill-echo', swatch: 'bg-echo' },
-  { id: 'defense-position', name: 'Where exactly they stand', stroke: 'stroke-league', fill: 'fill-league', swatch: 'bg-league' },
-]
-const seconds = (t: number) => `${t} s`
 const share = (v: number) => `${(v * 100).toFixed(1)}%`
 
 /** How long what we know about a defender lasts once the barriers drop. */
 export function Fade({ families }: { families: FamilyRecord[] }) {
+  const { label, site, place, into, seconds } = useLanguage().proof.fade
+  const lines = [
+    { id: 'guards', name: site, stroke: 'stroke-echo', fill: 'fill-echo', swatch: 'bg-echo' },
+    { id: 'defense-position', name: place, stroke: 'stroke-league', fill: 'fill-league', swatch: 'bg-league' },
+  ]
   const by = new Map(families.map((f) => [f.id, f.skill]))
   const at = (line: string, t: number) => by.get(`${line}-${t}`)!
   return (
     <>
-    <Legend items={LINES} />
+    <Legend items={lines} />
     <Chart
-      label="How much better than the league average we know a defender’s place, by seconds into the round. It halves by twenty seconds and is almost gone at thirty."
+      label={label}
       height={(w) => Math.min(400, Math.max(280, w * 0.5))}
-      table={{ head: ['Into the round', ...LINES.map((l) => l.name)], rows: TIMES.map((t) => [seconds(t), ...LINES.map((l) => share(at(l.id, t)))]) }}
+      table={{ head: [into, ...lines.map((l) => l.name)], rows: TIMES.map((t) => [seconds(t), ...lines.map((l) => share(at(l.id, t)))]) }}
     >
       {(w, h, tip) => {
         const x = scale(0, 45, 44, w - 20)
@@ -39,7 +40,7 @@ export function Fade({ families }: { families: FamilyRecord[] }) {
                 {seconds(t)}
               </text>
             ))}
-            {LINES.map((l) => (
+            {lines.map((l) => (
               <g key={l.id}>
                 <path d={`M${TIMES.map((t) => `${x(t)} ${y(at(l.id, t))}`).join('L')}`} className={`${l.stroke} fill-none`} strokeWidth={2} strokeLinejoin="round" />
                 {TIMES.map((t) => (
@@ -65,7 +66,7 @@ export function Fade({ families }: { families: FamilyRecord[] }) {
                       body: (
                         <>
                           <b className="font-semibold">{seconds(t)}</b>
-                          {LINES.map((l) => (
+                          {lines.map((l) => (
                             <span key={l.id} className="block">
                               {l.name}: {share(at(l.id, t))}
                             </span>

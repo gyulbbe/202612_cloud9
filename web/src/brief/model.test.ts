@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { brief, fixture, map, spot } from '../test/made-up'
 import type { Choice } from '../data/types'
-import { fateOf, grade, habitsOf, hangsOn, isSure, leadsTo, lineupOf, roundsOf, sheetsOf, stageOf, whereOf } from './model'
+import { fateOf, grade, habitsOf, hangsOn, isSure, leadsTo, lineupOf, roundsOf, sheetsOf, stageOf } from './model'
 import { costsOf, setupsOf, worstOf } from './setups'
 
 const habits = (...spots: ReturnType<typeof spot>[]) => {
@@ -21,16 +21,7 @@ describe('what goes on the brief', () => {
     expect(list.map(isSure)).toEqual([true, true, false, false])
   })
 
-  it('uses the words coaches use', () => {
-    expect(habits(spot())[0]).toMatchObject({ who: 'skuba', what: 'Viper wall' })
-    const planted = (place: string) => {
-      const habit = habits(spot({ family: 'plant-spot', kind: 'plant', what: 'C', place }))[0]!
-      return `${habit.what} ${whereOf(habit)}`.trim()
-    }
-    expect(planted('C Site')).toBe('plants on C')
-    expect(planted('C Site near C Window')).toBe('plants on C near C Window')
-    expect(planted('C Long')).toBe('plants on C near C Long')
-  })
+  it('names the player', () => expect(habits(spot())[0]!.who).toBe('skuba'))
 })
 
 describe('what the brief opens with', () => {

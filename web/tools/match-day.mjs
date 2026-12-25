@@ -7,9 +7,18 @@ const site = process.argv[2] ?? 'http://localhost:5177/'
 const index = await (await fetch(new URL('data/index.json', site))).json()
 const nrg = index.scores.find((s) => s.match === '2843069' && s.team === '97')
 const browser = await chromium.launch({ channel: 'chrome' })
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
-page.on('pageerror', (e) => assert.fail(e.message))
-const headline = () => page.locator('h1').innerText().then((t) => t.replace(/\s+/g, ' '))
+/** Instead of a country: the service cannot be reached, or never answers. */
+const [REFUSED, SILENT] = [undefined, null]
+/** Somebody whose address is in this country. Nobody asks the real service. */
+async function visitor(country, locale = 'en-US') {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale })
+  await context.route('https://api.country.is/**', (r) => (country ? r.fulfill({ json: { ip: '192.0.2.1', country } }) : country === REFUSED && r.abort()))
+  const page = await context.newPage()
+  page.on('pageerror', (e) => assert.fail(e.message))
+  return page
+}
+const page = await visitor('US')
+const headline = (on = page) => on.locator('h1').innerText().then((t) => t.replace(/\s+/g, ' '))
 const chance = () => page.locator('ol > li .font-extrabold.font-stretch-expanded').first().innerText().then((t) => parseInt(t))
 const step = async (what, run) => { await run(); console.log('ok ', what) }
 
@@ -44,6 +53,13 @@ await step('a few rounds are picked to watch first, all of them lost', async () 
   assert.equal(picked.length, some)
   const lost = await page.locator('[title^="Round"].outline-ink').allInnerTexts()
   for (const [round, habits] of picked) if (habits.startsWith('1')) assert.ok(lost.includes(round), `round ${round} was not lost with the first habit`)
+})
+
+await step('the headline leads to the words that need explaining', async () => {
+  const round = page.getByText('Five attackers against five defenders.')
+  await round.waitFor({ state: 'hidden' })
+  await page.getByRole('button', { name: 'Glossary' }).click()
+  await round.waitFor()
 })
 
 await step('the headline leads to all the film, and back', async () => {
@@ -201,6 +217,37 @@ await step('a broken link still ends up somewhere useful', async () => {
     await page.waitForSelector('h1')
     assert.match(await headline(), /^\d things? NRG will do again defending on Haven$/)
   }
+})
+
+await step('a visitor from Korea reads Korean, and English is one button away', async () => {
+  const guest = await visitor('KR')
+  await guest.goto(site)
+  await guest.getByRole('radio', { name: '또 할 행동', checked: true }).waitFor()
+  assert.match(await headline(guest), /^NRG 팀이 헤이븐 수비에서 또 할 행동 \d가지$/)
+  assert.equal(await guest.evaluate(() => document.documentElement.lang), 'ko')
+  await guest.getByRole('button', { name: 'English' }).click()
+  assert.match(await headline(guest), /^\d things? NRG will do again defending on Haven$/)
+  await guest.reload()
+  await guest.getByRole('button', { name: '한국어' }).waitFor()
+  assert.equal(await guest.evaluate(() => document.documentElement.lang), 'en', 'the choice survives a reload')
+  await guest.goto(`${site}#/proof`)
+  await guest.getByRole('button', { name: '한국어' }).click()
+  assert.match(await headline(guest), /^‘매우 유력’/)
+})
+
+await step('where nobody knows the country, the browser decides', async () => {
+  for (const [country, locale, button] of [[REFUSED, 'ko-KR', 'English'], [REFUSED, 'fr-FR', '한국어'], [SILENT, 'ko-KR', 'English']]) {
+    const guest = await visitor(country, locale)
+    await guest.goto(site)
+    await guest.getByRole('button', { name: button }).waitFor()
+  }
+})
+
+await step('without a connection, the page says in the visitor’s language which file is missing', async () => {
+  const guest = await visitor('KR')
+  await guest.route('**/data/index.json', (r) => r.abort())
+  await guest.goto(site)
+  await guest.getByText('index.json 파일을 불러오지 못했습니다', { exact: true }).waitFor()
 })
 
 await browser.close()

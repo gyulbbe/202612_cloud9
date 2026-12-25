@@ -26,12 +26,15 @@ describe('the tag with the cost of a site', () => {
   const site = { x: 100, y: 100 }
 
   it('hangs below the letter', () => {
-    expect(tagSide(site, [{ x: 100, y: 60 }], 1)).toBe(1)
+    expect(tagSide(site, [{ x: 100, y: 60 }], 1, 92)).toBe(1)
   })
 
   it('goes above it when a mark is in the way, unless one is there as well', () => {
-    expect(tagSide(site, [{ x: 90, y: 125 }], 1)).toBe(-1)
-    expect(tagSide(site, [{ x: 90, y: 125 }, { x: 100, y: 60 }], 1)).toBe(1)
+    expect(tagSide(site, [{ x: 90, y: 125 }], 1, 92)).toBe(-1)
+    expect(tagSide(site, [{ x: 90, y: 125 }, { x: 100, y: 60 }], 1, 92)).toBe(1)
+    // Korean needs more words for it, so a mark that an English tag clears is in its way.
+    expect(tagSide(site, [{ x: 170, y: 138 }], 1, 92)).toBe(1)
+    expect(tagSide(site, [{ x: 170, y: 138 }], 1, 120)).toBe(-1)
   })
 })
 

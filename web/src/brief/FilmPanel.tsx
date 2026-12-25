@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from 'react'
 import type { Bin, Reel, Side } from '../data/types'
-import { abilityName, agentName, capital, count, percent } from '../data/words'
+import { percent } from '../data/words'
+import { useLanguage } from '../language/Languages'
 import { Segmented } from '../ui/Segmented'
 import { choicesOf, sampleOf, tallies, type Dot, type FilmFilter, type Layer } from './film'
 import type { LineupRow } from './model'
@@ -20,6 +21,7 @@ interface Props {
 
 /** The picture every other tool stops at, with the filters a coach expects. */
 export function FilmPanel({ reel, side, before, filmSays, lineup, filter, onFilter, dots, spotlight, onSpotlight }: Props) {
+  const t = useLanguage()
   const names = useMemo(() => new Map(reel.players.map((p) => [p.id, p.name])), [reel])
   const rows = useMemo(() => tallies(dots), [dots])
   const choices = useMemo(() => choicesOf(reel, side, filter, before), [reel, side, filter, before])
@@ -31,58 +33,45 @@ export function FilmPanel({ reel, side, before, filmSays, lineup, filter, onFilt
   const most = rows[0]?.n ?? 1
   const total = rows.reduce((n, r) => n + r.n, 0)
   // Nobody thinks in seconds with an Operator in hand, so that layer counts shares.
-  const amount = (n: number) => (filter.layer === 'operator' ? percent(n / total) : n.toLocaleString('en'))
-  const unit = { operator: 'of the time', kills: 'kills', utility: 'uses' }[filter.layer]
-  const label = (what: string) => (filter.layer === 'utility' ? abilityName(what) : capital(what))
-  const bands = filter.layer === 'operator' ? ['first 20 s', '20–40 s', 'later'] : ['up to 15 s', '15–40 s', 'later']
+  const amount = (n: number) => (filter.layer === 'operator' ? percent(n / total) : t.number(n))
+  const label = (what: string) => (filter.layer === 'utility' ? t.fullAbility(what) : t.weapon(what))
 
   return (
     <>
       <p className="text-ink-2 mt-3">
-        {{ utility: 'Utility used', kills: 'Kills', operator: 'Operators held' }[filter.layer]} in {count(sample.matches, 'match', 'matches')},{' '}
-        {count(sample.rounds, 'round')}.{' '}
-        {filter.layer === 'utility' && (
-          <>
-            Counting film like this oversells: league-wide, what looks like a {percent(filmSays.said)} habit comes back {percent(filmSays.was)} of the time. A dot is where the
-            player stood, not where it landed.
-          </>
-        )}
+        {t.film.sample(filter.layer, sample.matches, sample.rounds)} {filter.layer === 'utility' && t.film.oversells(filmSays.said, filmSays.was)}
         {filter.layer === 'operator' && (
           <>
-            <Holders lineup={lineup} /> Who holds it carries over to the next match. Where they hold it does{' '}
-            <a href="#/proof" className="text-ink font-semibold underline">
-              not
-            </a>
-            , so read the map as history.
+            <Holders lineup={lineup} />{' '}
+            {t.film.history((text) => (
+              <a href="#/proof" className="text-ink font-semibold underline">
+                {text}
+              </a>
+            ))}
           </>
         )}
       </p>
       <div className="mt-4">
         <Segmented<Layer>
-          label="Film layer"
+          label={t.film.layer}
           value={filter.layer}
           onChange={(layer) => set({ layer, what: '' })}
-          options={[
-            { value: 'utility', label: 'Utility' },
-            { value: 'operator', label: 'Operator' },
-            { value: 'kills', label: 'Kills' },
-          ]}
+          options={(['utility', 'operator', 'kills'] as const).map((layer) => ({ value: layer, label: t.film.layers[layer] }))}
         />
       </div>
       <div className="@container mt-4">
         <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 @min-[440px]:auto-cols-fr @min-[440px]:grid-flow-col @min-[440px]:grid-cols-none">
-          <Pick label="Player" value={filter.player} onChange={(player) => set({ player })} all="All players">
+          <Pick label={t.film.player} value={filter.player} onChange={(player) => set({ player })} all={t.film.allPlayers}>
             {reel.players
               .filter((p) => choices.players.has(p.id) || p.id === filter.player)
               .map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name}
-                  {!lineup.some((r) => r.id === p.id) && ' (not in this line-up)'}
+                  {lineup.some((r) => r.id === p.id) ? p.name : `${p.name} ${t.film.notInLineup}`}
                 </option>
               ))}
           </Pick>
           {filter.layer !== 'operator' && (
-            <Pick label={filter.layer === 'utility' ? 'Ability' : 'Weapon'} value={filter.what} onChange={(what) => set({ what })} all="Everything">
+            <Pick label={filter.layer === 'utility' ? t.film.ability : t.film.weapon} value={filter.what} onChange={(what) => set({ what })} all={t.film.everything}>
               {[...choices.whats].map((w) => (
                 <option key={w} value={w}>
                   {label(w)}
@@ -90,14 +79,14 @@ export function FilmPanel({ reel, side, before, filmSays, lineup, filter, onFilt
               ))}
             </Pick>
           )}
-          <Pick label="Line-up with" value={filter.comp} onChange={(comp) => set({ comp })} all="Any agent">
+          <Pick label={t.film.comp} value={filter.comp} onChange={(comp) => set({ comp })} all={t.film.anyAgent}>
             {agents.map((a) => (
               <option key={a} value={a}>
-                {agentName(a)}
+                {t.agent(a)}
               </option>
             ))}
           </Pick>
-          <Pick label="Patch" value={filter.patch} onChange={(patch) => set({ patch })} all="All patches">
+          <Pick label={t.film.patch} value={filter.patch} onChange={(patch) => set({ patch })} all={t.film.allPatches}>
             {patches.map((p) => (
               <option key={p} value={p}>
                 {p}
@@ -107,8 +96,8 @@ export function FilmPanel({ reel, side, before, filmSays, lineup, filter, onFilt
         </div>
       </div>
       <fieldset className="mt-3 flex flex-wrap gap-2">
-        <legend className="text-ink-2 mb-1.5 text-[13px]">Time into the round</legend>
-        {bands.map((b, i) => (
+        <legend className="text-ink-2 mb-1.5 text-[13px]">{t.film.time}</legend>
+        {(filter.layer === 'operator' ? t.film.operatorBands : t.film.bands).map((b, i) => (
           <button
             key={b}
             type="button"
@@ -142,37 +131,27 @@ export function FilmPanel({ reel, side, before, filmSays, lineup, filter, onFilt
                 </span>
                 <span className="text-right tabular-nums">
                   {amount(r.n)}
-                  {r === rows[0] && <span className="text-ink-2"> {unit}</span>}
+                  {r === rows[0] && <span className="text-ink-2">{t.film.unit[filter.layer]}</span>}
                 </span>
               </button>
             </li>
           )
         })}
       </ol>
-      {!rows.length && <p className="mt-4">Nothing on film with these filters. Choose all players, all patches or more of the round.</p>}
+      {!rows.length && <p className="mt-4">{t.film.empty}</p>}
     </>
   )
 }
 
 /** Who is likely to hold the Operator in the next match, when the team has the money. */
 function Holders({ lineup }: { lineup: LineupRow[] }) {
+  const t = useLanguage().film
   const likely = lineup
     .map((r) => ({ name: r.name, p: (r.known && r.operator?.options[0]?.p) || 0 }))
     .filter((r) => r.p >= 0.1)
     .toSorted((a, b) => b.p - a.p)
-  if (!likely.length) return <>Next match nobody in the likely line-up holds it in more than one full buy out of ten.</>
-  return (
-    <>
-      On full buys of the next match, expect it with{' '}
-      {likely.map((r, i) => (
-        <span key={r.name} className="text-ink">
-          {i > 0 && ', '}
-          <b className="font-bold">{r.name}</b> {percent(r.p)}
-        </span>
-      ))}
-      .
-    </>
-  )
+  if (!likely.length) return t.noHolder
+  return t.holders(likely, (text) => <b className="text-ink font-bold">{text}</b>)
 }
 
 function Pick({ label, value, onChange, all, children }: { label: string; value: string; onChange: (v: string) => void; all: string; children: ReactNode }) {

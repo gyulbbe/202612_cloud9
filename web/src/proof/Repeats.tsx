@@ -1,4 +1,5 @@
 import type { FamilyRecord } from '../data/types'
+import { useLanguage } from '../language/Languages'
 import { Chart, Legend, scale } from './Chart'
 
 const YES = ['pistol-weapon', 'full-buy-weapon', 'defense-setup', 'attack-setup', 'plant-spot', 'defense-operator-buyer', 'guards-5', 'setup-site']
@@ -9,6 +10,8 @@ const within = (v: number, w: number) => `${share(v)} ± ${(w * 100).toFixed(1)}
 
 /** What a team's film tells you beyond the league average, once by plain counting and once by our forecast. */
 export function Repeats({ families }: { families: FamilyRecord[] }) {
+  const { forecast, film, repeats } = useLanguage().proof
+  const title = (f: FamilyRecord) => repeats.question(f.id, f.title)
   const by = new Map(families.map((f) => [f.id, f]))
   const rows = [...YES, ...NO].map((id) => by.get(id)!)
   const step = 38
@@ -16,16 +19,16 @@ export function Repeats({ families }: { families: FamilyRecord[] }) {
     <>
       <Legend
         items={[
-          { name: 'Our forecast', swatch: 'bg-echo' },
-          { name: 'Percentages counted from film', swatch: 'bg-ink-3' },
+          { name: forecast, swatch: 'bg-echo' },
+          { name: film, swatch: 'bg-ink-3' },
         ]}
       />
       <Chart
-        label="For each kind of tendency, how much better than the league average the next match was predicted by our forecast and by percentages counted from film."
+        label={repeats.label}
         height={(w) => rows.length * (w < 560 ? step + 16 : step) + 88}
         table={{
-          head: ['Tendency', 'Forecast', 'Film'],
-          rows: families.toSorted((a, b) => b.skill - a.skill).map((f) => [f.title, within(f.skill, f.skillWithin), within(f.film, f.filmWithin)]),
+          head: repeats.head,
+          rows: families.toSorted((a, b) => b.skill - a.skill).map((f) => [title(f), within(f.skill, f.skillWithin), within(f.film, f.filmWithin)]),
         }}
       >
         {(w, h, tip) => {
@@ -48,17 +51,17 @@ export function Repeats({ families }: { families: FamilyRecord[] }) {
                 </text>
               ))}
               <text x={x(0) - 8} y={8} textAnchor="end" className="fill-ink font-semibold">
-                worse
+                {repeats.worse}
               </text>
               <text x={x(0) + 8} y={8} className="fill-ink font-semibold">
-                better than the league average
+                {repeats.better}
               </text>
               <line x1={x(0)} x2={x(0)} y1={18} y2={h - 26} className="stroke-ink" strokeWidth={1.5} />
               {rows.map((f, i) => (
-                <g key={f.id} onPointerMove={() => tip({ x: x(0.05), y: y(i), body: `${f.title}: forecast ${share(f.skill)}, film ${share(f.film)}` })}>
+                <g key={f.id} onPointerMove={() => tip({ x: x(0.05), y: y(i), body: repeats.tip(title(f), share(f.skill), share(f.film)) })}>
                   <rect x={0} y={y(i) - 4} width={w} height={row} className="fill-transparent" />
                   <text x={narrow ? 8 : left - 28} y={narrow ? y(i) + 8 : y(i) + 11} textAnchor={narrow ? 'start' : 'end'} dominantBaseline="central" strokeWidth={5} className="fill-ink stroke-cloud text-sm font-medium [paint-order:stroke]">
-                    {f.title}
+                    {title(f)}
                   </text>
                   <g transform={`translate(0 ${narrow ? 18 : 0})`}>
                     {bar(f.skill, y(i) + 1, 'fill-echo')}
@@ -70,7 +73,7 @@ export function Repeats({ families }: { families: FamilyRecord[] }) {
                 </g>
               ))}
               <text x={narrow ? 8 : left - 28} y={y(YES.length) - 19} textAnchor={narrow ? 'start' : 'end'} className="fill-ink font-extrabold">
-                Does not carry over
+                {repeats.no}
               </text>
               <line x1={0} x2={w} y1={y(YES.length) - 10} y2={y(YES.length) - 10} className="stroke-ink" />
             </>

@@ -4,14 +4,29 @@ import type { View } from './view'
 
 const cache = new Map<string, Promise<unknown>>()
 
+export class NotLoaded extends Error {
+  constructor(
+    readonly file: string,
+    /** Missing if there was no answer, or one that nobody can read. */
+    readonly status?: number,
+  ) {
+    super(`Could not load ${file}`)
+  }
+}
+
 /** Loads a data file once and keeps it. */
 export function load<T>(path: string): Promise<T> {
   let hit = cache.get(path)
   if (!hit) {
-    hit = fetch(`${import.meta.env.BASE_URL}data/${path}`).then((r) => {
-      if (!r.ok) throw new Error(`Could not load ${path} (${r.status})`)
-      return r.json()
-    })
+    hit = fetch(`${import.meta.env.BASE_URL}data/${path}`)
+      .then((r) => {
+        if (!r.ok) throw new NotLoaded(path, r.status)
+        return r.json()
+      })
+      // A browser explains a lost connection in its own words and in its own language.
+      .catch((e: unknown) => {
+        throw e instanceof NotLoaded ? e : new NotLoaded(path)
+      })
     cache.set(path, hit)
   }
   return hit as Promise<T>

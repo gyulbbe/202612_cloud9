@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MapSheet, Score } from '../data/types'
-import { count, onClock } from '../data/words'
-import { MONEY, PISTOL } from '../engine'
+import { onClock } from '../data/words'
+import { PISTOL } from '../engine'
+import { useLanguage } from '../language/Languages'
+import type { Strong } from '../language/parts'
 import { grade, type Habit, type SideRound } from './model'
 import { RoundCell } from './RoundCell'
 
@@ -21,9 +23,11 @@ interface Props {
 }
 
 const BEAT = 1100
+const strong: Strong = (text) => <b className="font-extrabold">{text}</b>
 
 /** From the evening before to the last round of the side. Dragging through it is replaying the match. */
 export function Timeline({ rounds, round, onRound, habits, sheet, team, attacking, whole, latest }: Props) {
+  const t = useLanguage().replay
   const [playing, setPlaying] = useState(false)
   const last = rounds.length
 
@@ -62,23 +66,28 @@ export function Timeline({ rounds, round, onRound, habits, sheet, team, attackin
       <div className="flex min-h-6 flex-wrap items-baseline justify-between gap-x-4 text-sm">
         <p>
           {now ? (
-            sentence(now, sheet, team, attacking)
+            t.round(
+              {
+                number: now.number,
+                money: now.money === PISTOL ? undefined : now.money,
+                site: now.site === undefined ? undefined : sheet.sites[now.site]!.label,
+                clock: now.hitAt === undefined ? undefined : onClock(now.hitAt),
+                won: now.won,
+              },
+              team,
+              attacking,
+            )
           ) : (
             <>
-              <b className="font-semibold">The evening before. Nothing below has happened yet.</b>
-              {latest && <span className="text-ink-2"> {latest}’s latest match in the data.</span>}
+              <b className="font-semibold">{t.evening}</b>
+              {latest && <span className="text-ink-2"> {t.latest(latest)}</span>}
             </>
           )}
         </p>
         {round > 0 && soFar.count > 0 && (
           <p className="text-[15px]">
-            We said <b className="font-extrabold">{Math.round(soFar.expected)}</b>, they did it <b className="font-extrabold">{soFar.seen}</b> times
-            {round === last && !!whole?.expected && (
-              <span className="text-ink-2">
-                {' '}
-                · whole match {Math.round(whole.expected)} and {whole.actual}
-              </span>
-            )}
+            {t.score(Math.round(soFar.expected), soFar.seen, strong)}
+            {round === last && !!whole?.expected && <span className="text-ink-2"> {t.whole(Math.round(whole.expected), whole.actual)}</span>}
           </p>
         )}
       </div>
@@ -90,7 +99,7 @@ export function Timeline({ rounds, round, onRound, habits, sheet, team, attackin
             setPlaying(!playing)
           }}
           className="bg-ink text-cloud grid size-9 shrink-0 place-items-center rounded-full"
-          aria-label={playing ? 'Pause' : 'Play the rounds'}
+          aria-label={playing ? t.pause : t.play}
         >
           <svg viewBox="0 0 16 16" className="size-4 fill-current" aria-hidden>
             {playing ? <path d="M3 2h4v12H3zM9 2h4v12H9z" /> : <path d="M4 1.5 14 8 4 14.5z" />}
@@ -102,7 +111,7 @@ export function Timeline({ rounds, round, onRound, habits, sheet, team, attackin
           onClick={() => onRound(0)}
           className={`h-9 shrink-0 rounded-lg px-3 text-sm font-semibold ${round === 0 ? 'bg-ink text-cloud' : 'bg-sky-soft hover:bg-sky/40'}`}
         >
-          Before
+          {t.before}
         </button>
         <ol ref={strip} className="grid flex-1 auto-cols-[minmax(30px,1fr)] grid-flow-col gap-1 overflow-x-auto">
           {rounds.map((r, i) => {
@@ -111,7 +120,7 @@ export function Timeline({ rounds, round, onRound, habits, sheet, team, attackin
               <li key={r.number}>
                 <RoundCell
                   number={r.number}
-                  label={`Round ${r.number}, ${team} ${r.won ? 'won' : 'lost'}, ${count(seen, 'habit')} seen`}
+                  label={t.cell(r.number, team, r.won, seen)}
                   seen={seen}
                   past={i < round}
                   now={round === i + 1}
@@ -124,12 +133,4 @@ export function Timeline({ rounds, round, onRound, habits, sheet, team, attackin
       </div>
     </div>
   )
-}
-
-function sentence(r: SideRound, sheet: MapSheet, team: string, attacking: boolean): string {
-  const attackers = attacking ? team : 'The attack'
-  const where = r.site === undefined ? `${attackers} never got onto a site` : `${attackers} went ${sheet.sites[r.site]!.label}`
-  const when = r.hitAt === undefined || r.site === undefined ? '' : ` with ${onClock(r.hitAt)} left`
-  const money = r.money === PISTOL ? 'pistol' : `${team} ${MONEY[r.money]}`
-  return `Round ${r.number}, ${money}: ${where}${when}. ${team} ${r.won ? 'won' : 'lost'} it.`
 }

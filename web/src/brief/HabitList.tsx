@@ -1,11 +1,13 @@
-import { Fragment, useEffect, useRef } from 'react'
-import type { Brief, MapBrief, Spot, Verdict } from '../data/types'
-import { abilityName, agentName, capital, count, daysBetween, longDate, percent } from '../data/words'
-import { asked, expected, IN_ROUNDS, inRoundsWith, MONEY, verdictOf, type LiveForecast } from '../engine'
+import { useEffect, useRef } from 'react'
+import type { Brief, MapBrief, Spot } from '../data/types'
+import { capital, daysBetween, percent } from '../data/words'
+import { asked, expected, inRoundsWith, verdictOf, type LiveForecast } from '../engine'
+import { useLanguage } from '../language/Languages'
+import type { Strong } from '../language/parts'
 import { ChanceBar } from '../ui/Chance'
 import { NumberedSquares, Squares } from '../ui/Squares'
 import { HALF, type Marks } from './live'
-import { fateOf, leadsTo, lostIn, SAFE_PICK, whereOf, type Brought, type Fate, type Habit } from './model'
+import { fateOf, leadsTo, lostIn, SAFE_PICK, type Brought, type Fate, type Habit } from './model'
 import { NumberMark } from './NumberMark'
 import { Cost } from './SetupCard'
 
@@ -50,24 +52,22 @@ export function HabitList(p: Props) {
   )
 }
 
-/** What we call a chance. The proof page grades each of these words. */
-const WORDS: Partial<Record<Verdict, string>> = { LOCK: 'Lock', LIKELY: 'Likely', LEAN: 'Lean' }
-
 /** How to read a row. */
 export function Legend() {
+  const t = useLanguage().habit.legend
   return (
     <ul className="text-ink-2 mt-3 flex flex-wrap gap-x-3.5 gap-y-1 text-[13px]">
       <li className="flex items-center gap-1.5">
-        <span className="bg-echo h-2 w-5 rounded-full" /> chance in a round
+        <span className="bg-echo h-2 w-5 rounded-full" /> {t.chance}
       </li>
       <li className="flex items-center gap-1.5">
-        <span className="bg-ink h-3.5 w-[3px] rounded-full" /> what others do
+        <span className="bg-ink h-3.5 w-[3px] rounded-full" /> {t.others}
       </li>
       <li className="flex items-center gap-1.5">
-        <span className="bg-echo size-2.5 rounded-[2px]" /> seen
+        <span className="bg-echo size-2.5 rounded-[2px]" /> {t.seen}
       </li>
       <li className="flex items-center gap-1.5">
-        <span className="bg-line size-2.5 rounded-[2px]" /> not seen
+        <span className="bg-line size-2.5 rounded-[2px]" /> {t.notSeen}
       </li>
     </ul>
   )
@@ -75,21 +75,23 @@ export function Legend() {
 
 /** They brought another agent, so the habit never gets its chance. */
 function Off({ habit }: { habit: Habit }) {
+  const t = useLanguage().habit
   return (
     <li className="text-ink-2 grid break-inside-avoid grid-cols-[30px_minmax(0,1fr)_auto] items-start gap-x-3 py-3">
       <span className="border-line mt-0.5 grid size-[30px] place-items-center rounded-full border-[2.5px] text-sm font-extrabold">{habit.number}</span>
       <span className="min-w-0">
         <span className="block text-[17px] leading-tight">
-          <b className="font-bold">{habit.who}</b> {habit.what} {whereOf(habit)}
+          <b className="font-bold">{habit.who}</b> {t.full(habit.spot)}
         </span>
-        <span className="block text-sm">Did not pick {agentName(habit.spot.agent)} this time</span>
+        <span className="block text-sm">{t.notPicked(habit.spot.agent!)}</span>
       </span>
-      <span className="mt-1 text-[13px]">not this time</span>
+      <span className="mt-1 text-[13px]">{t.notNow}</span>
     </li>
   )
 }
 
 function Row({ habit, ...p }: { habit: Habit } & Props) {
+  const t = useLanguage()
   const ref = useRef<HTMLLIElement>(null)
   const { spot } = habit
   const forecast = p.shown.get(habit.key)!
@@ -106,11 +108,12 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
   }, [isOpen])
 
   const when = () => {
-    if (p.money !== undefined) return IN_ROUNDS[p.money]
+    if (p.money !== undefined) return t.inRounds[p.money]
     // Whether a side is over, only the coach knows.
-    if (left === 0) return p.marks ? `seen in ${[...today].filter((r) => r === '1').length} of ${total}` : 'side over'
-    const begun = left < total
-    return begun && left <= 2 ? `${left} to come` : `${expected(p.forecasts.get(habit.key)!, left)} ${begun ? 'to come' : 'rounds'}`
+    if (left === 0) return p.marks ? t.habit.seen([...today].filter((r) => r === '1').length, total) : t.habit.over
+    if (left < total && left <= 2) return t.habit.left(left)
+    const range = expected(p.forecasts.get(habit.key)!, left)
+    return left < total ? t.habit.ahead(...range, left) : t.habit.expect(...range, left)
   }
 
   return (
@@ -131,17 +134,13 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
         <NumberMark number={habit.number} forecast={forecast} look="mt-0.5 size-[30px] border-[2.5px] text-sm" />
         <span className="min-w-0">
           <span className="block text-[17px] leading-tight">
-            <b className="font-bold">{habit.who}</b> {habit.what} {whereOf(habit)}
+            <b className="font-bold">{habit.who}</b> {t.habit.full(spot)}
           </span>
-          {!p.brought(spot) && (spot.pick ?? 1) < SAFE_PICK && (
-            <span className="text-ink-2 block text-sm">
-              on {agentName(spot.agent)}, which they pick {percent(spot.pick!)} of the time
-            </span>
-          )}
+          {!p.brought(spot) && (spot.pick ?? 1) < SAFE_PICK && <span className="text-ink-2 block text-sm">{t.habit.ifPicked(spot.agent!, spot.pick!)}</span>}
         </span>
         <span className="text-right leading-none">
           <span className="flex items-baseline justify-end gap-2">
-            <span className="text-sm font-semibold">{WORDS[verdictOf(forecast)]}</span>
+            <span className="text-sm font-semibold">{t.verdicts[verdictOf(forecast)]}</span>
             <span className="text-[28px] font-extrabold font-stretch-expanded">{forecast.percent}%</span>
           </span>
           <span className="text-ink-2 mt-1 block text-[13px]">{when()}</span>
@@ -156,11 +155,8 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
           ) : (
             spot.tape.slice(0, 3).map((t) => <Squares key={t.match} rounds={asked(t.rounds)} />)
           )}
-          {!isOpen && fate.rounds >= ENOUGH && fate.lost > 0 && <span className="text-[13px] font-semibold underline print:hidden">Which rounds?</span>}
-          <span className="text-ink-2 ml-auto text-[13px]">
-            {count(spot.matches, 'match', 'matches')}, {count(spot.rounds, 'round')}
-            {p.money !== undefined && ' of any kind'}; others {percent(forecast.league)}
-          </span>
+          {!isOpen && fate.rounds >= ENOUGH && fate.lost > 0 && <span className="text-[13px] font-semibold underline print:hidden">{t.habit.which}</span>}
+          <span className="text-ink-2 ml-auto text-[13px]">{t.habit.sample(spot.matches, spot.rounds, p.money !== undefined, forecast.league)}</span>
         </span>
       </button>
       {isOpen && <Evidence habit={habit} brief={p.brief} map={p.map} day={p.day} versus={p.versus} forecast={p.forecasts.get(habit.key)!} ours={p.ours} sites={p.sites} />}
@@ -173,13 +169,14 @@ const ENOUGH = 8
 
 /** What a habit gives away, and how the rounds with it ended. */
 function Consequence({ spot, fate, ours }: { spot: Spot; fate: Fate; ours: boolean }) {
+  const { habit: t, site } = useLanguage()
   const lead = leadsTo(spot.tell)
   return (
     <span className="col-span-2 col-start-2 text-[15px]">
       {lead && (
         <span className="mt-0.5 block">
-          When {ours ? 'they see' : 'you see'} it: <b className="font-extrabold">{lead.site}</b> <b className="font-bold">{percent(lead.chance)}</b>
-          <span className="text-ink-2">, usually {percent(lead.usual)}</span>
+          {t.tells(ours)} <b className="font-extrabold">{site(lead.site)}</b> <b className="font-bold">{percent(lead.chance)}</b>
+          <span className="text-ink-2">{t.usually(lead.usual)}</span>
         </span>
       )}
       {fate.rounds >= ENOUGH && (
@@ -191,28 +188,17 @@ function Consequence({ spot, fate, ours }: { spot: Spot; fate: Fate; ours: boole
   )
 }
 
-/** "With it, attacks won 4 of 10 on A, 0 of 5 on B." Always from the side of the attack, because that is who chooses the site. */
+const bold: Strong = (text) => <b className="font-bold">{text}</b>
+
+/** "With it, attacks won 4 of 10 on A, 0 of 5 on B." */
 function Sites({ fate, family, ours }: { fate: Fate; family: Spot['family']; ours: boolean }) {
+  const t = useLanguage().habit
   const defending = family === 'defense-setup'
-  const won = (part: Pick<Fate, 'rounds' | 'lost'>) => `${defending ? part.lost : part.rounds - part.lost} of ${part.rounds}`
   const sites = fate.parts.filter((p) => p.site)
-  return (
-    <>
-      With it, {defending ? 'attacks' : ours ? 'we' : 'they'} won{' '}
-      {sites.length ? (
-        sites.map((p, i) => (
-          <Fragment key={p.site}>
-            {i > 0 && ', '}
-            <b className="font-bold">{won(p)}</b> on {p.site}
-          </Fragment>
-        ))
-      ) : (
-        <>
-          <b className="font-bold">{won(fate)}</b> rounds
-        </>
-      )}
-      .
-    </>
+  return t.fate(
+    defending ? 'attacks' : ours ? 'we' : 'they',
+    (sites.length ? sites : [{ rounds: fate.rounds, lost: fate.lost }]).map((p) => ({ ...p, won: defending ? p.lost : p.rounds - p.lost })),
+    bold,
   )
 }
 
@@ -228,50 +214,48 @@ interface EvidenceProps {
 }
 
 function Evidence({ habit: { spot }, brief, map, day, versus, forecast, ours, sites }: EvidenceProps) {
+  const t = useLanguage()
   const price = map.prices.find((p) => p.subject === spot.what)
   const lead = leadsTo(spot.tell)
   const fate = fateOf(spot, sites)
   const defending = spot.family === 'defense-setup'
+  const age = daysBetween(brief.film[spot.tape[0]!.match]!.date, day)
   return (
     <div className="animate-rise text-ink-2 space-y-3 pb-4 pl-[42px] text-sm print:hidden">
       <p>
-        Film says {percent(spot.film)}, from {count(spot.rounds, 'round')} {spot.agent && `on ${agentName(spot.agent)}`}. We said {percent(spot.p)}: <Reason spot={spot} age={daysBetween(brief.film[spot.tape[0]!.match]!.date, day)} />
+        {t.habit.why(spot.film, spot.rounds, spot.agent, spot.p)} {age > spot.fades ? t.habit.old(age, spot.fades, spot.league) : t.habit.recent(spot.league)}
       </p>
       {lead && (
-        <p className="text-ink">
-          <b>When {ours ? 'they see' : 'you see'} it:</b> the round went to {lead.site} in {percent(lead.chance)} of {spot.tell!.rounds.toLocaleString('en')} league rounds, instead of{' '}
-          {percent(lead.usual)}.
-        </p>
+        <p className="text-ink">{t.habit.tell(ours, lead.site, lead.chance, spot.tell!.rounds, lead.usual, bold)}</p>
       )}
-      {spot.second !== undefined && <p>{moment(spot.second)}</p>}
+      {spot.second !== undefined && <Moment second={spot.second} />}
       {spot.shifts && <ByMoney spot={spot} forecast={forecast} />}
       {price && defending && (
         <p>
-          <Cost price={price} into={`a ${abilityName(spot.what)}`} />
+          <Cost price={price} into={t.cost.one(spot.what)} />
         </p>
       )}
       <section>
-        <p className="text-ink font-semibold">Rounds to look up on the VOD</p>
+        <p className="text-ink font-semibold">{t.habit.rounds}</p>
         {fate.lost > 0 && <Losses fate={fate} ours={ours} />}
         <ul>
-          {spot.tape.map((t) => {
-            const m = brief.film[t.match]!
-            const seen = [...t.rounds].filter((c) => c === '1').length
+          {spot.tape.map((tape) => {
+            const m = brief.film[tape.match]!
+            const from = tape.from ?? 1
+            const seen = [...tape.rounds].filter((c) => c === '1').length
             return (
-              <li key={t.match} className="mt-1.5">
+              <li key={tape.match} className="mt-1.5">
                 <span className="mb-0.5 flex justify-between gap-3">
                   <span>
-                    {longDate(m.date)}: {versus(m.teams, t.team)}
+                    {t.date(m.date)}: {versus(m.teams, tape.team)}
                   </span>
-                  <span className="text-ink whitespace-nowrap tabular-nums">
-                    {seen} of {asked(t.rounds).length}
-                  </span>
+                  <span className="text-ink whitespace-nowrap tabular-nums">{t.habit.of(seen, asked(tape.rounds).length)}</span>
                 </span>
                 <NumberedSquares
-                  rounds={t.rounds}
-                  from={t.from ?? 1}
-                  marked={(i) => t.rounds[i] === '1' && !!t.attack && lostIn(spot.family, t.attack[i]!)}
-                  title={(i) => [t.rounds[i] === '1' ? 'seen' : 'not seen', t.attack && ending(t.attack[i]!)].filter(Boolean).join(', ')}
+                  rounds={tape.rounds}
+                  from={from}
+                  marked={(i) => tape.rounds[i] === '1' && !!tape.attack && lostIn(spot.family, tape.attack[i]!)}
+                  title={(i) => t.habit.round(from + i, tape.rounds[i] === '1', tape.attack ? ending(tape.attack[i]!) : undefined)}
                 />
               </li>
             )
@@ -282,48 +266,39 @@ function Evidence({ habit: { spot }, brief, map, day, versus, forecast, ours, si
   )
 }
 
-/** Why the forecast is not what film says. */
-function Reason({ spot, age }: { spot: Spot; age: number }) {
-  const others = `the ${percent(spot.league)} that everybody else does`
-  if (age <= spot.fades) return <>recent matches count more, and the less film there is, the closer we stay to {others}.</>
-  return (
-    <>
-      the newest of it is {age} days old, and for this ability film counts half after {spot.fades} days. So we stay closer to {others}.
-    </>
-  )
-}
-
 function Losses({ fate, ours }: { fate: Fate; ours: boolean }) {
+  const t = useLanguage().habit
   const nowhere = fate.parts.find((p) => !p.site)
   return (
     <p>
-      {ours ? 'We' : 'They'} lost {fate.lost} of {fate.rounds} rounds with it. Those are outlined, so start there.
-      {nowhere && ` In ${count(nowhere.rounds, 'round')} the attack never got onto a site.`} This says where to look, not where to go: attacking where a setup fell before{' '}
-      <a href="#/proof" className="text-ink font-semibold underline">
-        could not be proven to help
-      </a>
-      .
+      {t.lost(fate.lost, fate.rounds, ours)} {nowhere && t.noSite(nowhere.rounds)}{' '}
+      {t.noAdvice((text) => (
+        <a href="#/proof" className="text-ink font-semibold underline">
+          {text}
+        </a>
+      ))}
     </p>
   )
 }
 
-/** "attack went to A and won" */
-const ending = (end: string) => `attack ${end.toUpperCase() === 'X' ? 'never got onto a site' : `went to ${end.toUpperCase()}`} and ${end === end.toUpperCase() ? 'won' : 'lost'}`
+/** How a round ended for the attack: on which site, if it got onto one, and in capital letters when it won. */
+const ending = (end: string) => ({ site: end.toUpperCase() === 'X' ? undefined : end.toUpperCase(), won: end === end.toUpperCase() })
 
-function moment(second: number): string {
-  if (second < -1) return `Usually set up ${-second} seconds before the barriers drop.`
-  return second < 1 ? 'Usually the moment the barriers drop.' : `Usually ${count(second, 'second')} in.`
+function Moment({ second }: { second: number }) {
+  const t = useLanguage().habit
+  return <p>{second < -1 ? t.before(-second) : second < 1 ? t.atOnce : t.after(second)}</p>
 }
 
 /** Below this difference between the best and the worst kind of round, money is not worth a word. */
 const MATTERS = 0.08
 
 function ByMoney({ spot, forecast }: { spot: Habit['spot']; forecast: LiveForecast }) {
-  const chances = MONEY.map((_, i) => inRoundsWith(i, spot, forecast).probability)
-  if (Math.max(...chances) - Math.min(...chances) < MATTERS) return <p>What they can afford hardly changes it.</p>
+  const t = useLanguage()
+  const chances = t.money.map((_, i) => inRoundsWith(i, spot, forecast).probability)
+  if (Math.max(...chances) - Math.min(...chances) < MATTERS) return <p>{t.habit.anyMoney}</p>
   return (
     <dl className="text-ink flex gap-2">
-      {MONEY.map((m, i) => (
+      {t.money.map((m, i) => (
         <div key={m} className="bg-sky-soft flex-1 rounded-lg px-2.5 py-1.5">
           <dt className="text-ink-2 text-[13px]">{capital(m)}</dt>
           <dd className="text-base font-bold">{percent(chances[i]!)}</dd>

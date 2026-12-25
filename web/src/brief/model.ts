@@ -1,5 +1,4 @@
 import type { Brief, Choice, Fixture, Kind, MapBrief, Side, Spot, Tell } from '../data/types'
-import { abilityLingo, agentName, placeLine } from '../data/words'
 import { asked } from '../engine'
 
 /** A spot that made it onto the brief. */
@@ -8,8 +7,6 @@ export interface Habit {
   kind: Kind
   spot: Spot
   who: string
-  /** "Viper wall", "plants on C" */
-  what: string
   /** Position in the list of their own habits; 0 for everything else. */
   number: number
 }
@@ -22,17 +19,9 @@ export function habitsOf(brief: Brief, map: MapBrief, side: Side): Habit[] {
     key: `${spot.family}/${spot.player}/${spot.what}/${spot.x}/${spot.y}`,
     kind: spot.kind,
     spot,
-    who: names.get(spot.player) ?? 'Unknown',
-    what: spot.family === 'plant-spot' ? `plants on ${spot.what}` : `${agentName(spot.agent)} ${abilityLingo(spot.what)}`,
+    who: names.get(spot.player) ?? '?',
     number: spot.kind === 'own' ? ++number : 0,
   }))
-}
-
-/** The rest of the sentence: "from B Site", or "near C Window" where the site has been named already. */
-export function whereOf({ spot }: Habit): string {
-  if (spot.family !== 'plant-spot') return placeLine(spot.what, spot.place)
-  const site = `${spot.what} Site`
-  return spot.place.startsWith(site) ? spot.place.slice(site.length).trim() : `near ${spot.place}`
 }
 
 /** We expect it in more rounds than not. The others set a player apart too, but are only worth a look. */

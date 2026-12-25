@@ -1,6 +1,23 @@
 @import '@fontsource-variable/archivo/standard.css';
 @import 'tailwindcss';
 
+/* Korean letters are square and fill the line, so big ones need more air. */
+@custom-variant ko (&:lang(ko));
+
+/* Inside a container that has room for the five columns of the line-up. The Korean headings need more of it. */
+@custom-variant roomy {
+  @container (width >= 440px) {
+    &:not(:lang(ko)) {
+      @slot;
+    }
+  }
+  @container (width >= 460px) {
+    &:lang(ko) {
+      @slot;
+    }
+  }
+}
+
 @theme {
   --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
 

@@ -1,21 +1,30 @@
 import type { AnswerRecord } from '../data/types'
-import { agentName, capital, points } from '../data/words'
+import { points } from '../data/words'
+import { useLanguage } from '../language/Languages'
 import { Chart, scale } from './Chart'
 
 const AGENTS = ['cypher', 'killjoy', 'vyse', 'chamber', 'deadlock', 'sage', 'viper']
-const name = (a: AnswerRecord) => `${AGENTS.includes(a.subject) ? `${agentName(a.subject)}'s setup` : capital(a.subject.replaceAll('-', ' '))}, ${a.tempo}`
+
+/** The pipeline writes "first 35 s" or "after 35 s". */
+function tempoOf({ tempo }: AnswerRecord) {
+  const [when, seconds] = tempo.split(' ')
+  return { early: when === 'first', seconds: Number(seconds) }
+}
 
 /** Every idea we tested for punishing a setup, with the range the truth is likely to be in. */
 export function Answers({ answers }: { answers: AnswerRecord[] }) {
+  const { number, proof } = useLanguage()
+  const t = proof.answers
+  const name = (a: AnswerRecord) => (AGENTS.includes(a.subject) ? t.setup : t.ability)(a.subject, tempoOf(a))
   const rows = answers.toSorted((a, b) => a.gain - b.gain)
   const row = 17
   return (
     <Chart
-      label={`${rows.length} ranges for the effect of attacking into a setup on the chance to win the round. One of them, Cypher’s setup in the first 35 seconds, is clearly below zero and held in both halves of the data.`}
+      label={t.label(rows.length, rows.filter((a) => a.proven).length)}
       height={rows.length * row + 62}
       table={{
-        head: ['Attacking into', 'Points', 'Range (95%)', 'Rounds into it', 'Rounds elsewhere'],
-        rows: rows.map((a) => [name(a), points(a.gain), `${points(a.low)} to ${points(a.high)}`, a.intoRounds.toLocaleString('en'), a.awayRounds.toLocaleString('en')]),
+        head: t.head,
+        rows: rows.map((a) => [name(a), points(a.gain), t.range(a.low, a.high), number(a.intoRounds), number(a.awayRounds)]),
       }}
     >
       {(w, h, tip) => {
@@ -25,20 +34,20 @@ export function Answers({ answers }: { answers: AnswerRecord[] }) {
         const clamp = (v: number) => Math.min(0.24, Math.max(-0.24, v))
         return (
           <>
-            {[-0.2, -0.1, 0.1, 0.2].map((t) => (
-              <line key={t} x1={x(t)} x2={x(t)} y1={20} y2={h - 26} className="stroke-line" />
+            {[-0.2, -0.1, 0.1, 0.2].map((gain) => (
+              <line key={gain} x1={x(gain)} x2={x(gain)} y1={20} y2={h - 26} className="stroke-line" />
             ))}
             <line x1={x(0)} x2={x(0)} y1={20} y2={h - 26} className="stroke-ink" strokeWidth={1.5} />
-            {[-0.2, -0.1, 0, 0.1, 0.2].map((t) => (
-              <text key={t} x={x(t)} y={h - 8} textAnchor="middle" className="fill-ink-2">
-                {t ? points(t) : '0'}
+            {[-0.2, -0.1, 0, 0.1, 0.2].map((gain) => (
+              <text key={gain} x={x(gain)} y={h - 8} textAnchor="middle" className="fill-ink-2">
+                {points(gain)}
               </text>
             ))}
             <text x={x(0) - 8} y={10} textAnchor="end" className="fill-ink font-semibold">
-              costs rounds
+              {t.costs}
             </text>
             <text x={x(0) + 8} y={10} className="fill-ink font-semibold">
-              wins rounds
+              {t.wins}
             </text>
             {rows.map((a, i) => (
               <g
@@ -51,7 +60,7 @@ export function Answers({ answers }: { answers: AnswerRecord[] }) {
                       <>
                         <b className="font-semibold">{name(a)}</b>
                         <br />
-                        {points(a.gain)} points ({points(a.low)} to {points(a.high)}), {(a.intoRounds + a.awayRounds).toLocaleString('en')} rounds
+                        {t.tip(a, a.intoRounds + a.awayRounds)}
                       </>
                     ),
                   })

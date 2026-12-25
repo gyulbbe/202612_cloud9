@@ -1,13 +1,27 @@
-// Opens every brief there is and looks for anything a coach should never see: node tools/tour.mjs [address] [width] [height]
+// Opens every brief there is and looks for anything a coach should never see: node tools/tour.mjs [address] [width] [height] [language]
 // Needs Google Chrome.
 import { createRequire } from 'node:module'
 import { chromium } from 'playwright'
 
 const axe = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
 
-const [, , site = 'http://localhost:5177/', width = '1440', height = '900'] = process.argv
+const [, , site = 'http://localhost:5177/', width = '1440', height = '900', language = 'en'] = process.argv
+/** What the controls that this tour uses are called. */
+const CALLED = {
+  en: { printAll: /^Print all \d+$/, live: 'During the match' },
+  ko: { printAll: /^\d+장 모두 인쇄$/, live: '경기 중 기록' },
+}[language]
 const read = async (name) => (await fetch(new URL(`data/${name}`, site))).json()
 const index = await read('index.json')
+
+/** Names of players, teams, products and companies stay in Latin letters in every language. Any other word that does was forgotten in the translation. */
+const wordsOf = (text) => text.match(/\p{Script=Latin}[\p{Script=Latin}\d]+/gu) ?? []
+const names = new Set([...index.teams.map((t) => t.name), ...Object.values(index.names), 'Déjà Vu English GC JetBrains Riot Games GRID eSports GmbH Kotlin JavaScript IP country.is'].flatMap(wordsOf))
+if (language !== 'en') {
+  const files = await Promise.all((await read('files.json')).map(read))
+  const people = files.flatMap(({ briefs, players }) => briefs ?? [{ players }]).flatMap(({ players = [] }) => players)
+  for (const { name } of people) wordsOf(name).forEach((w) => names.add(w))
+}
 
 const stops = ['#/proof']
 await Promise.all([
@@ -36,11 +50,15 @@ const audited = new Set(stops.filter((_, i) => i % 50 === 0))
 const seen = { marks: 0, sheets: 0, allSheets: 0 }
 /** Every map and side is meant to be handed out on one sheet of paper. It is the same sheet at every size, so one tour prints them. */
 const isPrinted = (stop) => +width >= 1400 && /^#\/brief(\/[^/?]+){4}$/.test(stop)
+/** A4 in landscape inside the margins that app.css sets, in CSS pixels. */
+const PAPER = { width: 1054, height: 725 }
 const isTeamBrief = (stop) => /^#\/brief\/[^/?]+\/[^/?]+$/.test(stop)
 const browser = await chromium.launch({ channel: 'chrome' })
 const total = stops.length
 await Promise.all(Array.from({ length: 5 }, async () => {
   const page = await browser.newPage({ viewport: { width: +width, height: +height }, reducedMotion: 'reduce' })
+  // Chosen by hand, so nobody has to look up a country.
+  await page.addInitScript((code) => localStorage.setItem('dejavu/language', code), language)
   let here = ''
   const report = (what) => problems.push(`${here}: ${what}`)
   page.on('console', (m) => ['error', 'warning'].includes(m.type()) && report(m.text().slice(0, 200)))
@@ -65,15 +83,22 @@ await Promise.all(Array.from({ length: 5 }, async () => {
         if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) out.push(`"${name.slice(0, 20)}" and "${other.slice(0, 20)}" are on top of each other`)
       }
       const stage = document.querySelector('main')?.getBoundingClientRect()
+      for (const tag of document.querySelectorAll('main svg rect + text')) {
+        const [words, pill] = [tag, tag.previousElementSibling].map((e) => e.getBoundingClientRect().width)
+        if (words > pill * 0.9) out.push(`"${tag.textContent}" does not fit on its tag`)
+      }
       const marks = [...document.querySelectorAll('main [data-mark]')]
       for (const m of marks) {
-        const r = m.getBoundingClientRect()
+        // Not the ripple of what just happened: it grows over the edge while it fades.
+        const r = m.querySelector(':scope > :not(.animate-ripple)').getBoundingClientRect()
         if (r.left < stage.left - 1 || r.right > stage.right + 1 || r.top < stage.top - 1) out.push(`a mark outside the map: ${m.getAttribute('data-mark')}`)
       }
-      return { out, marks: marks.length }
+      return { out, marks: marks.length, text }
     })
     seen.marks += found.marks
     found.out.forEach(report)
+    const foreign = language === 'en' ? [] : [...new Set(wordsOf(found.text))].filter((w) => !names.has(w))
+    if (foreign.length) report(`not translated: ${foreign.join(', ')}`)
     if (isPrinted(here)) {
       // Whatever is open on the screen, the sheet is the same.
       const habit = page.locator('aside ol > li button[aria-expanded=false]').first()
@@ -81,9 +106,16 @@ await Promise.all(Array.from({ length: 5 }, async () => {
       const sheets = (await page.pdf({ preferCSSPageSize: true })).toString('latin1').match(/\/Type\s*\/Page\b/g).length
       if (sheets !== 1) report(`takes ${sheets} sheets of paper`)
       seen.sheets++
+      // What is wider than its column runs over the edge of the paper, and the number of sheets does not tell.
+      await page.setViewportSize(PAPER)
+      await page.emulateMedia({ media: 'print' })
+      const cut = await page.evaluate(() => [...document.querySelectorAll('aside section')].map((s) => [s.querySelector('h2')?.textContent, s.scrollWidth - s.clientWidth]).filter(([, over]) => over > 1))
+      for (const [title, over] of cut) report(`${over}px of "${title}" are cut off on paper`)
+      await page.emulateMedia({ media: null })
+      await page.setViewportSize({ width: +width, height: +height })
     }
     if (isTeamBrief(here)) {
-      const button = page.getByRole('button', { name: /^Print all \d+$/ })
+      const button = page.getByRole('button', { name: CALLED.printAll })
       if (await button.count()) {
         const expected = Number((await button.innerText()).match(/\d+/)?.[0])
         await page.evaluate(() => {
@@ -104,7 +136,7 @@ await Promise.all(Array.from({ length: 5 }, async () => {
     }
     if (audited.has(here)) {
       // With a habit open, and the questions for a match in progress.
-      for (const what of ['aside ol > li button[aria-expanded=false]', '[aria-label="During the match"] ol button']) {
+      for (const what of ['aside ol > li button[aria-expanded=false]', `[aria-label="${CALLED.live}"] ol button`]) {
         const button = page.locator(what).first()
         if (await button.count()) await button.click()
       }

@@ -22,7 +22,7 @@ export function setupsOf(brief: Brief, map: MapBrief, played: number, brought: B
     .filter((c) => c.family === 'setup-site' && brought(c) !== false)
     .map((choice) => ({
       player: choice.player,
-      who: brief.players.find((p) => p.id === choice.player)?.name ?? 'Unknown',
+      who: brief.players.find((p) => p.id === choice.player)?.name ?? '?',
       agent: choice.agent!,
       pick: brought(choice) ? 1 : (choice.pick ?? 1),
       sites: choice.options.map((o, i) => after({ ...choice, p: o.p, league: o.league }, choice.actual?.slice(0, played) ?? '', [], String(i))),

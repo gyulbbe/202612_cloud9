@@ -9,6 +9,9 @@ import { ProofPage } from './proof/ProofPage'
 /** Cloud9 v NRG, the last match of the 2025 season. */
 const OPENING = '2843069'
 
+// Every view needs these two, so they are on their way while we still ask for the language. Whoever uses them reports what goes wrong.
+for (const file of ['index.json', 'maps.json']) load(file).catch(() => {})
+
 export function App() {
   const index = useData<Index>('index.json')
   const maps = useData<MapSheet[]>('maps.json')

@@ -1,30 +1,33 @@
 import type { ReactNode } from 'react'
+import { useLanguage } from '../language/Languages'
 import type { Layer } from './film'
 
 /** How to read the forecast on the map. */
 export function Key({ numbers, plants, aims }: { numbers: boolean; plants: boolean; aims: boolean }) {
+  const t = useLanguage().stage.key
   return (
     <Corner>
       {numbers && (
-        <>
-          <Mark text="seen in 2 matches">
-            <circle r={5} className="fill-cloud stroke-echo" strokeWidth={2} />
-            <circle r={9} className="stroke-echo fill-none" strokeWidth={1.4} />
-            <circle r={12.5} className="stroke-echo fill-none" strokeWidth={1.4} />
-          </Mark>
-          <Mark text="likelier than not">
-            <circle r={7} className="fill-echo-deep" />
-          </Mark>
-        </>
+        <Mark text={t.full}>
+          <circle r={7} className="fill-echo-deep" />
+        </Mark>
       )}
       {aims && (
-        <Mark text="where they aim it">
+        <Mark text={t.aim}>
           <path d="M-6 -6 5 0 -6 6z" className="fill-echo" />
         </Mark>
       )}
       {plants && (
-        <Mark text="usual plant">
+        <Mark text={t.plant}>
           <rect x={-6} y={-6} width={12} height={12} rx={2} transform="rotate(45)" className="fill-cloud stroke-ink" strokeWidth={2} />
+        </Mark>
+      )}
+      {/* The longest line goes last, where most maps leave the corner free. */}
+      {numbers && (
+        <Mark text={t.rings}>
+          <circle r={5.5} className="fill-echo-deep" />
+          <circle r={9} className="stroke-echo fill-none" strokeWidth={1.4} />
+          <circle r={12.5} className="stroke-echo fill-none" strokeWidth={1.4} />
         </Mark>
       )}
     </Corner>
@@ -33,10 +36,11 @@ export function Key({ numbers, plants, aims }: { numbers: boolean; plants: boole
 
 /** How to read the film. */
 export function FilmKey({ layer }: { layer: Layer }) {
+  const t = useLanguage().stage.key
   if (layer === 'operator') {
     return (
       <Corner>
-        <Mark text="the darker, the longer">
+        <Mark text={t.heat}>
           <rect x={-12} y={-6} width={24} height={12} rx={3} className="fill-cloud" />
           <rect x={-4} y={-6} width={8} height={12} className="fill-league" />
           <path d="M4 -6h5a3 3 0 0 1 3 3v6a3 3 0 0 1 -3 3h-5z" className="fill-ink" />
@@ -46,10 +50,10 @@ export function FilmKey({ layer }: { layer: Layer }) {
   }
   return (
     <Corner>
-      <Mark text={layer === 'kills' ? 'a kill from here' : 'one use from here'}>
+      <Mark text={layer === 'kills' ? t.kill : t.use}>
         <circle r={3} className="fill-ink/70" />
       </Mark>
-      <Mark text={layer === 'kills' ? 'several kills from here' : 'several in the same place'}>
+      <Mark text={layer === 'kills' ? t.kills : t.uses}>
         <circle r={5.5} className="fill-ink/70" />
       </Mark>
     </Corner>

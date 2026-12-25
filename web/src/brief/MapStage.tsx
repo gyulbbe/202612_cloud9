@@ -1,7 +1,8 @@
 import { useId, useMemo, type CSSProperties } from 'react'
 import type { Default, MapSheet } from '../data/types'
-import { abilityLingo, agentName, percent, placeLine, points, WALL_LENGTH } from '../data/words'
+import { percent, WALL_LENGTH } from '../data/words'
 import type { LiveForecast } from '../engine'
+import { useLanguage } from '../language/Languages'
 import { Dots } from './Dots'
 import type { Dot } from './film'
 import { leadsTo, type Habit } from './model'
@@ -35,6 +36,7 @@ const RING = 4.5
 
 /** The floor plan, drawn from where players walked, with the film or the forecast on top. */
 export function MapStage(p: Props) {
+  const t = useLanguage()
   const { sheet, habits, off, gathered } = p
   const id = useId()
   const stepsBack = (key: string) => p.active.length > 0 && !p.active.includes(key)
@@ -71,9 +73,9 @@ export function MapStage(p: Props) {
       const [x, y] = stage.at(c.x, c.y)
       return { ...c, x, y }
     }
-    const named = sheet.callouts.filter((c) => !/ (Site|Spawn)$/.test(c.label)).map(here)
+    const named = sheet.callouts.filter((c) => !/ (Site|Spawn)$/.test(c.label)).map((c) => ({ ...here(c), label: t.place(c.label) }))
     return legible(named, sheet.sites.map(here).map(({ x, y }) => ({ x, y, w: 44 * size, h: 36 * size })))
-  }, [sheet, stage, size])
+  }, [sheet, stage, size, t])
   const targets = useMemo(() => {
     const by = new Map(glyphs.map((g) => [g.key, [g.x, g.y] as [number, number]]))
     return habits.map((h) => by.get(h.key) ?? stage.at(h.spot.x, h.spot.y))
@@ -91,7 +93,7 @@ export function MapStage(p: Props) {
               <path d={sheet.floor[2]} className="fill-sky/16" />
             </g>
             {callouts.map((c) => (
-              <text key={c.label} x={c.x} y={c.y} textAnchor="middle" dominantBaseline="central" className="fill-ink/50 text-[10px] font-medium">
+              <text key={c.label} x={c.x} y={c.y} textAnchor="middle" dominantBaseline="central" className="fill-ink/50 text-[10px] font-medium ko:text-[11px]">
                 {c.label}
               </text>
             ))}
@@ -122,10 +124,10 @@ export function MapStage(p: Props) {
                     {s.label}
                   </text>
                   {gathered && cost !== undefined && isWorthSaying(cost) && (
-                    <g className="animate-rise print:animate-none" transform={`translate(0 ${TAG.away * tagSide({ x, y }, [...glyphs, ...standard], size)})`}>
-                      <rect x={-TAG.w / 2} y={-TAG.h / 2} width={TAG.w} height={TAG.h} rx={TAG.h / 2} className="fill-ink" />
+                    <g className="animate-rise print:animate-none" transform={`translate(0 ${TAG.away * tagSide({ x, y }, [...glyphs, ...standard], size, t.stage.tag)})`}>
+                      <rect x={-t.stage.tag / 2} y={-TAG.h / 2} width={t.stage.tag} height={TAG.h} rx={TAG.h / 2} className="fill-ink" />
                       <text textAnchor="middle" dominantBaseline="central" className="fill-cloud text-[13px] font-bold font-stretch-normal">
-                        {points(cost)} pts early
+                        {t.stage.early(cost)}
                       </text>
                     </g>
                   )}
@@ -138,7 +140,7 @@ export function MapStage(p: Props) {
 
           <svg
             role="group"
-            aria-label="Habits on the map"
+            aria-label={t.stage.label}
             viewBox={`0 0 ${stage.width} ${stage.height}`}
             className={`absolute inset-0 size-full transition-opacity duration-500 print:transition-none ${gathered ? 'opacity-100 delay-500' : 'pointer-events-none opacity-0'}`}
           >
@@ -169,7 +171,7 @@ export function MapStage(p: Props) {
                   <Echo number={habit.number} rings={ringsOf(habit)} chance={p.forecasts.get(habit.key)!.probability} aim={habit.spot.aim} />
                 )}
                 <circle r={24} className="fill-transparent">
-                  <title>{`${habit.who}, ${habit.what}, ${habit.spot.place}: ${p.forecasts.get(habit.key)!.percent}%`}</title>
+                  <title>{t.stage.mark(habit.who, habit.spot, p.forecasts.get(habit.key)!.percent / 100)}</title>
                 </circle>
               </g>
             ))}
@@ -179,7 +181,7 @@ export function MapStage(p: Props) {
                 <text textAnchor="middle" dominantBaseline="central" className="fill-ink text-[12px] font-extrabold">
                   {i + 1}
                 </text>
-                <title>{`${agentName(d.agent)} ${abilityLingo(d.what)} ${placeLine(d.what, d.place)}: ${percent(d.rate)} of rounds, league-wide`}</title>
+                <title>{t.stage.standard(d.agent, d.what, d.place, d.rate)}</title>
               </g>
             ))}
           </svg>
