@@ -36,8 +36,6 @@ class Rosters(film: Film) {
 
     fun lastMatch(team: String): Int = lastMatch.getValue(team)
 
-    fun hasPlayedBefore(player: String, match: Int): Boolean = teams.take(match).any { player in it }
-
     /** Whom [player] played for in [match]. */
     fun team(player: String, match: Int): String = teams[match].getValue(player)
 
@@ -49,8 +47,8 @@ class Rosters(film: Film) {
 }
 
 /**
- * Writes the briefs for [fixtures]: past matches, as they would have looked the evening before, and for every team in
- * [upcoming] the match that has not been played yet. Coaches know the lineup and maps before play.
+ * Writes the briefs for [fixtures]: past matches, as they would have looked the evening before to somebody who knew the
+ * line-ups and the maps, and for every team in [upcoming] the match that has not been played yet.
  */
 class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set<Int>, private val upcoming: Set<String>, private val dto: (Int) -> MatchDto) {
     private val next = film.matches.size
@@ -81,7 +79,7 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
                         match !in wanted -> emptyList()
                         match == next -> upcoming.flatMap { rosters.of(it, next) }
                         pool.key.map != null && film.matches[match].games.none { it.map == pool.key.map } -> emptyList()
-                        else -> film.matches[match].teams.flatMap { rosters.of(it.id, match) }.filter { rosters.hasPlayedBefore(it, match) }
+                        else -> film.matches[match].teams.flatMap { rosters.of(it.id, match) }
                     }
                     val group = Study.groupOf(pool.key)
                     Walk(film, pool).forEach(temperaments.getValue(group), edition.window, Study.evidence(family.id), ::roster, budgets.getValue(group)) { p ->
