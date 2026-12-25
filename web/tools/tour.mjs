@@ -33,9 +33,10 @@ function add(match, brief, fixture) {
 const problems = []
 /** Accessibility rules are slow to check, and the same components are on every page: every fiftieth will do. */
 const audited = new Set(stops.filter((_, i) => i % 50 === 0))
-const seen = { marks: 0, sheets: 0 }
+const seen = { marks: 0, sheets: 0, allSheets: 0 }
 /** Every map and side is meant to be handed out on one sheet of paper. It is the same sheet at every size, so one tour prints them. */
 const isPrinted = (stop) => +width >= 1400 && /^#\/brief(\/[^/?]+){4}$/.test(stop)
+const isTeamBrief = (stop) => /^#\/brief\/[^/?]+\/[^/?]+$/.test(stop)
 const browser = await chromium.launch({ channel: 'chrome' })
 const total = stops.length
 await Promise.all(Array.from({ length: 5 }, async () => {
@@ -81,6 +82,26 @@ await Promise.all(Array.from({ length: 5 }, async () => {
       if (sheets !== 1) report(`takes ${sheets} sheets of paper`)
       seen.sheets++
     }
+    if (isTeamBrief(here)) {
+      const button = page.getByRole('button', { name: /^Print all \d+$/ })
+      if (await button.count()) {
+        const expected = Number((await button.innerText()).match(/\d+/)?.[0])
+        await page.evaluate(() => {
+          window.printCalled = false
+          window.print = () => { window.printCalled = true }
+        })
+        await button.click()
+        const called = await page.waitForFunction(() => window.printCalled, undefined, { timeout: 5000 }).then(() => true, () => false)
+        if (!called) report('Print all did not call window.print')
+        else {
+          const sheets = (await page.pdf({ preferCSSPageSize: true })).toString('latin1').match(/\/Type\s*\/Page\b/g)?.length ?? 0
+          if (sheets !== expected) report(`Print all says ${expected} but takes ${sheets} sheets of paper`)
+        }
+        seen.allSheets++
+        await page.evaluate(() => window.dispatchEvent(new Event('afterprint')))
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
+      }
+    }
     if (audited.has(here)) {
       // With a habit open, and the questions for a match in progress.
       for (const what of ['aside ol > li button[aria-expanded=false]', '[aria-label="During the match"] ol button']) {
@@ -95,6 +116,6 @@ await Promise.all(Array.from({ length: 5 }, async () => {
   }
 }))
 await browser.close()
-console.log(`${total} views, ${audited.size} of them audited for accessibility, ${seen.marks} marks on maps, ${seen.sheets} printed, ${problems.length} problems`)
+console.log(`${total} views, ${audited.size} of them audited for accessibility, ${seen.marks} marks on maps, ${seen.sheets} printed, ${seen.allSheets} all-sheet batches, ${problems.length} problems`)
 for (const p of problems.slice(0, 40)) console.log(' ', p)
 process.exitCode = problems.length ? 1 : 0
