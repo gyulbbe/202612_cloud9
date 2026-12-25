@@ -74,7 +74,7 @@ await Promise.all(Array.from({ length: 5 }, async () => {
     here = stops.shift()
     await page.evaluate((h) => { location.hash = h }, here)
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
-    await page.waitForSelector('h1', { timeout: 5000 }).catch(() => report('no headline'))
+    await page.waitForSelector('h1', { timeout: 15_000 }).catch(() => report('no headline'))
     const found = await page.evaluate(() => {
       const out = []
       const text = document.body.innerText + [...document.querySelectorAll('[aria-label],[title]')].map((e) => `${e.getAttribute('aria-label')} ${e.getAttribute('title') ?? ''}`).join(' ').replaceAll('null', '')

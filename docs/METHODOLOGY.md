@@ -243,7 +243,7 @@ The feed says where a player was, second by second, and what they used, when and
 - **Before the round** up to four abilities, one after the other. Nobody is in a hurry.
 - **During the round** up to three walks and three abilities, and two seconds between any two abilities.
 
-Which walks? The program looks at all sets of up to three that can be spoken in time and walked in time. It takes the one whose listener does the most abilities at the right place, within 3 m of where the player stood, and then stays closest to the player, second by second. It counts on somebody who needs a second to react and then runs at 5.4 m/s, the speed with a rifle in hand. It knows to a hundredth of a second how long each recording takes: an order for a walk ends when the walk has to begin, and "now" falls on the moment the ability was used. No two things are said at once. A walk that brings a listener hardly any closer is left out.
+Which walks? The program looks at all sets of up to three that can be spoken in time and walked in time. It takes the one whose listener does the most abilities at the right place, within 3 m of where the player stood, and then stays closest to the player, second by second. It counts on somebody who needs a second to react and then runs at 5.4 m/s, the speed with a [Vandal](https://wiki.playvalorant.com/en-us/Vandal) or [Phantom](https://wiki.playvalorant.com/en-us/Phantom) in hand. It knows to a hundredth of a second how long each recording takes: an order for a walk ends when the walk has to begin, and "now" falls on the moment the ability was used. No two things are said at once. A walk that brings a listener hardly any closer is left out.
 
 The way of a walk is the one the player took, without the loops, and around the walls. The feed can be silent about a player for seconds. If the straight line between two sightings leads through a wall, the walk goes around it, unless nobody could have been that fast (8 m/s). A place gets the name of the callout that is closest on foot. Between two rooms it is the one that can be seen from there.
 
@@ -272,7 +272,7 @@ Somebody practices the evening before. How much of what the opponent then uses i
 
 Side by side, five friends who do 70% of their orders show 8.6 points more than the scrim against a similar team (± 0.6) and 3.7 more than its best rounds (± 0.6).
 
-**The bar was set before anybody tried.** From the same count follows how many of the orders have to work before a rehearsal shows more than even the best rounds of a similar team would. For six rounds that is 60% with five or four friends and 75% with three. With two it is never enough. The app counts it after every rehearsal: in the replay of the game somebody says for each order whether that ability was used within 5 m and 3 seconds. What cannot be seen counts as not done.
+**The bar was set before anybody tried.** From the same count follows how many of the orders have to work before a rehearsal shows more than even the best rounds of a similar team would. For six rounds that is 60% with five or four friends and 75% with three. With two it is never enough. The app counts it after every rehearsal: in the replay of the game, somebody says for each order whether that ability was used within 5 m and 3 seconds. What cannot be seen counts as not done.
 
 **To meet something is not to learn it.** Nobody has measured whether a rehearsal wins rounds, and neither have we.
 
@@ -312,5 +312,6 @@ Most numbers in the model are learned from earlier matches. These are not. We pi
 
 - Match data by [GRID](https://grid.gg), provided for this hackathon. © GRID eSports GmbH and Riot Games. Ability supplements © 2026 Cloud9 Esports, Inc. The match data is not in this repository. The published demo, on the `gh-pages` branch, holds what its pages show: counts per square meter, shares, and marks per round for matches of Cloud9, Cloud9 GC and their opponents.
 - Callout names and their coordinates come from the community project [valorant-api.com](https://valorant-api.com), retrieved on December 25, 2026. They are the in-game region names.
-- The floor plans are ours. Nobody handed us a picture of the maps: where ten players walked for forty thousand rounds is floor, and where nobody ever stood is wall ([`Footprint`](../pipeline/src/main/kotlin/dejavu/maps/Footprint.kt)).
+- The floor plans are ours. Nobody handed us a picture of the maps: where ten players walked for forty thousand rounds is floor, and where nobody ever stood is wall ([`Footprint`](../pipeline/src/main/kotlin/dejavu/maps/Footprint.kt)). Only places where the feed shows somebody count. A straight line between two of them often cuts a corner through a wall.
+- The English voice is [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), an open model under the Apache License 2.0. [`tools/voice`](../tools/voice) had it say each of the 674 phrases once, and the app plays the recordings. In Korean, the voice of the visitor's own device speaks.
 - Déjà Vu isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties.

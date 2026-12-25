@@ -51,7 +51,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew :koverLog :koverVerify --console=plain
 
-  # A browser does what a coach does on a match day, on the aggregates of the published demo.
+  # A browser does what a coach does on a match day, and what five friends do the evening before it, on the aggregates of the published demo.
   match-day:
     runs-on: ubuntu-latest
     steps:
@@ -76,6 +76,7 @@ jobs:
           npm run preview -- --port 5177 &
           curl --silent --output /dev/null --retry 30 --retry-delay 1 --retry-connrefused http://localhost:5177/
           npm run match-day
+          npm run evening
           npm run tour
           npm run tour -- http://localhost:5177/ 1200 680
           # Without a Korean font every letter would be the same box, and nothing would be too long.
