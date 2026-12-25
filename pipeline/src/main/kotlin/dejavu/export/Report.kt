@@ -87,6 +87,11 @@ class Report(private val r: RecordDto, private val scores: List<ScoreDto>, priva
         appendLine("Reading the opening utility removes ${percent(r.tellSkill)} of the error of the plain site split, on matches it had not seen.")
 
         appendLine()
+        appendLine("## What a rehearsal shows before the match")
+        appendLine()
+        practice(r.practice)
+
+        appendLine()
         appendLine("## Matches of Cloud9 and Cloud9 GC")
         appendLine()
         appendLine("How often the numbered habits of both teams should have shown up, and how often they did.")
@@ -104,6 +109,29 @@ class Report(private val r: RecordDto, private val scores: List<ScoreDto>, priva
         table("Date", "Opponent", "We said", "They did")
         for (s in opponents) row(r.grades.first { it.match.id == s.match }.match.date, names.getValue(s.team), "${s.expected.roundToInt()}", "${s.actual}")
     }
+
+    private fun StringBuilder.practice(p: PracticeDto) {
+        appendLine("Somebody practices the evening before. How much of what the opponent then uses in the first half minute of the rounds have they met: the same ability, from within 5 meters of the same place? Counted on ${count(p.sides)} halves in ${count(p.matches)} of the graded matches, ${count(p.uses)} abilities. ± is the 95% interval, with whole matches as the unit. To meet something is not to learn it: nobody has measured whether it wins rounds.")
+        appendLine()
+        table("The evening before", *p.sizes.map { "${it.rounds} rounds" }.toTypedArray())
+        fun line(what: String, of: (PracticeSizeDto) -> String) = row(what, *p.sizes.map(of).toTypedArray())
+        line("Scrim against any other team") { within(it.any) }
+        line("Scrim against one of the five teams with the most equal agents") { within(it.similar) }
+        line("The best rounds of such a team, played without a mistake") { within(it.best) }
+        for (partners in listOf(5, 4, 3)) for (done in listOf(1.0, 0.8, 0.7, 0.6, 0.5)) {
+            line("${NUMBERS.getValue(partners)} stand-ins who do ${if (done == 1.0) "all" else percent(done)} of their orders") { size -> tenth(size.standIns.first { it.partners == partners }.met[p.done.indexOf(done)]) }
+        }
+        line("Everything on film that the rounds are picked from") { tenth(p.film) }
+        appendLine()
+        appendLine("Side by side, five stand-ins who do 70% of their orders show more than a scrim against a similar team by ${p.sizes.joinToString(" and ") { "${within(it.overSimilar)} (${it.rounds} rounds)" }}, and more than the best rounds of such a team by ${p.sizes.joinToString(" and ") { within(it.overBest) }}.")
+        appendLine()
+        appendLine("So this is the bar for people who try it: the smallest share of orders with which stand-ins show more than even the best rounds of a similar team would.")
+        appendLine()
+        table("Stand-ins", *p.sizes.map { "${it.rounds} rounds" }.toTypedArray())
+        for (partners in listOf(5, 4, 3, 2)) line(NUMBERS.getValue(partners)) { size -> size.standIns.first { it.partners == partners }.pass?.let(::percent) ?: "never enough" }
+    }
+
+    private fun within(s: ShareDto) = "${tenth(s.met)} ± ${"%.1f".format(Locale.ROOT, 100 * s.within)}"
 
     private fun StringBuilder.words(first: String, words: List<WordDto>, name: (String) -> String) {
         table(first, "Film said", "We said", "It happened", "Habits", "Rounds", "Count inside the range we printed (should be at least 80%)")
@@ -126,6 +154,8 @@ class Report(private val r: RecordDto, private val scores: List<ScoreDto>, priva
     private fun name(id: String) = id.split('-').joinToString(" ") { it.replaceFirstChar(Char::uppercase) }
 
     private companion object {
+        val NUMBERS = mapOf(5 to "Five", 4 to "Four", 3 to "Three", 2 to "Two")
+
         val HUNCHES = mapOf(
             Hunches.THIN to "this team was expected to guard less than others do",
             Hunches.BEATEN to "had been won more often than usual while the same utility was up",

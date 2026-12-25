@@ -29,6 +29,7 @@ object Record {
         val advice = CompletableFuture.supplyAsync { Advice(film, study) }
         val answers = CompletableFuture.supplyAsync { AnswerBook(film) }
         val hunches = answers.thenApplyAsync { Hunches(film, study, it, editions).all }
+        val practice = CompletableFuture.supplyAsync { Coverage(film, Rosters(film)).dto() }
         val half = film.cut(0.5)
         val tells = CompletableFuture.supplyAsync { TellBook(film, half).grade(half until film.matches.size).first.skill }
         val lineups = ArrayList<Preview>()
@@ -47,7 +48,7 @@ object Record {
             tellSkill = r3(tells.get()),
             lines = LINES.map { line(it, book.redrawn("cypher", second = it)) }, buys = BUYS.map { line(it, book.redrawn("cypher", buy = it)) },
             radii = RADII.parMap { radius(it, study, Words(film, picks)) },
-            trial = trial(checkNotNull(advice.get().eveningBefore)), liveTrial = trial(checkNotNull(advice.get().duringTheMatch)),
+            trial = trial(checkNotNull(advice.get().eveningBefore)), liveTrial = trial(checkNotNull(advice.get().duringTheMatch)), practice = practice.get(),
         )
     }
 

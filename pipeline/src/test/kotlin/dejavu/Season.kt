@@ -8,6 +8,7 @@ import dejavu.model.Plant
 import dejavu.model.Point
 import dejavu.model.Round
 import dejavu.model.Series
+import dejavu.model.Track
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -76,17 +77,20 @@ object Season {
             if (luck.nextBoolean()) add(Cast(5, -5f, "spycam", sites[trapped], null))
             add(Cast(6, 30f, "dark-cover", sites[target], null))
         }
+        val steps = List(10) { List(150 / STAYS + 1) { STEPS[luck.nextInt(STEPS.size)] } }
+        fun near(center: Point, second: Int, slot: Int) = steps[slot][(second - Track.FIRST) / STAYS].let { Point(center.x + it.x, center.y + it.y) }
         return World.round(
             number = number, attack = attack, defense = defense, attackersWon = luck.nextDouble() < chance,
             players = World.players(attack, defense, loadout = loadout, attackers = listOf("cypher", "omen", "sova", "jett", "skye")),
             casts = casts, kills = listOf(Kill(20f, 3, 5 + luck.nextInt(5), "vandal"), Kill(60f, 8, luck.nextInt(5), "operator")),
             plant = Plant(55f, sites[target], luck.nextInt(5)),
-            track = World.track(3, 8) { second, slot -> luck.near(if (slot >= 5) sites[(home(defense, map) + slot) % sites.size] else if (second < arrives) spawn else sites[target]) },
+            track = World.track(3, 8) { second, slot -> near(if (slot >= 5) sites[(home(defense, map) + slot) % sites.size] else if (second < arrives) spawn else sites[target], second, slot) },
         )
     }
 
     /** Steps of up to 12 m to anywhere, so that people leave a floor behind them. */
     private val STEPS = Random(1).let { r -> List(1_024) { (r.nextDouble() * 2 * PI to 1_200 * sqrt(r.nextDouble())).let { (angle, far) -> Point((far * cos(angle)).toFloat(), (far * sin(angle)).toFloat()) } } }
 
-    private fun Random.near(center: Point): Point = STEPS[nextInt(STEPS.size)].let { Point(center.x + it.x, center.y + it.y) }
+    /** Seconds in one place before the next step. */
+    private const val STAYS = 6
 }

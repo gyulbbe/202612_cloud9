@@ -314,6 +314,51 @@ class MoneyDto(
 @Serializable
 class AgainDto(val afterWin: Double, val wins: Int, val afterLoss: Double, val losses: Int)
 
+/** A share of everything a team used, and half the width of its 95% interval. */
+@Serializable
+class ShareDto(val met: Double, val within: Double)
+
+@Serializable
+class StandInsDto(
+    val partners: Int,
+    /** One number for each share of [PracticeDto.done]. */
+    val met: List<Double>,
+    /** The smallest of these shares with which they show more than [PracticeSizeDto.best]. Null when nothing is enough. */
+    val pass: Double? = null,
+)
+
+@Serializable
+class PracticeSizeDto(
+    val rounds: Int,
+    /** A scrim against another team that plays as it always does. */
+    val any: ShareDto,
+    /** The same against one of the five teams with the most equal agents. */
+    val similar: ShareDto,
+    /** The best rounds of such a team, played without a mistake. */
+    val best: ShareDto,
+    /** By how much five stand-ins who do 70% of their orders show more than [similar] and [best]. */
+    val overSimilar: ShareDto,
+    val overBest: ShareDto,
+    val standIns: List<StandInsDto>,
+)
+
+/**
+ * How much of a match somebody had met who practiced for it the day before: which of the abilities that the opponent
+ * used in the first half minute of a round had come from the same place before. See [Coverage].
+ */
+@Serializable
+class PracticeDto(
+    val matches: Int,
+    /** One side of one map in one match. */
+    val sides: Int,
+    val uses: Int,
+    /** Everything the team did in the matches that we deal from: more than that nobody can show. */
+    val film: Double,
+    /** Shares of their orders that stand-ins do. */
+    val done: List<Double>,
+    val sizes: List<PracticeSizeDto>,
+)
+
 @Serializable
 class RecordDto(
     val matches: Int,
@@ -351,6 +396,8 @@ class RecordDto(
     val trial: TrialDto,
     /** The same with the forecast kept up to date during the match. */
     val liveTrial: TrialDto,
+    /** What a rehearsal shows before the match. */
+    val practice: PracticeDto,
 )
 
 // index.json
