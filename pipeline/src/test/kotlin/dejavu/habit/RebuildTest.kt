@@ -46,11 +46,13 @@ class RebuildTest {
     @Test
     fun alsoInLeaguesThatJunieNeverSaw(@TempDir folder: File) {
         val python = listOf("python3", "python").firstOrNull(::isPython)
-        assumeTrue(python != null, "Junie's program is written in Python")
+        // Skipped where there is no Python, but never on GitHub: nobody would notice
+        assumeTrue(python != null || System.getenv("CI") != null, "Junie's program is written in Python")
+        checkNotNull(python) { "No Python 3 here to run Junie's program" }
         // tools/rebuild.mjs puts a newer program to the test
         val program = System.getenv("REBUILD")?.let { File(it).readText() } ?: file("forecast.py").joinToString("\n")
         val leagues = listOf(known) + (1..40).map { madeUp(it, first = 100 * it, rare = 2 + it % 7, maps = 2 + it % 5) }
-        val results = leagues.indices.toList().parMap { i -> compare(forecasts(leagues[i]), run(python!!, program, leagues[i], folder.resolve("$i"))) }
+        val results = leagues.indices.toList().parMap { i -> compare(forecasts(leagues[i]), run(python, program, leagues[i], folder.resolve("$i"))) }
         println("%,d of %,d forecasts are the same, in %d of %d leagues".format(Locale.US, results.sumOf { it.same }, results.sumOf { it.all }, results.count { it.differences.isEmpty() }, results.size))
         assertEquals(emptyList(), results.flatMapIndexed { i, r -> r.differences.take(3).map { "League $i, $it" } })
     }
