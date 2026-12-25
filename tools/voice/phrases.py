@@ -20,8 +20,7 @@ def slug(name):
 
 def callouts():
     sheets = json.loads((ROOT / "pipeline/src/main/resources/maps.json").read_text(encoding="utf-8"))["maps"]
-    side = {"Attacker Side": "Attacker", "Defender Side": "Defender"}
-    return sorted({f"{side.get(c['zone'], c['zone'])} {c['name']}" for sheet in sheets for c in sheet["callouts"]})
+    return sorted({callout["label"] for sheet in sheets for callout in sheet["callouts"]})
 
 
 # As an order, the short word would be misunderstood.
