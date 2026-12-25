@@ -3,7 +3,7 @@ import type { Index, MapSheet } from '../data/types'
 import { deckHref, replaceHash, seatHref, type SeatView } from '../data/view'
 import { onClock } from '../data/words'
 import { useLanguage } from '../language/Languages'
-import { BIG, Fuse, Header, isTouch, SMALL } from '../night/controls'
+import { BIG, Fuse, Header, isTouch, SMALL, Spoken } from '../night/controls'
 import { useKeys, useLive } from '../night/live'
 import { useNames } from '../night/marks'
 import { Night } from '../night/Night'
@@ -241,9 +241,7 @@ function Rule({ deck, agent, player, missing, warmUp, onTest, onReady }: RulePro
 function Words({ big, small, children }: { big: string; small?: ReactNode; children?: ReactNode }) {
   return (
     <div className="min-h-[clamp(150px,24vh,230px)] pt-3">
-      <h1 key={big} aria-live="assertive" className="animate-rise text-[clamp(38px,11.5vw,56px)] leading-[1.04] font-black tracking-tight text-balance font-stretch-expanded md:text-[clamp(40px,4.4vw,68px)] ko:leading-[1.16]">
-        {big}
-      </h1>
+      <Spoken words={big} className="text-[clamp(38px,11.5vw,56px)] leading-[1.04] text-balance md:text-[clamp(40px,4.4vw,68px)] ko:leading-[1.16]" />
       {children}
       {small && <p className="text-mist mt-2 text-[15px] text-balance md:text-lg">{small}</p>}
     </div>

@@ -30,6 +30,18 @@ export function Header({ onHome, className = '', children }: Header) {
   )
 }
 
+/** What the voice is telling them, large enough to read at a glance. */
+export function Spoken({ words, className }: { words: string; className: string }) {
+  const isNow = words === useLanguage().order.count.now
+  // They have less than a second for a number. If it had to fade in, they could read it when it is over.
+  const fades = !isNow && !/^\d$/.test(words)
+  return (
+    <h1 key={words} aria-live="assertive" className={`${fades ? 'animate-rise' : ''} ${isNow ? 'text-you' : ''} font-black tracking-tight font-stretch-expanded ${className}`}>
+      {words}
+    </h1>
+  )
+}
+
 /** Burns down until something has to be done. [left] goes from 1 to 0. */
 export function Fuse({ left, className }: { left: () => number; className: string }) {
   const percent = useLive(() => Math.round(1000 * Math.min(1, Math.max(0, left()))) / 10)

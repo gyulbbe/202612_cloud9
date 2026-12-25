@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { deckHref } from '../data/view'
 import { daysBetween, onClock } from '../data/words'
 import { useLanguage } from '../language/Languages'
-import { BIG, Fuse, isTouch, SMALL } from '../night/controls'
+import { BIG, Fuse, isTouch, SMALL, Spoken } from '../night/controls'
 import { useKeys, useLive } from '../night/live'
 import { leftOf } from '../night/part'
 import { briefOf } from '../rehearse/deck'
@@ -86,9 +86,7 @@ export function Orders({ scene }: { scene: Playing }) {
   return (
     <div className="mx-auto flex max-w-3xl flex-col items-center text-center text-shadow-[0_0_14px_var(--color-night)]">
       <p className="text-mist text-sm font-semibold tabular-nums">{before || pause ? t.solo.before(placed, seat.setUp.length) : onClock(second)}</p>
-      <h1 key={big} aria-live="assertive" className="animate-rise mt-1 text-[34px] leading-tight font-black tracking-tight font-stretch-expanded md:text-[52px]">
-        {big}
-      </h1>
+      <Spoken words={big} className="mt-1 text-[34px] leading-tight md:text-[52px]" />
       <Fuse left={() => leftOf(scene.current, scene.second)} className="mt-3 h-1.5 w-72 max-w-full" />
       <p className="text-mist mt-2 min-h-11 text-[15px] text-balance md:min-h-6 md:text-base">{hint}</p>
       <button
