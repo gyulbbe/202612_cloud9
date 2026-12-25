@@ -91,9 +91,12 @@ await Promise.all(Array.from({ length: 5 }, async () => {
           window.print = () => { window.printCalled = true }
         })
         await button.click()
-        await page.waitForFunction(() => window.printCalled)
-        const sheets = (await page.pdf({ preferCSSPageSize: true })).toString('latin1').match(/\/Type\s*\/Page\b/g)?.length ?? 0
-        if (sheets !== expected) report(`Print all says ${expected} but takes ${sheets} sheets of paper`)
+        const called = await page.waitForFunction(() => window.printCalled, undefined, { timeout: 5000 }).then(() => true, () => false)
+        if (!called) report('Print all did not call window.print')
+        else {
+          const sheets = (await page.pdf({ preferCSSPageSize: true })).toString('latin1').match(/\/Type\s*\/Page\b/g)?.length ?? 0
+          if (sheets !== expected) report(`Print all says ${expected} but takes ${sheets} sheets of paper`)
+        }
         seen.allSheets++
         await page.evaluate(() => window.dispatchEvent(new Event('afterprint')))
         await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))

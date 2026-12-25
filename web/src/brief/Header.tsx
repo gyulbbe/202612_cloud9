@@ -3,7 +3,7 @@ import type { View } from '../data/view'
 import { capital, count, longDate } from '../data/words'
 import { Segmented } from '../ui/Segmented'
 import { Wordmark } from '../ui/Wordmark'
-import { numbered, sheetsOf, SIDES } from './model'
+import { numbered, SIDES } from './model'
 
 interface Props {
   index: Index
@@ -12,16 +12,16 @@ interface Props {
   view: View & { map: string; side: Side }
   fixture?: Fixture
   brief: Brief
+  sheetCount: number
   onChange: (part: Partial<View>) => void
   onPrintAll?: () => void
 }
 
-export function Header({ index, teams, view, fixture, brief, onChange, onPrintAll }: Props) {
+export function Header({ index, teams, view, fixture, brief, sheetCount, onChange, onPrintAll }: Props) {
   const name = (id: string) => teams.get(id)?.name ?? 'Unknown'
   const opponentOf = (ids: string[]) => ids.find((t) => !index.home.includes(t)) ?? ids[1]!
   const homeOf = (ids: string[]) => ids.find((t) => index.home.includes(t)) ?? ids[0]!
   const scores = new Map(index.scores.map((s) => [`${s.match}/${s.team}`, s]))
-  const sheets = sheetsOf(brief)
   const said = (habits = 0, film = 0) => (habits ? count(habits, 'habit') : film ? 'nothing that repeats' : 'no film on these maps')
   /** Another match starts with the forecast, on the map with most to say. */
   const afresh = { map: undefined, side: undefined, mode: 'again' } as const
@@ -64,9 +64,9 @@ export function Header({ index, teams, view, fixture, brief, onChange, onPrintAl
           <button type="button" onClick={() => window.print()} className="hover:underline">
             Print
           </button>
-          {onPrintAll && sheets.length > 1 && (
+          {onPrintAll && sheetCount > 1 && (
             <button type="button" onClick={onPrintAll} className="hover:underline">
-              Print all {sheets.length}
+              Print all {sheetCount}
             </button>
           )}
           <a href="#/proof" className="hover:underline">

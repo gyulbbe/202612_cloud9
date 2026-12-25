@@ -142,5 +142,5 @@ export function Dots({ stage, dots, targets, gathered, spotlight, heat, floor }:
     return () => cancelAnimationFrame(frame)
   }, [stage, dots, targets, gathered, spotlight, heat, floor])
 
-  return <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-0 size-full object-contain" />
+  return <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-0 size-full object-contain print:hidden" />
 }

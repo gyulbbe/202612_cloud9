@@ -102,7 +102,7 @@ export function MapStage(p: Props) {
             <clipPath id={floorId}>
               <path d={sheet.floor[0]} clipRule="evenodd" transform={`translate(${stage.left} ${stage.top}) scale(${stage.scale})`} />
             </clipPath>
-            <g clipPath={`url(#${floorId})`} className={`transition-opacity duration-500 ${gathered ? 'opacity-100 delay-500' : 'opacity-0'}`}>
+            <g clipPath={`url(#${floorId})`} className={`transition-opacity duration-500 print:transition-none print:delay-0 ${gathered ? 'opacity-100 delay-500' : 'opacity-0'}`}>
               {glyphs.map(({ habit: h, fromX, fromY }) => {
                 const length = WALL_LENGTH[h.spot.what]
                 if (length === undefined || h.spot.aim === undefined) return null
@@ -126,7 +126,7 @@ export function MapStage(p: Props) {
                     {s.label}
                   </text>
                   {gathered && cost !== undefined && isWorthSaying(cost) && (
-                    <g className="animate-rise" transform={`translate(0 ${TAG.away * tagSide({ x, y }, [...glyphs, ...standard], size)})`}>
+                    <g className="animate-rise print:animate-none" transform={`translate(0 ${TAG.away * tagSide({ x, y }, [...glyphs, ...standard], size)})`}>
                       <rect x={-TAG.w / 2} y={-TAG.h / 2} width={TAG.w} height={TAG.h} rx={TAG.h / 2} className="fill-ink" />
                       <text textAnchor="middle" dominantBaseline="central" className="fill-cloud text-[13px] font-bold font-stretch-normal">
                         {points(cost)} pts early
@@ -144,7 +144,7 @@ export function MapStage(p: Props) {
             role="group"
             aria-label="Habits on the map"
             viewBox={`0 0 ${stage.width} ${stage.height}`}
-            className={`absolute inset-0 size-full transition-opacity duration-500 ${gathered ? 'opacity-100 delay-500' : 'pointer-events-none opacity-0'}`}
+            className={`absolute inset-0 size-full transition-opacity duration-500 print:transition-none print:delay-0 ${gathered ? 'opacity-100 delay-500' : 'pointer-events-none opacity-0'}`}
           >
             {glyphs.map(({ habit, x, y, fromX, fromY }) => (
               <g key={habit.key}>
