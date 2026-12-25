@@ -24,6 +24,7 @@ import { costsOf, holds, setupsOf } from './setups'
 import { Standard } from './Standard'
 import { Terms } from './Terms'
 import { Timeline } from './Timeline'
+import { Rehearse } from './Rehearse'
 import { pickKey, Tracker } from './Tracker'
 import { watchList } from './watch'
 import { WatchList } from './WatchList'
@@ -282,6 +283,7 @@ export function BriefPage({ index, maps, view, go, onPrintAll, paper = false }: 
                 {t.brief.unseen(team.name, map.map)} {t.brief.otherFilm(elsewhere)}
               </p>
             )}
+            <Rehearse index={index} name={map[side].rehearsal} any={own.length > 0} />
             <WorstEarly setups={setups} sheet={sheet} onWhy={() => bring(price)} />
             {clips.length > 0 && (
               <p className="mt-1.5 text-[15px] print:hidden">

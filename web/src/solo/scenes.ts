@@ -1,19 +1,14 @@
 import type { MapSheet, Order, Place, Solo } from '../data/types'
 import { around, close, fit, type Frame } from '../night/camera'
-import { Drill, type Current } from '../night/drill'
+import { Drill } from '../night/drill'
+import { breath, mark, type Names } from '../night/marks'
 import type { Look, Scene } from '../night/Night'
 import type { Brush } from '../night/paint'
+import { Part, type Current } from '../night/part'
 import { canSee, Others, SIGHT, viewFrom } from '../night/people'
 import { filmed, type Extra } from '../night/tracks'
 import { metersTo, Walker } from '../night/walker'
-import { groundOf, RULES, standInFor, type Ground, type Spot, type StandIn } from '../rehearsal'
-
-/** What the scenes write on the map. */
-export interface Names {
-  place: (label: string) => string
-  agent: (id: string) => string
-  ability: (id: string) => string
-}
+import { groundOf, RULES, type Ground, type Spot } from '../rehearsal'
 
 /** Everything that all scenes share: the round, the map, and who was there. */
 export class Stage {
@@ -22,7 +17,7 @@ export class Stage {
   readonly opponents: Extra[]
   /** The seat of whoever sits at this screen. */
   readonly me: number
-  readonly standIn: StandIn
+  readonly part: Part
   names: Names
 
   constructor(
@@ -35,7 +30,7 @@ export class Stage {
     this.team = solo.team.map(filmed)
     this.opponents = solo.opponents.map(filmed)
     this.me = solo.team.findIndex((p) => p.agent === solo.rehearsal.habits[solo.habit]!.agent)
-    this.standIn = standInFor(this.seat)
+    this.part = new Part(this.seat)
   }
 
   get round() {
@@ -81,8 +76,6 @@ const APPROACH = 11
 const MET = 22
 
 const COURSE = [12, 8]
-/** How far a ring has grown that spreads once in so many seconds. */
-const breath = (time: number, seconds = 1.6) => (time % seconds) / seconds
 
 /** Before anybody has sat down: the round runs by itself, a little faster than life. */
 export class Waiting implements Scene {
@@ -238,17 +231,9 @@ export class Playing implements Scene {
   private used(brush: Brush, what: string, at: Spot) {
     const order = [...this.stage.seat.setUp, ...this.stage.seat.orders].find((o) => o.what === what)
     // Whoever stands on it covers its name with their own.
-    mark(brush, this.stage, at, what, order?.facing, 'you', 1, metersTo(this.drill.me.at, at) > 2.5)
+    const label = metersTo(this.drill.me.at, at) > 2.5 ? this.stage.names.ability(what) : undefined
+    mark(brush, { ...at, what, facing: order?.facing }, { color: 'you', label })
   }
-}
-
-/** Where an ability was used and which way they looked. The film does not say where it landed. */
-function mark(brush: Brush, stage: Stage, at: Spot, what: string, facing: number | undefined, color: 'you' | 'real', alpha = 1, label = true) {
-  if (facing !== undefined) {
-    brush.wall(at, facing, what, color, 0.28 * alpha)
-    brush.arrow(at, facing, 9, 30, color, alpha)
-  }
-  brush.dot(at, { color, size: 4.5, alpha, label: label ? stage.names.ability(what) : undefined })
 }
 
 /** The same round twice: what the player did, and what somebody did who heard it from a voice. */
@@ -281,8 +266,8 @@ export class Comparing implements Scene {
     for (const o of orders) brush.ring(o, RULES.meters, { color: 'real', width: 1.2, alpha: 0.35, dash: [3, 5] })
     brush.way(drill.trail, { color: 'you', width: 3.5, alpha: 0.95 })
     brush.way(real.slice(0, upTo), { color: 'real', width: 2 })
-    for (const use of drill.uses) mark(brush, stage, use, use.what, undefined, 'you', 1, false)
-    orders.forEach((o, i) => mark(brush, stage, o, o.what!, o.facing, 'real', Math.min(1, Math.max(0, shown * 4 - i))))
+    for (const use of drill.uses) mark(brush, use, { color: 'you' })
+    orders.forEach((o, i) => mark(brush, { ...o, what: o.what! }, { color: 'real', label: stage.names.ability(o.what!), alpha: Math.min(1, Math.max(0, shown * 4 - i)) }))
     if (shown < 1) brush.dot(real[Math.min(upTo, real.length) - 1]!, { color: 'real', size: 7 })
   }
 }

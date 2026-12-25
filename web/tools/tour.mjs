@@ -1,4 +1,4 @@
-// Opens every brief there is and looks for anything a coach should never see: node tools/tour.mjs [address] [width] [height] [language]
+// Opens every page there is and looks for anything a coach should never see: node tools/tour.mjs [address] [width] [height] [language]
 // Needs Google Chrome.
 import { createRequire } from 'node:module'
 import { chromium } from 'playwright'
@@ -16,7 +16,7 @@ const index = await read('index.json')
 
 /** Names of players, teams, products and companies stay in Latin letters in every language. Any other word that does was forgotten in the translation. */
 const wordsOf = (text) => text.match(/\p{Script=Latin}[\p{Script=Latin}\d]+/gu) ?? []
-const names = new Set([...index.teams.map((t) => t.name), ...Object.values(index.names), 'Déjà Vu English GC JetBrains Riot Games GRID eSports GmbH Kotlin JavaScript IP country.is'].flatMap(wordsOf))
+const names = new Set([...index.teams.map((t) => t.name), ...Object.values(index.names), 'Déjà Vu English GC JetBrains Riot Games GRID eSports GmbH Kotlin JavaScript IP country.is Esc'].flatMap(wordsOf))
 if (language !== 'en') {
   const files = await Promise.all((await read('files.json')).map(read))
   const people = files.flatMap(({ briefs, players }) => briefs ?? [{ players }]).flatMap(({ players = [] }) => players)
@@ -25,6 +25,10 @@ if (language !== 'en') {
 
 const stops = ['#/', '#/proof']
 await Promise.all([
+  ...index.rehearsals.map(async (deck) => {
+    const { agents, rounds } = await read(`rehearsal/${deck}.json`)
+    stops.push(`#/rehearse/${deck}`, `#/look/${deck}`, ...agents.flatMap((a) => [`#/seat/${deck}/${a}`, `#/seat/${deck}/${a}?round=${rounds.length}`]))
+  }),
   ...index.fixtures.map(async ({ id }) => {
     const fixture = await read(`fixture/${id}.json`)
     for (const b of fixture.briefs) add(id, b, fixture)
@@ -45,8 +49,8 @@ function add(match, brief, fixture) {
 }
 
 const problems = []
-/** Accessibility rules are slow to check, and the same components are on every page: every fiftieth will do. */
-const audited = new Set(stops.filter((_, i) => i % 50 === 0))
+/** Accessibility rules are slow to check, and the same components are on every page: one of each kind will do, and every fiftieth brief. */
+const audited = new Set([...['#/proof', '#/rehearse', '#/look', '#/seat'].map((kind) => stops.find((s) => s.startsWith(kind))), ...stops.filter((_, i) => i % 50 === 0)])
 const seen = { marks: 0, sheets: 0, allSheets: 0 }
 /** Every map and side is meant to be handed out on one sheet of paper. It is the same sheet at every size, so one tour prints them. */
 const isPrinted = (stop) => +width >= 1400 && /^#\/brief(\/[^/?]+){4}$/.test(stop)

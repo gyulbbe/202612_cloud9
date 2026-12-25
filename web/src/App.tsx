@@ -1,11 +1,16 @@
-import { startTransition, useCallback, useMemo, useRef, useState } from 'react'
-import { BriefPage } from './brief/BriefPage'
-import { PrintAll } from './brief/PrintAll'
+import { lazy, startTransition, useCallback, useMemo, useRef, useState } from 'react'
 import { load, useData } from './data/load'
 import type { Index, MapSheet } from './data/types'
 import { useHash, type Asked, type View } from './data/view'
-import { ProofPage } from './proof/ProofPage'
-import { SoloPage } from './solo/SoloPage'
+
+// Whoever opens a seat on a phone does not have to load the board of a coach.
+const BriefPage = lazy(async () => ({ default: (await import('./brief/BriefPage')).BriefPage }))
+const PrintAll = lazy(async () => ({ default: (await import('./brief/PrintAll')).PrintAll }))
+const LookPage = lazy(async () => ({ default: (await import('./look/LookPage')).LookPage }))
+const ProofPage = lazy(async () => ({ default: (await import('./proof/ProofPage')).ProofPage }))
+const RehearsePage = lazy(async () => ({ default: (await import('./rehearse/RehearsePage')).RehearsePage }))
+const SeatPage = lazy(async () => ({ default: (await import('./seat/SeatPage')).SeatPage }))
+const SoloPage = lazy(async () => ({ default: (await import('./solo/SoloPage')).SoloPage }))
 
 /** Cloud9 v NRG, the last match of the 2025 season. */
 const OPENING = '2843069'
@@ -22,6 +27,13 @@ export function App() {
       return <SoloPage index={index} maps={maps} />
     case 'proof':
       return <ProofPage index={index} />
+    // Another rehearsal starts from the beginning, whatever the last one was in the middle of.
+    case 'rehearse':
+      return <RehearsePage key={asked.deck} index={index} maps={maps} name={asked.deck} />
+    case 'seat':
+      return <SeatPage key={`${asked.deck}/${asked.agent}`} maps={maps} asked={asked} />
+    case 'look':
+      return <LookPage key={asked.deck} maps={maps} name={asked.deck} />
     case 'brief':
       return <Briefs index={index} maps={maps} asked={asked} setHash={setHash} />
   }

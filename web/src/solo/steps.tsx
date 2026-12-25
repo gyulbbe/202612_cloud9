@@ -1,16 +1,16 @@
 import { useMemo, useState, type ReactNode } from 'react'
+import { deckHref } from '../data/view'
 import { daysBetween, onClock } from '../data/words'
 import { useLanguage } from '../language/Languages'
+import { BIG, Fuse, isTouch, SMALL } from '../night/controls'
 import { useKeys, useLive } from '../night/live'
+import { leftOf } from '../night/part'
+import { briefOf } from '../rehearse/deck'
 import { RULES } from '../rehearsal'
+import { bigWords } from '../voice/words'
 import { PAUSE, type Asking, type Attacking, type Comparing, type Playing, type Stage } from './scenes'
 
 /** What stands next to the map, step by step. */
-
-const isTouch = () => window.matchMedia('(pointer: coarse)').matches
-
-const BIG = 'bg-you text-night focus-visible:outline-cloud inline-block rounded-full px-7 py-3.5 text-lg font-extrabold hover:brightness-110'
-const SMALL = 'focus-visible:outline-cloud hover:text-you font-semibold underline underline-offset-4'
 
 function Title({ children }: { children: ReactNode }) {
   return <h1 className="animate-rise text-[31px] leading-[1.02] font-black tracking-tight text-balance font-stretch-expanded md:text-[clamp(36px,4.2vw,66px)] ko:leading-[1.18]">{children}</h1>
@@ -21,8 +21,6 @@ function Text({ children }: { children: ReactNode }) {
 function Row({ children }: { children: ReactNode }) {
   return <div className="animate-rise mt-5 flex flex-wrap items-center gap-x-6 gap-y-4 md:mt-6">{children}</div>
 }
-
-const board = ({ solo: { rehearsal: r } }: Stage) => `#/brief/${r.match ? r.match.id : 'next'}/${r.team}/${r.map}/${r.side}`
 
 export function Sit({ stage, onSit }: { stage: Stage; onSit: () => void }) {
   const t = useLanguage().solo
@@ -37,7 +35,7 @@ export function Sit({ stage, onSit }: { stage: Stage; onSit: () => void }) {
         <span className="text-mist text-sm">{t.sound}</span>
       </Row>
       <p className="animate-rise mt-5 md:mt-7">
-        <a className={SMALL} href={board(stage)}>
+        <a className={SMALL} href={briefOf(stage.solo.rehearsal)}>
           {t.why}
         </a>
       </p>
@@ -65,19 +63,7 @@ export function Orders({ scene }: { scene: Playing }) {
   const before = phase === 'setup'
   const goal = before ? seat.setUp[placed] : seat.orders[which]
   const wait = t.order.wait(t.place(seat.start.label))
-  const big = !goal
-    ? wait
-    : before
-      ? t.solo.use(goal.what!, t.place(goal.place))
-      : !goal.what
-        ? goal.towards
-          ? t.order.towards(t.place(goal.towards))
-          : t.order.walk(t.place(goal.place))
-        : seconds > 3
-          ? t.order.use(goal.what)
-          : seconds > 0
-            ? String(seconds)
-            : t.order.count.now
+  const big = !goal ? wait : before ? t.order.put(goal.what!, t.place(goal.place)) : bigWords(goal, seconds, t)
   const hint = alone
     ? t.solo.alone(touch)
     : pause
@@ -103,7 +89,7 @@ export function Orders({ scene }: { scene: Playing }) {
       <h1 key={big} aria-live="assertive" className="animate-rise mt-1 text-[34px] leading-tight font-black tracking-tight font-stretch-expanded md:text-[52px]">
         {big}
       </h1>
-      <Fuse scene={scene} />
+      <Fuse left={() => leftOf(scene.current, scene.second)} className="mt-3 h-1.5 w-72 max-w-full" />
       <p className="text-mist mt-2 min-h-11 text-[15px] text-balance md:min-h-6 md:text-base">{hint}</p>
       <button
         type="button"
@@ -120,19 +106,6 @@ export function Orders({ scene }: { scene: Playing }) {
         {action ? t.order.use(action) : '–'}
         {!touch && <kbd className="ml-3 rounded border border-current/50 px-1.5 py-0.5 font-sans text-xs font-semibold">{t.solo.space}</kbd>}
       </button>
-    </div>
-  )
-}
-
-/** Burns down until the order has to be done. */
-function Fuse({ scene }: { scene: Playing }) {
-  const left = useLive(() => {
-    const now = scene.current
-    return now ? Math.round(1000 * Math.min(1, Math.max(0, (now.until - scene.second) / (now.until - now.from)))) / 10 : 0
-  })
-  return (
-    <div className="mt-3 h-1.5 w-72 max-w-full" aria-hidden>
-      <div className="bg-you mx-auto h-full rounded-full" style={{ width: `${left}%` }} />
     </div>
   )
 }
@@ -205,7 +178,8 @@ export function Attack({ stage, scene, onAsk }: { stage: Stage; scene: Attacking
   )
 }
 
-export function Ask({ stage, scene, names }: { stage: Stage; scene: Asking; names: Record<string, string> }) {
+/** @param decks the rehearsals that can be opened */
+export function Ask({ stage, scene, names, decks }: { stage: Stage; scene: Asking; names: Record<string, string>; decks: string[] }) {
   const t = useLanguage()
   const { rehearsal: r, answers, seen } = stage.solo
   const habit = r.habits[stage.solo.habit]!
@@ -215,6 +189,7 @@ export function Ask({ stage, scene, names }: { stage: Stage; scene: Asking; name
   const usual = [...seen].filter((c) => c === '1').length
   const film = r.film[stage.round.match]!
   const opponent = names[r.match!.teams.find((id) => id !== r.team)!]!
+  const deck = [r.match!.id, r.team, r.map, r.side].join('-')
   return (
     <>
       <Title>{over ? t.solo.result(scene.right, answers.length) : t.solo.where(habit.player, habit.what)}</Title>
@@ -242,8 +217,14 @@ export function Ask({ stage, scene, names }: { stage: Stage; scene: Asking; name
               {t.solo.all}
             </a>
           </p>
+          {decks.includes(deck) && <Text>{t.solo.friends}</Text>}
           <Row>
-            <a className={BIG} href={board(stage)}>
+            {decks.includes(deck) && (
+              <a className={BIG} href={deckHref('rehearse', deck)}>
+                {t.solo.five}
+              </a>
+            )}
+            <a className={decks.includes(deck) ? SMALL : BIG} href={briefOf(r)}>
               {t.solo.why}
             </a>
           </Row>

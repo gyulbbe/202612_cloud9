@@ -30,11 +30,13 @@ interface Line {
   moved?: number
 }
 
-interface Dot {
+export interface Dot {
   color: Color
   size?: number
   alpha?: number
   label?: string
+  /** The name goes over it, because there is something else below. */
+  over?: boolean
   /** Written on it. */
   inside?: string
   /** 0 to 1: how far a ring around it has grown. */
@@ -188,7 +190,7 @@ export class Brush {
     })
   }
 
-  dot(at: Spot, { color, size = 7, alpha = 1, label, inside, pulse, hollow }: Dot) {
+  dot(at: Spot, { color, size = 7, alpha = 1, label, over = false, inside, pulse, hollow }: Dot) {
     const { g } = this
     const [x, y] = this.camera.toScreen(at)
     this.with(alpha, () => {
@@ -208,7 +210,7 @@ export class Brush {
       g.lineWidth = 2.5
       g.stroke()
       g.fill()
-      if (label) this.text(x, y + size + 12, label, { color, size: 12 })
+      if (label) this.text(x, over ? y - size - 11 : y + size + 12, label, { color, size: 12 })
       if (inside) this.text(x, y + 1, inside, { color: 'night', size: size * 1.15, weight: 850 })
     })
   }

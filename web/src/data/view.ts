@@ -15,11 +15,17 @@ export interface View {
   round: number
 }
 
-/** What an address asks for. A brief may leave everything open. */
-export type Asked = ({ page: 'brief' } & Partial<Omit<View, 'page'>>) | { page: 'solo' } | { page: 'proof' }
+/** One seat of a rehearsal, on the phone of whoever sits in it. */
+export interface SeatView {
+  page: 'seat'
+  deck: string
+  agent: string
+  /** Which of the rounds, from 1. Phones like to forget a page, and it goes on where it was. */
+  round: number
+}
 
-const listeners = new Set<() => void>()
-window.addEventListener('hashchange', () => listeners.forEach((l) => l()))
+/** What an address asks for. A brief may leave everything open. The coach has a rehearsal on one page, and looks back at it on another. */
+export type Asked = ({ page: 'brief' } & Partial<Omit<View, 'page'>>) | { page: 'solo' } | { page: 'proof' } | { page: 'rehearse' | 'look'; deck: string } | SeatView
 
 /** Chat programs like to cut links. A part that makes no sense any more is as good as none. */
 function decoded(part: string): string {
@@ -33,10 +39,12 @@ function decoded(part: string): string {
 export function parse(hash: string): Asked {
   const [path = '', query = ''] = hash.replace(/^#\/?/, '').split('?')
   const [page, match, team, map, side] = path.split('/').map(decoded)
+  const q = new URLSearchParams(query)
   if (page === 'proof') return { page }
+  if ((page === 'rehearse' || page === 'look') && match) return { page, deck: match }
+  if (page === 'seat' && match) return { page, deck: match, agent: team ?? '', round: Math.max(1, Math.floor(Number(q.get('round'))) || 1) }
   if (page !== 'brief') return { page: 'solo' }
   if (!match) return { page }
-  const q = new URLSearchParams(query)
   return {
     page,
     match,
@@ -48,6 +56,9 @@ export function parse(hash: string): Asked {
   }
 }
 
+export const deckHref = (page: 'rehearse' | 'look', deck: string) => `#/${page}/${encodeURIComponent(deck)}`
+export const seatHref = (deck: string, agent: string, round = 1) => `#/seat/${encodeURIComponent(deck)}/${encodeURIComponent(agent)}${round > 1 ? `?round=${round}` : ''}`
+
 export function href(v: View): string {
   const q = new URLSearchParams()
   if (v.mode === 'did') q.set('show', 'did')
@@ -57,19 +68,27 @@ export function href(v: View): string {
   return `#/${path.map(encodeURIComponent).join('/')}${tail}`
 }
 
+const listeners = new Set<() => void>()
+function subscribe(l: () => void) {
+  listeners.add(l)
+  window.addEventListener('hashchange', l)
+  return () => {
+    listeners.delete(l)
+    window.removeEventListener('hashchange', l)
+  }
+}
+
+/** The address changes, and nobody has to go back through every step. The browser does not tell anybody about it. */
+export function replaceHash(hash: string) {
+  history.replaceState(null, '', hash)
+  listeners.forEach((l) => l())
+}
+
 export function useHash(): [Asked, (v: View, replace?: boolean) => void] {
-  const hash = useSyncExternalStore(
-    (l) => {
-      listeners.add(l)
-      return () => listeners.delete(l)
-    },
-    () => window.location.hash,
-  )
+  const hash = useSyncExternalStore(subscribe, () => window.location.hash)
   const go = useCallback((v: View, replace = false) => {
-    if (replace) {
-      history.replaceState(null, '', href(v))
-      listeners.forEach((l) => l())
-    } else window.location.hash = href(v)
+    if (replace) replaceHash(href(v))
+    else window.location.hash = href(v)
   }, [])
   return [useMemo(() => parse(hash), [hash]), go]
 }

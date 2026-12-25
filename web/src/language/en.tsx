@@ -112,6 +112,8 @@ export const en = {
     from: (place: string) => `From ${place}`,
     wait: (place: string) => `Wait at ${place}`,
     use: (id: string) => capital(ability(id)),
+    /** Before the round there is no hurry, so what and where are one order. */
+    put: (id: string, place: string) => `${capital(ability(id))} ${at(id, place)}`,
     count: { three: 'Three', two: 'Two', one: 'One', now: 'Now' },
     start: 'When it starts',
     free: 'Now play freely',
@@ -119,7 +121,7 @@ export const en = {
 
   /** The first page: one real round, for somebody alone at a screen. */
   solo: {
-    map: (map: string) => `${map} from above, at night. You are the amber dot.`,
+    map: (map: string) => `${capital(map)} from above, at night. You are the amber dot.`,
     title: 'Play tomorrow’s opponent tonight',
     dot: 'the amber dot',
     you: (dot: ReactNode): ReactNode => <>Five friends, each with a voice in one ear, play the way that team plays. Try one of their seats: {dot} is you.</>,
@@ -129,7 +131,6 @@ export const en = {
     soundOff: 'Sound off',
     why: 'Why this round?',
 
-    use: (id: string, place: string) => `${capital(ability(id))} ${at(id, place)}`,
     before: (done: number, of: number) => `Before the round, ${done} of ${of} in place`,
     steer: (touch: boolean): string => (touch ? 'Hold a finger where you want to go' : 'Walk into the ring: arrow keys, or hold the mouse'),
     press: (touch: boolean): string => (touch ? 'Now tap the button' : 'Now press the space bar'),
@@ -171,6 +172,122 @@ export const en = {
       `${player}’s ${ability(id)} came ${at(id, place)} in ${n} of ${of} rounds. The evening before, we had said ${percent(p)}. For any other team it is ${percent(league)}.`,
     one: 'One match, picked by us.',
     all: 'See how the others went',
+    five: 'Play it with five friends',
+  },
+
+  /** Six real rounds for five friends, on the screen of a coach. */
+  rehearse: {
+    button: 'Rehearse this',
+    about: (n: number, minutes: number) => `${rounds(n)}, about ${minutes} minutes, with five friends and their phones`,
+    elsewhere: 'The public demo has the rounds to rehearse only for these:',
+    /** One of them: "NRG, Haven, defending" */
+    one: (team: string, map: string, side: Side) => `${team}, ${capital(map)}, ${DOING[side]}`,
+    tooFew: 'Too little film with the agents they bring now to pick rounds for a rehearsal.',
+
+    map: (map: string) => `${capital(map)} from above, at night, with one of the rounds on it`,
+    title: (team: string, map: string) => `Play ${team} on ${capital(map)} tonight`,
+    intro: (team: string, n: number, minutes: number) =>
+      `Five friends sit down as the five players of ${team}. A voice in one ear tells each of them where to go and what to use, as it really was. Your team plays against it: ${rounds(n)}, about ${minutes} minutes.`,
+    why: 'Why these rounds?',
+
+    seats: 'Five friends take a seat each',
+    scan: 'Everybody scans one code with their phone.',
+    tap: 'Open yours here. On a computer, this page shows codes to scan.',
+    apart: 'No app, no account. The phones do not have to be connected to each other: the clock of the game keeps them together.',
+    open: 'Open it here',
+    fewer: 'Fewer than five? Start with the first seats, which have the most to do. With only two, a scrim against a similar team shows as much.',
+    local: 'This page runs on your own computer, so no phone can open these. Open a seat here, or use the page that is online.',
+
+    game: 'You open a private game',
+    settings: (map: string, side: Side) => [
+      `A custom game, Standard, on ${capital(map)}. The friends start as ${side === 'defense' ? 'defenders' : 'attackers'}.`,
+      'In the lobby, allow cheats and switch on the replay. It shows afterwards what worked.',
+      'In the game, press Esc and open Cheats. “Infinite Creds” lets everybody buy everything. “Pause Match Timer” helps when somebody needs longer in the buy phase.',
+      'Everybody in it has agreed to this. Never use it in a real match.',
+    ],
+
+    rounds: 'Only you know what comes',
+    secret: 'Do not show these to your team. Click a round to see it on the map.',
+    round: (n: number) => `Round ${n}`,
+    source: (against: string, day: string, round: number, won: boolean) => `v ${against}, ${day}, round ${round}, ${won ? 'won' : 'lost'}`,
+    habit: (player: string, id: string) => `${player}’s ${ability(id)}`,
+    none: 'Not as usual, on purpose',
+    dealt: 'As often as in the next match',
+    dealtWhy: 'A habit comes up about as often as we expect it in the match. If it always came, your team would learn something that is not true.',
+    forecast: 'Forecast',
+    here: 'Here',
+
+    after: 'Did it work?',
+    afterWhy: (n: number, pass?: number) =>
+      `Go through the replay and count the orders that were done.${pass ? ` From ${percent(pass)} on, ${rounds(n)} show more of this team than the best scrim against a similar one.` : ''}`,
+    count: 'Count the orders',
+    data: (team: string, n: number) => `Picked from ${rounds(n)} that ${team} played on this map and side with the same five agents. Match data by GRID.`,
+  },
+
+  /** One of the five seats, on the phone of whoever sits in it. */
+  seat: {
+    you: (player: string) => `Tonight you are ${player}`,
+    how: (id: string, team: string, side: Side, map: string, n: number) =>
+      `${agent(id)} for ${team}, ${DOING[side]} on ${capital(map)}. For ${rounds(n)}, a voice tells you where to go and what to use. After 30 seconds you play as you like.`,
+    rules: (id: string) => [
+      'One earbud of this phone goes in one ear. The other ear is for the game.',
+      `Pick ${agent(id)}, and buy all abilities in every round.`,
+      'Only in a private practice game in which everybody has agreed to this. Never in a real match.',
+    ],
+    test: 'Hear the voice',
+    testAgain: 'Once more',
+    silent: 'Nothing? Turn up the volume.',
+    heard: 'I can hear it',
+    loading: 'The voice is still loading.',
+    loaded: 'The voice is on this phone now. From here on it needs no connection.',
+    round: (player: string, n: number, of: number) => `${player}, round ${n} of ${of}`,
+    leave: 'All seats',
+
+    ready: 'Wait for the buy phase',
+    readyWhy: 'Tap when it begins. The voice tells you what to put down, one thing at a time.',
+    setUp: 'It has begun',
+    later: 'The next order comes during the round',
+    repeat: 'Say it again',
+    go: 'Tap at 0:05',
+    goWhen: 'on the clock of the buy phase',
+    hands: 'Hands back on the keyboard',
+    listen: 'Listen to the voice',
+    stop: 'Too early? Stop',
+    freeWhy: 'The voice is quiet until the next round.',
+    next: (n: number) => `Round ${n}`,
+    nextWhen: 'when its buy phase begins',
+    last: 'That was the last one',
+    lastWhy: 'Swap: whoever attacked takes a seat now. Or play these rounds once more.',
+    again: 'Round 1 again',
+  },
+
+  /** After the evening: how much of it worked. */
+  look: {
+    map: (map: string) => `${capital(map)} from above, with a ring around the place of this order`,
+    title: 'How many orders worked?',
+    intro: 'Open the replay beside this page. For every order: did they use it inside the ring, and in these seconds? What you cannot see counts as not done.',
+    who: 'Who had a seat?',
+    which: (round: number, of: number, player: string, id: string) => `Round ${round} of ${of}, ${player} on ${agent(id)}`,
+    before: 'before the round starts',
+    between: (from: string, to: string) => `between ${from} and ${to} on the clock`,
+    yes: 'Done',
+    no: 'Not done',
+    order: (n: number, of: number) => `Order ${n} of ${of}`,
+    undo: 'One back',
+    all: 'You have been through all of them.',
+    nobody: 'Nobody had a seat.',
+    again: 'Go through them again',
+    back: 'Back to the rehearsal',
+    done: (n: number, of: number) => `${n} of ${count(of, 'order')} done`,
+    unfinished: (n: number) => `${count(n, 'order')} to go. The verdict waits for them.`,
+    enough: (pass: number, seats: number, n: number) => `That is enough. With ${count(seats, 'friend')}, ${rounds(n)} need ${percent(pass)} to show more of a team than the best scrim against a similar one.`,
+    short: (pass: number, seats: number, n: number) => `That is not enough. With ${count(seats, 'friend')}, ${rounds(n)} need ${percent(pass)} to show more of a team than the best scrim against a similar one.`,
+    never: (seats: number) => `With ${count(seats, 'friend')}, no rehearsal shows more than the best scrim against a similar team.`,
+    met: (met: number, similar: number, n: number) =>
+      `Counted on ${matches(n)} of the past: rounds copied this well had ${percent(met)} of what a team then used in its next match. A scrim against a similar team had ${percent(similar)}.`,
+    unproven: 'Nobody has measured yet whether that wins rounds.',
+    copy: 'Copy the count',
+    copied: 'Copied',
   },
 
   header: {

@@ -1,7 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
-
-vi.stubGlobal('window', { addEventListener: () => {}, location: { hash: '' } })
-const { href, parse } = await import('./view')
+import { describe, expect, it } from 'vitest'
+import { deckHref, href, parse, seatHref } from './view'
 
 describe('links to a moment', () => {
   const view = { page: 'brief', match: '2843069', team: '97', map: 'haven', side: 'defense', mode: 'again', round: 5 } as const
@@ -26,6 +24,15 @@ describe('links to a moment', () => {
     expect(parse('#/brief')).toEqual({ page: 'brief' })
     expect(parse('#/brief/1/2/haven/sideways')).toMatchObject({ map: 'haven', side: undefined })
     expect(parse('#/proof')).toEqual({ page: 'proof' })
+  })
+
+  it('lead to a rehearsal, to a seat in it, and back to it afterwards', () => {
+    expect(parse(deckHref('rehearse', '1-97-haven-defense'))).toEqual({ page: 'rehearse', deck: '1-97-haven-defense' })
+    expect(parse(deckHref('look', '1-97-haven-defense'))).toEqual({ page: 'look', deck: '1-97-haven-defense' })
+    expect(parse(seatHref('1-97-haven-defense', 'kay/o'))).toEqual({ page: 'seat', deck: '1-97-haven-defense', agent: 'kay/o', round: 1 })
+    expect(parse(seatHref('1-97-haven-defense', 'viper', 4))).toMatchObject({ agent: 'viper', round: 4 })
+    for (const odd of ['0', '-2', 'x', '']) expect(parse(`#/seat/1/viper?round=${odd}`)).toMatchObject({ round: 1 })
+    for (const cut of ['#/rehearse', '#/look/', '#/seat']) expect(parse(cut)).toEqual({ page: 'solo' })
   })
 
   it('open the first brief when somebody has cut them', () => {

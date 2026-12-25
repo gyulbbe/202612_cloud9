@@ -1,4 +1,4 @@
-import type { Seat } from '../data/types'
+import type { Order, Seat } from '../data/types'
 import type { Language } from '../language/en'
 import { slug, type Phrase } from '../rehearsal'
 
@@ -28,6 +28,13 @@ export function wordsOf(phrase: string, places: Map<string, string>, t: Language
     default:
       return t.order[what === 'when-it-starts' ? 'start' : 'free']
   }
+}
+
+/** An order in letters that fill the screen: where to go, what to use, and in the last seconds only the countdown. */
+export function bigWords(order: Order, left: number, t: Language): string {
+  if (!order.what) return order.towards ? t.order.towards(t.place(order.towards)) : t.order.walk(t.place(order.place))
+  if (left > 3) return t.order.use(order.what)
+  return left > 0 ? String(left) : t.order.count.now
 }
 
 /** A part of a track, moved to its beginning. */

@@ -1,5 +1,6 @@
 import type { Order, Seat } from '../data/types'
-import { marksFor, RULES, standInFor, type Ground, type Mark, type Phrase, type Spot, type StandIn, type Use } from '../rehearsal'
+import { marksFor, RULES, type Ground, type Mark, type Spot, type Use } from '../rehearsal'
+import { Part, type Current } from './part'
 import { metersTo, Walker } from './walker'
 
 /** How long the last order gets before the round is over, a little longer than it may be late. */
@@ -11,17 +12,9 @@ const BESIDE = 0.75
 /** So often a second we write down where they are. */
 const STEPS = 10
 
-/** What the voice wants at this moment. */
-export interface Current {
-  order: Order
-  /** The second at which the voice began with it, and the one at which it has to be done. */
-  from: number
-  until: number
-}
-
 /** One seat of a round, played on this screen: first the setup without any hurry, then the round by the clock. */
 export class Drill {
-  readonly standIn: StandIn
+  readonly part: Part
   readonly me: Walker
   readonly uses: Use[] = []
   /** Where they were during the round. */
@@ -31,7 +24,6 @@ export class Drill {
   private untouched = 0
   /** Where the app walks when it has to catch up. */
   private goal?: Spot
-  private readonly orders: Current[]
   /** How many of the orders to use something are over, whether somebody did them or not. */
   private spent = 0
 
@@ -41,10 +33,8 @@ export class Drill {
     /** Where they stand when the setup begins. */
     from: Spot = seat.setUp[0] ?? seat.start,
   ) {
-    this.standIn = standInFor(seat)
+    this.part = new Part(seat)
     this.me = new Walker(ground, from)
-    const [begins, ends] = [this.standIn.begins(), this.standIn.ends()]
-    this.orders = seat.orders.map((order, i) => ({ order, from: begins[i]!, until: ends[i]! }))
   }
 
   /** What to put down next before the round. Nothing when everything is in place. */
@@ -52,13 +42,9 @@ export class Drill {
     return this.seat.setUp[this.uses.length]
   }
 
-  get setUpPhrases(): Phrase[] {
-    return this.standIn.setUpPhrases()
-  }
-
   /** The round ends with the last order. What comes after it is up to them. */
   get ends(): number {
-    return Math.min(RULES.ends, Math.max(...this.orders.map((o) => o.until)) + AFTER)
+    return Math.min(RULES.ends, Math.max(...this.part.orders.map((o) => o.until)) + AFTER)
   }
 
   /** Somebody pressed a key or touched the map. */
@@ -95,7 +81,7 @@ export class Drill {
     this.me.step(seconds)
     while (this.trail.length <= second * STEPS) this.trail.push({ ...this.me.at })
     // The next order to use something begins, so the last one is over.
-    const uses = this.orders.filter((o) => o.order.what)
+    const uses = this.part.orders.filter((o) => o.order.what)
     while (uses[this.spent + 1] && uses[this.spent + 1]!.from <= second) this.spent++
     const due = this.alone && this.ready(second) ? uses[this.spent] : undefined
     if (due && second >= due.until && (metersTo(this.me.at, due.order) <= RULES.meters || second >= due.until + RULES.seconds)) this.act(second)
@@ -103,8 +89,7 @@ export class Drill {
 
   /** Does what the voice says. Whoever has been left somewhere else walks to where the order leads. */
   private follow(second: number) {
-    const [x, y] = this.standIn.whereAt(second)
-    const there = { x: x!, y: y! }
+    const there = this.part.whereAt(second)
     if (metersTo(this.me.at, there) < BESIDE) {
       this.me.stop()
       this.me.at = there
@@ -117,12 +102,12 @@ export class Drill {
 
   /** The order that the voice gave last. */
   current(second: number): Current | undefined {
-    return this.orders.findLast((o) => o.from <= second)
+    return this.part.current(second)
   }
 
   /** The order that the button is for, once the voice has begun with it. */
   ready(second: number): Order | undefined {
-    const next = this.orders.filter((o) => o.order.what)[this.spent]
+    const next = this.part.orders.filter((o) => o.order.what)[this.spent]
     return next && next.from <= second ? next.order : undefined
   }
 
@@ -144,7 +129,7 @@ export class Drill {
 
   /** One mark for everything they were told to use, first the setup. */
   get marks(): Mark[] {
-    return marksFor(this.standIn, this.uses)
+    return marksFor(this.part.standIn, this.uses)
   }
 
   private wait(seconds: number) {

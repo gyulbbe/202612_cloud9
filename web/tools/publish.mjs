@@ -10,7 +10,7 @@ const repository = process.argv[2]
 if (!repository) throw new Error('Which repository?')
 const dist = fileURLToPath(new URL('../dist/', import.meta.url))
 const files = readdirSync(dist, { recursive: true, withFileTypes: true }).filter((f) => f.isFile())
-const strange = files.filter((f) => !['.html', '.js', '.css', '.json', '.woff2', '.svg', '.png', '.txt'].includes(extname(f.name)))
+const strange = files.filter((f) => !['.html', '.js', '.css', '.json', '.woff2', '.svg', '.png', '.txt', '.mp3'].includes(extname(f.name)))
 if (strange.length) throw new Error(`These do not belong on a website: ${strange.map((f) => f.name).join(', ')}`)
 if (!existsSync(join(dist, 'data', 'files.json'))) throw new Error('No data in dist. Run "pipeline export" first.')
 const { home, fixtures } = JSON.parse(readFileSync(join(dist, 'data', 'index.json'), 'utf8'))

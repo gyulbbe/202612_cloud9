@@ -12,6 +12,7 @@
     "demo-data": "node tools/demo-data.mjs",
     "tour": "node tools/tour.mjs",
     "match-day": "node tools/match-day.mjs",
+    "evening": "node tools/evening.mjs",
     "publish-demo": "npm run build && node tools/publish.mjs"
   },
   "dependencies": {

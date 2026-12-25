@@ -14,6 +14,8 @@ interface Track {
   /** Who reads what is not in English. Without such a voice, everybody hears the English recordings. */
   reader?: SpeechSynthesisVoice
   file: Promise<string>
+  /** The same, once it is there. */
+  ready?: string
 }
 
 /** The recordings are in English. For another language the device has to have a voice of its own. */
@@ -65,29 +67,39 @@ export class Speaker {
     let track = this.tracks.get(key)
     if (!track) {
       const reader = readerFor(tongue.code)
-      track = { phrases, tongue, reader, file: mix(phrases, !reader) }
-      track.file.catch(() => this.tracks.delete(key))
-      this.tracks.set(key, track)
+      const file = mix(phrases, !reader)
+      const mixed: Track = { phrases, tongue, reader, file }
+      file.then(
+        (address) => (mixed.ready = address),
+        () => this.tracks.delete(key),
+      )
+      this.tracks.set(key, (track = mixed))
     }
     return track
   }
 
-  /** Starts a track at its beginning. When there can be no sound, only the clock runs. */
-  async play(name: string, phrases: Phrase[], tongue: Tongue) {
+  /** Starts a track, at its beginning or at some second of it. When there can be no sound, only the clock runs. */
+  async play(name: string, phrases: Phrase[], tongue: Tongue, from = 0) {
     this.stop()
     const track = this.prepare(name, phrases, tongue)
     this.playing = track
-    this.read = 0
-    this.started = performance.now()
+    this.read = phrases.filter((p) => p.from < from).length
+    this.started = performance.now() - from * 1000
     this.silent = true
     try {
-      // The words wait for nobody: a slow line must not keep the round from starting.
-      const file = await Promise.race([track.file, new Promise<never>((_, no) => setTimeout(no, 1200))])
+      // The words wait for nobody: a slow line must not keep the round from starting. And a phone only plays what
+      // somebody has just touched, so it does not even wait for a file that is there.
+      const file = track.ready ?? (await Promise.race([track.file, new Promise<never>((_, no) => setTimeout(no, 1200))]))
       if (this.playing !== track) return
       this.audio.src = file
+      this.audio.currentTime = from
       await this.audio.play()
       if (this.playing !== track) return
-      this.started = performance.now() - this.audio.currentTime * 1000
+      // Phones take a moment before they make a sound, and the clock of the game does not wait for them. As long as
+      // nobody would miss a word, that moment is skipped.
+      const late = performance.now() - this.started - this.audio.currentTime * 1000
+      if (performance.now() - this.started < (phrases[this.read]?.from ?? 0) * 1000) this.audio.currentTime += late / 1000
+      else this.started += late
       this.silent = false
     } catch {
       // The words are on the screen as well.

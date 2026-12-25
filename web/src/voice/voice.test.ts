@@ -4,7 +4,7 @@ import { en } from '../language/en'
 import { ko } from '../language/ko'
 import { standInFor } from '../rehearsal'
 import { RATE, wav } from './mixer'
-import { cut, placesOf, wordsOf } from './words'
+import { bigWords, cut, placesOf, wordsOf } from './words'
 
 const seat: Seat = {
   agent: 'viper',
@@ -34,6 +34,13 @@ describe('what the voice says', () => {
     expect(plain(ko.order.walk(ko.place('C Window')))).toBe('C 창문으로 가세요')
     expect(plain(ko.order.walk(ko.place('A Alley')))).toBe('A 골목으로 가세요')
     expect(plain(ko.order.walk(ko.place('A Long')))).toBe('A 긴 길로 가세요')
+  })
+
+  it('counts down in large letters what they have to use', () => {
+    const [towards, walk, molly] = seat.orders
+    expect([towards!, walk!, molly!].map((o) => plain(bigWords(o, 9, en)))).toEqual(['Move towards C Long', 'Go to C Garage', 'Molly'])
+    expect([3, 1, 0, -1].map((left) => bigWords(molly!, left, en))).toEqual(['3', '1', 'Now', 'Now'])
+    expect(plain(bigWords(walk!, 1, en))).toBe('Go to C Garage')
   })
 
   it('can be cut into parts that begin at once', () => {
