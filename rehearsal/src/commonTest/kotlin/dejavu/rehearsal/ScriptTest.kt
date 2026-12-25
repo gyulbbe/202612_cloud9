@@ -23,6 +23,7 @@ class ScriptTest {
         assertTrue(text.all { it.isLetterOrDigit() || it in "-._~" }, "nothing in it has to be escaped")
         assertEquals(text, assertNotNull(Script.of(text)).text)
         assertEquals("square.defense~sova_.d-site", script.only("sova").text)
+        assertEquals("square.defense~kay-o_.d-site", Script("square", "defense", listOf(Script.Part("KAY/O", listOf(Script.Line(null, "D Site", null))))).only("kay/o").text)
     }
 
     @Test

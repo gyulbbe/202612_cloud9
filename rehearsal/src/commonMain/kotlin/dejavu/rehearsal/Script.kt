@@ -24,7 +24,7 @@ public data class Script(val map: String, val side: String, val parts: List<Part
     public data class Line(val at: Double?, val place: String?, val ability: String?)
 
     /** Only what [agent] has to do. */
-    public fun only(agent: String): Script = copy(parts = parts.filter { it.agent == agent })
+    public fun only(agent: String): Script = copy(parts = parts.filter { Voice.slug(it.agent) == Voice.slug(agent) })
 
     /** For an address: "haven.defense~viper_.b-site.toxic-screen_.c-link_65.c-garage_220..snake-bite", with tenths of a second. */
     public val text: String

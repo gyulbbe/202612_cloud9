@@ -49,6 +49,12 @@ describe('a round that somebody wrote into an address', () => {
     expect(partIn(undefined, 'sova')).toBeUndefined()
   })
 
+  it('knows KAY/O, whose name does not fit into an address', () => {
+    const deck = open('square.attack~viper_.a-site~kay-o_.c-site_80..zero-point')
+    expect(deck.agents).toEqual(['viper', 'kay/o'])
+    expect(deck.only!('kay/o')).toBe('~square.attack~kay-o_.c-site_80..zero-point')
+  })
+
   it('is nothing at all when a part of the address is missing', () => {
     for (const cut of ['', 'square', 'square.defense', 'square.defense~viper_7', 'nowhere.defense~viper_.a-site']) expect(() => open(cut)).toThrow(CutOff)
   })

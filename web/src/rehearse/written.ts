@@ -12,6 +12,9 @@ export interface WrittenRound extends Rehearsal {
   only?: (agent: string) => string
 }
 
+/** The one name that does not fit into an address. */
+const agentOf = (word: string) => (word === 'kay-o' ? 'kay/o' : word)
+
 const orderOf = ({ at, what, place, x, y, way }: WrittenOrder, timed = true): Order => ({ at: timed ? (at ?? undefined) : undefined, what: what ?? undefined, place, x, y, way: way ?? undefined })
 
 function read(text: string, maps: MapSheet[]): WrittenRound {
@@ -21,7 +24,7 @@ function read(text: string, maps: MapSheet[]): WrittenRound {
   const { callouts } = sheet
   const all = round.seats(groundOf(sheet), callouts.map((c) => c.label), callouts.map((c) => c.x), callouts.map((c) => c.y))
   const seats = all.flatMap(({ agent, start, setUp, orders }): Seat[] =>
-    start ? [{ agent, player: '', start: { label: start.place, x: start.x, y: start.y }, setUp: setUp.map((o) => orderOf(o, false)), orders: orders.map((o) => orderOf(o)), leftOut: 0 }] : [],
+    start ? [{ agent: agentOf(agent), player: '', start: { label: start.place, x: start.x, y: start.y }, setUp: setUp.map((o) => orderOf(o, false)), orders: orders.map((o) => orderOf(o)), leftOut: 0 }] : [],
   )
   return {
     team: '',
@@ -33,7 +36,7 @@ function read(text: string, maps: MapSheet[]): WrittenRound {
     film: [],
     from: 0,
     rounds: [{ match: 0, number: 1, won: false, habits: [], seats }],
-    flaws: all.flatMap(({ agent, flaws }) => flaws.map(({ line, kind, name, meters, seconds }) => ({ agent, line, kind, name: name ?? undefined, meters: meters ?? undefined, seconds: seconds ?? undefined }))),
+    flaws: all.flatMap(({ agent, flaws }) => flaws.map(({ line, kind, name, meters, seconds }) => ({ agent: agentOf(agent), line, kind, name: name ?? undefined, meters: meters ?? undefined, seconds: seconds ?? undefined }))),
     only: (agent) => MARK + round.only(agent),
   }
 }
