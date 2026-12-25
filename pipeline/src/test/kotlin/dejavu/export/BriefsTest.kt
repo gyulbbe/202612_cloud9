@@ -10,10 +10,13 @@ import dejavu.model.Round
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
@@ -51,7 +54,16 @@ class BriefsTest {
     }
 
     /** A season in which everything changes with match [twist]. */
-    private fun season(twist: Int) = Film(List(MATCHES) { day -> World.series(day, List(8) { if (day < twist) ordinary(day, it) else upsideDown(day, it) }) })
+    private fun season(twist: Int, replacing: String? = null) = Film(List(MATCHES) { day ->
+        val rounds = List(8) { if (day < twist) ordinary(day, it) else upsideDown(day, it) }
+        World.series(day, if (day == FIXTURE && replacing != null) rounds.map { newcomer(it, replacing) } else rounds)
+    })
+
+    private fun newcomer(round: Round, replaced: String) = Round(
+        round.number, round.startedAt, round.end, round.attackers, round.defenders, round.attackersWon, round.winType, round.plant,
+        round.players.map { player -> if (player.id == replaced) player.copy(id = ROOKIE, name = "blue rookie") else player },
+        round.casts, round.kills, round.track,
+    )
 
     private fun fixture(film: Film): FixtureDto = Briefs(film, Rosters(film), setOf(FIXTURE), emptySet()) { MatchDto("m$it", "day $it", "Test Cup", listOf("red", "blue"), listOf(World.MAP)) }.fixture(FIXTURE)
 
@@ -64,6 +76,12 @@ class BriefsTest {
         else -> e
     }
 
+    private fun withoutPlayer(player: String, e: JsonElement): JsonElement = when (e) {
+        is JsonObject -> if (e["player"] == JsonPrimitive(player)) JsonNull else JsonObject(e.mapValues { withoutPlayer(player, it.value) })
+        is JsonArray -> JsonArray(e.map { withoutPlayer(player, it) }.filter { it != JsonNull })
+        else -> e
+    }
+
     @Test
     fun theBriefIsTheSameWhateverHappensInTheMatchAndAfterIt() {
         val asPlayed = fixture(season(twist = MATCHES))
@@ -72,6 +90,38 @@ class BriefsTest {
         assertNotEquals(Json.encodeToJsonElement(asPlayed.games), Json.encodeToJsonElement(otherwise.games), "the match itself did go differently")
         assertNotEquals(eveningBefore(asPlayed), eveningBefore(fixture(season(twist = FIXTURE - 1))), "and the match before it does count")
     }
+
+    @Test
+    fun anUnseenPlayerDoesNotChangeOtherPlayersForecasts() {
+        val before = fixture(season(twist = MATCHES))
+        val after = fixture(season(twist = MATCHES, replacing = "blue-1"))
+        val blueBefore = before.briefs.single { it.team == "blue" }
+        val blueAfter = after.briefs.single { it.team == "blue" }
+        val redBefore = before.briefs.single { it.team == "red" }
+        val redAfter = after.briefs.single { it.team == "red" }
+
+        assertEquals(listOf("blue-0", ROOKIE, "blue-2", "blue-3", "blue-4"), blueAfter.players.map { it.id })
+        assertEquals(
+            withoutPlayer("blue-1", without("players", Json.encodeToJsonElement(blueBefore))),
+            withoutPlayer("blue-1", without("players", Json.encodeToJsonElement(blueAfter))),
+        )
+        assertFalse(blueAfter.hasForecastFor(ROOKIE))
+        assertEquals(Json.encodeToJsonElement(redBefore), Json.encodeToJsonElement(redAfter))
+    }
+
+    @Test
+    fun anUnseenCypherDoesNotGetTheOldCyphersTrapwireForecast() {
+        val blue = fixture(season(twist = MATCHES, replacing = "blue-0")).briefs.single { it.team == "blue" }
+
+        assertTrue(blue.maps.flatMap { it.attack.spots + it.defense.spots }.none { it.what == "trapwire" })
+    }
+
+    private fun BriefDto.hasForecastFor(player: String): Boolean =
+        maps.any { map ->
+            map.lineup.any { it.player == player } ||
+                map.attack.choices.any { it.player == player } || map.defense.choices.any { it.player == player } ||
+                map.attack.spots.any { it.player == player } || map.defense.spots.any { it.player == player }
+        } || pistols.any { it.player == player } || operators.any { it.player == player }
 
     @Test
     fun theBriefSaysWhatSetsTheTeamApart() {
@@ -107,5 +157,6 @@ class BriefsTest {
     private companion object {
         const val MATCHES = 200
         const val FIXTURE = 150
+        const val ROOKIE = "blue-rookie"
     }
 }

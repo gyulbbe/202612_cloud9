@@ -47,8 +47,8 @@ class Rosters(film: Film) {
 }
 
 /**
- * Writes the briefs for [fixtures]: past matches, as they would have looked the evening before, and for every team in
- * [upcoming] the match that has not been played yet.
+ * Writes the briefs for [fixtures]: past matches, as they would have looked the evening before to somebody who knew the
+ * line-ups and the maps, and for every team in [upcoming] the match that has not been played yet.
  */
 class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set<Int>, private val upcoming: Set<String>, private val dto: (Int) -> MatchDto) {
     private val next = film.matches.size

@@ -11,6 +11,7 @@ import kotlin.io.path.writeBytes
 import kotlin.io.path.writeText
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 /** From a compressed feed on disk to a question a coach would ask, without a byte of real match data. */
 class LibraryTest {
@@ -45,5 +46,21 @@ class LibraryTest {
     @Test
     fun readsQuotedCsvFields() {
         assertEquals(listOf("a", "b, c", "say \"hi\"", ""), splitCsv("a,\"b, c\",\"say \"\"hi\"\"\","))
+    }
+
+    @Test
+    fun withoutRoundsItSaysHowToGetThem() {
+        val root = createTempDirectory("dejavu")
+        val data = root.resolve("data")
+        data.resolve("val").createDirectories()
+        data.resolve("val/series.csv").writeText("series_id,event,scheduled_start,file,ability_supplement\n")
+        val library = Library(Places(root, data))
+        val rounds = root.resolve("data-cache/rounds")
+        val advice = "No cached rounds in $rounds; run `extract` to fill it."
+
+        assertEquals(advice, assertFailsWith<IllegalStateException> { library.load() }.message, "no folder")
+        rounds.createDirectories()
+        assertEquals(advice, assertFailsWith<IllegalStateException> { library.load() }.message, "an empty folder")
+        root.toFile().deleteRecursively()
     }
 }

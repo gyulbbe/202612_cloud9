@@ -104,7 +104,11 @@ class Library(private val places: Places) {
     }
 
     /** All cached matches in the order they were played. */
-    fun load(): List<Series> = places.rounds.listDirectoryEntries("*.bin").parMap(::read).sortedBy { it.startedAt }
+    fun load(): List<Series> {
+        val cached = places.rounds.takeIf { it.exists() }?.listDirectoryEntries("*.bin").orEmpty()
+        check(cached.isNotEmpty()) { "No cached rounds in ${places.rounds}; run `extract` to fill it." }
+        return cached.parMap(::read).sortedBy { it.startedAt }
+    }
 
     private fun write(s: Series) {
         val target = places.rounds.resolve("${s.id}.bin")
