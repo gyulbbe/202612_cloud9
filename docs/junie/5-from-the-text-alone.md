@@ -4,7 +4,7 @@ Junie got a folder with [the methodology](../METHODOLOGY.md), a made-up league a
 
 One league can be lucky, and so can one session. So the test has 40 more leagues that Junie never saw, and [`tools/rebuild.mjs`](../../tools/rebuild.mjs) gives the same brief to several sessions that know nothing of each other. Where a program came to other numbers, its notes and its code showed what it had stumbled over. We rewrote the page and asked new sessions:
 
-| Page | Sessions | All 88,735 forecasts the same as ours | What the others made of it |
+| Version of the page | Sessions | All 88,735 forecasts the same as ours | What the others made of it |
 |---|---|---|---|
 | 1 | 1 | 0 | "…if it has at least 150 pairs of a player and a match": it counted only pairs with enough film for a forecast |
 | 2 | 4 | 4 | |
@@ -15,7 +15,7 @@ One league can be lucky, and so can one session. So the test has 40 more leagues
 | 7 | 5 | 4 | One counted the teammates' rounds in the same match. The page ruled that out, but only in passing. Now it is the first rule |
 | 8, [today's](../METHODOLOGY.md#to-build-it-again) | 5 | 4 | One read the whole season before it made its first forecast. That is against the first rule: it saw the future |
 
-Between pages 2 and 3, only a sentence about 95% intervals changed, because two sessions had pointed out that it was not true everywhere.
+Between versions 2 and 3, only a sentence about 95% intervals changed, because two sessions had pointed out that it was not true everywhere.
 
 Three of the twelve programs that were off still agreed with us on every forecast in the league that Junie got. Only the other leagues gave them away. The program we keep is the shortest of the last four.
 
