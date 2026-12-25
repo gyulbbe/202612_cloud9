@@ -31,14 +31,19 @@ public sealed interface Problem {
     }
 
     /** @property meant the name that they probably had in mind */
+    public data class NoSuchMap(val name: String, val meant: String?) : Problem {
+        override val order: Int? get() = null
+        override val words: String get() = "Nobody knows a map called \"$name\"." + orDidThey(meant)
+    }
+
     public data class NoSuchPlace(val name: String, val meant: String?) : Problem {
         override val order: Int? get() = null
-        override val words: String get() = "Nobody knows a place called \"$name\" on this map.${meant?.let { " Did you mean \"$it\"?" }.orEmpty()}"
+        override val words: String get() = "Nobody knows a place called \"$name\" on this map." + orDidThey(meant)
     }
 
     public data class NoSuchAbility(val name: String, val meant: String?) : Problem {
         override val order: Int? get() = null
-        override val words: String get() = "The voice has no words for \"$name\".${meant?.let { " Did you mean \"$it\"?" }.orEmpty()}"
+        override val words: String get() = "The voice has no words for \"$name\"." + orDidThey(meant)
     }
 
     public data object Nowhere : Problem {
@@ -46,6 +51,8 @@ public sealed interface Problem {
         override val words: String get() = "Say where they wait for the round to start."
     }
 }
+
+private fun orDidThey(mean: String?) = mean?.let { " Did you mean \"$it\"?" }.orEmpty()
 
 /**
  * Finds what a person could not do. Rounds made from film never have such problems, rounds written by hand often do.

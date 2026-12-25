@@ -23,6 +23,9 @@ public data class Script(val map: String, val side: String, val parts: List<Part
      */
     public data class Line(val at: Double?, val place: String?, val ability: String?)
 
+    /** What is wrong with [map] when these are all the [maps] there are. */
+    public fun noSuchMap(maps: List<String>): Problem.NoSuchMap? = if (Voice.slug(map) in maps) null else Problem.NoSuchMap(map, closest(map, maps))
+
     /** Only what [agent] has to do. */
     public fun only(agent: String): Script = copy(parts = parts.filter { Voice.slug(it.agent) == Voice.slug(agent) })
 
@@ -106,20 +109,20 @@ public class Casting(private val places: List<Place>, private val floor: Floor? 
             line.ability?.takeIf { !voice.isRecorded(Voice.use(it)) }?.let { Flaw(i, Problem.NoSuchAbility(it, closest(Voice.slug(it), voice.abilities))) },
         )
     }
+}
 
-    /** Of all [names], the one that [name] was most likely meant to be. Null when it is like none of them. */
-    private fun closest(name: String, names: List<String>): String? =
-        names.map { it to edits(name.lowercase(), it.lowercase()) }.minByOrNull { it.second }?.takeIf { it.second <= name.length / 3 }?.first
+/** Of all [names], the one that [name] was most likely meant to be. Null when it is like none of them. */
+private fun closest(name: String, names: List<String>): String? =
+    names.map { it to edits(name.lowercase(), it.lowercase()) }.minByOrNull { it.second }?.takeIf { it.second <= name.length / 3 }?.first
 
-    /** How many letters one has to add, drop or change to turn [a] into [b] (Levenshtein). */
-    private fun edits(a: String, b: String): Int {
-        var above = IntArray(b.length + 1) { it }
-        for (i in a.indices) {
-            val row = IntArray(b.length + 1)
-            row[0] = i + 1
-            for (j in b.indices) row[j + 1] = minOf(row[j] + 1, above[j + 1] + 1, above[j] + if (a[i] == b[j]) 0 else 1)
-            above = row
-        }
-        return above.last()
+/** How many letters one has to add, drop or change to turn [a] into [b] (Levenshtein). */
+private fun edits(a: String, b: String): Int {
+    var above = IntArray(b.length + 1) { it }
+    for (i in a.indices) {
+        val row = IntArray(b.length + 1)
+        row[0] = i + 1
+        for (j in b.indices) row[j + 1] = minOf(row[j] + 1, above[j + 1] + 1, above[j] + if (a[i] == b[j]) 0 else 1)
+        above = row
     }
+    return above.last()
 }

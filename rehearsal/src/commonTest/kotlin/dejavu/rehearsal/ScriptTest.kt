@@ -89,6 +89,9 @@ class ScriptTest {
             flaws.map { it.problem.words },
         )
         assertNull(casting.seat(Part("viper", listOf(Line(null, "A Stie", null)))))
+        val maps = listOf("haven", "icebox")
+        assertEquals("Nobody knows a map called \"Heaven\". Did you mean \"haven\"?", Script("Heaven", "defense", emptyList()).noSuchMap(maps)?.words)
+        assertNull(Script("Icebox", "defense", emptyList()).noSuchMap(maps))
     }
 
     @Test

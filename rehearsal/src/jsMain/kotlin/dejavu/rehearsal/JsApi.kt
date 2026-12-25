@@ -121,6 +121,8 @@ public class Written internal constructor(private val script: Script) {
         is Problem.NoSuchPlace -> WrittenFlaw(it.line, "NoSuchPlace", p.name, null, null)
         is Problem.NoSuchAbility -> WrittenFlaw(it.line, "NoSuchAbility", p.name, null, null)
         Problem.Nowhere -> WrittenFlaw(it.line, "Nowhere", null, null, null)
+        // Whoever has a ground knows the map.
+        is Problem.NoSuchMap -> error(p.words)
     }
 }
 
