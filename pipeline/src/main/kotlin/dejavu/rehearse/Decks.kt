@@ -56,11 +56,12 @@ class Deck(val team: String, val map: String, val side: Side, val film: List<Cli
 }
 
 /** Finds the rounds that a team can be rehearsed with. */
-class Decks(private val film: Film, private val voice: Voice = Voice()) {
+class Decks(private val film: Film, private val grounds: Grounds = Grounds(film), private val voice: Voice = Voice()) {
     private data class Half(val team: String, val map: String, val side: Side)
 
     private val rounds: Map<Half, List<Clip>> = HashMap<Half, ArrayList<Clip>>().also { by ->
-        for (c in film.clips) for (s in Side.entries) by.getOrPut(Half(c.round.team(s), c.game.map, s)) { ArrayList() } += c
+        // A few rounds begin with a player of whom nobody knows where they are.
+        for (c in film.clips) for (s in Side.entries) if (s.slots.all { c.round.track.isAlive(0, it) && c.round.track.at(0, it) != null }) by.getOrPut(Half(c.round.team(s), c.game.map, s)) { ArrayList() } += c
     }
 
     private val acts = ConcurrentHashMap<Pair<Clip, Side>, List<Act>>()
@@ -84,9 +85,9 @@ class Decks(private val film: Film, private val voice: Voice = Voice()) {
     /** Everything a side used in one round. */
     fun acts(clip: Clip, side: Side): List<Act> = acts.getOrPut(clip to side) { side.slots.flatMap { Takes.of(clip.round, it)?.acts.orEmpty() } }
 
-    /** What the stand-in for [agent] is told in this round. Null when the feed does not say where the player was. */
-    fun seat(clip: Clip, side: Side, agent: String): Seat? {
+    /** What the stand-in for [agent] is told in this round. */
+    fun seat(clip: Clip, side: Side, agent: String): Seat {
         val slot = side.slots.first { clip.round.players[it].agent == agent }
-        return seats[clip to slot] ?: Takes.of(clip.round, slot)?.let { Director(Takes.places(clip.sheet), voice).seat(it) }?.also { seats[clip to slot] = it }
+        return seats.getOrPut(clip to slot) { Director(grounds[clip.game.map].callouts, voice).seat(checkNotNull(Takes.of(clip.round, slot))) }
     }
 }

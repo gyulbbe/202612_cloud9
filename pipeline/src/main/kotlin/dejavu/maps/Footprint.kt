@@ -2,6 +2,8 @@ package dejavu.maps
 
 import dejavu.model.Point
 import dejavu.model.Round
+import dejavu.model.Track
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.hypot
@@ -12,28 +14,55 @@ import kotlin.math.roundToInt
  * A floor plan drawn by the players themselves.
  *
  * Nobody hands us a picture of the map, and we do not need one: where ten players walked for forty thousand rounds is
- * floor, where nobody ever stood is wall. The result is a set of outlines, one per traffic level.
+ * floor, where nobody ever stood is wall. Only places where the feed shows somebody count. The straight line between two
+ * of them often cuts a corner through a wall.
  */
-class Footprint private constructor(private val x0: Float, private val y0: Float, private val width: Int, private val height: Int, private val density: FloatArray) {
-
-    private val surroundings: FloatArray by lazy { blur(density, width, height, 6.0) }
+class Footprint private constructor(val rounds: Int, private val x0: Float, private val y0: Float, private val width: Int, private val height: Int, private val sightings: FloatArray) {
 
     /**
-     * The walls: outlines of everywhere that saw at least [visits] visits per square meter.
+     * The walls: outlines of everything that is floor.
      *
-     * Next to a busy corridor the bar is higher, because more stray sightings end up in its walls. Blurring the yes/no
-     * picture afterward takes off whiskers narrower than a player and leaves every corridor open.
+     * A gap is a wall when chance does not explain it: with as many people around as there are, somebody should have
+     * stood in it. Between two busy rooms half a meter is enough to tell, in a corner of a spawn it takes two.
      */
-    fun walls(visits: Double): List<List<Point>> {
-        val level = perCell(visits)
-        val floor = FloatArray(density.size) { if (density[it] >= max(level, 0.3f * surroundings[it])) 1f else 0f }
-        return outline(blur(floor, width, height, 2.4), 0.5f, island = 80.0)
+    val walls: List<List<Point>> by lazy {
+        val empty = distances()
+        val inside = blur(FloatArray(empty.size) { if (empty[it] <= 2) 1f else 0f }, width, height, 6.0)
+        val seen = blur(FloatArray(empty.size) { if (empty[it] == 0f) 1f else 0f }, width, height, 6.0)
+        val floor = FloatArray(empty.size) {
+            val expected = seen[it] / max(inside[it], 0.01f) * PI * empty[it] * empty[it]
+            if (empty[it] <= widest && expected < surprising) 1f else 0f
+        }
+        outline(blur(floor, width, height, 0.7), 0.5f, island = 80.0)
     }
 
-    /** Outlines of everywhere that saw at least [visits] visits per square meter. */
-    fun traffic(visits: Double): List<List<Point>> = outline(density, perCell(visits), island = 6.0)
+    /** Cells. A gap wider than two of these is a wall, however few people come by. */
+    private val widest = if (rounds < FEW) 8f else 5f
 
-    private fun perCell(visits: Double) = (visits * CELL * CELL / 10_000).toFloat()
+    /** Sightings that should be in a gap and are not. In a handful of matches the same people go the same ways, so it takes more. */
+    private val surprising = if (rounds < FEW) 40.0 else 5.0
+
+    /** How many cells away the closest sighting is, for every cell. Whatever is farther than [widest] is all the same. */
+    private fun distances(): FloatArray {
+        val reach = widest.toInt()
+        val around = (-reach..reach).flatMap { dy -> (-reach..reach).map { dx -> Triple(dx, dy, hypot(dx.toFloat(), dy.toFloat())) } }.filter { it.third <= widest }.sortedBy { it.third }
+        return FloatArray(sightings.size) { i ->
+            around.firstOrNull { (dx, dy) ->
+                val x = i % width + dx
+                val y = i / width + dy
+                x in 0 until width && y in 0 until height && sightings[y * width + x] > 0
+            }?.third ?: Float.MAX_VALUE
+        }
+    }
+
+    /** Outlines of the busiest [share] of the floor. */
+    fun busiest(share: Double): List<List<Point>> {
+        // A crowd in one corner must not blur into the wall next to it.
+        val crowd = rounds / 100f + 4
+        val traffic = blur(FloatArray(sightings.size) { minOf(sightings[it], crowd) }, width, height, if (rounds > 1_000) 2.0 else 3.0)
+        val used = traffic.filter { it > 0.02f }.sorted()
+        return outline(traffic, used[((1 - share) * (used.size - 1)).toInt()], island = 6.0)
+    }
 
     /** Closed rings in game units, leaving out holes of a few square meters and islands smaller than [island] square meters. */
     private fun outline(field: FloatArray, level: Float, island: Double): List<List<Point>> {
@@ -43,49 +72,39 @@ class Footprint private constructor(private val x0: Float, private val y0: Float
             // Land runs anticlockwise and holes run clockwise.
             val meters = area(ring) / 10_000
             if (meters > 0) meters >= island else -meters >= HOLE
-        }.map { simplify(smooth(smooth(it)), 9f) }
-    }
-
-    /** Visits per square meter that the busiest [share] of the floor exceeds. */
-    fun busiest(share: Double, floor: Double): Double {
-        val perMeter = 10_000 / (CELL * CELL)
-        val used = density.filter { it * perMeter >= floor }.sorted()
-        return used[((1 - share) * (used.size - 1)).toInt()].toDouble() * perMeter
+        }.map { simplify(it, 20f) }
     }
 
     companion object {
         /** Cells of a quarter of a meter. */
         const val CELL = 25f
 
+        /** Rounds. A new map has hardly any film yet. */
+        private const val FEW = 300
+
         /** Square meters. Smaller gaps are crates people jump over, not walls. */
-        private const val HOLE = 6.0
+        private const val HOLE = 2.0
 
         /** Positions outside of this are players parked under the map by the game. */
         private const val LIMIT = 20_000f
 
         fun of(rounds: List<Round>): Footprint {
-            val xs = ArrayList<Float>()
-            for (r in rounds.filterIndexed { i, _ -> i % 7 == 0 }) for (s in 0 until 10) r.track.at(5, s)?.let { if (inside(it)) { xs += it.x } }
-            check(xs.isNotEmpty()) { "no positions to draw a map from" }
             var minX = Float.MAX_VALUE; var minY = Float.MAX_VALUE; var maxX = -Float.MAX_VALUE; var maxY = -Float.MAX_VALUE
-            positions(rounds) { p -> minX = minOf(minX, p.x); maxX = maxOf(maxX, p.x); minY = minOf(minY, p.y); maxY = maxOf(maxY, p.y) }
+            sightings(rounds) { p -> minX = minOf(minX, p.x); maxX = maxOf(maxX, p.x); minY = minOf(minY, p.y); maxY = maxOf(maxY, p.y) }
+            check(minX <= maxX) { "no positions to draw a map from" }
             val x0 = minX - MARGIN; val y0 = minY - MARGIN
             val w = ((maxX + MARGIN - x0) / CELL).toInt() + 1
             val h = ((maxY + MARGIN - y0) / CELL).toInt() + 1
             val count = FloatArray(w * h)
-            positions(rounds) { p -> count[((p.y - y0) / CELL).toInt() * w + ((p.x - x0) / CELL).toInt()] += 1f }
-            // A crowd in one corner must not blur into the wall next to it.
-            val crowd = rounds.size / 100f + 4
-            for (i in count.indices) count[i] = minOf(count[i], crowd)
-            // The less film we have, the more a single visit has to stand for its surroundings.
-            return Footprint(x0, y0, w, h, blur(count, w, h, if (rounds.size > 1000) 1.2 else 2.4))
+            sightings(rounds) { p -> count[((p.y - y0) / CELL).toInt() * w + ((p.x - x0) / CELL).toInt()] += 1f }
+            return Footprint(rounds.size, x0, y0, w, h, count)
         }
 
         private const val MARGIN = 200f
 
-        private inline fun positions(rounds: List<Round>, use: (Point) -> Unit) {
-            for (r in rounds) for (t in 0..minOf(r.end.toInt(), 139)) for (s in 0 until 10) {
-                if (r.track.isAlive(t, s)) r.track.at(t, s)?.let { if (inside(it)) use(it) }
+        private inline fun sightings(rounds: List<Round>, use: (Point) -> Unit) {
+            for (r in rounds) for (t in Track.FIRST..minOf(r.end.toInt(), 139)) for (s in 0 until 10) {
+                if (r.track.isAlive(t, s) && r.track.isSighted(t, s)) r.track.at(t, s)?.let { if (inside(it)) use(it) }
             }
         }
 
@@ -104,14 +123,6 @@ class Footprint private constructor(private val x0: Float, private val y0: Float
                 return to
             }
             return pass(pass(a, 1, w, h, w), w, h, w, 1)
-        }
-
-        /** Averages every point with its neighbors, which takes out the jitter of single sightings. */
-        private fun smooth(ring: List<Point>): List<Point> = List(ring.size) { i ->
-            var x = 0f
-            var y = 0f
-            for (d in -2..2) { val p = ring[(i + d + ring.size) % ring.size]; x += p.x; y += p.y }
-            Point(x / 5, y / 5)
         }
 
         internal fun area(ring: List<Point>): Double {

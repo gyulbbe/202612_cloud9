@@ -154,6 +154,14 @@ class BriefsTest {
         assertTrue(trip.fades > 0)
     }
 
+    @Test
+    fun whoHasJustChangedTeamsIsOnBothListsButNotTwiceOnOne() {
+        // The same five played the last matches of two teams.
+        val shared = Film(List(MATCHES) { day -> (if (day % 2 == 0) "blue" else "green").let { shirt -> World.series(day, List(8) { ordinary(day, it, shirt) }, guest = shirt) } })
+        val briefs = Briefs(shared, Rosters(shared), emptySet(), setOf("blue", "green")) { MatchDto("m$it", "day $it", "Test Cup", listOf("red", "blue"), listOf(World.MAP)) }
+        for (team in listOf("blue", "green")) assertEquals(1, briefs.upcoming(team).numbered().count { it.what == "trapwire" }, team)
+    }
+
     private companion object {
         const val MATCHES = 200
         const val FIXTURE = 150

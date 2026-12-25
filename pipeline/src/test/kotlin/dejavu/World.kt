@@ -47,7 +47,8 @@ object World {
             xy[(s * 10 + slot) * 2 + 1] = at.y.toInt().toShort()
         }
         val operators = snipers.sumOf { 1 shl it }.toShort()
-        return Track(seconds, xy, ShortArray(seconds) { 0x3FF }, ShortArray(seconds) { operators })
+        val all = ShortArray(seconds) { 0x3FF }
+        return Track(seconds, xy, all, ShortArray(seconds) { operators }, all)
     }
 
     fun round(

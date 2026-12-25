@@ -2,13 +2,13 @@ package dejavu.export
 
 import dejavu.habit.Film
 import dejavu.habit.Pool
-import dejavu.maps.Atlas
 import dejavu.maps.screenX
 import dejavu.maps.screenY
 import dejavu.model.Side
+import dejavu.rehearse.Grounds
 
 /** What everybody does, seen from match [until]: the honest answer when we know nothing about a team. */
-class Defaults(private val film: Film, private val until: Int, pools: List<Pool>) {
+class Defaults(private val film: Film, private val grounds: Grounds, private val until: Int, pools: List<Pool>) {
     private val recent = (0 until until).filter { film.daysBetween(it, until - 1) <= WINDOW }.toSet()
 
     /** By map: line-ups seen, and how many of them had each agent. */
@@ -29,7 +29,7 @@ class Defaults(private val film: Film, private val until: Int, pools: List<Pool>
             if (rate < RATE) return@mapIndexedNotNull null
             val at = checkNotNull(habit.at)
             (pool.key.map!! to pool.key.side!!) to
-                DefaultDto(pool.key.agent, r3(picked), pool.key.ability!!, Atlas[pool.key.map].label(at), at.screenX, at.screenY, r3(rate), rounds)
+                DefaultDto(pool.key.agent, r3(picked), pool.key.ability!!, grounds[pool.key.map].label(at), at.screenX, at.screenY, r3(rate), rounds)
         }
     }.groupBy({ it.first }, { it.second })
 

@@ -2,6 +2,8 @@ package dejavu.export
 
 import dejavu.habit.Edition
 import dejavu.habit.Film
+import dejavu.rehearse.Decks
+import dejavu.rehearse.Grounds
 import dejavu.store.parMap
 import kotlinx.serialization.json.Json
 import java.nio.file.Files
@@ -19,6 +21,7 @@ import kotlin.io.path.invariantSeparatorsPathString
  */
 class Export(private val film: Film, private val out: Path, private val results: Path) {
     private val rosters = Rosters(film)
+    private val grounds = Grounds(film)
     private val written = ConcurrentSkipListSet<String>()
     private val names = film.matches.flatMap { it.teams }.associate { it.id to it.name.replace(Regex("""\s\(\d+\)$"""), "").trim() }
 
@@ -27,9 +30,10 @@ class Export(private val film: Film, private val out: Path, private val results:
         val fixtures = graded.filter { m -> everybody || film.matches[m].teams.any { it.id in HOME } }
         val teams = fixtures.flatMap { m -> film.matches[m].teams.map { it.id } }.toSet() + HOME
         val next = teams.filter { film.daysBetween(rosters.lastMatch(it), film.matches.size) <= Defaults.WINDOW }
-        val briefs = CompletableFuture.supplyAsync { Briefs(film, rosters, fixtures.toSet(), next.toSet(), ::dto) }
-        val record = CompletableFuture.supplyAsync { Record.of(film) { dto(it) } }
-        write("maps.json", Maps.of(film))
+        val decks = Decks(film, grounds)
+        val briefs = CompletableFuture.supplyAsync { Briefs(film, rosters, fixtures.toSet(), next.toSet(), grounds, ::dto) }
+        val record = CompletableFuture.supplyAsync { Record.of(film, decks) { dto(it) } }
+        write("maps.json", Maps.of(grounds))
         teams.toList().parMap { team -> Reels.of(film, rosters, team, ::dto).forEach { write("reel/$team/${it.map}.json", it) } }
         val b = briefs.get()
         val scores = fixtures.parMap { m -> b.fixture(m).also { write("fixture/${it.match.id}.json", it) }.scores() }.flatten()

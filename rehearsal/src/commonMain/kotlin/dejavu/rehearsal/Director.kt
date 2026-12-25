@@ -19,7 +19,7 @@ public data class Act(val at: Double, val ability: String, val spot: Spot, val f
  * Of all sets of orders that can be spoken in time and walked in time, it takes the one whose listener does the most of
  * the abilities at the right place, and then stays closest to the player, second by second.
  */
-public class Director(private val places: List<Place>, private val voice: Voice = Voice(), private val limits: Limits = Limits()) {
+public class Director(private val callouts: Callouts, private val voice: Voice = Voice(), private val limits: Limits = Limits()) {
     /**
      * @property setUps the most abilities one seat puts down before the round starts
      * @property moves the most walks one seat does during the round
@@ -27,33 +27,21 @@ public class Director(private val places: List<Place>, private val voice: Voice 
      */
     public class Limits(public val setUps: Int = Seat.MOST_SET_UPS, public val moves: Int = Seat.MOST_MOVES, public val uses: Int = Seat.MOST_USES)
 
-    /** [spot] with the callout that a player would use for it. */
-    public fun name(spot: Spot): Place = Place(places.minBy { it.spot.metersTo(spot) }.name, spot)
-
     public fun seat(take: Take): Seat {
         require(take.steps.isNotEmpty()) { "nobody can stand in for somebody who was not there" }
         val steps = take.steps.take(Seat.ENDS.toInt() + 1)
         val possible = take.acts.filter { it.at <= steps.lastIndex }.sortedBy { it.at }
         val before = possible.filter { it.at < 0 }.take(limits.setUps)
         val orders = Plan(steps, apart(possible.filter { it.at >= 0 }).take(limits.uses)).best()
-        return Seat(take.agent, before.map { use(it, 0.0) }, name(steps.first()), orders, possible.size - before.size - orders.count { it is Use })
+        return Seat(take.agent, before.map { use(it, 0.0) }, callouts.at(steps.first()), orders, possible.size - before.size - orders.count { it is Use })
     }
 
-    private fun use(act: Act, at: Double = act.at) = Use(at, name(act.spot), act.ability, act.facing)
+    private fun use(act: Act, at: Double = act.at) = Use(at, callouts.at(act.spot), act.ability, act.facing)
 
     /** Leaves out what comes so soon after the one before that nobody could hear or do both. */
     private fun apart(acts: List<Act>): List<Act> = acts.fold(emptyList()) { kept, act ->
         val words = voice.seconds(Voice.NOW) + 2 * Voice.BREATH + voice.seconds(Voice.use(act.ability))
         if (kept.isEmpty() || act.at - kept.last().at >= maxOf(APART, words)) kept + act else kept
-    }
-
-    /**
-     * How to tell somebody at [from] to walk to [to] when both have the same callout: by the next callout on that side.
-     */
-    private fun towards(from: Spot, to: Spot): String {
-        val here = name(from).name
-        val ahead = places.filter { it.name != here }.map { it to turn(from.degreesTo(to), from.degreesTo(it.spot)) }
-        return (ahead.filter { it.second <= STRAIGHT }.minByOrNull { it.first.spot.metersTo(from) } ?: ahead.minBy { it.second }).first.name
     }
 
     /** Somebody who has just arrived at step [at] by following the orders so far. [cost] is how far off they were on the way. */
@@ -65,7 +53,7 @@ public class Director(private val places: List<Place>, private val voice: Voice 
     private inner class Plan(private val steps: List<Spot>, private val acts: List<Act>) {
         private val end = steps.lastIndex * TICKS
         private val real = List(end + 1) { i -> if (i % TICKS == 0) steps[i / TICKS] else steps[i / TICKS].towards(steps[i / TICKS + 1], (i % TICKS).toDouble() / TICKS) }
-        private val named = steps.map(::name)
+        private val named = steps.map(callouts::at)
         private val paths = Paths(steps)
         private val busy = voice.script(acts.map { use(it) })
         private val due = arrayOfNulls<List<Act>>(end + 1).also { due -> acts.groupBy { (it.at * TICKS).roundToInt().coerceIn(0, end) }.forEach { (tick, them) -> due[tick] = them } }
@@ -84,7 +72,7 @@ public class Director(private val places: List<Place>, private val voice: Voice 
         /** A walk from one step to another, and where somebody is on it, tick by tick after they were told. */
         private inner class Stroll(from: Int, to: Int) {
             private val way = paths.way(from, to)
-            private val order = Move(0.0, named[to], way, if (named[from].name == named[to].name) towards(steps[from], steps[to]) else null)
+            private val order = Move(0.0, named[to], way, if (named[from].name == named[to].name) callouts.towards(steps[from], steps[to]) else null)
             val words = voice.seconds(Voice.move(order))
 
             val spots = List(ticks(Stride.seconds(way.meters))) { way.after((it.toDouble() / TICKS - Stride.reaction) * Stride.metersPerSecond) }
@@ -158,9 +146,6 @@ public class Director(private val places: List<Place>, private val voice: Voice 
 
         /** Meters. A shorter walk is not worth an order. */
         const val SHORT = 3.0
-
-        /** Degrees. A callout within this angle lies "that way". */
-        const val STRAIGHT = 30.0
 
         /** One order more has to bring them closer to the player by this many meters, times seconds. */
         const val WORTH = 20.0

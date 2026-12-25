@@ -11,6 +11,7 @@ import dejavu.maps.screenY
 import dejavu.model.Cast
 import dejavu.model.Point
 import dejavu.model.Side
+import dejavu.rehearse.Grounds
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.test.Test
@@ -59,12 +60,12 @@ class OpponentTest {
         // Two years ago everybody tripped site A; since then it has been site C.
         val film = Film(List(400) { i -> World.series(if (i < 200) i / 10 else 700 + i / 10, listOf(World.round(casts = if (i < 200) trip else other))) })
         val pools = UtilitySpots(Side.DEFENSE, -45f, SETUP_ENDS, "defense-setup", "Setup").pools(film, film.matches.size)
-        val shown = Defaults(film, film.matches.size, pools).of(World.MAP, Side.DEFENSE)
+        val shown = Defaults(film, Grounds(film), film.matches.size, pools).of(World.MAP, Side.DEFENSE)
         assertEquals(1, shown.size)
         assertEquals(1.0, shown[0].rate)
         assertEquals(200, shown[0].rounds)
         assertEquals("cypher", shown[0].agent)
         assertTrue(Point(shown[0].x.toFloat(), shown[0].y.toFloat()).distanceTo(Point(sites[2].screenX.toFloat(), sites[2].screenY.toFloat())) < 100)
-        assertTrue(Defaults(film, film.matches.size, pools).of(World.MAP, Side.ATTACK).isEmpty())
+        assertTrue(Defaults(film, Grounds(film), film.matches.size, pools).of(World.MAP, Side.ATTACK).isEmpty())
     }
 }

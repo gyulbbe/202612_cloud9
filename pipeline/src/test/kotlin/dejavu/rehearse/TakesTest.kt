@@ -26,7 +26,7 @@ class TakesTest {
             xy[(i * 10 + 5) * 2 + 1] = (100 * t).toShort()
             if (t > dies) alive[i] = (0x3FF and (1 shl 5).inv()).toShort()
         }
-        return Track(seconds, xy, alive, ShortArray(seconds))
+        return Track(seconds, xy, alive, ShortArray(seconds), alive)
     }
 
     private fun act(at: Double, ability: String, facing: Int? = null) = Act(at, ability, Spot(site.y.toInt(), -site.x.toInt()), facing)
@@ -66,12 +66,5 @@ class TakesTest {
         assertEquals(-90, facing(Point(1f, 0f)), "the game's X axis runs up")
         assertEquals(90, facing(Point(-1f, 0f)))
         assertEquals(0, facing(Point(0f, 1f)))
-    }
-
-    @Test
-    fun placesHaveTheNamesThatPlayersUse() {
-        val places = Takes.places(Atlas["haven"])
-        assertEquals(Atlas["haven"].callouts.size, places.size)
-        assertEquals("C Garage", places.single { it.name == "C Garage" }.name)
     }
 }

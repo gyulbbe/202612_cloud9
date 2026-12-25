@@ -20,6 +20,7 @@ import dejavu.maps.Atlas
 import dejavu.maps.screenX
 import dejavu.maps.screenY
 import dejavu.model.Side
+import dejavu.rehearse.Grounds
 import dejavu.store.parMap
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.roundToInt
@@ -50,7 +51,14 @@ class Rosters(film: Film) {
  * Writes the briefs for [fixtures]: past matches, as they would have looked the evening before to somebody who knew the
  * line-ups and the maps, and for every team in [upcoming] the match that has not been played yet.
  */
-class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set<Int>, private val upcoming: Set<String>, private val dto: (Int) -> MatchDto) {
+class Briefs(
+    private val film: Film,
+    private val rosters: Rosters,
+    fixtures: Set<Int>,
+    private val upcoming: Set<String>,
+    private val grounds: Grounds = Grounds(film),
+    private val dto: (Int) -> MatchDto,
+) {
     private val next = film.matches.size
     private val uses = Uses(film)
     private val rounds = film.clips.groupBy { it.match }
@@ -69,7 +77,7 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
             tells[edition.learnUntil] = TellBook(film, edition.learnUntil)
             answers[edition.learnUntil] = AnswerBook(film, edition.learnUntil)
             val setups = SETUPS.associateWith { it.pools(film, edition.learnUntil) }
-            defaults[edition.learnUntil] = Defaults(film, edition.learnUntil, setups.values.flatten())
+            defaults[edition.learnUntil] = Defaults(film, grounds, edition.learnUntil, setups.values.flatten())
             for (family in SPOTS + CHOICES) {
                 val pools = setups[family] ?: family.pools(film, edition.learnUntil)
                 val temperaments = study.temperaments(pools, edition.learnUntil)
@@ -77,7 +85,8 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
                 pools.parMap { pool ->
                     fun roster(match: Int): List<String> = when {
                         match !in wanted -> emptyList()
-                        match == next -> upcoming.flatMap { rosters.of(it, next) }
+                        // Whoever has just changed teams is on the list of both.
+                        match == next -> upcoming.flatMap { rosters.of(it, next) }.distinct()
                         pool.key.map != null && film.matches[match].games.none { it.map == pool.key.map } -> emptyList()
                         else -> film.matches[match].teams.flatMap { rosters.of(it.id, match) }
                     }
@@ -153,7 +162,7 @@ class Briefs(private val film: Film, private val rosters: Rosters, fixtures: Set
     private fun spots(p: Preview, pick: Double?, match: Int, reel: Reel): List<SpotDto> {
         val key = p.pool.key
         val said = p.pool.habits.indices.mapNotNull { h -> Kind.of(key.family, p.forecasts[h], p.filmRates[h])?.let { h to it } }
-        val places = Atlas[key.map!!].labels(said.map { (h, _) -> checkNotNull(p.pool.habits[h].at) })
+        val places = grounds[key.map!!].labels(said.map { (h, _) -> checkNotNull(p.pool.habits[h].at) })
         return said.zip(places) { (h, kind), place ->
             val f = p.forecasts[h]
             val at = checkNotNull(p.pool.habits[h].at)

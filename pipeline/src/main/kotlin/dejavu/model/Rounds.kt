@@ -39,7 +39,7 @@ data class Cast(val slot: Int, val time: Float, val ability: String, val at: Poi
 data class Kill(val time: Float, val killer: Int, val victim: Int, val weapon: String?)
 
 /** Where everybody was, once per second. */
-class Track(val seconds: Int, private val xy: ShortArray, private val alive: ShortArray, private val operator: ShortArray) {
+class Track(val seconds: Int, private val xy: ShortArray, private val alive: ShortArray, private val operator: ShortArray, private val sighted: ShortArray) {
     /** Position of [slot] at second [t] (0 = barriers drop), or null when unknown. */
     fun at(t: Int, slot: Int): Point? {
         val i = index(t, slot)
@@ -50,10 +50,13 @@ class Track(val seconds: Int, private val xy: ShortArray, private val alive: Sho
     fun isAlive(t: Int, slot: Int): Boolean = alive[clamp(t)].toInt() shr slot and 1 == 1
     fun holdsOperator(t: Int, slot: Int): Boolean = operator[clamp(t)].toInt() shr slot and 1 == 1
 
+    /** Whether the feed shows [slot] there. If not, the position is somewhere on a straight line between two that it does show. */
+    fun isSighted(t: Int, slot: Int): Boolean = sighted[clamp(t)].toInt() shr slot and 1 == 1
+
     private fun clamp(t: Int) = (t - FIRST).coerceIn(0, seconds - 1)
     private fun index(t: Int, slot: Int) = (clamp(t) * 10 + slot) * 2
 
-    internal fun raw() = Triple(xy, alive, operator)
+    internal fun raw() = listOf(xy, alive, operator, sighted)
 
     companion object {
         /** Tracks start this many seconds before the barriers drop. */

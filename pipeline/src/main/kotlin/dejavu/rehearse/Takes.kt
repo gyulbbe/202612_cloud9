@@ -1,14 +1,10 @@
 package dejavu.rehearse
 
 import dejavu.maps.Kit
-import dejavu.maps.MapSheet
-import dejavu.maps.screenX
-import dejavu.maps.screenY
 import dejavu.model.Cast
 import dejavu.model.Point
 import dejavu.model.Round
 import dejavu.rehearsal.Act
-import dejavu.rehearsal.Place
 import dejavu.rehearsal.Seat
 import dejavu.rehearsal.Spot
 import dejavu.rehearsal.Take
@@ -36,11 +32,7 @@ object Takes {
         return out.sortedBy { it.time } + during
     }
 
-    fun places(sheet: MapSheet): List<Place> = sheet.callouts.map { Place(it.label, it.at.spot) }
-
     private fun act(c: Cast) = Act(c.time.toDouble(), c.ability, c.at.spot, c.aim?.takeIf { Kit.isAimed(c.ability) }?.degrees)
-
-    val Point.spot: Spot get() = Spot(screenX, screenY)
 
     /** Clockwise from the right of the map, as on the screen. */
     private val Point.degrees: Int get() = Math.toDegrees(atan2(-x.toDouble(), y.toDouble())).roundToInt()

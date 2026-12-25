@@ -2,6 +2,8 @@ package dejavu.maps
 
 import dejavu.World
 import dejavu.model.Point
+import dejavu.model.Round
+import dejavu.model.Track
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.random.Random
@@ -10,27 +12,52 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class FootprintTest {
-    @Test
-    fun theFloorIsWherePeopleStoodAndTheWallIsWhereNobodyDid() {
-        // A 40 m square room with a 12 m pillar in the middle.
+    /** Rounds in which ten people stand anywhere in a square room of 40 meters, except for where [wall] is. */
+    private fun rounds(count: Int, wall: (Point) -> Boolean): List<Round> {
         val random = Random(2)
         fun somewhere(): Point {
             while (true) {
                 val p = Point(random.nextFloat() * 4_000 - 2_000, random.nextFloat() * 4_000 - 2_000)
-                if (abs(p.x) > 600 || abs(p.y) > 600) return p
+                if (!wall(p)) return p
             }
         }
-        val spots = List(60 * 10 * 40) { somewhere() }
-        var next = 0
-        val rounds = List(40 * 60) { i ->
-            val here = List(10) { spots[(next++) % spots.size] }
-            World.round(i % 24 + 1, track = World.still { here[it] })
+        return List(count) { i -> World.round(i % 24 + 1, track = World.track { _, _ -> somewhere() }) }
+    }
+
+    /** Square meters inside each ring, the largest first. What is inside a wall counts less than nothing. */
+    private fun sizes(rings: List<List<Point>>) = rings.map { Footprint.area(it) / 10_000 }.sortedDescending()
+
+    @Test
+    fun theFloorIsWherePeopleStoodAndTheWallIsWhereNobodyDid() {
+        val (room, pillar) = sizes(Footprint.of(rounds(400) { abs(it.x) < 600 && abs(it.y) < 600 }).walls).also { assertEquals(2, it.size, "one outer wall and one pillar") }
+        assertEquals(1_600.0, room, 60.0)
+        assertEquals(-144.0, pillar, 20.0)
+    }
+
+    @Test
+    fun aThinWallIsAWall() {
+        // One meter between the closest two people on either side of it.
+        val halves = sizes(Footprint.of(rounds(400) { abs(it.x) < 50 }).walls)
+        assertEquals(2, halves.size, "$halves")
+        halves.forEach { assertEquals(800.0, it, 20.0) }
+    }
+
+    @Test
+    fun aGapThatChanceExplainsIsNoWall() {
+        // A hundredth of the visits: there are holes of a meter everywhere.
+        assertEquals(1, sizes(Footprint.of(rounds(4) { false }).walls).size)
+    }
+
+    @Test
+    fun aGuessBetweenTwoSightingsDrawsNothing() {
+        // Whoever runs around the corner of the wall is halfway through it in between.
+        val honest = rounds(400) { abs(it.x) < 50 }
+        val guessed = honest.map { r ->
+            val all = ShortArray(146) { 0x3FF }
+            val xy = ShortArray(146 * 20) { i -> if (i % 2 == 0) 0 else ((i * 37) % 4_000 - 2_000).toShort() }
+            World.round(r.number, track = Track(146, xy, all, ShortArray(146), sighted = ShortArray(146)))
         }
-        val rings = Footprint.of(rounds).walls(1.5)
-        assertEquals(2, rings.size, "one outer wall and one pillar")
-        val (room, pillar) = rings.sortedByDescending { abs(Footprint.area(it)) }.map { Footprint.area(it) / 10_000 }
-        assertTrue(room in 1_450.0..1_800.0, "the room is $room square meters")
-        assertTrue(pillar in -160.0..-90.0, "the pillar is $pillar square meters")
+        assertEquals(sizes(Footprint.of(honest).walls), sizes(Footprint.of(honest + guessed).walls))
     }
 
     @Test

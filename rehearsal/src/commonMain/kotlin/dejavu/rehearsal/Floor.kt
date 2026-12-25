@@ -6,11 +6,11 @@ import kotlin.math.min
 import kotlin.math.sqrt
 
 /**
- * Where people can walk on a map: the drawn floor plan, cut into squares of half a meter.
+ * Where people can walk on a map: the drawn floor plan, cut into squares of a quarter of a meter.
  *
  * It is flat. A ledge that people can only jump down from looks like floor in both directions.
  */
-public class Floor private constructor(private val left: Int, private val top: Int, private val width: Int, private val height: Int, private val open: BooleanArray) {
+public class Floor private constructor(internal val left: Int, internal val top: Int, internal val width: Int, internal val height: Int, private val open: BooleanArray) {
 
     public fun isOpen(spot: Spot): Boolean = cell(spot).let { it >= 0 && open[it] }
 
@@ -20,7 +20,7 @@ public class Floor private constructor(private val left: Int, private val top: I
 
     /** Whether somebody at [from] could see [to], if nothing but walls was in the way. */
     public fun sees(from: Spot, to: Spot): Boolean {
-        val steps = max(1, (from.metersTo(to) * 4).toInt())
+        val steps = max(1, (from.metersTo(to) * 8).toInt())
         return (0..steps).all { isOpen(from.towards(to, it.toDouble() / steps)) }
     }
 
@@ -83,48 +83,10 @@ public class Floor private constructor(private val left: Int, private val top: I
         return if (x in 0 until width && y in 0 until height) y * width + x else -1
     }
 
-    /** The cheapest first. */
-    private class Queue {
-        private var cells = IntArray(1024)
-        private var costs = DoubleArray(1024)
-        private var size = 0
-
-        fun add(cell: Int, cost: Double) {
-            if (size == cells.size) { cells = cells.copyOf(size * 2); costs = costs.copyOf(size * 2) }
-            var i = size++
-            while (i > 0) {
-                val parent = (i - 1) / 2
-                if (costs[parent] <= cost) break
-                cells[i] = cells[parent]; costs[i] = costs[parent]
-                i = parent
-            }
-            cells[i] = cell; costs[i] = cost
-        }
-
-        /** -1 when there is nothing left. */
-        fun poll(): Int {
-            if (size == 0) return -1
-            val first = cells[0]
-            val cell = cells[--size]
-            val cost = costs[size]
-            var i = 0
-            while (true) {
-                var child = 2 * i + 1
-                if (child >= size) break
-                if (child + 1 < size && costs[child + 1] < costs[child]) child++
-                if (cost <= costs[child]) break
-                cells[i] = cells[child]; costs[i] = costs[child]
-                i = child
-            }
-            cells[i] = cell; costs[i] = cost
-            return first
-        }
-    }
-
     public companion object {
         /** Centimeters. */
-        public const val CELL: Int = 50
-        private val SQRT2 = sqrt(2.0)
+        public const val CELL: Int = 25
+        internal val SQRT2: Double = sqrt(2.0)
 
         /**
          * Reads the outline of a floor plan the way the maps are stored: an SVG path of closed rings, each with one "M" for
@@ -163,5 +125,43 @@ public class Floor private constructor(private val left: Int, private val top: I
             }
             return Floor(left, top, width, height, open)
         }
+    }
+}
+
+/** The cheapest first. */
+internal class Queue {
+    private var cells = IntArray(1024)
+    private var costs = DoubleArray(1024)
+    private var size = 0
+
+    fun add(cell: Int, cost: Double) {
+        if (size == cells.size) { cells = cells.copyOf(size * 2); costs = costs.copyOf(size * 2) }
+        var i = size++
+        while (i > 0) {
+            val parent = (i - 1) / 2
+            if (costs[parent] <= cost) break
+            cells[i] = cells[parent]; costs[i] = costs[parent]
+            i = parent
+        }
+        cells[i] = cell; costs[i] = cost
+    }
+
+    /** -1 when there is nothing left. */
+    fun poll(): Int {
+        if (size == 0) return -1
+        val first = cells[0]
+        val cell = cells[--size]
+        val cost = costs[size]
+        var i = 0
+        while (true) {
+            var child = 2 * i + 1
+            if (child >= size) break
+            if (child + 1 < size && costs[child + 1] < costs[child]) child++
+            if (cost <= costs[child]) break
+            cells[i] = cells[child]; costs[i] = costs[child]
+            i = child
+        }
+        cells[i] = cell; costs[i] = cost
+        return first
     }
 }

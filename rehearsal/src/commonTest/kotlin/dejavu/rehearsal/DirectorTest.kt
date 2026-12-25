@@ -13,7 +13,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class DirectorTest {
-    private val director = Director(Square.places)
+    private val director = Director(Square.callouts)
     private fun seat(steps: Steps, vararg acts: Act) = director.seat(Take("viper", steps.until(30), acts.toList()))
 
     /** Meters between the player and somebody who listens, on average over the half minute. */
@@ -81,7 +81,7 @@ class DirectorTest {
         assertEquals(Seat.MOST_SET_UPS, busy.setUp.size)
         assertTrue(busy.moves.size <= Seat.MOST_MOVES && busy.uses.size <= Seat.MOST_USES)
         assertEquals(12, busy.setUp.size + busy.uses.size + busy.leftOut)
-        val lazy = Director(Square.places, limits = Director.Limits(setUps = 0, moves = 0, uses = 0)).seat(Take("viper", steps.until(30), listOf(Act(5.0, "snake-bite", B))))
+        val lazy = Director(Square.callouts, limits = Director.Limits(setUps = 0, moves = 0, uses = 0)).seat(Take("viper", steps.until(30), listOf(Act(5.0, "snake-bite", B))))
         assertEquals(emptyList(), lazy.orders)
         assertEquals(1, lazy.leftOut)
     }

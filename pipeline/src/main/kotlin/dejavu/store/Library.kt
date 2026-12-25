@@ -128,7 +128,7 @@ fun <T, R> List<T>.parMap(work: (T) -> R): List<R> =
 /** Java streams do not accept null results, Kotlin code does. */
 private class Box<R>(val value: R)
 
-private const val FORMAT = 3
+private const val FORMAT = 4
 
 private fun DataOutputStream.series(s: Series) {
     writeInt(FORMAT)
@@ -163,9 +163,8 @@ private fun DataOutputStream.round(r: Round) {
         writeBoolean(c.aim != null); c.aim?.let(::point)
     }
     many(r.kills) { k -> writeFloat(k.time); writeByte(k.killer); writeByte(k.victim); writeUTF(k.weapon.orEmpty()) }
-    val (xy, alive, operator) = r.track.raw()
     writeInt(r.track.seconds)
-    for (a in listOf(xy, alive, operator)) {
+    for (a in r.track.raw()) {
         val bytes = ByteBuffer.allocate(a.size * 2)
         bytes.asShortBuffer().put(a)
         write(bytes.array())
@@ -185,7 +184,7 @@ private fun DataInputStream.round(): Round {
         val bytes = readNBytes(n * 2)
         return ShortArray(n).also { ByteBuffer.wrap(bytes).asShortBuffer().get(it) }
     }
-    val track = Track(seconds, shorts(seconds * 20), shorts(seconds), shorts(seconds))
+    val track = Track(seconds, shorts(seconds * 20), shorts(seconds), shorts(seconds), shorts(seconds))
     return Round(number, startedAt, end, attackers.intern(), defenders.intern(), won, winType, plant, players, casts, kills, track)
 }
 

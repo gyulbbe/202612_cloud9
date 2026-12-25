@@ -1,24 +1,16 @@
 package dejavu.export
 
-import dejavu.habit.Film
 import dejavu.maps.Atlas
-import dejavu.maps.Footprint
 import dejavu.maps.screenX
 import dejavu.maps.screenY
 import dejavu.model.Point
+import dejavu.rehearse.Grounds
 import dejavu.store.parMap
 
 object Maps {
-    /**
-     * Visits per square meter, in a thousand rounds, that make a place floor. Between two sightings we draw a straight
-     * line, which now and then cuts a corner through a wall; those stray visits stay well below this.
-     */
-    private const val FLOOR = 10.0
-
-    fun of(film: Film): List<MapDto> = film.clips.groupBy { it.game.map }.toList().sortedBy { it.first }.parMap { (map, clips) ->
-        val foot = Footprint.of(clips.map { it.round })
-        val floor = maxOf(FLOOR * clips.size / 1000, 1.5)
-        val levels = listOf(foot.walls(floor), foot.traffic(foot.busiest(0.45, floor)), foot.traffic(foot.busiest(0.15, floor)))
+    fun of(grounds: Grounds): List<MapDto> = grounds.maps.parMap { map ->
+        val foot = grounds[map].footprint
+        val levels = listOf(foot.walls, foot.busiest(0.45), foot.busiest(0.15))
         val all = levels.first().flatten()
         val left = all.minOf { it.screenX } - 150
         val top = all.minOf { it.screenY } - 150
@@ -30,7 +22,7 @@ object Maps {
             sites = sheet.sites.map { PlaceDto(it.site, it.at.screenX, it.at.screenY) },
             callouts = sheet.callouts.map { PlaceDto(it.label, it.at.screenX, it.at.screenY) },
             floor = levels.map(::path),
-            rounds = clips.size,
+            rounds = foot.rounds,
         )
     }
 

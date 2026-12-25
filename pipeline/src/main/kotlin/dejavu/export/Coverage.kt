@@ -149,7 +149,7 @@ class Coverage(private val film: Film, private val rosters: Rosters, private val
         val hand = case.deck.deal(case.habits, size).cards
         // Everybody keeps their agent for the whole rehearsal.
         return case.deck.agents.map { agent ->
-            hand.flatMap { decks.seat(case.deck.film[it], case.deck.side, agent)?.let { seat -> seat.setUp + seat.uses }.orEmpty() }.map { Act(it.at, it.ability, it.place.spot) }
+            hand.flatMap { decks.seat(case.deck.film[it], case.deck.side, agent).let { seat -> seat.setUp + seat.uses } }.map { Act(it.at, it.ability, it.place.spot) }
         }.sortedByDescending { it.size }
     }
 

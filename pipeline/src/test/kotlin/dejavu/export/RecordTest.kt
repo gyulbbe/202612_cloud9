@@ -32,7 +32,7 @@ class RecordTest {
 
     @Test
     fun findsNoPriceWhereThereIsNone() {
-        val r = Season.film(toll = 0.0).let { Record.of(it, dto(it)) }
+        val r = Season.film(toll = 0.0).let { Record.of(it, dto = dto(it)) }
         assertEquals(emptyList(), (r.answers + r.hunches).filter { it.proven }.map { it.subject })
         assertTrue(r.trial.low < 0 && r.trial.high > 0, "${r.trial.low} to ${r.trial.high}")
         assertNear(0.75, r.words.single { it.word == "LOCK" }.was, 0.03, "the habits are the same")
@@ -49,7 +49,7 @@ class RecordTest {
     @Test
     fun gradesExactlyWhatTheBriefsPrint() {
         val graded = Edition.rolling(film).first().learnUntil until film.matches.size
-        val briefs = Briefs(film, Rosters(film), graded.toSet(), emptySet(), dto(film))
+        val briefs = Briefs(film, Rosters(film), graded.toSet(), emptySet(), dto = dto(film))
         val grades = record.grades.associateBy { it.match.id }
         for (m in graded) {
             val printed = briefs.fixture(m).scores()
@@ -74,7 +74,7 @@ class RecordTest {
 
     private companion object {
         val film by lazy { Season.film() }
-        val record by lazy { Record.of(film, dto(film)) }
+        val record by lazy { Record.of(film, dto = dto(film)) }
 
         fun dto(film: Film): (Int) -> MatchDto = { i -> film.matches[i].let { m -> MatchDto(m.id, "day $i", m.event, m.teams.map { it.id }, m.games.map { it.map }) } }
     }

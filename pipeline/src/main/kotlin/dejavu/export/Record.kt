@@ -18,18 +18,19 @@ import dejavu.habit.Preview
 import dejavu.habit.Study
 import dejavu.model.Round
 import dejavu.model.Side
+import dejavu.rehearse.Decks
 import dejavu.store.parMap
 import java.util.concurrent.CompletableFuture
 
 /** League-wide proof that the forecasts and the answers hold up. Only aggregates, so it can be published. */
 object Record {
-    fun of(film: Film, dto: (Int) -> MatchDto): RecordDto {
+    fun of(film: Film, decks: Decks = Decks(film), dto: (Int) -> MatchDto): RecordDto {
         val editions = Edition.rolling(film)
         val study = Study(film, editions)
         val advice = CompletableFuture.supplyAsync { Advice(film, study) }
         val answers = CompletableFuture.supplyAsync { AnswerBook(film) }
         val hunches = answers.thenApplyAsync { Hunches(film, study, it, editions).all }
-        val practice = CompletableFuture.supplyAsync { Coverage(film, Rosters(film)).dto() }
+        val practice = CompletableFuture.supplyAsync { Coverage(film, Rosters(film), decks).dto() }
         val half = film.cut(0.5)
         val tells = CompletableFuture.supplyAsync { TellBook(film, half).grade(half until film.matches.size).first.skill }
         val lineups = ArrayList<Preview>()

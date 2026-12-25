@@ -309,6 +309,7 @@ private class RoundDraft(val id: String) {
     private fun track(t0: Long, players: List<Player>, slot: Map<String, Int>, near: List<Snapshot>): Track {
         val seconds = SECONDS
         val xy = ShortArray(seconds * 20) { Track.MISSING }
+        val sighted = ShortArray(seconds)
         for (p in players.indices) {
             val id = players[p].id
             val known = near.filter { id in it.positions }
@@ -322,6 +323,7 @@ private class RoundDraft(val id: String) {
                 val from = a.positions.getValue(id)
                 val to = b.positions.getValue(id)
                 val f = if (b.time == a.time) 0f else ((t - a.time).toFloat() / (b.time - a.time)).coerceIn(0f, 1f)
+                if (minOf(f, 1 - f) * from.distanceTo(to) <= SIGHTED) sighted[s] = (sighted[s].toInt() or (1 shl p)).toShort()
                 xy[(s * 10 + p) * 2] = clamp(from.x + (to.x - from.x) * f)
                 xy[(s * 10 + p) * 2 + 1] = clamp(from.y + (to.y - from.y) * f)
             }
@@ -344,7 +346,7 @@ private class RoundDraft(val id: String) {
                 operator[s] = (if (o.holds) operator[s].toInt() or bit else operator[s].toInt() and bit.inv()).toShort()
             }
         }
-        return Track(seconds, xy, alive, operator)
+        return Track(seconds, xy, alive, operator, sighted)
     }
 
     private fun secondsFrom(time: Long, t0: Long): IntRange {
@@ -358,6 +360,9 @@ private class RoundDraft(val id: String) {
         const val LAST_SECOND = 140
         const val SECONDS = LAST_SECOND - Track.FIRST + 1
         const val MIN_GAP_MS = 80
+
+        /** Centimeters. This close to a position in the feed is as good as in it. */
+        const val SIGHTED = 25f
         const val ALL_TEN: Short = 0x3FF
     }
 }

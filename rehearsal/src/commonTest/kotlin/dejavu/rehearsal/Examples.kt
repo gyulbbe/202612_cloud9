@@ -10,7 +10,9 @@ internal object Square {
 
     val places = listOf(Place("A Site", A), Place("A Long", MIDDLE), Place("B Site", B), Place("C Site", C), Place("D Site", D))
 
-    fun place(spot: Spot) = Place(places.minBy { it.spot.metersTo(spot) }.name, spot)
+    val callouts = Callouts(places)
+
+    fun place(spot: Spot) = callouts.at(spot)
 }
 
 /** Where a player was, second by second. */
