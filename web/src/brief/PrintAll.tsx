@@ -1,63 +1,40 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import type { MapBrief, Side } from '../data/types'
+import { useEffect } from 'react'
+import { useBrief } from '../data/load'
+import type { Index, MapSheet } from '../data/types'
 import type { View } from '../data/view'
+import { BriefPage } from './BriefPage'
+import { sheetsOf } from './model'
 
 interface Props {
+  index: Index
+  maps: MapSheet[]
   view: View
-  sheets: { map: MapBrief; side: Side }[]
-  renderCopy: (view: View, onReady: () => void) => ReactNode
-  children: (controls: { printing: boolean; onPrintAll: () => void }) => ReactNode
+  onDone: () => void
 }
 
-export function PrintAll({ view, sheets, renderCopy, children }: Props) {
-  const [printing, setPrinting] = useState(false)
-  const [ready, setReady] = useState<Set<string>>(() => new Set())
-  const started = useRef(false)
-  const copyReady = useCallback((key: string) => {
-    setReady((copies) => (copies.has(key) ? copies : new Set(copies).add(key)))
-  }, [])
-  const start = useCallback(() => {
-    started.current = false
-    setReady(new Set())
-    setPrinting(true)
-  }, [])
+const nowhere = () => {}
+
+/** Every sheet worth handing out, as on the evening before. They lie next to the screen, out of sight, until they are printed. */
+export function PrintAll({ index, maps, view, onDone }: Props) {
+  const { brief } = useBrief(view)
 
   useEffect(() => {
-    if (!printing) return
-    const finish = () => {
-      started.current = false
-      setPrinting(false)
-      setReady(new Set())
-    }
-    window.addEventListener('afterprint', finish)
-    return () => window.removeEventListener('afterprint', finish)
-  }, [printing])
-  useEffect(() => {
-    if (!printing || ready.size < sheets.length || started.current) return
-    started.current = true
-    const timer = window.setTimeout(() => window.print(), 0)
+    window.addEventListener('afterprint', onDone)
+    // By the next frame every map has measured its room.
+    const frame = requestAnimationFrame(() => window.print())
     return () => {
-      window.clearTimeout(timer)
-      started.current = false
+      cancelAnimationFrame(frame)
+      window.removeEventListener('afterprint', onDone)
     }
-  }, [printing, ready, sheets.length])
+  }, [onDone])
 
   return (
-    <>
-      {children({ printing, onPrintAll: start })}
-      {printing && (
-        <div aria-hidden="true" inert className="fixed top-0 -left-[200vw] w-screen print:static print:w-full">
-          {sheets.map(({ map, side }) => {
-            const key = `${map.map}/${side}`
-            const copyView = { ...view, map: map.map, side, mode: 'again' as const, round: 0 }
-            return (
-              <div key={key} className="h-screen w-screen shrink-0 print:h-auto print:w-full print:break-after-page last:print:break-after-auto">
-                {renderCopy(copyView, () => copyReady(key))}
-              </div>
-            )
-          })}
+    <div aria-hidden inert className="fixed top-0 -left-[200vw] w-screen print:static print:w-full">
+      {sheetsOf(brief).map(({ map: { map }, side }) => (
+        <div key={`${map}/${side}`} className="h-screen print:h-auto print:break-after-page last:print:break-after-auto">
+          <BriefPage index={index} maps={maps} view={{ ...view, map, side, mode: 'again', round: 0 }} go={nowhere} onPrintAll={nowhere} paper />
         </div>
-      )}
-    </>
+      ))}
+    </div>
   )
 }

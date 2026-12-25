@@ -54,6 +54,10 @@ describe('the headline', () => {
     expect(filmTitle('utility', 903, 'NRG', 'defense', 'Haven')).toBe('903 things NRG did defending on Haven')
     expect(filmTitle('kills', 1, 's0m', 'attack', 'Haven')).toBe('Where s0m got 1 kill attacking on Haven')
   })
+
+  it('does not count film that has not arrived', () => {
+    expect(filmTitle('utility', undefined, 'NRG', 'defense', 'Haven')).toBe('What NRG did defending on Haven')
+  })
 })
 
 it('says how much of the film to start with', () => {

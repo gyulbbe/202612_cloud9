@@ -1,7 +1,7 @@
-import { use, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
-import { load } from '../data/load'
-import type { Brief, Fixture, Index, MapBrief, MapSheet, Reel } from '../data/types'
+import { load, useBrief } from '../data/load'
+import type { Brief, Index, MapBrief, MapSheet, Reel } from '../data/types'
 import type { View } from '../data/view'
 import { capital, count, percent } from '../data/words'
 import { after, IN_ROUNDS, inRoundsWith, MONEY, PISTOL } from '../engine'
@@ -15,9 +15,8 @@ import { Header } from './Header'
 import { Lineup } from './Lineup'
 import { useMarks } from './live'
 import { MapStage } from './MapStage'
-import { hangsOn, habitsOf, isSure, lineupOf, numbered, roundsOf, SAFE_PICK, sheetsOf, stageOf, type Habit, type OnAgent } from './model'
+import { hangsOn, habitsOf, isSure, lineupOf, numbered, roundsOf, SAFE_PICK, stageOf, type Habit, type OnAgent } from './model'
 import { MinorHabits } from './MinorHabits'
-import { PrintAll } from './PrintAll'
 import { SetupCard, WorstEarly } from './SetupCard'
 import { useOneSheet } from './paper'
 import { costsOf, holds, setupsOf } from './setups'
@@ -32,23 +31,19 @@ interface Props {
   maps: MapSheet[]
   view: View
   go: (v: View, replace?: boolean) => void
+  onPrintAll: () => void
+  /** A sheet of paper shows the evening before, whatever a coach has tapped in since. */
   paper?: boolean
-  onPaperReady?: () => void
 }
 
 /** Whether the opening move, film turning into forecast, has been shown in this tab. */
 let introduced = false
 
 const ANY = 'any'
-const noNavigation = (_view: View) => {}
 
-export function BriefPage(props: Props) {
-  const { index, maps, go, paper = false, onPaperReady } = props
-  const view = paper ? { ...props.view, mode: 'again' as const, round: 0 } : props.view
+export function BriefPage({ index, maps, view, go, onPrintAll, paper = false }: Props) {
   const teams = useMemo(() => new Map(index.teams.map((t) => [t.id, t])), [index])
-  const fixture = view.match === 'next' ? undefined : use(load<Fixture>(`fixture/${view.match}.json`))
-  const brief = fixture ? fixture.briefs.find((b) => b.team === view.team)! : use(load<Brief>(`upcoming/${view.team}.json`))
-  const sheets = useMemo(() => sheetsOf(brief), [brief])
+  const { fixture, brief } = useBrief(view)
   const { map, side } = useMemo(() => stageOf(brief, view.map, view.side), [brief, view.map, view.side])
   /** The address of what is on screen, with nothing left open. */
   const here = { ...view, map: map.map, side }
@@ -61,9 +56,10 @@ export function BriefPage(props: Props) {
   const habits = useMemo(() => habitsOf(brief, map, side), [brief, map, side])
   const rounds = useMemo(() => roundsOf(fixture, brief, map.map, side), [fixture, brief, map, side])
   const played = rounds.findIndex((r) => r.number === view.round) + 1
-  const marks = useMarks(`${view.match}/${brief.team}/${map.map}/${side}`, !paper)
+  const place = paper ? 'paper' : `${view.match}/${brief.team}/${map.map}`
+  const marks = useMarks(`${place}/${side}`)
   /** Agents stay the same when the sides change. */
-  const picks = useMarks(`${view.match}/${brief.team}/${map.map}`, !paper)
+  const picks = useMarks(place)
   const brought = useCallback(
     (what: OnAgent) => {
       if (!what.agent) return true
@@ -85,18 +81,13 @@ export function BriefPage(props: Props) {
   const shown = useMemo(() => new Map(habits.map((h) => [h.key, inRoundsWith(money, h.spot, forecasts.get(h.key)!)])), [habits, forecasts, money])
 
   const sheetOfPaper = useOneSheet()
-  const { reel, loaded: reelLoaded } = useReel(brief.team, map.map)
-  const [mapReady, setMapReady] = useState(false)
-  const onMapSized = useCallback(() => setMapReady(true), [])
-  useEffect(() => {
-    if (paper && mapReady && reelLoaded) onPaperReady?.()
-  }, [paper, mapReady, reelLoaded, onPaperReady])
+  const reel = useReel(brief.team, map.map)
   const [filter, setFilter] = useState<FilmFilter>(EVERYTHING)
   const [spotlight, setSpotlight] = useState<{ player: string; what: string }>()
   const [active, setActive] = useState<readonly string[]>([])
   const onActive = useCallback((...keys: string[]) => setActive(keys), [])
   const [open, setOpen] = useState<string | null>(null)
-  const intro = useIntro(!paper && view.mode === 'again' && view.round === 0, reel !== undefined)
+  const intro = useIntro(!paper && view.mode === 'again' && view.round === 0 && reel !== null, reel !== undefined)
   const gathered = view.mode === 'again' && !intro
   const dots = useMemo(() => (reel ? dotsOf(reel, side, view.mode === 'did' ? filter : EVERYTHING, habits, before) : []), [reel, side, view.mode, filter, habits, before])
 
@@ -167,10 +158,10 @@ export function BriefPage(props: Props) {
     go({ ...here, mode })
   }
 
-  const page = (printing: boolean, onPrintAll?: () => void) => (
-    <div className={`flex min-h-full flex-col lg:h-full lg:flex-row print:h-auto print:flex-row print:[print-color-adjust:exact] ${printing ? 'print:hidden' : ''}`}>
+  return (
+    <div className="flex min-h-full flex-col lg:h-full lg:flex-row print:h-auto print:flex-row">
       <main className="bg-sky relative flex flex-col lg:min-w-0 lg:flex-1 print:w-[44%] print:bg-transparent">
-        <Header index={index} teams={teams} view={here} fixture={fixture} brief={brief} sheetCount={sheets.length} onChange={to} onPrintAll={paper ? undefined : onPrintAll} />
+        <Header index={index} teams={teams} view={here} fixture={fixture} brief={brief} onChange={to} onPrintAll={onPrintAll} />
         <div className="relative min-h-[78vw] flex-1 sm:min-h-[560px] lg:min-h-0 print:h-[158mm] print:min-h-0 print:flex-none">
           <div className="absolute inset-x-3 inset-y-2 lg:inset-x-6 print:inset-0">
             <MapStage
@@ -188,7 +179,6 @@ export function BriefPage(props: Props) {
               happened={happened}
               round={played}
               defaults={defaults}
-              onSized={paper ? onMapSized : undefined}
             />
           </div>
           {view.mode === 'again' && <Key numbers={on.length > 0} plants={habits.some((h) => h.kind === 'plant')} aims={on.some((h) => h.spot.aim !== undefined)} />}
@@ -241,12 +231,13 @@ export function BriefPage(props: Props) {
       <aside ref={sheetOfPaper} className="bg-cloud w-full px-5 py-5 lg:w-[clamp(430px,37vw,620px)] lg:overflow-y-auto lg:px-7 lg:py-6 print:w-[56%] print:columns-2 print:gap-x-8 print:overflow-visible print:py-0 print:pr-0 print:[zoom:var(--print,0.66)]">
         {view.mode === 'did' ? (
           <>
-            <Title>{map.played ? filmTitle(filter.layer, onFilm, player || team.name, side, sheet.name) : briefTitle({ own: [], sure: [], doubt: [], team: team.name, ours, seen: false, side, map: sheet.name })}</Title>
+            <Title>{map.played ? filmTitle(filter.layer, reel ? onFilm : undefined, player || team.name, side, sheet.name) : briefTitle({ own: [], sure: [], doubt: [], team: team.name, ours, seen: false, side, map: sheet.name })}</Title>
             {map.played === 0 && (
               <p className="mt-3 max-w-prose">
                 {unseen(team.name, sheet.name)} {elsewhere && `The forecast comes from film of ${elsewhere}.`}
               </p>
             )}
+            {reel === null && <p className="mt-3">The film did not load. Reload the page to try again.</p>}
             {reel && map.played > 0 && (
               <FilmPanel
                 reel={reel}
@@ -328,18 +319,6 @@ export function BriefPage(props: Props) {
       </aside>
     </div>
   )
-  if (paper) return page(false)
-  return (
-    <PrintAll
-      view={here}
-      sheets={sheets}
-      renderCopy={(copyView, onReady) => (
-        <BriefPage index={index} maps={maps} view={copyView} go={noNavigation} paper onPaperReady={onReady} />
-      )}
-    >
-      {({ printing, onPrintAll }) => page(printing, onPrintAll)}
-    </PrintAll>
-  )
 }
 
 const bring = (section: RefObject<HTMLElement | null>) => section.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
@@ -396,36 +375,23 @@ function Silence({ brief, map, name, team, ours, spots, onChange }: SilenceProps
   )
 }
 
-/** The film loads after the brief, because the brief is what you came for. */
-function useReel(team: string, map: string): { reel?: Reel; loaded: boolean } {
-  const [state, setState] = useState<{ team: string; map: string; reel?: Reel }>()
+/** The film loads after the brief, because the brief is what you came for. Null means that it did not arrive. */
+function useReel(team: string, map: string): Reel | null | undefined {
+  const [answer, setAnswer] = useState<{ team: string; map: string; reel: Reel | null }>()
   useEffect(() => {
     let current = true
-    load<Reel>(`reel/${team}/${map}.json`).then(
-      (reel) => current && setState({ team, map, reel }),
-      () => current && setState({ team, map }),
-    )
+    const put = (reel: Reel | null) => current && setAnswer({ team, map, reel })
+    load<Reel>(`reel/${team}/${map}.json`).then(put, () => put(null))
     return () => {
       current = false
     }
   }, [team, map])
-  const current = state?.team === team && state.map === map
-  const reel = current && state.reel?.team === team && state.reel.map === map ? state.reel : undefined
-  return { reel, loaded: current }
+  return answer?.team === team && answer.map === map ? answer.reel : undefined
 }
 
 /** Shows the film for a moment before the first forecast, once per visit. */
 function useIntro(wanted: boolean, ready: boolean): boolean {
   const [on, setOn] = useState(wanted && !introduced)
-  useEffect(() => {
-    const finish = () => {
-      if (!on) return
-      introduced = true
-      flushSync(() => setOn(false))
-    }
-    window.addEventListener('beforeprint', finish)
-    return () => window.removeEventListener('beforeprint', finish)
-  }, [on])
   useEffect(() => {
     if (!on) return
     if (!wanted) {
@@ -433,11 +399,18 @@ function useIntro(wanted: boolean, ready: boolean): boolean {
       return
     }
     if (!ready) return
-    const timer = setTimeout(() => {
+    const end = () => {
       introduced = true
       setOn(false)
-    }, 1400)
-    return () => clearTimeout(timer)
+    }
+    // Somebody who prints right away wants the forecast on paper. The browser takes its picture as soon as this returns.
+    const endNow = () => flushSync(end)
+    window.addEventListener('beforeprint', endNow)
+    const timer = setTimeout(end, 1400)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('beforeprint', endNow)
+    }
   }, [on, wanted, ready])
   return on
 }

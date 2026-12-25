@@ -1,5 +1,6 @@
-import { startTransition, useCallback, useMemo, useRef } from 'react'
+import { startTransition, useCallback, useMemo, useRef, useState } from 'react'
 import { BriefPage } from './brief/BriefPage'
+import { PrintAll } from './brief/PrintAll'
 import { load, useData } from './data/load'
 import type { Index, MapSheet } from './data/types'
 import { useHash, type View } from './data/view'
@@ -26,7 +27,18 @@ export function App() {
     [setHash],
   )
 
-  return view.page === 'proof' ? <ProofPage index={index} /> : <BriefPage index={index} maps={maps} view={view} go={go} />
+  const [printing, setPrinting] = useState(false)
+  const printed = useCallback(() => setPrinting(false), [])
+
+  if (view.page === 'proof') return <ProofPage index={index} />
+  return (
+    <>
+      <div className={`contents ${printing ? 'print:hidden' : ''}`}>
+        <BriefPage index={index} maps={maps} view={view} go={go} onPrintAll={() => setPrinting(true)} />
+      </div>
+      {printing && <PrintAll index={index} maps={maps} view={view} onDone={printed} />}
+    </>
+  )
 }
 
 /** Fills the gaps of an address with sensible defaults. */

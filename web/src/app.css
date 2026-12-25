@@ -47,7 +47,8 @@
     height: 100%;
   }
   body {
-    @apply bg-cloud text-ink font-sans text-[15px] leading-snug antialiased;
+    /* Browsers leave the bars and the filled marks off the paper unless a page insists on its colors. */
+    @apply bg-cloud text-ink font-sans text-[15px] leading-snug antialiased [print-color-adjust:exact];
   }
   button {
     @apply cursor-pointer;

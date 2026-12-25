@@ -53,7 +53,7 @@ export const SIDES: Side[] = ['defense', 'attack']
 /** How many numbered habits there are on one side of a map. */
 export const numbered = (map: MapBrief, side: Side) => map[side].spots.filter((s) => s.kind === 'own').length
 
-/** Starting with the fuller side gives the coach the clearest read first; ties keep defense ahead. */
+/** The sheets worth handing out: every map and side with a numbered habit, in the order of the tabs, the side with more to say first. */
 export function sheetsOf(brief: Brief): { map: MapBrief; side: Side }[] {
   return brief.maps.flatMap((map) =>
     SIDES.toSorted((a, b) => numbered(map, b) - numbered(map, a))

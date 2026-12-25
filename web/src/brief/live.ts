@@ -17,7 +17,6 @@ export interface Marks {
 }
 
 type Sheet = Record<string, string>
-const EMPTY: Marks = { of: () => BLANK, set: () => {}, clear: () => {}, any: false }
 
 function read(id: string): Sheet {
   try {
@@ -27,34 +26,31 @@ function read(id: string): Sheet {
   }
 }
 
-export function marksFor(sheet: Sheet, save: (next: Sheet) => void, enabled: boolean): Marks {
-  if (!enabled) return EMPTY
-  return {
-    of: (key) => sheet[key] ?? BLANK,
-    set: (round, mark, ...keys) => save({ ...sheet, ...Object.fromEntries(keys.map((key) => [key, [...(sheet[key] ?? BLANK)].with(round, mark).join('')])) }),
-    clear: () => save({}),
-    any: Object.values(sheet).some((r) => /[01]/.test(r)),
-  }
-}
-
-export function useMarks(match: string, enabled = true): Marks {
+export function useMarks(match: string): Marks {
   const id = `dejavu/live/${match}`
-  const [state, setState] = useState(() => ({ id, enabled, sheet: enabled ? read(id) : {} }))
-  const sheet = enabled ? (state.id === id && state.enabled ? state.sheet : read(id)) : {}
-  if (enabled && (state.id !== id || !state.enabled)) setState({ id, enabled, sheet })
+  const [state, setState] = useState(() => ({ id, sheet: read(id) }))
+  const sheet = state.id === id ? state.sheet : read(id)
+  if (state.id !== id) setState({ id, sheet })
 
   const save = useCallback(
     (next: Sheet) => {
-      if (!enabled) return
-      setState({ id, enabled, sheet: next })
+      setState({ id, sheet: next })
       try {
         localStorage.setItem(id, JSON.stringify(next))
       } catch {
         // Private windows may refuse to store anything; the marks still work until the tab closes.
       }
     },
-    [id, enabled],
+    [id],
   )
 
-  return useMemo(() => marksFor(sheet, save, enabled), [enabled, sheet, save])
+  return useMemo<Marks>(
+    () => ({
+      of: (key) => sheet[key] ?? BLANK,
+      set: (round, mark, ...keys) => save({ ...sheet, ...Object.fromEntries(keys.map((key) => [key, [...(sheet[key] ?? BLANK)].with(round, mark).join('')])) }),
+      clear: () => save({}),
+      any: Object.values(sheet).some((r) => /[01]/.test(r)),
+    }),
+    [sheet, save],
+  )
 }

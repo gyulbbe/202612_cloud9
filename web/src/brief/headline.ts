@@ -9,8 +9,9 @@ const doing = (side: Side, map: string) => `${side === 'defense' ? 'defending' :
 
 export const unseen = (team: string, map: string) => `The data has no earlier match of ${team} on ${map}.`
 
-/** Says how much there is on film of a team, or of one player. */
-export function filmTitle(layer: Layer, n: number, who: string, side: Side, map: string): string {
+/** Says how much there is on film of a team, or of one player. Nobody knows until the film is there. */
+export function filmTitle(layer: Layer, n: number | undefined, who: string, side: Side, map: string): string {
+  if (n === undefined) return `What ${who} did ${doing(side, map)}`
   const what = { operator: `Where ${who} held the Operator`, kills: `Where ${who} got ${count(n, 'kill')}`, utility: `${things(n)} ${who} did` }[layer]
   return `${what} ${doing(side, map)}`
 }
