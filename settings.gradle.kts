@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 
-include(":engine", ":pipeline")
+include(":engine", ":rehearsal", ":pipeline")

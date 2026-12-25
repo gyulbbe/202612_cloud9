@@ -24,12 +24,12 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - uses: gradle/actions/setup-gradle@v5
 
-      # The same engine tests run twice: on the JVM, where forecasts are graded, and in JavaScript, where coaches use them.
+      # These tests run twice: on the JVM, where forecasts are graded and orders are made, and in JavaScript, where people use them.
       - name: Kotlin tests
-        run: ./gradlew :engine:jvmTest :engine:jsNodeTest :pipeline:test --console=plain
+        run: ./gradlew :engine:jvmTest :engine:jsNodeTest :rehearsal:jvmTest :rehearsal:jsNodeTest :pipeline:test --console=plain
 
-      - name: Engine for the browser
-        run: ./gradlew :engine:jsNodeProductionLibraryDistribution --console=plain
+      - name: Engine and rehearsal for the browser
+        run: ./gradlew jsNodeProductionLibraryDistribution --console=plain
 
       - name: Web app
         working-directory: web
@@ -66,7 +66,7 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - uses: gradle/actions/setup-gradle@v5
-      - run: ./gradlew :engine:jsNodeProductionLibraryDistribution --console=plain
+      - run: ./gradlew jsNodeProductionLibraryDistribution --console=plain
       - name: Match day
         working-directory: web
         run: |

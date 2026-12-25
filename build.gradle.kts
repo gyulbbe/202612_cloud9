@@ -9,6 +9,7 @@ plugins {
 
 dependencies {
     kover(project(":engine"))
+    kover(project(":rehearsal"))
     kover(project(":pipeline"))
 }
 

@@ -1,6 +1,6 @@
 # For agents working on Déjà Vu
 
-Déjà Vu forecasts which habits a VALORANT team repeats in its next match. Read [README.md](README.md) for what it does and [docs/METHODOLOGY.md](docs/METHODOLOGY.md) for how.
+Déjà Vu forecasts which habits a VALORANT team repeats in its next match, and turns rounds of that team into orders that five friends can play the evening before. Read [README.md](README.md) for what it does and [docs/METHODOLOGY.md](docs/METHODOLOGY.md) for how.
 
 ## The one rule that cannot be undone
 
@@ -11,17 +11,18 @@ Déjà Vu forecasts which habits a VALORANT team repeats in its next match. Read
 | Path | What | Depends on |
 |---|---|---|
 | `engine/` | The forecast. Kotlin Multiplatform, no libraries. All of it is in `commonMain`; `jsMain` hands it to the web app. | nothing |
-| `pipeline/` | Feeds → rounds → habits → backtest → JSON for the app. Kotlin/JVM. | `engine` |
-| `web/` | The coach's screen. React, TypeScript, Tailwind. | `engine` as JavaScript |
+| `rehearsal/` | A round somebody played → orders a person can hear in time and walk in time. Which rounds to play, what counts as done, routes around walls. Kotlin Multiplatform, no libraries. | nothing |
+| `pipeline/` | Feeds → rounds → habits → backtest → JSON for the app. Kotlin/JVM. | `engine`, `rehearsal` |
+| `web/` | The coach's screen and the stand-ins' phones. React, TypeScript, Tailwind. | `engine` and `rehearsal` as JavaScript |
 
-Inside `pipeline`, packages build on each other in this order: `model`, `feed`, `maps`, `store`, `habit`, `answer`, `export`.
+Inside `pipeline`, packages build on each other in this order: `model`, `feed`, `maps`, `store`, `habit`, `answer`, `rehearse`, `export`.
 
 ## Commands
 
 ```sh
-./gradlew :engine:jvmTest :pipeline:test                    # Kotlin tests; CI also runs :engine:jsNodeTest
+./gradlew :engine:jvmTest :rehearsal:jvmTest :pipeline:test  # Kotlin tests; CI also runs :engine:jsNodeTest and :rehearsal:jsNodeTest
 ./gradlew :koverLog :koverVerify                            # how much of the Kotlin code they run; below 90% fails
-./gradlew :engine:jsNodeProductionLibraryDistribution       # the engine for the web app
+./gradlew jsNodeProductionLibraryDistribution                # engine and rehearsal for the web app
 cd web && npm run typecheck && npm test && npm run build
 npm run dev                                                 # then, in a second terminal:
 npm run tour && npm run match-day                           # opens and prints every view; plays a match day
@@ -33,7 +34,8 @@ Without match data, `npm run demo-data` in `web` fetches the aggregates of the p
 ## How we work
 
 - **No forecast sees the future.** `Walk` is the only place that hands out forecasts, and `WalkTest` guards it. All a brief knows about its own match is who plays and on which maps, and `BriefsTest` guards that. Anything learned (spots, temperaments, tells, prices) takes a `learnUntil`.
-- **One engine.** Do not rewrite a formula in TypeScript. Add it to `engine` with a test and export it in `jsMain`.
+- **One engine.** Do not rewrite a formula in TypeScript. Add it to `engine` or `rehearsal` with a test and export it in `jsMain`.
+- **Nobody is told to do what a person cannot do.** `Director` makes the orders, `Check` finds what is wrong with them, and `DirectorTest` makes sure that rounds from film never have a problem.
 - **The text says what the code does.** `RebuildTest` compares the engine with a program that Junie wrote from `docs/METHODOLOGY.md` alone. If you change the forecast, change the text too. Then `node tools/rebuild.mjs 5` has five sessions of an agent that has not seen the code write the program again.
 - **Say only what the data shows.** If a number has no proof behind it, the screen says so. No invented tactical advice.
 - **The same film gives the same files.** Export twice, compare: they must be byte for byte the same.

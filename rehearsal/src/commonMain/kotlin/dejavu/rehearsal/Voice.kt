@@ -1,0 +1,87 @@
+package dejavu.rehearsal
+
+/**
+ * The words that somebody hears in one ear.
+ *
+ * There is one recording for every phrase, so any round on any map can be spoken without making new ones. Phrases have
+ * names such as "walk/c-garage" or "use/snake-bite".
+ *
+ * @param recorded how many seconds each recording lasts
+ */
+public class Voice(private val recorded: Map<String, Double> = emptyMap()) {
+    /** How many seconds [phrase] takes to say. What nobody has recorded yet gets a guess on the safe side. */
+    public fun seconds(phrase: String): Double = recorded[phrase] ?: (0.5 + 0.08 * phrase.substringAfter('/').length)
+
+    /**
+     * What somebody hears before the round, from the moment they ask for it: one ability after the other, with time to
+     * walk there and use it. Then where to wait, and what to do as soon as the round starts.
+     */
+    public fun setUp(seat: Seat): List<Cue> {
+        val cues = ArrayList<Cue>()
+        var free = 0.0
+        var at: Spot? = null
+        fun say(phrase: String) { cues += Cue(free, phrase, seconds(phrase)); free = cues.last().until + BREATH }
+        for (use in seat.setUp) {
+            say(from(use.place.name))
+            say(use(use.ability))
+            free += Stride.seconds(at?.metersTo(use.place.spot) ?: 0.0) + HANDS
+            at = use.place.spot
+        }
+        say(waitAt(seat.start.name))
+        val first = everything(seat.orders).filter { it.from < 0 && it.phrase !in COUNTDOWN }
+        if (first.isNotEmpty()) say(AT_THE_START)
+        first.forEach { say(it.phrase) }
+        return cues
+    }
+
+    /** What somebody hears during the round, second by second, until they may play as they like. */
+    public fun round(seat: Seat): List<Cue> = script(seat.orders).let { it + Cue(maxOf(Seat.ENDS, (it.lastOrNull()?.until ?: 0.0) + BREATH), FREE, seconds(FREE)) }
+
+    /** The words for [orders]. What would have to begin before the round does is left out: they have heard it in the [setUp]. */
+    public fun script(orders: List<Order>): List<Cue> = everything(orders).filter { it.from >= 0 }
+
+    private fun everything(orders: List<Order>): List<Cue> {
+        val cues = ArrayList<Cue>()
+        for (order in orders) cues += when (order) {
+            is Move -> listOf(ending(order.at, move(order)))
+            is Use -> countdown(order, cues.lastOrNull()?.until ?: Double.NEGATIVE_INFINITY)
+        }
+        return cues
+    }
+
+    /** The name, as much of "three, two, one" as there is time for after second [free], and "now" exactly when it has to happen. */
+    private fun countdown(order: Use, free: Double): List<Cue> {
+        val name = use(order.ability)
+        val now = Cue(order.at, NOW, seconds(NOW))
+        val counted = COUNTDOWN.mapIndexed { i, word -> Cue(order.at - COUNTDOWN.size + i, word, seconds(word)) }
+        val count = counted.indices.map { counted.drop(it) }.firstOrNull { it.first().from - BREATH - seconds(name) >= free + BREATH }.orEmpty()
+        return listOf(ending((count.firstOrNull() ?: now).from - BREATH, name)) + count + now
+    }
+
+    private fun ending(at: Double, phrase: String): Cue = seconds(phrase).let { Cue(at - it, phrase, it) }
+
+    public companion object {
+        public val COUNTDOWN: List<String> = listOf("count/three", "count/two", "count/one")
+        public const val NOW: String = "count/now"
+        public const val AT_THE_START: String = "say/when-it-starts"
+        public const val FREE: String = "say/now-play-freely"
+
+        /** Seconds of silence between two phrases. */
+        public const val BREATH: Double = 0.12
+
+        /** Seconds it takes to aim and use one ability before the round, when nobody is in a hurry. */
+        public const val HANDS: Double = 3.0
+
+        public fun move(order: Move): String = order.towards?.let { "towards/${slug(it)}" } ?: "walk/${slug(order.place.name)}"
+        public fun use(ability: String): String = "use/${slug(ability)}"
+        public fun from(place: String): String = "from/${slug(place)}"
+        public fun waitAt(place: String): String = "wait/${slug(place)}"
+
+        public fun slug(name: String): String = name.lowercase().replace(' ', '-').replace('/', '-')
+    }
+}
+
+/** One recording: the second at which it begins, and how long it lasts. */
+public data class Cue(val from: Double, val phrase: String, val seconds: Double) {
+    public val until: Double get() = from + seconds
+}
