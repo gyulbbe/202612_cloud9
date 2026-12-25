@@ -684,6 +684,26 @@ export const ko: Language = {
       tip: (said, did) => `예상 ${said}회, 실제 ${did}회`,
     },
 
+    evenings: {
+      title: (friends, scrim) => `친구 다섯과 연습하면 다음 경기에 나올 것의 ${percent(friends)}를 미리 만납니다. 비슷한 팀과의 연습 경기는 ${percent(scrim)}입니다.`,
+      how: (graded, uses, done) =>
+        `이 가운데 ${number(graded)}경기로 계산했습니다. 상대가 라운드 첫 30초에 쓴 스킬 중 전날 저녁에 이미 만난 것, 곧 같은 자리에서 나온 같은 스킬이 얼마나 되는지 셌습니다. 스킬은 모두 ${number(uses)}번입니다. 사람은 놓치는 것이 있으므로 친구들은 지시의 ${percent(done)}만 지킨다고 보았습니다.`,
+      can: (l) =>
+        `사람이 목소리를 따라 할 수 있을까요? 선수 ${number(l.seats)}명의 라운드를 지시로 바꿔 보았습니다. 지시를 모두 지키면 실제 선수가 있던 곳에서 평균 ${l.metersOff.toFixed(1)}m 떨어져 있고, 선수가 쓴 스킬의 ${percent(l.asked)}를 쓰게 됩니다. 사람이 할 수 없는 지시는 ${l.problems ? `${number(l.problems)}개였습니다` : '하나도 없었습니다'}.`,
+      learned: '미리 만났다고 해서 익힌 것은 아닙니다. 이렇게 해서 라운드를 더 이기는지는 아직 아무도 재 보지 않았습니다.',
+      length: '연습하는 라운드 수',
+      rounds: (n) => `${n}라운드`,
+      evening: '전날 저녁',
+      met: '다음 경기에서 나온 것 중 미리 만난 비율',
+      any: '아무 팀과 한 연습 경기',
+      similar: '요원 구성이 거의 같은 팀과 한 연습 경기',
+      best: '그런 팀의 가장 좋은 라운드를 실수 없이 했을 때',
+      friends: (done) => (done === 1 ? '친구 다섯이 지시를 모두 지켰을 때' : `친구 다섯이 지시의 ${percent(done)}를 지켰을 때`),
+      film: '라운드를 고르는 영상에 있는 모든 것',
+      note: (similar, best) =>
+        `나란히 비교하면 지시의 70%를 지킨 친구들이 비슷한 팀과의 연습 경기보다 ${(similar.met * 100).toFixed(1)}%p(± ${(similar.within * 100).toFixed(1)}), 그런 팀의 가장 좋은 라운드보다 ${(best.met * 100).toFixed(1)}%p(± ${(best.within * 100).toFixed(1)}) 더 많이 보여 줍니다.`,
+    },
+
     briefs: {
       title: (miss, of) => `Cloud9 상대 팀 리포트: 예상한 횟수는 평균 ${of}회, 실제와의 차이는 평균 ${miss}회입니다`,
       all: (n, said, did) =>

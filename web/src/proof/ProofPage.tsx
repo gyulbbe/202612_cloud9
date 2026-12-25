@@ -7,6 +7,7 @@ import { LanguageSwitch, useLanguage } from '../language/Languages'
 import { Wordmark } from '../ui/Wordmark'
 import { Answers } from './Answers'
 import { Briefs } from './Briefs'
+import { Evenings, shownBy, USUAL } from './Evenings'
 import { Fade } from './Fade'
 import { Honesty } from './Honesty'
 import { Matches } from './Matches'
@@ -32,6 +33,7 @@ export function ProofPage({ index }: { index: Index }) {
   const miss = opponents.reduce((n, s) => n + Math.abs(s.expected - s.actual), 0) / opponents.length
   const kind = (money: string) => r.money.find((m) => m.money === money)!
   const redrawn = [...r.lines, ...r.buys].map((l) => Math.abs(l.gain))
+  const evening = r.practice.sizes[0]!
 
   return (
     <main className="min-h-full">
@@ -71,6 +73,12 @@ export function ProofPage({ index }: { index: Index }) {
         <p>{t.lock.how(r.gradedMatches, r.grades.length)}</p>
         <p className="text-base">{t.lock.agent}</p>
         <Terms />
+      </Claim>
+
+      <Claim title={t.evenings.title(shownBy(r.practice, evening.rounds, USUAL), evening.similar.met)} chart={<Evenings practice={r.practice} />}>
+        <p>{t.evenings.how(r.practice.matches, r.practice.uses, USUAL)}</p>
+        <p>{t.evenings.can(r.practice.listeners)}</p>
+        <p className="text-base">{t.evenings.learned}</p>
       </Claim>
 
       <Claim title={t.briefs.title(Math.round(miss), Math.round(sum('expected') / opponents.length))} chart={<Briefs scores={opponents} index={index} />}>

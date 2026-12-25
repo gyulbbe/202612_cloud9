@@ -51,6 +51,16 @@ class CoverageTest {
     }
 
     @Test
+    fun whoeverStandsStillIsEasyToFollow() {
+        val listeners = coverage.listeners()
+        assertTrue(listeners.seats > 1_000)
+        assertEquals(0.0, listeners.metersOff)
+        assertEquals(0.0, listeners.walks)
+        assertEquals(1.0, listeners.asked)
+        assertEquals(0, listeners.problems)
+    }
+
+    @Test
     fun saysTheSameEveryTime() {
         val (one, two) = List(2) { kotlinx.serialization.json.Json.encodeToString(Coverage(film, Rosters(film)).dto()) }
         assertEquals(one, two)

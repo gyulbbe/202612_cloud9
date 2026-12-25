@@ -675,6 +675,26 @@ export const en = {
       tip: (said: number, did: number) => `said ${said}, did ${did}`,
     },
 
+    evenings: {
+      title: (friends: number, scrim: number) => `An evening with five friends shows ${percent(friends)} of what comes. A scrim shows ${percent(scrim)}.`,
+      how: (graded: number, uses: number, done: number) =>
+        `Before ${graded} of these matches we asked: how much of what a team then used in the first half minute could its opponent have met the evening before, the same ability from the same place? ${number(uses)} abilities. The friends do ${percent(done)} of what they are told, because people miss things.`,
+      can: (l: { seats: number; metersOff: number; asked: number; problems: number }) =>
+        `Can a person follow the voice? We turned the rounds of ${number(l.seats)} players into orders. Whoever does them all is ${l.metersOff.toFixed(1)} meters away from where the player was, on average, and uses ${percent(l.asked)} of what the player used. ${l.problems ? `${count(l.problems, 'order')} asked for more than a person can do.` : 'No order asks for more than a person can do.'}`,
+      learned: 'To meet something is not to learn it. Nobody has measured yet whether it wins rounds.',
+      length: 'How long you practice',
+      rounds,
+      evening: 'The evening before',
+      met: 'Met of the next match',
+      any: 'A scrim against any other team',
+      similar: 'A scrim against a team with almost the same agents',
+      best: 'The best rounds of such a team, without a mistake',
+      friends: (done: number) => (done === 1 ? 'Five friends who do every order' : `Five friends who do ${percent(done)} of their orders`),
+      film: 'Everything on the film the rounds are picked from',
+      note: (similar: { met: number; within: number }, best: { met: number; within: number }) =>
+        `Side by side, the friends who do 70% lead the scrim by ${(similar.met * 100).toFixed(1)} points (± ${(similar.within * 100).toFixed(1)}) and its best rounds by ${(best.met * 100).toFixed(1)} (± ${(best.within * 100).toFixed(1)}).`,
+    },
+
     briefs: {
       title: (miss: number, of: number) => `Briefs on Cloud9’s opponents: off by ${miss} in ${of}, on average`,
       all: (n: number, said: number, did: number) =>

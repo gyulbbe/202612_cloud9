@@ -209,6 +209,8 @@ So this is the bar for people who try it: the smallest share of orders with whic
 | Three | 75% | 70% |
 | Two | never enough | never enough |
 
+The rounds behind these tables put 120,615 players into orders. Somebody who does all they are told takes 1.9 walks, is 3.2 m away from where the player was, on average over the half minute, and uses 83% of what the player used. Orders that a person could not do: 0.
+
 ## Matches of Cloud9 and Cloud9 GC
 
 How often the numbered habits of both teams should have shown up, and how often they did.

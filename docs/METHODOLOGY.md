@@ -1,8 +1,8 @@
 # Methodology
 
-Déjà Vu answers one question before a match: **which of the things this opponent did on film will they do again?**
+Déjà Vu answers one question before a match: **which of the things this opponent did on film will they do again?** Then it lets a team meet them the evening before: five friends play rounds of that opponent, each with a voice in one ear.
 
-This page explains how a match feed becomes a percentage, how we know the percentage can be trusted, and where it cannot. The numbers here come out of the pipeline (`extract`, `study` and `export`); the main tables are in [results/README.md](results/README.md). The intervals around results are 95% intervals. Only the range next to a habit on a brief is narrower: it is meant to hold four times out of five.
+This page explains how a match feed becomes a percentage, how we know the percentage can be trusted, and where it cannot. [Section 9](#9-the-rehearsal) explains how a round on film becomes orders that a person can follow, and what that is worth. The numbers here come out of the pipeline (`extract`, `study` and `export`); the main tables are in [results/README.md](results/README.md). The intervals around results are 95% intervals. Only the range next to a habit on a brief is narrower: it is meant to hold four times out of five.
 
 - [1. From feed to rounds](#1-from-feed-to-rounds)
 - [2. What counts as the same thing](#2-what-counts-as-the-same-thing)
@@ -12,9 +12,10 @@ This page explains how a match feed becomes a percentage, how we know the percen
 - [6. What repeats and what does not](#6-what-repeats-and-what-does-not)
 - [7. What to do about it](#7-what-to-do-about-it)
 - [8. Money, and the match itself](#8-money-and-the-match-itself)
-- [9. What we chose by hand](#9-what-we-chose-by-hand)
-- [10. What we do not claim](#10-what-we-do-not-claim)
-- [11. Data and credits](#11-data-and-credits)
+- [9. The rehearsal](#9-the-rehearsal)
+- [10. What we chose by hand](#10-what-we-chose-by-hand)
+- [11. What we do not claim](#11-what-we-do-not-claim)
+- [12. Data and credits](#12-data-and-credits)
 
 ## 1. From feed to rounds
 
@@ -30,7 +31,7 @@ Code: [`SeriesReader`](../pipeline/src/main/kotlin/dejavu/feed/SeriesReader.kt),
 
 ## 2. What counts as the same thing
 
-"They trip A Main" is only a habit if two trips in A Main are the same trip. For every map, side, agent and ability we look for **spots**: the densest circle of 3 m (2 m for plants), then the next densest among what is left, until only one-offs remain. There is no number of clusters to choose, and a one-off stays a one-off. The search stops when the next circle would hold fewer than 12 uses, less than 0.4% of them all (3% for plants), or after 60 spots. A use belongs to a spot when it is within 4.8 m of its center, and a plant within 3.2 m. (With circles of 2 m or 4 m the forecasts come out nearly the same, see [section 9](#9-what-we-chose-by-hand).)
+"They trip A Main" is only a habit if two trips in A Main are the same trip. For every map, side, agent and ability we look for **spots**: the densest circle of 3 m (2 m for plants), then the next densest among what is left, until only one-offs remain. There is no number of clusters to choose, and a one-off stays a one-off. The search stops when the next circle would hold fewer than 12 uses, less than 0.4% of them all (3% for plants), or after 60 spots. A use belongs to a spot when it is within 4.8 m of its center, and a plant within 3.2 m. (With circles of 2 m or 4 m the forecasts come out nearly the same, see [section 10](#10-what-we-chose-by-hand).)
 
 Three details matter:
 
@@ -230,7 +231,58 @@ The browser does not repeat these formulas. The engine is a Kotlin Multiplatform
 
 Code: [`Budget`](../engine/src/commonMain/kotlin/dejavu/engine/Budget.kt).
 
-## 9. What we chose by hand
+## 9. The rehearsal
+
+A brief says what will come. To play against it, a team needs an opponent who does it. The real one has no time for that, and the next best practice partner plays like itself. So five people take the places of the five opponents, and a voice in one ear tells each of them what that player did.
+
+### From a round to orders
+
+The feed says where a player was, second by second, and what they used, when and where. Nobody can do all of that by ear. So a round is cut down to what a person can do:
+
+- **The first half minute.** By then the teams have met, and no round is like another. After 30 seconds the voice says "Now play freely".
+- **Before the round** up to four abilities, one after the other. Nobody is in a hurry.
+- **During the round** up to three walks and three abilities, and two seconds between any two abilities.
+
+Which walks? The program looks at all sets of up to three that can be spoken in time and walked in time. It takes the one whose listener does the most abilities at the right place, within 3 m of where the player stood, and then stays closest to the player, second by second. It counts on somebody who needs a second to react and then runs at 5.4 m/s, the speed with a rifle in hand. It knows to a hundredth of a second how long each recording takes: an order for a walk ends when the walk has to begin, and "now" falls on the moment the ability was used. No two things are said at once. A walk that brings a listener hardly any closer is left out.
+
+The way of a walk is the one the player took, without the loops, and around the walls. The feed can be silent about a player for seconds. If the straight line between two sightings leads through a wall, the walk goes around it, unless nobody could have been that fast (8 m/s). A place gets the name of the callout that is closest on foot. Between two rooms it is the one that can be seen from there.
+
+The program that makes the orders does not judge them. [`Check`](../rehearsal/src/commonMain/kotlin/dejavu/rehearsal/Check.kt) looks for what a person could not do: too far for the time, two things said at once, too many orders. For the rehearsals before the graded matches, 120,615 players were put into orders. Somebody who does everything they are told takes 1.9 walks, is 3.2 m away from where the player was, on average over the half minute, and uses 83% of what the player used. The check found nothing that a person could not do.
+
+**What the orders cannot say** is where an ability lands. The feed knows where a player stood and which way they looked, not where the dart went. So the map marks the place and the direction and nothing else. For smokes that are set on a map (Omen, Brimstone, Clove, Astra) that is only the place where the player stood.
+
+### Which rounds
+
+The rounds come from the last three matches of that team on this side of the map, none older than 180 days, and only from rounds with the five agents they brought last: a lobby keeps its agents. With fewer than 12 such rounds there is no rehearsal.
+
+Six of them are played. Every numbered habit shows up about as often as we expect it in the match: one with 70% in four rounds of six. So it also stays away now and then, as it will. Of all hands of six that do this, [`Dealer`](../rehearsal/src/commonMain/kotlin/dejavu/rehearsal/Dealer.kt) takes the one with the most different things to meet, and then shuffles it.
+
+### What it is worth
+
+Somebody practices the evening before. How much of what the opponent then uses in the first half minute have they met: the same ability, from within 5 m of the same place? We counted that for 2,442 halves in 465 of the graded matches, 230,061 abilities. As everywhere on this page, the evening before knows nothing of the match.
+
+| The evening before | 6 rounds | 12 rounds |
+|---|---:|---:|
+| A scrim against any other team | 19.7% ± 0.4 | 26.1% ± 0.5 |
+| A scrim against one of the five teams with the most equal agents | 26.9% ± 0.6 | 35.3% ± 0.7 |
+| The best rounds of such a team, played without a mistake | 31.8% ± 0.7 | 38.2% ± 0.8 |
+| **Five friends who do 70% of their orders** | **35.5%** | **44.0%** |
+| Five friends who do all of them | 42.4% | 49.8% |
+| Everything on film that the rounds are picked from | 56.8% | 56.8% |
+
+Side by side, five friends who do 70% of their orders show 8.6 points more than the scrim against a similar team (± 0.6) and 3.7 more than its best rounds (± 0.6).
+
+**The bar was set before anybody tried.** From the same count follows how many of the orders have to work before a rehearsal shows more than even the best rounds of a similar team would. For six rounds that is 60% with five or four friends and 75% with three. With two it is never enough. The app counts it after every rehearsal: in the replay of the game somebody says for each order whether that ability was used within 5 m and 3 seconds. What cannot be seen counts as not done.
+
+**To meet something is not to learn it.** Nobody has measured whether a rehearsal wins rounds, and neither have we.
+
+### Five phones without a connection
+
+All five see the same clock in the game. When it shows 0:05 before the round, everybody taps once, and each phone counts "three, two, one" by itself. From then on the page follows the clock of the sound, so that a phone that is a moment late to begin with catches up before the first word. [`evening.mjs`](../web/tools/evening.mjs) plays it with five browsers and compares.
+
+Code: [`Director`](../rehearsal/src/commonMain/kotlin/dejavu/rehearsal/Director.kt), [`Voice`](../rehearsal/src/commonMain/kotlin/dejavu/rehearsal/Voice.kt), [`Coverage`](../pipeline/src/main/kotlin/dejavu/export/Coverage.kt).
+
+## 10. What we chose by hand
 
 Most numbers in the model are learned from earlier matches. These are not. We picked them with the data in view, so here is what happens when they move.
 
@@ -243,8 +295,12 @@ Most numbers in the model are learned from earlier matches. These are not. We pi
 | Lock, Likely, Lean | 70%, 50%, 30% | Names for parts of one scale. The forecast is right all along it ([chart](https://gyulbbe.github.io/202612_cloud9/#/proof)) |
 | Setup ends | 15 seconds into the round | What is used later is graded as a tendency of its own: it does not repeat (0.1%) |
 | Enough film | 8 rounds of the player on the agent; 4 for plants and pistol buys; 1 map for picks | Below that there is no forecast |
+| Orders for one person | 3 walks | Without any a listener is 16 m away from the player, with one 5.4 m, with two 3.6, with three 3.1, with four 3.0 (on every 40th round of the film) |
+| | 3 abilities during the round, 4 before it | With two during the round they use 81% of what the player used, with three 85%, with four 85% |
+| How somebody walks | a second to react, then 5.4 m/s | Whoever needs two seconds is 3.6 m away instead of 3.1, whoever needs three 4.5 m |
+| The same thing to somebody who runs into it | from within 5 m | 3 m: five friends who do 70% show 28.8%, a similar scrim 19.6%, its best rounds 23.0%, and the bar is 50%. 8 m: 42.5%, 34.8%, 41.3% and 70%. (5 m: 35.5%, 26.9%, 31.8% and 60%. Measured by moving [`Dealer.ALIKE`](../rehearsal/src/commonMain/kotlin/dejavu/rehearsal/Dealer.kt) and exporting again) |
 
-## 10. What we do not claim
+## 11. What we do not claim
 
 - **The −16 points are an association, not an experiment.** Comparing a site with itself removes the obvious explanation, not every one: with a Cypher setup there may also be more defenders there.
 - **New line-ups are strangers.** With fewer than 8 rounds of film of a player on an agent there is no forecast for their utility, and the brief does not list what is missing. Only when it has nothing at all to say about a side does it show what an average team does there, and says that this is all it is.
@@ -252,7 +308,7 @@ Most numbers in the model are learned from earlier matches. These are not. We pi
 - **Playing the same opponent twice changes them.** The model does not know that they know.
 - **The feed has no sound, no crosshair and no comms.** Nothing here is about aim or calls.
 
-## 11. Data and credits
+## 12. Data and credits
 
 - Match data by [GRID](https://grid.gg), provided for this hackathon. © GRID eSports GmbH and Riot Games. Ability supplements © 2026 Cloud9 Esports, Inc. The match data is not in this repository. The published demo, on the `gh-pages` branch, holds what its pages show: counts per square meter, shares, and marks per round for matches of Cloud9, Cloud9 GC and their opponents.
 - Callout names and their coordinates come from the community project [valorant-api.com](https://valorant-api.com), retrieved on December 25, 2026. They are the in-game region names.

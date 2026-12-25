@@ -1,6 +1,7 @@
 package dejavu.export
 
 import dejavu.engine.Z95
+import dejavu.habit.Clip
 import dejavu.habit.Edition
 import dejavu.habit.Families
 import dejavu.habit.Film
@@ -8,6 +9,7 @@ import dejavu.habit.Study
 import dejavu.habit.Walk
 import dejavu.model.Side
 import dejavu.rehearsal.Act
+import dejavu.rehearsal.Check
 import dejavu.rehearsal.isAlike
 import dejavu.rehearse.Deck
 import dejavu.rehearse.Decks
@@ -42,6 +44,10 @@ class Coverage(private val film: Film, private val rosters: Rosters, private val
     private val editions = Edition.rolling(film)
     private val clips = film.clips.groupBy { it.match }
     private val habits = habits()
+    private val dealt: MutableSet<Part> = ConcurrentHashMap.newKeySet()
+
+    /** One player in one round. */
+    private data class Part(val clip: Clip, val side: Side, val agent: String)
 
     /** One side of one map of one graded match, and everything the team used on it in the half minute that is rehearsed. */
     private class Case(val match: Int, val deck: Deck, val habits: List<Expected>, val real: List<Act>)
@@ -71,7 +77,7 @@ class Coverage(private val film: Film, private val rosters: Rosters, private val
         share(Practice.SimilarDealt(rounds)).met.let { bar -> DONE.firstOrNull { share(Practice.StandIns(rounds, partners, it)).met > bar } }
 
     fun dto(): PracticeDto = PracticeDto(
-        matches, sides, uses, r3(share(Practice.Film).met), DONE,
+        matches, sides, uses, r3(share(Practice.Film).met), listeners(), DONE,
         ROUNDS.map { rounds ->
             val (any, similar, best) = listOf(Practice.Scrim(rounds, similar = false), Practice.Scrim(rounds, similar = true), Practice.SimilarDealt(rounds))
             val usual = Practice.StandIns(rounds, PARTNERS.first(), USUAL)
@@ -81,6 +87,21 @@ class Coverage(private val film: Film, private val rosters: Rosters, private val
             )
         },
     )
+
+    /** What becomes of the rounds that we dealt when everybody does what they are told. */
+    fun listeners(): ListenersDto {
+        val check = Check()
+        val all = film.clips.parMap { clip ->
+            Side.entries.flatMap { side -> side.slots.filter { Part(clip, side, clip.round.players[it].agent) in dealt }.map { checkNotNull(decks.take(clip, it)) to decks.seat(clip, side, clip.round.players[it].agent) } }
+        }.flatten()
+        return ListenersDto(
+            all.size,
+            r3(all.sumOf { (player, seat) -> player.steps.indices.sumOf { seat.whereAt(it.toDouble()).metersTo(player.steps[it]) } / player.steps.size } / all.size),
+            r3(all.sumOf { (_, seat) -> seat.moves.size }.toDouble() / all.size),
+            r3(all.sumOf { (_, seat) -> seat.setUp.size + seat.uses.size }.toDouble() / all.sumOf { (player, _) -> player.acts.size }),
+            all.sumOf { (_, seat) -> check.problems(seat).size },
+        )
+    }
 
     private fun Share.dto() = ShareDto(r3(met), r3(within))
 
@@ -149,7 +170,10 @@ class Coverage(private val film: Film, private val rosters: Rosters, private val
         val hand = case.deck.deal(case.habits, size).cards
         // Everybody keeps their agent for the whole rehearsal.
         return case.deck.agents.map { agent ->
-            hand.flatMap { decks.seat(case.deck.film[it], case.deck.side, agent).let { seat -> seat.setUp + seat.uses } }.map { Act(it.at, it.ability, it.place.spot) }
+            hand.flatMap {
+                dealt += Part(case.deck.film[it], case.deck.side, agent)
+                decks.seat(case.deck.film[it], case.deck.side, agent).let { seat -> seat.setUp + seat.uses }
+            }.map { Act(it.at, it.ability, it.place.spot) }
         }.sortedByDescending { it.size }
     }
 

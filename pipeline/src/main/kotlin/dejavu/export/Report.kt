@@ -129,6 +129,9 @@ class Report(private val r: RecordDto, private val scores: List<ScoreDto>, priva
         appendLine()
         table("Stand-ins", *p.sizes.map { "${it.rounds} rounds" }.toTypedArray())
         for (partners in listOf(5, 4, 3, 2)) line(NUMBERS.getValue(partners)) { size -> size.standIns.first { it.partners == partners }.pass?.let(::percent) ?: "never enough" }
+        appendLine()
+        val l = p.listeners
+        appendLine("The rounds behind these tables put ${count(l.seats)} players into orders. Somebody who does all they are told takes ${"%.1f".format(Locale.ROOT, l.walks)} walks, is ${"%.1f".format(Locale.ROOT, l.metersOff)} m away from where the player was, on average over the half minute, and uses ${percent(l.asked)} of what the player used. Orders that a person could not do: ${count(l.problems)}.")
     }
 
     private fun within(s: ShareDto) = "${tenth(s.met)} ± ${"%.1f".format(Locale.ROOT, 100 * s.within)}"

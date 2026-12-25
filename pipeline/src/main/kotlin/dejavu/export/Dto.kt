@@ -441,6 +441,20 @@ class PracticeSizeDto(
     val standIns: List<StandInsDto>,
 )
 
+/** What becomes of a round when people do exactly what they are told. */
+@Serializable
+class ListenersDto(
+    /** So many players were put into orders. */
+    val seats: Int,
+    /** How far somebody who listens is from where the player was, on average over the half minute. */
+    val metersOff: Double,
+    val walks: Double,
+    /** Share of the player's abilities that they are asked for. */
+    val asked: Double,
+    /** Orders that a person could not do. See [dejavu.rehearsal.Check]. */
+    val problems: Int,
+)
+
 /**
  * How much of a match somebody had met who practiced for it the day before: which of the abilities that the opponent
  * used in the first half minute of a round had come from the same place before. See [Coverage].
@@ -453,6 +467,7 @@ class PracticeDto(
     val uses: Int,
     /** Everything the team did in the matches that we deal from: more than that nobody can show. */
     val film: Double,
+    val listeners: ListenersDto,
     /** Shares of their orders that stand-ins do. */
     val done: List<Double>,
     val sizes: List<PracticeSizeDto>,

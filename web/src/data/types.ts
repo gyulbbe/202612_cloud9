@@ -437,6 +437,8 @@ export interface Practice {
   uses: number
   /** Share of it that is in the rounds that a rehearsal is picked from. */
   film: number
+  /** What becomes of the rounds when people do exactly what they are told. */
+  listeners: { seats: number; metersOff: number; walks: number; asked: number; problems: number }
   done: number[]
   sizes: PracticeSize[]
 }
