@@ -1,9 +1,11 @@
 package dejavu.engine
 
+import kotlin.math.abs
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
+/** HabitModelTest checks examples worked out by hand; this class checks what has to hold for any film. */
 class HabitPropertiesTest {
     @Test
     fun forecastStaysBetweenLeagueAndWeightedFilmRate() {
@@ -44,7 +46,7 @@ class HabitPropertiesTest {
             val shuffled = HabitModel.forecast(league, shuffledHistory, temperament).probability
             val difference = forward - shuffled
             assertTrue(
-                (if (difference < 0) -difference else difference) <= 1e-12,
+                abs(difference) <= 1e-12,
                 "case=$case forward=$forward shuffled=$shuffled history=$history shuffledHistory=$shuffledHistory temperament=$temperament",
             )
         }
@@ -64,8 +66,7 @@ class HabitPropertiesTest {
             val beforeDistance = before - league
             val afterDistance = after - league
             assertTrue(
-                (if (afterDistance < 0) -afterDistance else afterDistance) <=
-                    (if (beforeDistance < 0) -beforeDistance else beforeDistance) + TOLERANCE,
+                abs(afterDistance) <= abs(beforeDistance) + TOLERANCE,
                 "case=$case league=$league before=$before after=$after days=$days history=$history temperament=$temperament",
             )
         }
@@ -129,7 +130,7 @@ class HabitPropertiesTest {
             val widerRange = forecast.range(rounds, largerMass)
             val held = range.sumOf { distribution[it] }
             assertTrue(
-                held + TOLERANCE >= mass && widerRange.last - widerRange.first >= range.last - range.first,
+                held + TOLERANCE >= mass && widerRange.first <= range.first && widerRange.last >= range.last,
                 "case=$case rounds=$rounds probability=${forecast.probability} certainty=$certainty mass=$mass held=$held range=$range largerMass=$largerMass widerRange=$widerRange",
             )
         }
@@ -170,7 +171,7 @@ class HabitPropertiesTest {
             val withinBounds = listOf(aggregate, forward, reverse, shuffled).all { it.probability in 0.005..0.995 }
             val same = listOf(forward, reverse, shuffled).all {
                 val difference = aggregate.probability - it.probability
-                (if (difference < 0) -difference else difference) <= 1e-12 &&
+                abs(difference) <= 1e-12 &&
                     (aggregate.certainty - it.certainty in -1e-12..1e-12)
             }
             assertTrue(
