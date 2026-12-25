@@ -54,7 +54,7 @@ public class Director(private val callouts: Callouts, private val voice: Voice =
         private val end = steps.lastIndex * TICKS
         private val real = List(end + 1) { i -> if (i % TICKS == 0) steps[i / TICKS] else steps[i / TICKS].towards(steps[i / TICKS + 1], (i % TICKS).toDouble() / TICKS) }
         private val named = steps.map(callouts::at)
-        private val paths = Paths(steps)
+        private val paths = Paths(steps, callouts.floor)
         private val busy = voice.script(acts.map { use(it) })
         private val due = arrayOfNulls<List<Act>>(end + 1).also { due -> acts.groupBy { (it.at * TICKS).roundToInt().coerceIn(0, end) }.forEach { (tick, them) -> due[tick] = them } }
         private val strolls = HashMap<Int, Stroll?>()
@@ -80,7 +80,7 @@ public class Director(private val callouts: Callouts, private val voice: Voice =
             fun at(tick: Int) = order.copy(at = tick.toDouble() / TICKS)
         }
 
-        private fun stroll(from: Int, to: Int): Stroll? = strolls.getOrPut(from * steps.size + to) { if (paths.meters(from, to) < SHORT) null else Stroll(from, to) }
+        private fun stroll(from: Int, to: Int): Stroll? = strolls.getOrPut(from * steps.size + to) { if (paths.meters(from, to) in SHORT..FAR) Stroll(from, to) else null }
 
         fun best(): List<Order> {
             // Better than nothing: who stays where they started.
@@ -147,6 +147,9 @@ public class Director(private val callouts: Callouts, private val voice: Voice =
         /** Meters. A shorter walk is not worth an order. */
         const val SHORT = 3.0
 
+        /** Meters. Nobody gets farther than this in half a minute. */
+        const val FAR = 200.0
+
         /** One order more has to bring them closer to the player by this many meters, times seconds. */
         const val WORTH = 20.0
 
@@ -159,11 +162,26 @@ public class Director(private val callouts: Callouts, private val voice: Voice =
 
 /**
  * The shortest ways between places where a player was, along the way they went. Loops are cut where they cross their own
- * path. So every way is one that somebody has walked, and nobody needs a map to know where the walls are.
+ * path. So every way is one that somebody has walked.
+ *
+ * @param floor goes around the corners that lie between one second and the next. Without it, nobody knows of any walls.
  */
-internal class Paths(private val steps: List<Spot>) {
+internal class Paths(private val steps: List<Spot>, private val floor: Floor? = null) {
     private val n = steps.size
-    private val meters = Array(n) { a -> DoubleArray(n) { b -> steps[a].metersTo(steps[b]).let { if (a == b || b == a + 1 || it <= SAME) it else Double.MAX_VALUE } } }
+
+    /** From each second to the next. Null where nobody can walk, only an agent who jumps or teleports. */
+    private val legs = steps.zipWithNext { a, b -> if (floor == null) Way(listOf(a, b)) else floor.walk(a, b) }
+
+    private val meters = Array(n) { a ->
+        DoubleArray(n) { b ->
+            when {
+                a == b -> 0.0
+                b == a + 1 -> legs[a]?.meters ?: Double.MAX_VALUE
+                steps[a].isWithin(SAME, steps[b]) && isFree(steps[a], steps[b]) -> steps[a].metersTo(steps[b])
+                else -> Double.MAX_VALUE
+            }
+        }
+    }
     private val via = Array(n) { IntArray(n) { it } }
 
     init {
@@ -173,13 +191,21 @@ internal class Paths(private val steps: List<Spot>) {
         }
     }
 
+    private fun isFree(a: Spot, b: Spot) = floor?.sees(a, b) != false
+
+    /** [Double.MAX_VALUE] when there is no way. */
     fun meters(from: Int, to: Int): Double = meters[from][to]
 
     fun way(from: Int, to: Int): Way {
         val corners = arrayListOf(steps[from])
         var at = from
-        while (at != to) { at = via[at][to]; corners += steps[at] }
-        return Way(corners).straightened(TOLERANCE)
+        while (at != to) {
+            val next = via[at][to]
+            if (next == at + 1) corners += checkNotNull(legs[at]).corners.drop(1) else corners += steps[next]
+            at = next
+        }
+        // Whoever waited for a while is in the same place for many seconds.
+        return Way(corners.filterIndexed { i, c -> i == 0 || c != corners[i - 1] }).straightened(TOLERANCE, ::isFree)
     }
 
     private companion object {

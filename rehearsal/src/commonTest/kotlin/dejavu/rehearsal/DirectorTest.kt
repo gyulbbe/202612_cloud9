@@ -67,6 +67,23 @@ class DirectorTest {
         assertTrue(corner.moves.any { move -> move.way.corners.any { it.metersTo(B) < 1.0 } }, "nobody cuts through the wall between A and C")
     }
 
+    /** From one second to the next a player can be on the other side of a corner. */
+    @Test
+    fun nobodyIsSentThroughAWall() {
+        // Two rooms with a wall between them, open at the bottom.
+        val floor = Floor.of("M0 0 l1000 0 0 1500 200 0 0 -1500 1000 0 0 2000 -2200 0z M5000 0 l500 0 0 500 -500 0z")
+        val rooms = Director(Callouts(listOf(Place("A Site", Spot(500, 500)), Place("B Site", Spot(1_700, 500))), floor))
+        val steps = Steps(Spot(500, 500)).wait(5).walk(Spot(950, 1_400)).walk(Spot(1_250, 1_400)).walk(Spot(1_700, 500)).until(30)
+        val seat = rooms.seat(Take("viper", steps, listOf(Act(25.0, "snake-bite", Spot(1_700, 500)))))
+        assertEquals("B Site", seat.moves.last().place.name)
+        assertEquals(0, seat.leftOut)
+        for (move in seat.moves) move.way.corners.zipWithNext { a, b -> assertTrue(floor.sees(a, b), "$a to $b") }
+        // To an island one can only jump, so nobody is told to go there.
+        val jump = rooms.seat(Take("viper", Steps(Spot(500, 500)).wait(5).walk(Spot(5_250, 250), 99.0).until(30), listOf(Act(25.0, "snake-bite", Spot(5_250, 250)))))
+        assertEquals(emptyList(), jump.orders)
+        assertEquals(1, jump.leftOut)
+    }
+
     @Test
     fun twoThingsAtOnceAreTooMuch() {
         val seat = seat(Steps(A), Act(10.0, "snake-bite", A), Act(10.4, "poison-cloud", A), Act(16.0, "snake-bite", A))

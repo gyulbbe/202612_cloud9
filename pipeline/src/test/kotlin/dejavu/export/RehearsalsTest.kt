@@ -104,7 +104,7 @@ class RehearsalsTest {
         assertEquals(solo.rehearsal.agents, solo.team.map { it.agent })
         assertEquals(setOf("blue 0", "blue 1", "blue 2", "blue 3", "blue 4"), solo.team.map { it.player }.toSet())
         assertEquals(listOf("red 0", "red 1", "red 2", "red 3", "red 4"), solo.opponents.map { it.player })
-        for (path in solo.team + solo.opponents) assertEquals(2 * 31, path.xy.size, "second 0 to 30")
+        for (path in solo.team + solo.opponents) assertEquals(2 * 61, path.xy.size, "every half second from 0 to 30")
 
         assertEquals("trapwire", solo.rehearsal.habits[solo.habit].what)
         // They defend in rounds 1 to 12, and three times out of four the trap is there.

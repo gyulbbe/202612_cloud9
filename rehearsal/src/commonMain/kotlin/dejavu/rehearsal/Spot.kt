@@ -37,21 +37,27 @@ public class Way(public val corners: List<Spot>) {
     public fun after(meters: Double): Spot {
         var left = meters
         for ((a, b) in corners.zipWithNext()) {
+            if (left <= 0) return a
             val leg = a.metersTo(b)
-            if (left < leg) return a.towards(b, left.coerceAtLeast(0.0) / leg)
+            if (left < leg) return a.towards(b, left / leg)
             left -= leg
         }
         return corners.last()
     }
 
-    /** The same way without the corners that lie within [tolerance] meters of a straight line (Douglas-Peucker). */
-    public fun straightened(tolerance: Double): Way = Way(straighten(corners, tolerance))
-
-    private fun straighten(line: List<Spot>, tolerance: Double): List<Spot> {
-        if (line.size < 3) return line
-        val far = (1 until line.lastIndex).maxBy { line[it].metersToLine(line.first(), line.last()) }
-        if (line[far].metersToLine(line.first(), line.last()) <= tolerance) return listOf(line.first(), line.last())
-        return straighten(line.subList(0, far + 1), tolerance).dropLast(1) + straighten(line.subList(far, line.size), tolerance)
+    /**
+     * The same way without the corners that lie within [tolerance] meters of a straight line (Douglas-Peucker).
+     *
+     * @param isFree whether somebody can walk straight from one corner to another
+     */
+    public fun straightened(tolerance: Double, isFree: (Spot, Spot) -> Boolean = { _, _ -> true }): Way {
+        fun straighten(line: List<Spot>): List<Spot> {
+            if (line.size < 3) return line
+            val far = (1 until line.lastIndex).maxBy { line[it].metersToLine(line.first(), line.last()) }
+            if (line[far].metersToLine(line.first(), line.last()) <= tolerance && isFree(line.first(), line.last())) return listOf(line.first(), line.last())
+            return straighten(line.subList(0, far + 1)).dropLast(1) + straighten(line.subList(far, line.size))
+        }
+        return Way(straighten(corners))
     }
 }
 

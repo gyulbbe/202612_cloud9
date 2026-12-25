@@ -5,11 +5,14 @@ import dejavu.habit.Film
 import dejavu.maps.screenX
 import dejavu.maps.screenY
 import dejavu.model.Side
+import dejavu.rehearsal.Floor
 import dejavu.rehearsal.Move
 import dejavu.rehearsal.Order
 import dejavu.rehearsal.Place
 import dejavu.rehearsal.Seat
+import dejavu.rehearsal.Spot
 import dejavu.rehearsal.Use
+import dejavu.rehearsal.Way
 import dejavu.rehearse.Deck
 import dejavu.rehearse.Decks
 import dejavu.rehearse.Expected
@@ -97,7 +100,7 @@ class Rehearsals(
         val spot = habits[habit].second
         val clip = deck.film.first { film.matches[it.match].id == opening.match && it.round.number == opening.round }
         val round = rehearsal(deck, match, habits, listOf(clip))
-        fun path(slot: Int) = clip.round.players[slot].let { PathDto(it.agent, it.name, checkNotNull(Takes.of(clip.round, slot)).steps.flatMap { s -> listOf(s.x, s.y) }) }
+        fun path(slot: Int) = clip.round.players[slot].let { PathDto(it.agent, it.name, halves(checkNotNull(decks.take(clip, slot)).steps, decks.grounds[deck.map].callouts.floor).flatMap { s -> listOf(s.x, s.y) }) }
         val later = film.clips.filter { it.match == match && it.game.map == deck.map && it.round.team(deck.side) == deck.team }
         val answers = later.map { c ->
             val slot = deck.side.slots.first { c.round.players[it].id == spot.player }
@@ -108,6 +111,10 @@ class Rehearsals(
             habit, checkNotNull(spot.actual), answers,
         )
     }
+
+    /** Every half second, so that nobody cuts through a corner on the way. */
+    private fun halves(steps: List<Spot>, floor: Floor?): List<Spot> =
+        listOf(steps.first()) + steps.zipWithNext { a, b -> listOf((floor?.walk(a, b) ?: Way(listOf(a, b))).let { it.after(it.meters / 2) }, b) }.flatten()
 
     private fun player(clip: Clip, side: Side, agent: String): String = side.slots.map { clip.round.players[it] }.first { it.agent == agent }.name
 

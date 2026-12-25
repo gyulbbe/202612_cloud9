@@ -11,7 +11,7 @@ import dejavu.rehearsal.Floor.Companion.SQRT2
  *
  * @param floor where people can walk. Without it, the closest in a straight line has to do.
  */
-public class Callouts(public val places: List<Place>, floor: Floor? = null) {
+public class Callouts(public val places: List<Place>, public val floor: Floor? = null) {
     private val rooms = Rooms(places.map { it.spot }, floor)
 
     /** [spot] with the name that a player would use for it. */

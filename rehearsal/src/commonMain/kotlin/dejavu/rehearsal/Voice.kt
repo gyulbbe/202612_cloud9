@@ -42,6 +42,12 @@ public class Voice(private val recorded: Map<String, Double> = RECORDINGS) {
     /** The words for [orders]. What would have to begin before the round does is left out: they have heard it in the [setUp]. */
     public fun script(orders: List<Order>): List<Cue> = everything(orders).filter { it.from >= 0 }
 
+    /** For each of [orders], the second at which the voice begins with it. 0 when they have heard it before the round. */
+    public fun begins(orders: List<Order>): List<Double> {
+        val cues = everything(orders)
+        return orders.indices.map { maxOf(0.0, cues[everything(orders.take(it)).size].from) }
+    }
+
     private fun everything(orders: List<Order>): List<Cue> {
         val cues = ArrayList<Cue>()
         for (order in orders) cues += when (order) {

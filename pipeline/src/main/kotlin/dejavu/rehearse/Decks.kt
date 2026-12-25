@@ -10,6 +10,7 @@ import dejavu.rehearsal.Dealer
 import dejavu.rehearsal.Director
 import dejavu.rehearsal.Hand
 import dejavu.rehearsal.Seat
+import dejavu.rehearsal.Take
 import dejavu.rehearsal.Voice
 import java.util.concurrent.ConcurrentHashMap
 
@@ -82,12 +83,15 @@ class Decks(private val film: Film, val grounds: Grounds = Grounds(film), privat
         return same.filter { it.match in matches }.takeIf { it.size >= Deck.ENOUGH }?.let { Deck(team, map, side, it) { clip -> acts(clip, side) } }
     }
 
+    /** What a player did in one round, around the walls of the map. */
+    fun take(clip: Clip, slot: Int): Take? = Takes.of(clip.round, slot, grounds[clip.game.map].callouts.floor)
+
     /** Everything a side used in one round. */
     fun acts(clip: Clip, side: Side): List<Act> = acts.getOrPut(clip to side) { side.slots.flatMap { Takes.of(clip.round, it)?.acts.orEmpty() } }
 
     /** What the stand-in for [agent] is told in this round. */
     fun seat(clip: Clip, side: Side, agent: String): Seat {
         val slot = side.slots.first { clip.round.players[it].agent == agent }
-        return seats.getOrPut(clip to slot) { Director(grounds[clip.game.map].callouts, voice).seat(checkNotNull(Takes.of(clip.round, slot))) }
+        return seats.getOrPut(clip to slot) { Director(grounds[clip.game.map].callouts, voice).seat(checkNotNull(take(clip, slot))) }
     }
 }

@@ -297,12 +297,12 @@ class RehearsalDto(
 
 // solo.json
 
-/** Where somebody really was, second by second, until they died or the rehearsal of the round is over. */
+/** Where somebody really was, until they died or the rehearsal of the round is over. */
 @Serializable
 class PathDto(
     val agent: String,
     val player: String,
-    /** x and y at every full second, one after the other. */
+    /** x and y at every half second, one after the other. */
     val xy: List<Int>,
 )
 

@@ -49,6 +49,13 @@ class VoiceTest {
     }
 
     @Test
+    fun saysWhenEveryOrderBegins() {
+        assertEquals(listOf(9.0, 10.58), voice.begins(listOf(move(10.0, A, B), use(12.5, "snake-bite", B))).map { (it * 100).roundToInt() / 100.0 })
+        assertEquals(listOf(0.0, 0.0, 8.0), voice.begins(listOf(move(0.0, A, B), use(0.5, "snake-bite", A), move(9.0, B, C))), "the first two they know before the round")
+        assertEquals(emptyList(), voice.begins(emptyList()))
+    }
+
+    @Test
     fun whatComesTooEarlyIsToldBeforeTheRound() {
         val seat = seat(A, move(0.0, A, B), use(0.5, "snake-bite", A), move(9.0, B, C), setUp = listOf(use(0.0, "poison-cloud", A), use(0.0, "snake-bite", B)))
         assertEquals(

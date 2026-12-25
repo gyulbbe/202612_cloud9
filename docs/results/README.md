@@ -181,24 +181,24 @@ Somebody practices the evening before. How much of what the opponent then uses i
 | Scrim against any other team | 19.7% ± 0.4 | 26.1% ± 0.5 |
 | Scrim against one of the five teams with the most equal agents | 26.9% ± 0.6 | 35.3% ± 0.7 |
 | The best rounds of such a team, played without a mistake | 31.8% ± 0.7 | 38.2% ± 0.8 |
-| Five stand-ins who do all of their orders | 43.0% | 50.5% |
-| Five stand-ins who do 80% of their orders | 38.6% | 46.9% |
-| Five stand-ins who do 70% of their orders | 36.0% | 44.6% |
-| Five stand-ins who do 60% of their orders | 33.1% | 42.1% |
-| Five stand-ins who do 50% of their orders | 29.7% | 39.0% |
-| Four stand-ins who do all of their orders | 41.9% | 49.1% |
-| Four stand-ins who do 80% of their orders | 37.6% | 45.6% |
-| Four stand-ins who do 70% of their orders | 35.1% | 43.5% |
-| Four stand-ins who do 60% of their orders | 32.3% | 41.0% |
-| Four stand-ins who do 50% of their orders | 29.0% | 38.1% |
-| Three stand-ins who do all of their orders | 37.0% | 43.3% |
-| Three stand-ins who do 80% of their orders | 33.4% | 40.4% |
-| Three stand-ins who do 70% of their orders | 31.2% | 38.6% |
-| Three stand-ins who do 60% of their orders | 28.8% | 36.5% |
-| Three stand-ins who do 50% of their orders | 26.0% | 34.0% |
+| Five stand-ins who do all of their orders | 42.4% | 49.8% |
+| Five stand-ins who do 80% of their orders | 38.1% | 46.2% |
+| Five stand-ins who do 70% of their orders | 35.5% | 44.0% |
+| Five stand-ins who do 60% of their orders | 32.6% | 41.5% |
+| Five stand-ins who do 50% of their orders | 29.3% | 38.5% |
+| Four stand-ins who do all of their orders | 41.3% | 48.5% |
+| Four stand-ins who do 80% of their orders | 37.1% | 45.0% |
+| Four stand-ins who do 70% of their orders | 34.6% | 42.9% |
+| Four stand-ins who do 60% of their orders | 31.9% | 40.5% |
+| Four stand-ins who do 50% of their orders | 28.7% | 37.6% |
+| Three stand-ins who do all of their orders | 36.6% | 42.8% |
+| Three stand-ins who do 80% of their orders | 33.0% | 40.0% |
+| Three stand-ins who do 70% of their orders | 30.9% | 38.2% |
+| Three stand-ins who do 60% of their orders | 28.5% | 36.2% |
+| Three stand-ins who do 50% of their orders | 25.7% | 33.7% |
 | Everything on film that the rounds are picked from | 56.8% | 56.8% |
 
-Side by side, five stand-ins who do 70% of their orders show more than a scrim against a similar team by 9.1% ± 0.6 (6 rounds) and 9.3% ± 0.7 (12 rounds), and more than the best rounds of such a team by 4.2% ± 0.6 and 6.4% ± 0.7.
+Side by side, five stand-ins who do 70% of their orders show more than a scrim against a similar team by 8.6% ± 0.6 (6 rounds) and 8.7% ± 0.7 (12 rounds), and more than the best rounds of such a team by 3.7% ± 0.6 and 5.8% ± 0.7.
 
 So this is the bar for people who try it: the smallest share of orders with which stand-ins show more than even the best rounds of a similar team would.
 

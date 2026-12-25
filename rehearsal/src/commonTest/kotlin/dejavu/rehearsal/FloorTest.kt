@@ -28,6 +28,18 @@ class FloorTest {
     }
 
     @Test
+    fun theViewEndsAtTheWalls() {
+        val view = floor.view(left, 50.0, 8)
+        assertEquals(8, view.size)
+        assertTrue(view[0].metersTo(Spot(1_000, 500)) < 0.4, "to the right is the wall between the rooms: ${view[0]}")
+        assertTrue(view[2].metersTo(Spot(500, 2_000)) < 0.4, "the first room is 20 meters long: ${view[2]}")
+        assertTrue(view[4].metersTo(Spot(0, 500)) < 0.4, "${view[4]}")
+        for (end in view) assertTrue(floor.sees(left, end), "$end")
+        assertTrue(floor.view(left, 3.0, 8).all { it.metersTo(left) <= 3.01 }, "nobody sees farther than that")
+        assertTrue(floor.view(Spot(1_100, 500), 50.0, 8).all { it == Spot(1_100, 500) }, "from inside a wall there is nothing to see")
+    }
+
+    @Test
     fun walksAroundTheWall() {
         val way = assertNotNull(floor.way(left, right))
         assertEquals(left, way.corners.first())
@@ -37,6 +49,17 @@ class FloorTest {
         assertTrue(way.meters in 24.3..25.5, "${way.meters} meters")
         assertTrue(way.corners.size <= 5, "${way.corners}")
         assertEquals(2, assertNotNull(floor.way(left, Spot(500, 1_500))).corners.size)
+    }
+
+    @Test
+    fun walksStraightWhereNothingIsInBetween() {
+        assertEquals(listOf(left, Spot(500, 1_900)), assertNotNull(floor.walk(left, Spot(500, 1_900))).corners)
+        val around = assertNotNull(floor.walk(left, right))
+        assertEquals(assertNotNull(floor.way(left, right)).corners, around.corners)
+        // Whoever was seen where nobody can stand is led back to the floor first.
+        val ledge = Spot(1_040, 500)
+        assertEquals(listOf(ledge, floor.nearest(ledge)), assertNotNull(floor.walk(ledge, right)).corners.take(2))
+        assertNull(floor.walk(left, Spot(5_250, 250)))
     }
 
     @Test
