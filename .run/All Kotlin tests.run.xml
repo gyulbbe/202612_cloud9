@@ -11,6 +11,7 @@
       <option name="taskNames">
         <list>
           <option value=":engine:jvmTest" />
+          <option value=":rehearsal:jvmTest" />
           <option value=":pipeline:test" />
         </list>
       </option>

@@ -16,6 +16,7 @@ web/public/data/
 
 # --- build output ------------------------------------------------------------
 .gradle/
+.intellijPlatform/
 build/
 .kotlin/
 node_modules/
