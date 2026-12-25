@@ -4,7 +4,7 @@ import { abilityName, agentName, capital, count, daysBetween, longDate, percent 
 import { asked, expected, IN_ROUNDS, inRoundsWith, MONEY, verdictOf, type LiveForecast } from '../engine'
 import { ChanceBar } from '../ui/Chance'
 import { NumberedSquares, Squares } from '../ui/Squares'
-import { HALF, type Marks } from './live'
+import { HALF, toCome, type Marks } from './live'
 import { fateOf, leadsTo, lostIn, SAFE_PICK, whereOf, type Brought, type Fate, type Habit } from './model'
 import { NumberMark } from './NumberMark'
 import { Cost } from './SetupCard'
@@ -96,10 +96,9 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
   const isOpen = p.open === habit.key
   const isActive = p.active.includes(habit.key)
   const fate = fateOf(spot, p.sites)
-  /** By hand, a side has twelve rounds and the marks say which of them are over. */
-  const total = p.total || HALF
+  const total = p.marks?.rounds ?? (p.total || HALF)
   const today = p.marks ? p.marks.of(habit.key).replace(/\.+$/, '').replaceAll('.', '-') : (spot.actual?.slice(0, p.played) ?? '')
-  const left = total - (p.marks ? asked(today).length : p.played)
+  const left = toCome(total, p.marks ? asked(today).length : p.played)
 
   useEffect(() => {
     if (isOpen) ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })

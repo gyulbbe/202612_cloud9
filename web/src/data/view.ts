@@ -20,7 +20,13 @@ window.addEventListener('hashchange', () => listeners.forEach((l) => l()))
 
 export function parse(hash: string): Partial<View> {
   const [path = '', query = ''] = hash.replace(/^#\/?/, '').split('?')
-  const [page, match, team, map, side] = path.split('/').map(decodeURIComponent)
+  let parts: string[]
+  try {
+    parts = path.split('/').map(decodeURIComponent)
+  } catch {
+    return {}
+  }
+  const [page, match, team, map, side] = parts
   if (page === 'proof') return { page }
   if (page !== 'brief') return {}
   const q = new URLSearchParams(query)

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { agentName, count, percent } from '../data/words'
 import type { LiveForecast } from '../engine'
-import { HALF, type Mark, type Marks } from './live'
+import { type Mark, type Marks } from './live'
 import { whereOf, type Doubt, type Habit } from './model'
 import { NumberMark } from './NumberMark'
 import { RoundCell } from './RoundCell'
@@ -26,6 +26,7 @@ export const pickKey = ({ player, agent }: { player: string; agent?: string }) =
 export function Tracker({ habits, forecasts, marks, doubts, picks, ours, onActive }: Props) {
   const [round, setRound] = useState<number>()
   const said = (i: number) => habits.map((h) => marks.of(h.key)[i])
+  const cells = round === marks.rounds ? marks.rounds + 1 : marks.rounds
   // On a phone the questions open below the edge of the screen.
   const card = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -76,10 +77,10 @@ export function Tracker({ habits, forecasts, marks, doubts, picks, ours, onActiv
           ))}
         </ul>
       )}
-      <ol className="grid grid-cols-6 gap-1 sm:grid-cols-12 lg:order-last">
-        {Array.from({ length: HALF }, (_, i) => {
+      <ol className="grid grid-cols-6 gap-1 sm:grid-cols-12 lg:order-last lg:grid-cols-none lg:grid-flow-col lg:auto-cols-fr">
+        {Array.from({ length: cells }, (_, i) => {
           const seen = said(i).filter((m) => m === '1').length
-          const past = said(i).some((m) => m !== '.')
+          const past = marks.has(i)
           return (
             <li key={i}>
               <RoundCell
@@ -93,6 +94,18 @@ export function Tracker({ habits, forecasts, marks, doubts, picks, ours, onActiv
             </li>
           )
         })}
+        {marks.has(cells - 1) && (
+          <li key="overtime">
+            <button
+              type="button"
+              aria-label="Add a round of overtime"
+              onClick={() => setRound(cells)}
+              className="bg-sky-soft text-ink flex h-9 w-full items-center justify-center rounded-lg text-sm font-semibold hover:bg-sky/40"
+            >
+              +
+            </button>
+          </li>
+        )}
       </ol>
       {round !== undefined && (
         <div key={round} className="animate-rise">
@@ -127,17 +140,17 @@ interface OnwardProps {
 /** Most rounds show one habit or none. So one tap says no to the rest and moves on. */
 function Onward({ round, open, all, onRest, onRound }: OnwardProps) {
   const no = open.length === 0 ? '' : open.length === all ? 'None of these' : 'No to the rest'
-  const next = round + 1 < HALF ? `on to round ${round + 2}` : ''
+  const next = `round ${round + 2}`
   return (
     <button
       type="button"
       onClick={() => {
         if (open.length) onRest(open)
-        onRound(next ? round + 1 : undefined)
+        onRound(round + 1)
       }}
       className="bg-ink text-cloud h-10 w-full rounded-lg px-5 text-sm font-semibold sm:w-auto lg:h-8 lg:px-4"
     >
-      {no && next ? `${no}, ${next}` : no || (next ? `On to round ${round + 2}` : 'Done')}
+      {no ? `${no}, on to ${next}` : `On to ${next}`}
     </button>
   )
 }

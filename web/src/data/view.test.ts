@@ -26,4 +26,8 @@ describe('links to a moment', () => {
     expect(parse('#/brief/1/2/haven/sideways').side).toBeUndefined()
     expect(parse('#/proof')).toEqual({ page: 'proof' })
   })
+
+  it('treat malformed addresses as no view', () => {
+    expect(parse('#/brief/%E0%A4%A/97/haven/defense')).toEqual({})
+  })
 })
