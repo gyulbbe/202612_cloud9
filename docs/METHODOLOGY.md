@@ -2,7 +2,7 @@
 
 Déjà Vu answers one question before a match: **which of the things this opponent did on film will they do again?**
 
-This page explains how a match feed becomes a percentage, how we know the percentage can be trusted, and where it cannot. The numbers here come out of the pipeline (`extract`, `study` and `export`); the main tables are in [results/README.md](results/README.md). Intervals are 95% intervals throughout.
+This page explains how a match feed becomes a percentage, how we know the percentage can be trusted, and where it cannot. The numbers here come out of the pipeline (`extract`, `study` and `export`); the main tables are in [results/README.md](results/README.md). The intervals around results are 95% intervals. Only the range next to a habit on a brief is narrower: it is meant to hold four times out of five.
 
 - [1. From feed to rounds](#1-from-feed-to-rounds)
 - [2. What counts as the same thing](#2-what-counts-as-the-same-thing)
@@ -70,15 +70,21 @@ $s$, $\kappa$ and $h$ are not chosen by hand. For each kind of habit they are th
 
 What is still missing to compute the same numbers:
 
-- **The league average.** $q$ counts everybody's earlier rounds with the same map, side and agent, and half a round of doubt, so that nothing is impossible. For one of $n$ spots: $q = (\text{seen} + \frac{0.5}{n+1})\,/\,(\text{rounds} + 0.5)$. There is no forecast while the league has fewer than 80 rounds there, or the player fewer than 8.
+- **Only earlier matches count.** A match is never part of its own forecasts. That goes for everybody who plays in it: what a teammate did in the same match is not in the league average yet.
+- **The league average.** $q$ counts everybody's rounds with the same map, side and agent, and half a round of doubt, so that nothing is impossible. For one of $n$ spots: $q = (\text{seen} + \frac{0.5}{n+1})\,/\,(\text{rounds} + 0.5)$. There is no forecast until the league has 80 earlier rounds with this map, side and agent, and the player 8 of them.
 - **How sure we are.** The chance in the next match follows a Beta distribution with mean $p$ and concentration $c = 1/v - 1$. Two things make it wide: matches differ, and we may have misjudged the player.
 
 $$v = \frac{1}{\kappa+1} + \frac{\kappa}{\kappa+1} \cdot \frac{1}{s + \sum_m w_m + 1}$$
 
 - **The range.** The number of rounds with the habit, $X$ out of $n$, is Beta-binomial with $\alpha = c\,p$ and $\beta = c\,(1-p)$. The range goes from the smallest $k$ with $P(X \le k) > 10\%$ to the largest with $P(X \ge k) > 10\%$.
-- **Learning.** With $u$ earlier matches to learn from, the first $\lfloor u/4 \rfloor$ are only film. The others are forecast, each from the matches before it. A setting is as good as the sum of the logarithms of the Beta-binomial probabilities of what was seen, over all players, matches and spots. The steps are 1, 2, 4 … 256 for $s$, ½, 1, 2 … 128 for $\kappa$, and 7, 14, 30, 60, 120, 240, 480 and 960 days for $h$. The search starts at 16, 32 and 60. It looks at all settings that are one step away in one of the three, moves to the best of them if that is better than staying, and stops otherwise. All abilities do this together first. Then each does it alone from where that ended, if it has at least 150 pairs of a player and a match in the stretch that is forecast, with enough film or not. The rarer ones keep the setting of all.
+- **Learning.** The program tries only these values: 1, 2, 4 … 256 for $s$; ½, 1, 2 … 128 for $\kappa$; and 7, 14, 30, 60, 120, 240, 480 and 960 days for $h$. It learns which of them fit from the $u$ matches before the first forecast:
+  1. The first $\lfloor u/4 \rfloor$ of these matches are only film. The others are forecast, each from the matches before it.
+  2. Three values, one for each of $s$, $\kappa$ and $h$, have a score: the sum of the logarithms of the Beta-binomial probabilities of what was seen, over all these forecasts. Whatever has too little film for a forecast is not part of any score.
+  3. A search moves one of the three at a time, to the next higher or the next lower value in its list. It tries all of these moves and makes the one with the best score, if that is better than staying. Then it does the same again. It ends when no move is better.
+  4. The first search is for all abilities together. It begins with 16, 32 and 60.
+  5. Then every common ability gets a search of its own. It begins where the first search ended. The rare abilities keep the values of the first search. An ability is common if there are at least 150 pairs of a player and a match with it among the matches that are forecast. For this count, and only for it, too little film does not matter.
 
-**Is that enough?** We gave these pages to [Junie](junie/5-from-the-text-alone.md), JetBrains' coding agent, with a made-up league of 160 matches and without our code. [The program it wrote](../pipeline/src/test/resources/rebuild/forecast.py) shares nothing with ours but the text. On its first run it made the same 2,295 forecasts, the same to 14 digits, and the same ranges. [A test](../pipeline/src/test/kotlin/dejavu/habit/RebuildTest.kt) keeps it that way.
+**Is that enough?** We gave this page to [Junie](junie/5-from-the-text-alone.md), JetBrains' coding agent, with a made-up league and without our code, in 31 sessions that knew nothing of each other. Where a program came to other numbers, we looked for the sentence it had stumbled over and wrote it again. With the page as it is now, four programs out of five make the same 88,735 forecasts as ours in 41 leagues, to 14 digits, with the same ranges. (The fifth broke the first rule above.) [One of them](../pipeline/src/test/resources/rebuild/forecast.py) stays, and [a test](../pipeline/src/test/kotlin/dejavu/habit/RebuildTest.kt) compares it with the engine on every push to `main`. When this page changes, [`tools/rebuild.mjs`](../tools/rebuild.mjs) asks again.
 
 Code: [`HabitModel`](../engine/src/commonMain/kotlin/dejavu/engine/Habit.kt), without dependencies.
 

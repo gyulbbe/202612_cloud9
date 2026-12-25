@@ -90,14 +90,15 @@ flowchart LR
 | | |
 |---|---|
 | Kotlin tests | The engine's run on the JVM and again in JavaScript. The pipeline's use a made-up league, because match data never enters this repository. Two of them turn the future upside down and check that no forecast moves. Others plant habits and prices, and check that we find those and nothing else. Eight properties have to hold for 2,000 random cases each. |
-| [A second forecast](docs/junie/5-from-the-text-alone.md) | Junie, JetBrains' coding agent, wrote the forecast again from [the methodology](docs/METHODOLOGY.md#to-build-it-again) alone. [A test](pipeline/src/test/kotlin/dejavu/habit/RebuildTest.kt) compares the two: 2,295 forecasts, all the same. |
+| [A second forecast](docs/junie/5-from-the-text-alone.md) | Junie, JetBrains' coding agent, wrote the forecast again from [the methodology](docs/METHODOLOGY.md#to-build-it-again) alone. [A test](pipeline/src/test/kotlin/dejavu/habit/RebuildTest.kt) compares its program with the engine: 88,735 forecasts in 41 made-up leagues, all the same. |
 | `./gradlew :koverLog :koverVerify` | [Kover](https://github.com/Kotlin/kotlinx-kover) counts what these tests run: 96% of the lines of Kotlin. Below 90% [the check on GitHub](.github/workflows/check.yml) fails. |
 | Web tests | What goes on a brief and how it is graded. |
 | `npm run match-day` | Does what a coach does on a match day and checks that the screen answers. Also [on GitHub](.github/workflows/check.yml), for every push to `main` and every pull request, against the published data. |
 | `npm run tour` | Opens every view of the app and looks for errors, odd text, marks off the map and briefs that do not fit on one sheet of paper. Every fiftieth view also gets an accessibility audit. |
 | `node tools/inspect.mjs <IDEA>` | IntelliJ IDEA reads the whole project without opening a window. |
+| `node tools/rebuild.mjs 5` | Five sessions of Junie write the forecast from the methodology once more, and the test compares their numbers with ours. |
 
-The last three need Google Chrome or IntelliJ IDEA on your machine.
+The last four need Google Chrome, IntelliJ IDEA, or Python 3 and the Junie CLI on your machine.
 
 ## Data, licenses, credits
 

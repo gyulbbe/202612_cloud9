@@ -1,8 +1,27 @@
 # Write the forecast a second time, from the text alone
 
-Junie got a folder with [the methodology](../METHODOLOGY.md), a made-up league and this brief, and nothing else. [Its program](../../pipeline/src/test/resources/rebuild/forecast.py) makes the same 2,295 forecasts as ours, and [a test](../../pipeline/src/test/kotlin/dejavu/habit/RebuildTest.kt) compares them. Of the choices it lists at the end, one is not what our code does: which pairs count for the 150. It makes no difference in this league, and the text says it now. [Back to all jobs](README.md)
+Junie got a folder with [the methodology](../METHODOLOGY.md), a made-up league and this brief, and nothing else. [A program it wrote](../../pipeline/src/test/resources/rebuild/forecast.py) makes the same forecasts as ours, and [a test](../../pipeline/src/test/kotlin/dejavu/habit/RebuildTest.kt) compares the two on every push to `main`. [Back to all jobs](README.md)
 
-## Round 1: the brief
+One league can be lucky, and so can one session. So the test has 40 more leagues that Junie never saw, and [`tools/rebuild.mjs`](../../tools/rebuild.mjs) gives the same brief to several sessions that know nothing of each other. Where a program came to other numbers, its notes and its code showed what it had stumbled over. We rewrote the page and asked new sessions:
+
+| Page | Sessions | All 88,735 forecasts the same as ours | What the others made of it |
+|---|---|---|---|
+| 1 | 1 | 0 | "…if it has at least 150 pairs of a player and a match": it counted only pairs with enough film for a forecast |
+| 2 | 4 | 4 | |
+| 3 | 1 | 0 | "…over all players, matches and spots": it took in even those with too little film |
+| 4 | 5 | 3 | "…fewer than 80 rounds there, or the player fewer than 8": one counted the 8 on all maps together. "This time, those without enough film count as well", our own attempt to say it better: another one took them into the score, too |
+| 5 | 5 | 2 | "…from where that ended": two began their second search at the start again. "Everybody's earlier rounds": one counted those of the same match |
+| 6 | 5 | 2 | "The steps are 1, 2, 4 …": two added and subtracted them, and their searches found no end. One more overlooked where the second search begins |
+| 7 | 5 | 4 | One counted the teammates' rounds in the same match. The page ruled that out, but only in passing. Now it is the first rule |
+| 8, [today's](../METHODOLOGY.md#to-build-it-again) | 5 | 4 | One read the whole season before it made its first forecast. That is against the first rule: it saw the future |
+
+Between pages 2 and 3, only a sentence about 95% intervals changed, because two sessions had pointed out that it was not true everywhere.
+
+Three of the twelve programs that were off still agreed with us on every forecast in the league that Junie got. Only the other leagues gave them away. The program we keep is the shortest of the last four.
+
+[What the other thirty sessions answered](5b-the-other-sessions.md)
+
+## The brief
 
 ### Write the forecast a second time
 
@@ -38,7 +57,7 @@ There is a line for every player, match and spot for which there is enough film,
 
 In your answer, list every place where the text was unclear or left something out, with the choice you made. Do not commit.
 
-## Round 1: Junie's answer
+## Session 1: 87,479 of 88,735 the same, in 37 of 41 leagues, its own among them
 
 Implemented the standard-library forecaster and generated `forecasts.csv` for matches 64–159.
 

@@ -2,7 +2,7 @@
 
 Déjà Vu was built by one person directing AI agents. Most of the code was written by Claude Code, an agent that works in a terminal. That makes one question more important than any other: *how do you know that what the agent wrote is right?*
 
-For the forecast, the answer is the backtest and the tests: it is graded on matches it has not seen. For the code, the answer is JetBrains tools. One language carries the forecast from the backtest to the coach's screen, a second agent tries to prove it wrong, an IDE reads everything either of them writes, and a coverage tool shows what no test runs. Each step below has a commit or a file you can open.
+For the forecast, the answer is the backtest and the tests: it is graded on matches it has not seen. For the code, the answer is JetBrains tools. One language carries the forecast from the backtest to the coach's screen, a second agent tries to prove it wrong, an IDE reads everything either of them writes, and a coverage tool shows what no test runs. Almost every step below has a commit or a file you can open.
 
 ```mermaid
 flowchart LR
@@ -34,7 +34,33 @@ What that is worth showed when we taught the forecast about money. It is [one Ko
 
 One engine has one weakness: there is nothing to compare it with. And whoever wrote it is a poor judge of it. So we brought in a second agent, by another maker and on another model: [Junie](https://junie.jetbrains.com/), JetBrains' coding agent, running on OpenAI's GPT-6 Luna. It got a folder with [our methodology](docs/METHODOLOGY.md), a made-up league of 160 matches, and one order: write the forecast again, without looking for our code.
 
-Three minutes later there was [a Python program](pipeline/src/test/resources/rebuild/forecast.py). It learns its settings from the first 64 matches and forecasts the rest. **All 2,295 forecasts are the same as ours, to 14 digits.** So the methodology does not just describe the code. It says exactly what the code does, and [a test](pipeline/src/test/kotlin/dejavu/habit/RebuildTest.kt) fails as soon as the engine and Junie's program disagree.
+Three minutes later there was a Python program. It learned from the first 64 matches and forecast the rest. All 2,295 forecasts were the same as ours, to 14 digits.
+
+That was too good to stop there. One league can be lucky, and so can one session. So [our test](pipeline/src/test/kotlin/dejavu/habit/RebuildTest.kt) got 40 more leagues that Junie never saw, with other players, more maps and rarer abilities. And [`tools/rebuild.mjs`](tools/rebuild.mjs) gives the same brief to several sessions that know nothing of each other.
+
+Now that first program was off in 4 of 41 leagues, and another one in 16. The engine did what we had meant. It was our page that could be misread:
+
+| We had written | A program took it for |
+|---|---|
+| "…if it has at least 150 pairs of a player and a match" | only pairs with enough film for a forecast |
+| "…over all players, matches and spots" | even those with too little film |
+| "…fewer than 80 rounds there, or the player fewer than 8" | 8 on all maps together |
+| "The steps are 1, 2, 4 …" | steps to add and subtract, in a search that found no end |
+
+No test of the code would have told us. So we rewrote the page, not the programs, and asked new sessions. It took [31 sessions and eight versions of the page](docs/junie/5-from-the-text-alone.md). This is the last round:
+
+```
+> node tools/rebuild.mjs 5
+…/rebuild-BJlRrq: 88,735 of 88,735 forecasts are the same, in 41 of 41 leagues
+…/rebuild-ZULnEx: 88,735 of 88,735 forecasts are the same, in 41 of 41 leagues
+…/rebuild-nJm03C: 88,735 of 88,735 forecasts are the same, in 41 of 41 leagues
+…/rebuild-6q7cxL: 88,735 of 88,735 forecasts are the same, in 41 of 41 leagues
+…/rebuild-JNtNcy: 0 of 88,735 forecasts are the same, in 0 of 41 leagues
+```
+
+The fifth had read the whole season before it made its first forecast. It saw the future, against the first rule on the page, and the comparison gave it away.
+
+So the engine now has what it lacked: programs that share nothing with it but a page of text, and come to the same numbers. And the page is tested like code. On every push to `main`, the engine has to agree with [the shortest of the four](pipeline/src/test/resources/rebuild/forecast.py) in all 41 leagues.
 
 Four more jobs, each in a clone without match data:
 
@@ -72,7 +98,7 @@ All tests were green when it first ran. It still had 249 remarks ([what we chang
 | 85 "unused" fields in the classes we export | Right from Kotlin's side: TypeScript reads them. They live in [one file](pipeline/src/main/kotlin/dejavu/export/Dto.kt) now, which says so |
 | 100 remarks about unknown words: Killjoy, trapwire, boombot | [A dictionary](.idea/dictionaries/project.xml), so the next person's IDE knows the game |
 
-[`AGENTS.md`](AGENTS.md) makes it part of "done" for every agent that works here. The largest change since then touched 77 files and came back with 20 remarks, among them an unused import and two pointless `await`s. Today it has nothing to report.
+[`AGENTS.md`](AGENTS.md) makes it part of "done" for every agent that works here. The largest change since then touched 77 files ([one half](https://github.com/gyulbbe/202612_cloud9/commit/248b048), [the other](https://github.com/gyulbbe/202612_cloud9/commit/f6b4e54)) and came back with 20 remarks, among them an unused import and two pointless `await`s. Today it has nothing to report.
 
 ### One loop, start to finish
 
@@ -122,9 +148,9 @@ The tests now run 96% of the lines of Kotlin. Most of the rest is the command li
 
 ## Reviewers who have never seen it
 
-Whoever built something knows what every label is supposed to mean. So nine times an agent that knew nothing about the project went through all of it: as a judge, as a Kotlin engineer, as an assistant coach with two hours before a match, or as a fact-checker who compares every number in these texts with the data. They read and do not write. What they report goes through the loop above.
+Whoever built something knows what every label is supposed to mean. So ten times an agent that knew nothing about the project went through it: as a judge, as a Kotlin engineer, as an assistant coach with two hours before a match, or as a fact-checker who compares every number in these texts with the data. They read and do not write. What they report goes through the loop above.
 
-The clock was one find. Another: the brief told coaches what a hidden trap gives away "when you see it". The other side never sees it. Now [traps give no tell](https://github.com/gyulbbe/202612_cloud9/commit/5c0b06b).
+The clock was one find. Another: the brief told coaches what a hidden trap gives away "when you see it". The other side never sees it. Now [traps give no tell](https://github.com/gyulbbe/202612_cloud9/commit/5c0b06b). And the last one: the code that draws our [floor plans](pipeline/src/main/kotlin/dejavu/maps/Footprint.kt) used a class from a package that is built on top of it, against the order in [`AGENTS.md`](AGENTS.md) ([repaired](https://github.com/gyulbbe/202612_cloud9/commit/05f4039)). No test and no inspection had minded.
 
 ## The project opens ready to run
 

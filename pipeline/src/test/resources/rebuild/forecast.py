@@ -1,281 +1,179 @@
 import csv
 import math
 from collections import defaultdict
-from dataclasses import dataclass
 from pathlib import Path
 
 
-LEARN_MATCHES = 64
-WARMUP_MATCHES = LEARN_MATCHES // 4
-OUTPUT_HEADER = (
-    "match",
-    "ability",
-    "map",
-    "player",
-    "spot",
-    "probability",
-    "certainty",
-    "low",
-    "high",
-)
-S_VALUES = tuple(2**i for i in range(9))
-KAPPA_VALUES = tuple(0.5 * 2**i for i in range(9))
-HALF_LIFE_VALUES = (7, 14, 30, 60, 120, 240, 480, 960)
-START = (S_VALUES.index(16), KAPPA_VALUES.index(32), HALF_LIFE_VALUES.index(60))
+SOURCE = Path(__file__).with_name("film.csv")
+DESTINATION = Path(__file__).with_name("forecasts.csv")
+S_VALUES = [2**i for i in range(9)]
+K_VALUES = [0.5 * 2**i for i in range(9)]
+H_VALUES = [7, 14, 30, 60, 120, 240, 480, 960]
+SEARCH_VALUES = (S_VALUES, K_VALUES, H_VALUES)
 
 
-@dataclass(frozen=True)
-class Record:
-    match: int
-    day: int
-    ability: str
-    agent: str
-    map: str
-    player: str
-    rounds: int
-    seen: tuple[int, ...]
+def read_film():
+    with SOURCE.open(newline="", encoding="utf-8") as source:
+        rows = []
+        for item in csv.DictReader(source):
+            rows.append({
+                "match": int(item["match"]),
+                "day": int(item["day"]),
+                "ability": item["ability"],
+                "agent": item["agent"],
+                "map": item["map"],
+                "player": item["player"],
+                "rounds": int(item["rounds"]),
+                "seen": [int(value) for value in item["seen"].split()],
+            })
+    return rows
 
 
-@dataclass(frozen=True)
-class Example:
-    match: int
-    day: int
-    ability: str
-    map: str
-    player: str
-    spot: int
-    rounds: int
-    observed: int
-    league_rate: float
-    history: tuple[tuple[int, int, tuple[int, ...]], ...]
-
-
-def read_records(path):
-    with path.open(newline="", encoding="utf-8") as source:
-        return [
-            Record(
-                int(row["match"]),
-                int(row["day"]),
-                row["ability"],
-                row["agent"],
-                row["map"],
-                row["player"],
-                int(row["rounds"]),
-                tuple(int(value) for value in row["seen"].split()),
-            )
-            for row in csv.DictReader(source)
-        ]
-
-
-def make_examples(records):
-    matches = defaultdict(list)
-    for record in records:
-        matches[record.match].append(record)
-
-    player_history = defaultdict(list)
-    league_rounds = defaultdict(int)
-    league_seen = defaultdict(int)
-    learning = []
-    future = []
-
-    for match, match_records in matches.items():
-        for record in match_records:
-            family = (record.ability, record.agent, record.map)
-            history = tuple(player_history[family + (record.player,)])
-            player_rounds = sum(item[1] for item in history)
-            league_n = league_rounds[family]
-
-            if match >= WARMUP_MATCHES:
-                destination = learning if match < LEARN_MATCHES else future
-                if league_n >= 80 and player_rounds >= 8:
-                    for spot, observed in enumerate(record.seen, start=1):
-                        league_rate = (
-                            league_seen[(family, spot)]
-                            + 0.5 / (len(record.seen) + 1)
-                        ) / (league_n + 0.5)
-                        destination.append(
-                            Example(
-                                match,
-                                record.day,
-                                record.ability,
-                                record.map,
-                                record.player,
-                                spot,
-                                record.rounds,
-                                observed,
-                                league_rate,
-                                history,
-                            )
-                        )
-
-        # A match cannot teach the forecast for another player in that match.
-        for record in match_records:
-            family = (record.ability, record.agent, record.map)
-            player_history[family + (record.player,)].append(
-                (record.day, record.rounds, record.seen)
-            )
-            league_rounds[family] += record.rounds
-            for spot, observed in enumerate(record.seen, start=1):
-                league_seen[(family, spot)] += observed
-
-    return learning, future
-
-
-def beta_binomial_log_probability(observed, rounds, p, certainty):
+def beta_binomial_log_probability(n, seen, p, certainty):
     alpha = certainty * p
     beta = certainty * (1 - p)
     return (
-        math.lgamma(rounds + 1)
-        - math.lgamma(observed + 1)
-        - math.lgamma(rounds - observed + 1)
-        + math.lgamma(observed + alpha)
-        + math.lgamma(rounds - observed + beta)
-        - math.lgamma(rounds + alpha + beta)
-        + math.lgamma(alpha + beta)
-        - math.lgamma(alpha)
-        - math.lgamma(beta)
+        math.lgamma(n + 1) - math.lgamma(seen + 1) - math.lgamma(n - seen + 1)
+        + math.lgamma(seen + alpha) + math.lgamma(n - seen + beta)
+        - math.lgamma(n + alpha + beta) + math.lgamma(alpha + beta)
+        - math.lgamma(alpha) - math.lgamma(beta)
     )
 
 
-def forecast_parameters(example, indices):
-    s = S_VALUES[indices[0]]
-    kappa = KAPPA_VALUES[indices[1]]
-    half_life = HALF_LIFE_VALUES[indices[2]]
-    weighted_seen = []
-    weights = []
-
-    for day, rounds, seen in example.history:
-        if rounds == 0:
-            continue
-        weight = (
-            rounds
-            * (kappa + 1)
-            / (kappa + rounds)
-            * 2 ** (-(example.day - day) / half_life)
-        )
-        if example.spot <= len(seen):
-            rate = seen[example.spot - 1] / rounds
-        else:
-            rate = 0.0
-        weights.append(weight)
-        weighted_seen.append(weight * rate)
-
-    film_weight = math.fsum(weights)
-    p = (s * example.league_rate + math.fsum(weighted_seen)) / (s + film_weight)
-    variance = 1 / (kappa + 1) + kappa / (kappa + 1) / (s + film_weight + 1)
+def estimate(case, strength, spread, half_life):
+    day, rounds, _, league_rate, history = case
+    weighted_seen = 0.0
+    total_weight = 0.0
+    for old_day, old_rounds, old_seen in history:
+        weight = (old_rounds * (spread + 1) / (spread + old_rounds)
+                  * 2 ** (-(day - old_day) / half_life))
+        weighted_seen += weight * old_seen / old_rounds
+        total_weight += weight
+    probability = (strength * league_rate + weighted_seen) / (strength + total_weight)
+    variance = (1 / (spread + 1) + spread / (spread + 1)
+                / (strength + total_weight + 1))
     certainty = 1 / variance - 1
-    return p, certainty
+    return probability, certainty
 
 
-def score(examples, indices, ability=None):
-    terms = []
-    for example in examples:
-        if ability is not None and example.ability != ability:
-            continue
-        p, certainty = forecast_parameters(example, indices)
-        terms.append(
-            beta_binomial_log_probability(
-                example.observed, example.rounds, p, certainty
-            )
+def score(cases, parameters):
+    strength, spread, half_life = parameters
+    return sum(
+        beta_binomial_log_probability(
+            case[1], case[2], *estimate(case, strength, spread, half_life)
         )
-    return math.fsum(terms)
+        for case in cases
+    )
 
 
-def tune(examples, start, ability=None):
-    current = start
-    current_score = score(examples, current, ability)
-
+def learn(cases, initial=(16, 32, 60)):
+    current = list(initial)
+    current_score = score(cases, current)
     while True:
-        neighbors = set()
-        for dimension, values in enumerate(
-            (S_VALUES, KAPPA_VALUES, HALF_LIFE_VALUES)
-        ):
-            for change in (-1, 1):
-                position = current[dimension] + change
-                if 0 <= position < len(values):
-                    candidate = list(current)
-                    candidate[dimension] = position
-                    neighbors.add(tuple(candidate))
-
         best = current
         best_score = current_score
-        # Keeping the first equal-scoring neighbor makes the search repeatable.
-        for candidate in sorted(neighbors):
-            candidate_score = score(examples, candidate, ability)
-            if candidate_score > best_score:
-                best = candidate
-                best_score = candidate_score
-
+        for dimension, choices in enumerate(SEARCH_VALUES):
+            index = choices.index(current[dimension])
+            for neighbor in (index - 1, index + 1):
+                if 0 <= neighbor < len(choices):
+                    candidate = current.copy()
+                    candidate[dimension] = choices[neighbor]
+                    candidate_score = score(cases, candidate)
+                    # Stable ties make the unspecified search tie-break reproducible.
+                    if candidate_score > best_score:
+                        best, best_score = candidate, candidate_score
         if best == current:
-            return current
-        current = best
-        current_score = best_score
+            return tuple(current)
+        current, current_score = best, best_score
 
 
-def beta_binomial_range(p, certainty, rounds=12):
-    log_probabilities = [
-        beta_binomial_log_probability(k, rounds, p, certainty)
-        for k in range(rounds + 1)
-    ]
-    probabilities = [math.exp(value) for value in log_probabilities]
-    normalizer = math.fsum(probabilities)
-    probabilities = [value / normalizer for value in probabilities]
-
-    cumulative = 0.0
-    low = rounds
-    for k, probability in enumerate(probabilities):
-        cumulative += probability
-        if cumulative > 0.10:
-            low = k
-            break
-
-    cumulative = 0.0
-    high = 0
-    for k in range(rounds, -1, -1):
-        cumulative += probabilities[k]
-        if cumulative > 0.10:
-            high = k
-            break
+def interval(probability, certainty, rounds=12):
+    alpha = certainty * probability
+    beta = certainty * (1 - probability)
+    probabilities = []
+    for seen in range(rounds + 1):
+        log_probability = (
+            math.lgamma(rounds + 1) - math.lgamma(seen + 1)
+            - math.lgamma(rounds - seen + 1) + math.lgamma(seen + alpha)
+            + math.lgamma(rounds - seen + beta) - math.lgamma(rounds + alpha + beta)
+            + math.lgamma(alpha + beta) - math.lgamma(alpha) - math.lgamma(beta)
+        )
+        probabilities.append(math.exp(log_probability))
+    low = next(k for k in range(rounds + 1) if sum(probabilities[:k + 1]) > 0.1)
+    high = max(k for k in range(rounds + 1) if sum(probabilities[k:]) > 0.1)
     return low, high
 
 
 def main():
-    directory = Path(__file__).resolve().parent
-    learning, future = make_examples(read_records(directory / "film.csv"))
+    rows = read_film()
+    matches = defaultdict(list)
+    for row_index, row in enumerate(rows):
+        matches[row["match"]].append((row_index, row))
 
-    common = tune(learning, START)
-    settings = {}
-    for ability in sorted({example.ability for example in learning}):
-        pairs = {
-            (example.match, example.player)
-            for example in learning
-            if example.ability == ability
-        }
-        settings[ability] = (
-            tune(learning, common, ability) if len(pairs) >= 150 else common
-        )
+    league = {}
+    player_film = defaultdict(list)
+    features = {}
+    training_cases = []
+    training_pairs = defaultdict(set)
 
-    with (directory / "forecasts.csv").open(
-        "w", newline="", encoding="utf-8"
-    ) as destination:
-        writer = csv.writer(destination, lineterminator="\n")
-        writer.writerow(OUTPUT_HEADER)
-        for example in future:
-            p, certainty = forecast_parameters(example, settings[example.ability])
-            low, high = beta_binomial_range(p, certainty)
-            writer.writerow(
-                (
-                    example.match,
-                    example.ability,
-                    example.map,
-                    example.player,
-                    example.spot,
-                    repr(p),
-                    repr(certainty),
-                    low,
-                    high,
-                )
+    for match in sorted(matches):
+        current_rows = matches[match]
+        pending = []
+        for row_index, row in current_rows:
+            # Ability keeps numbered spots distinct; every record is on defense.
+            scope = (row["ability"], row["agent"], row["map"])
+            player_key = scope + (row["player"],)
+            league_rounds, league_seen = league.get(scope, (0, [0] * len(row["seen"])))
+            history = player_film[player_key]
+            player_rounds = sum(old[1] for old in history)
+            spots = []
+            eligible = league_rounds >= 80 and player_rounds >= 8
+            for spot, seen in enumerate(row["seen"]):
+                rate = (league_seen[spot] + 0.5 / (len(row["seen"]) + 1)) / (league_rounds + 0.5)
+                spot_history = tuple((old_day, old_rounds, old_seen[spot])
+                                     for old_day, old_rounds, old_seen in history)
+                case = (row["day"], row["rounds"], seen, rate, spot_history)
+                spots.append(case)
+                if 16 <= match < 64:
+                    training_pairs[row["ability"]].add((row["player"], match))
+                    if eligible:
+                        training_cases.append((row["ability"], case))
+            features[row_index] = (eligible, spots)
+            pending.append((scope, player_key, row))
+
+        # A match cannot teach the model before its own forecasts are made.
+        for scope, player_key, row in pending:
+            old_rounds, old_seen = league.get(scope, (0, [0] * len(row["seen"])))
+            league[scope] = (old_rounds + row["rounds"],
+                             [a + b for a, b in zip(old_seen, row["seen"])])
+            player_film[player_key].append((row["day"], row["rounds"], row["seen"]))
+
+    shared = learn([case for _, case in training_cases])
+    parameters = {ability: shared for ability in training_pairs}
+    for ability, pairs in training_pairs.items():
+        if len(pairs) >= 150:
+            parameters[ability] = learn(
+                [case for kind, case in training_cases if kind == ability], shared
             )
+
+    with DESTINATION.open("w", newline="", encoding="utf-8") as destination:
+        writer = csv.writer(destination)
+        writer.writerow(["match", "ability", "map", "player", "spot",
+                         "probability", "certainty", "low", "high"])
+        for row_index, row in enumerate(rows):
+            if row["match"] < 64:
+                continue
+            eligible, spots = features[row_index]
+            if not eligible:
+                continue
+            strength, spread, half_life = parameters[row["ability"]]
+            for spot_index, case in enumerate(spots, start=1):
+                probability, certainty = estimate(case, strength, spread, half_life)
+                low, high = interval(probability, certainty)
+                writer.writerow([
+                    row["match"], row["ability"], row["map"], row["player"], spot_index,
+                    format(probability, ".17g"), format(certainty, ".17g"), low, high,
+                ])
 
 
 if __name__ == "__main__":

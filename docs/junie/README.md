@@ -8,7 +8,7 @@ Most of Déjà Vu was written by Claude Code. Whoever writes something is a poor
 | [2. The whole brief on paper](2-print-all.md) | The button "Print all". Comparing its 93 sheets with single prints brought up two old bugs in ours. |
 | [3. Prove the numbers wrong](3-prove-the-numbers-wrong.md) | No forecast was wrong. One of our promises was: a brief does know who plays in its match. |
 | [4. Prove the screen wrong](4-prove-the-screen-wrong.md) | Three findings: no way to follow overtime, a broken link that broke the page, a round of another match that stayed open. |
-| [5. Write the forecast a second time, from the text alone](5-from-the-text-alone.md) | The same 2,295 forecasts from a program that shares nothing with ours but a page of text. |
+| [5. Write the forecast a second time, from the text alone](5-from-the-text-alone.md) | The same 88,735 forecasts as ours, from programs that share nothing with our code but a page of text. Where a program was off, we looked for the sentence it had stumbled over and wrote it again. It took [31 sessions](5b-the-other-sessions.md) and eight versions of the page. |
 
 How it went:
 
