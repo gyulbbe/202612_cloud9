@@ -1,0 +1,25 @@
+<idea-plugin>
+    <id>dejavu.plugin</id>
+    <name>Deja Vu Rounds</name>
+    <vendor>Déjà Vu</vendor>
+    <description><![CDATA[Checks VALORANT rounds while you write them in Kotlin, for <a href="https://github.com/gyulbbe/202612_cloud9">Déjà Vu</a>.
+        What a person cannot do in time gets a red underline, and so does a place or an ability that nobody knows.
+        Click the icon beside a seat, and hear what your friend will hear.]]></description>
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.jcef</depends>
+    <depends>org.jetbrains.kotlin</depends>
+
+    <extensions defaultExtensionNs="org.jetbrains.kotlin">
+        <supportsKotlinPluginMode supportsK2="true"/>
+    </extensions>
+    <extensions defaultExtensionNs="com.intellij">
+        <registryKey key="dejavu.site" defaultValue="https://gyulbbe.github.io/202612_cloud9/"
+                     description="Déjà Vu website used by round actions" restartRequired="false"/>
+        <annotator language="kotlin" implementationClass="dejavu.plugin.RoundAnnotator"/>
+        <completion.contributor language="kotlin" implementationClass="dejavu.plugin.RoundCompletionContributor"/>
+        <toolWindow id="Déjà Vu" anchor="right" icon="/icons/rounds.svg" factoryClass="dejavu.plugin.RoundToolWindowFactory"/>
+    </extensions>
+    <extensions defaultExtensionNs="com.intellij.codeInsight">
+        <lineMarkerProvider language="kotlin" implementationClass="dejavu.plugin.RoundLineMarkerProvider"/>
+    </extensions>
+</idea-plugin>

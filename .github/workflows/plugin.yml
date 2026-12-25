@@ -1,0 +1,44 @@
+name: plugin
+
+# Loads an IDE of 1.5 GB, so it runs only when something changed that the plugin is made of.
+on:
+  push:
+    branches: [main]
+    paths:
+      - plugin/**
+      - rehearsal/**
+      - rounds/**
+      - gradle/**
+      - pipeline/src/main/resources/maps.json
+      - .github/workflows/plugin.yml
+  pull_request:
+    paths:
+      - plugin/**
+      - rehearsal/**
+      - rounds/**
+      - gradle/**
+      - pipeline/src/main/resources/maps.json
+      - .github/workflows/plugin.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plugin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          # The IDE alone would fill half of the cache that all workflows share.
+          cache-disabled: true
+      - name: Tests in IntelliJ IDEA without a window
+        run: ./gradlew -p plugin test --console=plain
+      - name: JetBrains' plugin verifier
+        run: ./gradlew -p plugin verifyPlugin --console=plain
