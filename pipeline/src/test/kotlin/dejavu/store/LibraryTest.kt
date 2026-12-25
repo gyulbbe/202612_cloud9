@@ -11,9 +11,33 @@ import kotlin.io.path.writeBytes
 import kotlin.io.path.writeText
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 /** From a compressed feed on disk to a question a coach would ask, without a byte of real match data. */
 class LibraryTest {
+    @Test
+    fun aMissingRoundCacheSaysHowToFillIt() {
+        val root = createTempDirectory("dejavu")
+        val library = emptyLibrary(root)
+
+        val error = assertFailsWith<IllegalStateException> { library.load() }
+
+        assertEquals("No cached rounds in ${root.resolve("data-cache/rounds")}; run `extract` to fill it.", error.message)
+        root.toFile().deleteRecursively()
+    }
+
+    @Test
+    fun anEmptyRoundCacheSaysHowToFillIt() {
+        val root = createTempDirectory("dejavu")
+        val library = emptyLibrary(root)
+        root.resolve("data-cache/rounds").createDirectories()
+
+        val error = assertFailsWith<IllegalStateException> { library.load() }
+
+        assertEquals("No cached rounds in ${root.resolve("data-cache/rounds")}; run `extract` to fill it.", error.message)
+        root.toFile().deleteRecursively()
+    }
+
     @Test
     fun aFeedSurvivesTheWayThroughTheCache() {
         val root = createTempDirectory("dejavu")
@@ -45,5 +69,12 @@ class LibraryTest {
     @Test
     fun readsQuotedCsvFields() {
         assertEquals(listOf("a", "b, c", "say \"hi\"", ""), splitCsv("a,\"b, c\",\"say \"\"hi\"\"\","))
+    }
+
+    private fun emptyLibrary(root: java.nio.file.Path): Library {
+        val data = root.resolve("data")
+        data.resolve("val").createDirectories()
+        data.resolve("val/series.csv").writeText("series_id,event,scheduled_start,file,ability_supplement\n")
+        return Library(Places(root, data))
     }
 }
