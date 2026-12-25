@@ -272,7 +272,7 @@ Somebody practices the evening before. How much of what the opponent then uses i
 
 Side by side, five friends who do 70% of their orders show 8.6 points more than the scrim against a similar team (± 0.6) and 3.7 more than its best rounds (± 0.6).
 
-**The bar was set before anybody tried.** From the same count follows how many of the orders have to work before a rehearsal shows more than even the best rounds of a similar team would. For six rounds that is 60% with five or four friends and 75% with three. With two it is never enough. The app counts it after every rehearsal: in the replay of the game, somebody says for each order whether that ability was used within 5 m and 3 seconds. What cannot be seen counts as not done.
+**The bar was set before anybody tried.** From the same count follows how many of the orders have to work before a rehearsal shows more than even the best rounds of a similar team would. For six rounds, that is 60% with five or four friends and 75% with three. With two, it is never enough. The app counts it after every rehearsal: in the replay of the game, somebody says for each order whether that ability was used within 5 m and 3 seconds. What cannot be seen counts as not done.
 
 **To meet something is not to learn it.** Nobody has measured whether a rehearsal wins rounds, and neither have we.
 

@@ -2,12 +2,12 @@
 
 Déjà Vu was built by one person directing AI agents. Most of the code was written by Claude Code, an agent that works in a terminal. That makes one question more important than any other: *how do you know that what the agent wrote is right?*
 
-For the forecast, the answer is the backtest and the tests: it is graded on matches it has not seen. For the code, the answer is JetBrains tools. One language carries the forecast from the backtest to the coach's screen, a second agent tries to prove it wrong, an IDE reads everything either of them writes, and a coverage tool shows what no test runs. Almost every step below has a commit or a file you can open.
+For the forecast, the answer is the backtest and the tests: it is graded on matches it has not seen. For the code, the answer is JetBrains tools. One language carries the forecast from the backtest to the coach's screen, and an order from the film to a friend's ear. A second agent tries to prove it wrong, an IDE reads everything either of them writes, and a coverage tool shows what no test runs. Almost every step below has a commit or a file you can open.
 
 ```mermaid
 flowchart LR
-  agent["Claude Code<br/>writes most<br/>of the code"] --> kotlin["Kotlin<br/>one engine, graded on the JVM,<br/>running in the browser"]
-  kotlin --> junie["Junie<br/>another maker's agent<br/>tries to prove it wrong"]
+  agent["Claude Code<br/>writes most<br/>of the code"] --> kotlin["Kotlin<br/>graded on the JVM,<br/>runs in the browser<br/>and in the editor"]
+  kotlin --> junie["Junie<br/>another maker's agent<br/>tries to prove it wrong,<br/>and builds the plugin"]
   kotlin --> idea["IntelliJ IDEA<br/>reads everything,<br/>reports as text"]
   kotlin --> kover["Kover<br/>shows what<br/>no test runs"]
   junie -- "findings and code" --> agent
@@ -29,6 +29,27 @@ The forecast is a [Kotlin Multiplatform module](engine/src/commonMain/kotlin/dej
 The TypeScript side gets [typed declarations](engine/src/jsMain/kotlin/dejavu/engine) from the compiler. There is no second implementation that could drift, and [the same tests](engine/src/commonTest/kotlin/dejavu/engine) run on both targets for every push to `main`.
 
 What that is worth showed when we taught the forecast about money. It is [one Kotlin file](engine/src/commonMain/kotlin/dejavu/engine/Budget.kt). On the JVM the backtest said whether it helps: on ecos the briefs had said 50% where 35% came true, and now they say 38%. The same file, compiled to JavaScript, moves the numbers when a coach asks for an eco. Nobody had to write it again.
+
+## One module in four places: what a person can do
+
+The second module is [`rehearsal`](rehearsal/src/commonMain/kotlin/dejavu/rehearsal). It knows what a person can do with a voice in one ear: how fast they run, how long they need to understand an order, how much they can remember before the round starts. It has no dependencies either, and it works in four places:
+
+| Where | What it does there |
+|---|---|
+| JVM | makes orders for five people out of a round from film, and checks every one: 120,615 seats, and none that a person could not play |
+| JavaScript | speaks them on five phones, each at its second |
+| IntelliJ IDEA | underlines what nobody could do, while somebody writes a round |
+| [A test](pipeline/src/test/kotlin/dejavu/rehearse/ByHandTest.kt) | keeps a round that nobody could play off the website |
+
+For film does not have everything. Somebody sees a round on a stream and wants friends to play it tonight. So a round can also be [a few lines of Kotlin](rounds/src/main/kotlin/dejavu/rounds/HavenDefense.kt), by the clock of the game:
+
+![IntelliJ IDEA with a round in it. A walk is underlined in red: "Too far: 71 meters in 2 seconds. A person needs about 15." On the right, the page on which a friend hears "Go to C Garage"](docs/images/plugin.webp)
+
+Sova would have to run from C Link to A Long in two seconds, so the line is red. Viper's seat is fine. A click on the icon beside it, and the voice says what the friend will hear.
+
+Our [plugin](plugin) does not have a single rule of its own. It reads the round out of Kotlin's syntax tree, hands it to `rehearsal`, and [shows the answer](plugin/src/main/kotlin/dejavu/plugin/Remarks.kt). So the editor, the tests and the phones cannot disagree.
+
+Junie built it, in [three sessions that knew nothing of each other](docs/junie/6-a-plugin-for-rounds.md). The first version worked, but was hard to follow. For the second we allowed 250 lines and got 247, some with three statements in them. That was our mistake. The third brief had no limit, but said who would open the code: "people who have never written a plugin and want to see how little it takes when the rules live in a library". They find eight short files. JetBrains' plugin verifier has no remark about them, in IntelliJ IDEA 2026.1 or in 2026.3.
 
 ## Junie: the same numbers from an agent that never saw the code
 
@@ -62,7 +83,7 @@ The fifth had read the whole season before it made its first forecast. It saw th
 
 So the engine now has what it lacked: programs that share nothing with it but a page of text, and come to the same numbers. And the page is tested like code. On every push to `main`, the engine has to agree with [the shortest of the four](pipeline/src/test/resources/rebuild/forecast.py) in all 41 leagues.
 
-Four more jobs, each in a clone without match data:
+Besides that and the plugin, Junie had four more jobs, each in a clone without match data:
 
 | The job | What came of it |
 |---|---|
@@ -156,10 +177,11 @@ The clock was one find. Another: the brief told coaches what a hidden trap gives
 
 Clone it, open the folder in IntelliJ IDEA, and these are in the run menu ([`.run`](.run)):
 
-- **All Kotlin tests**, on the JVM. CI also runs the engine's in JavaScript
+- **All Kotlin tests**, on the JVM. CI also runs those of the forecast and of the orders in JavaScript
 - **Pipeline study**: does knowing the player beat assuming they are average? The table behind the whole product
 - **Pipeline export**
-- **Engine for the browser**, **Web app**, **Web tests**
+- **Kotlin for the browser**, **Web app**, **Web tests**
 - **Match day walkthrough**: a browser does what a coach does, from the evening before to the last round
+- **An evening with five phones**: five browsers play a round, on time and in the right words
 
 [`AGENTS.md`](AGENTS.md) tells coding agents the same things we would tell a new colleague, starting with the one rule that cannot be undone: match data never enters this repository.

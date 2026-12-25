@@ -154,7 +154,7 @@ export function qr(text: string): boolean[][] | undefined {
     }
   }
 
-  // Eight ways to turn over some of the squares. Whichever looks least like something else is the easiest to read.
+  // Eight masks turn over some of the squares. The one with the fewest faults is the easiest to read.
   const turned = MASKS.map((mask, i) => {
     format(i)
     return grid.map((row, y) => row.map((dark, x) => Boolean(dark) !== (free[y]![x]! && mask(x, y))))
