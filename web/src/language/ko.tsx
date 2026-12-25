@@ -114,6 +114,7 @@ export const ko: Language = {
     loading: '지난 경기 기록을 읽는 중…',
     failed: '페이지를 불러오지 못했습니다',
     missing: (file, status) => `${file} 파일을 불러오지 못했습니다${status ? `(${status})` : ''}`,
+    cutOff: '라운드 주소가 잘렸습니다. 주소를 다시 받아 주세요.',
     back: '첫 화면으로 돌아가기',
     country: '언어를 직접 고르기 전에는, 접속한 IP 주소가 어느 나라 것인지 country.is에 물어 언어를 정합니다.',
   },
@@ -214,6 +215,23 @@ export const ko: Language = {
 
     rounds: '무엇이 나올지는 코치만 압니다',
     secret: '팀에게는 보여 주지 마세요. 라운드를 누르면 지도에서 볼 수 있습니다.',
+    own: (map) => `${mapOf(map)}에서 직접 쓴 라운드를 해 보세요`,
+    ownSeats: '저마다 한 자리씩 앉습니다',
+    ownIntro: '누군가 손으로 쓴 라운드입니다. 한쪽 귀에서 들리는 목소리가 친구마다 어디로 가고 무엇을 쓸지 알려 줍니다. 여러분 팀은 그 상대와 겨룹니다.',
+    byHand: '직접 쓴 라운드',
+    flaws: '이대로는 사람이 할 수 없습니다.',
+    line: (id, n) => `${agentOf(id)}, ${n}번째 줄:`,
+    flaw: ({ kind, name = '', meters = 0, seconds = 0 }) =>
+      ({
+        TooFar: `${seconds.toFixed(1).replace('.0', '')}초 안에 ${Math.ceil(meters)}m를 갈 수 없습니다.`,
+        SpokenOver: '앞의 지시를 아직 말하는 중이라 들리지 않습니다.',
+        TooMany: '한 사람이 한 라운드에 하기에는 너무 많습니다.',
+        OutOfTime: '게임 시계로 1:40에서 1:10 사이여야 하고, 윗줄보다 앞선 시간이면 안 됩니다.',
+        NoSuchPlace: `이 맵에 ‘${name}’(이)라는 곳은 없습니다.`,
+        NoSuchAbility: `‘${name}’에 맞는 목소리가 없습니다.`,
+        Nowhere: '라운드가 시작될 때 어디서 기다리는지 적혀 있지 않습니다.',
+      })[kind] ?? '',
+
     round: (n) => `${n}라운드`,
     source: (against, when, round, won) => `${when}, ${teamOf(against)} 상대, ${round}라운드, ${won ? '승리' : '패배'}`,
     habit: (who, id) => `${player(who)}의 ${abilityOf(id)}`,
@@ -230,9 +248,9 @@ export const ko: Language = {
     data: (team, n) => `${teamOf(team)}이 이 맵에서 같은 요원 다섯 명으로 치른 ${n}라운드 중에서 골랐습니다. 경기 데이터는 GRID에서 제공했습니다.`,
   },
   seat: {
-    you: (who) => `오늘 밤 당신은 ${player(who)}입니다`,
+    you: (who, id) => `오늘 밤 당신은 ${who ? player(who) : agentOf(id)}입니다`,
     how: (id, team, side, map, n) =>
-      `${teamOf(team)}이 ${mapOf(map)}에서 ${SIDES[side]}할 때의 ${agentOf(id)} 자리입니다. ${n}라운드 동안 목소리가 어디로 가고 무엇을 쓸지 알려 줍니다. 30초가 지나면 마음대로 하세요.`,
+      `${team && `${teamOf(team)}이 `}${mapOf(map)}에서 ${SIDES[side]}할 때의 ${agentOf(id)} 자리입니다. ${n}라운드 동안 목소리가 어디로 가고 무엇을 쓸지 알려 줍니다. 30초가 지나면 마음대로 하세요.`,
     rules: (id) => [
       '이 휴대폰의 이어폰 한쪽만 끼세요. 다른 쪽 귀로는 게임 소리를 들으세요.',
       `${object(agentOf(id))} 고르고, 라운드마다 스킬을 모두 사세요.`,
@@ -244,7 +262,11 @@ export const ko: Language = {
     heard: '잘 들립니다',
     loading: '목소리를 아직 받는 중입니다.',
     loaded: '목소리를 모두 받았습니다. 이제 인터넷이 끊겨도 됩니다.',
-    round: (who, n, of) => `${player(who)}, ${of}라운드 중 ${n}번째`,
+    new: '처음이신가요?',
+    warmUp: '지어낸 라운드로 몸풀기',
+    real: '이제 진짜 라운드로',
+    warm: '이게 전부입니다. 방금 라운드는 지어낸 것이고, 다음 라운드부터는 실제로 있었던 것입니다.',
+    round: (who, id, n, of) => `${who ? player(who) : agentOf(id)}, ${of}라운드 중 ${n}번째`,
     leave: '자리 고르기',
 
     ready: '구매 시간을 기다리세요',
@@ -269,7 +291,7 @@ export const ko: Language = {
     title: '지시를 얼마나 지켰나요?',
     intro: '이 페이지 옆에 리플레이를 열어 두세요. 지시마다 원 안에서, 정해진 시간에 썼는지 보면 됩니다. 확인할 수 없으면 못한 것으로 셉니다.',
     who: '누가 자리에 앉았나요?',
-    which: (round, of, who, id) => `${of}라운드 중 ${round}번째, ${player(who)}의 ${agentOf(id)}`,
+    which: (round, of, who, id) => `${of}라운드 중 ${round}번째, ${who && `${player(who)}의 `}${agentOf(id)}`,
     before: '라운드가 시작되기 전',
     between: (from, to) => `게임 시계로 ${from}에서 ${to} 사이`,
     yes: '했음',

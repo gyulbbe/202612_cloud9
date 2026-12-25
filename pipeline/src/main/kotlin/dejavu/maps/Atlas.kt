@@ -10,17 +10,10 @@ data class Site(val site: String, val x: Float, val y: Float) {
     val at: Point get() = Point(x, y)
 }
 
+/** @property label what a player would say, for example "A Main" or "Attacker Spawn" */
 @Serializable
-data class Callout(val zone: String, val name: String, val x: Float, val y: Float) {
+data class Callout(val label: String, val x: Float, val y: Float) {
     val at: Point get() = Point(x, y)
-
-    /** What a player would say, for example "A Main" or "Attacker Spawn". */
-    val label: String
-        get() = when (zone) {
-            "Attacker Side" -> "Attacker $name"
-            "Defender Side" -> "Defender $name"
-            else -> "$zone $name"
-        }
 }
 
 @Serializable

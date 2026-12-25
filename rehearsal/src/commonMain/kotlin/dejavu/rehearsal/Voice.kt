@@ -11,6 +11,9 @@ package dejavu.rehearsal
 public class Voice(private val recorded: Map<String, Double> = RECORDINGS) {
     public fun isRecorded(phrase: String): Boolean = phrase in recorded
 
+    /** Every ability that it can say, as the match feed calls them. */
+    public val abilities: List<String> get() = recorded.keys.filter { it.startsWith("use/") }.map { it.substringAfter('/') }
+
     /** How many seconds [phrase] takes to say. What nobody has recorded yet gets a guess on the safe side. */
     public fun seconds(phrase: String): Double = recorded[phrase] ?: (0.5 + 0.08 * phrase.substringAfter('/').length)
 

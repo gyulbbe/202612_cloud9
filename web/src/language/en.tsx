@@ -100,6 +100,7 @@ export const en = {
     loading: 'Reading the film…',
     failed: 'This page did not load',
     missing: (file: string, status?: number) => `Could not load ${file}${status ? ` (${status})` : ''}`,
+    cutOff: 'The address of this round is cut off. Ask for it again.',
     back: 'Back to the first page',
     /** Wherever a visitor may arrive, because that is where the browser asks. */
     country: 'Until you choose a language yourself, this page asks country.is which country your IP address is from.',
@@ -208,6 +209,23 @@ export const en = {
 
     rounds: 'Only you know what comes',
     secret: 'Do not show these to your team. Click a round to see it on the map.',
+    own: (map: string) => `Play a round of your own on ${capital(map)}`,
+    ownSeats: 'Everybody takes a seat',
+    ownIntro: 'Somebody wrote this round by hand. A voice in one ear tells each friend where to go and what to use, and your team plays against it.',
+    byHand: 'written by hand',
+    flaws: 'Nobody could do this as it is written:',
+    line: (id: string, n: number) => `${agent(id)}, line ${n}:`,
+    flaw: ({ kind, name = '', meters = 0, seconds = 0 }: { kind: string; name?: string; meters?: number; seconds?: number }): string =>
+      ({
+        TooFar: `${Math.ceil(meters)} meters in ${seconds.toFixed(1).replace('.0', '')} seconds is too far.`,
+        SpokenOver: 'the voice is still busy with the order before.',
+        TooMany: 'that is more than one person can do in a round.',
+        OutOfTime: 'the clock has to show something between 1:40 and 1:10, and no more than in the line above.',
+        NoSuchPlace: `there is no place called “${name}” on this map.`,
+        NoSuchAbility: `the voice has no words for “${name}”.`,
+        Nowhere: 'it does not say where they wait for the round to start.',
+      })[kind] ?? '',
+
     round: (n: number) => `Round ${n}`,
     source: (against: string, day: string, round: number, won: boolean) => `v ${against}, ${day}, round ${round}, ${won ? 'won' : 'lost'}`,
     habit: (player: string, id: string) => `${player}’s ${ability(id)}`,
@@ -226,9 +244,10 @@ export const en = {
 
   /** One of the five seats, on the phone of whoever sits in it. */
   seat: {
-    you: (player: string) => `Tonight you are ${player}`,
+    /** In a round that somebody wrote by hand, there is only the agent. */
+    you: (player: string, id: string) => `Tonight you are ${player || agent(id)}`,
     how: (id: string, team: string, side: Side, map: string, n: number) =>
-      `${agent(id)} for ${team}, ${DOING[side]} on ${capital(map)}. For ${rounds(n)}, a voice tells you where to go and what to use. After 30 seconds you play as you like.`,
+      `${agent(id)}${team && ` for ${team}`}, ${DOING[side]} on ${capital(map)}. For ${rounds(n)}, a voice tells you where to go and what to use. After 30 seconds you play as you like.`,
     rules: (id: string) => [
       'One earbud of this phone goes in one ear. The other ear is for the game.',
       `Pick ${agent(id)}, and buy all abilities in every round.`,
@@ -240,7 +259,12 @@ export const en = {
     heard: 'I can hear it',
     loading: 'The voice is still loading.',
     loaded: 'The voice is on this phone now. From here on it needs no connection.',
-    round: (player: string, n: number, of: number) => `${player}, round ${n} of ${of}`,
+    new: 'New to this?',
+    warmUp: 'Warm up with a made-up round',
+    /** After it: */
+    real: 'Now the real rounds',
+    warm: 'That was all there is to it. This round was made up. The others were really played.',
+    round: (player: string, id: string, n: number, of: number) => `${player || agent(id)}, round ${n} of ${of}`,
     leave: 'All seats',
 
     ready: 'Wait for the buy phase',
@@ -267,7 +291,7 @@ export const en = {
     title: 'How many orders worked?',
     intro: 'Open the replay beside this page. For every order: did they use it inside the ring, and in these seconds? What you cannot see counts as not done.',
     who: 'Who had a seat?',
-    which: (round: number, of: number, player: string, id: string) => `Round ${round} of ${of}, ${player} on ${agent(id)}`,
+    which: (round: number, of: number, player: string, id: string) => `Round ${round} of ${of}, ${player && `${player} on `}${agent(id)}`,
     before: 'before the round starts',
     between: (from: string, to: string) => `between ${from} and ${to} on the clock`,
     yes: 'Done',

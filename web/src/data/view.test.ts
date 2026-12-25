@@ -29,9 +29,10 @@ describe('links to a moment', () => {
   it('lead to a rehearsal, to a seat in it, and back to it afterwards', () => {
     expect(parse(deckHref('rehearse', '1-97-haven-defense'))).toEqual({ page: 'rehearse', deck: '1-97-haven-defense' })
     expect(parse(deckHref('look', '1-97-haven-defense'))).toEqual({ page: 'look', deck: '1-97-haven-defense' })
-    expect(parse(seatHref('1-97-haven-defense', 'kay/o'))).toEqual({ page: 'seat', deck: '1-97-haven-defense', agent: 'kay/o', round: 1 })
-    expect(parse(seatHref('1-97-haven-defense', 'viper', 4))).toMatchObject({ agent: 'viper', round: 4 })
-    for (const odd of ['0', '-2', 'x', '']) expect(parse(`#/seat/1/viper?round=${odd}`)).toMatchObject({ round: 1 })
+    expect(parse(seatHref('1-97-haven-defense', 'kay/o'))).toEqual({ page: 'seat', deck: '1-97-haven-defense', agent: 'kay/o' })
+    expect(parse(seatHref('1-97-haven-defense', 'viper', { round: 4 }))).toMatchObject({ agent: 'viper', round: 4 })
+    expect(parse(seatHref('~haven.defense~viper_.c-link', 'viper', { then: '1-97-haven-defense' }))).toMatchObject({ deck: '~haven.defense~viper_.c-link', then: '1-97-haven-defense' })
+    for (const odd of ['0', '-2', 'x', '']) expect(parse(`#/seat/1/viper?round=${odd}`)).toMatchObject({ round: undefined })
     for (const cut of ['#/rehearse', '#/look/', '#/seat']) expect(parse(cut)).toEqual({ page: 'solo' })
   })
 

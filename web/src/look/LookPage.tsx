@@ -8,6 +8,7 @@ import { BIG, Header, SMALL } from '../night/controls'
 import { useNames } from '../night/marks'
 import { Night } from '../night/Night'
 import { passFor, sizeOf } from '../rehearse/deck'
+import { useDeck, type WrittenRound } from '../rehearse/written'
 import { askedOf, countOf, metBy, type Asked, type Count } from './count'
 import { useKept } from './kept'
 import { Looking } from './scene'
@@ -15,7 +16,7 @@ import { Looking } from './scene'
 /** After the evening: somebody goes through the replay and says for every order whether it was done. */
 export function LookPage({ maps, name }: { maps: MapSheet[]; name: string }) {
   const t = useLanguage()
-  const deck = useData<Rehearsal>(`rehearsal/${name}.json`)
+  const deck = useDeck(name, maps)
   const { practice } = useData<LeagueRecord>('record.json')
   const sheet = maps.find((m) => m.id === deck.map)!
   const [kept, keep] = useKept(name, deck.agents)
@@ -149,7 +150,7 @@ function Question({ deck, one, at, of, said, onSay, onBack }: QuestionProps) {
 }
 
 interface ResultProps {
-  deck: Rehearsal
+  deck: WrittenRound
   name: string
   practice: Practice
   count: Count
@@ -165,6 +166,8 @@ function Result({ deck, name, practice, count, partners }: ResultProps) {
   const pass = passFor(practice, n, partners)
   const met = metBy(practice, n, partners, share)
   const similar = sizeOf(practice, n)?.similar.met
+  /** The study only knows rehearsals of some sizes, and nothing about rounds that somebody made up. */
+  const known = similar !== undefined && !deck.flaws
   const copy = () => {
     const seats = [...count.seats].map(([agent, [done, of]]) => `${agent} ${done}/${of}`)
     const rounds = count.rounds.map(([done, of]) => `${done}/${of}`)
@@ -189,11 +192,13 @@ function Result({ deck, name, practice, count, partners }: ResultProps) {
       {count.judged < count.of ? (
         <p className="text-mist mt-4 text-[15px]">{t.look.unfinished(count.of - count.judged)}</p>
       ) : (
-        <div className="text-mist mt-4 space-y-2 text-[15px] leading-relaxed">
-          <p className="text-cloud text-lg font-bold">{pass === undefined ? t.look.never(partners) : share >= pass ? t.look.enough(pass, partners, n) : t.look.short(pass, partners, n)}</p>
-          {met !== undefined && similar !== undefined && <p>{t.look.met(met, similar, practice.matches)}</p>}
-          <p>{t.look.unproven}</p>
-        </div>
+        known && (
+          <div className="text-mist mt-4 space-y-2 text-[15px] leading-relaxed">
+            <p className="text-cloud text-lg font-bold">{pass === undefined ? t.look.never(partners) : share >= pass ? t.look.enough(pass, partners, n) : t.look.short(pass, partners, n)}</p>
+            {met !== undefined && <p>{t.look.met(met, similar, practice.matches)}</p>}
+            <p>{t.look.unproven}</p>
+          </div>
+        )
       )}
       <button type="button" className={`${BIG} mt-5 px-5! py-2.5! text-base!`} onClick={copy}>
         {copied ? t.look.copied : t.look.copy}

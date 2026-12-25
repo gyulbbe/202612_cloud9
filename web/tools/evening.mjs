@@ -1,25 +1,28 @@
 // Plays the first page to its end, and an evening with five phones: node tools/evening.mjs [address]
-// Needs Google Chrome, and a minute and a half, because the voice does not speak any faster.
+// Needs Google Chrome, and two minutes, because the voice does not speak any faster.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 
 const site = process.argv[2] ?? 'http://localhost:5177/'
 const read = async (name) => (await fetch(new URL(`data/${name}`, site))).json()
 const DECK = '2843069-97-haven-defense'
-const [solo, deck] = await Promise.all([read('solo.json'), read(`rehearsal/${DECK}.json`)])
+const [solo, deck, { warmUps }] = await Promise.all([read('solo.json'), read(`rehearsal/${DECK}.json`), read('index.json')])
 const browser = await chromium.launch({ channel: 'chrome', args: ['--mute-audio'] })
+/** Like the one inside IntelliJ, in which a page may speak before somebody has touched it. */
+const editor = await chromium.launch({ channel: 'chrome', args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required'] })
 
 const plain = (text) => text.replace(/\s+/g, ' ').trim()
 const headline = (page) => page.locator('h1').innerText().then(plain)
 const step = async (what, run) => { await run(); console.log('ok ', what) }
 
 /** Somebody with a laptop or a phone. */
-async function visitor(phone = false) {
-  const context = await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 900 } })
+async function visitor(phone = false, inside = browser) {
+  const context = await inside.newContext(phone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 900 } })
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(site).origin })
   const page = await context.newPage()
   await page.addInitScript(() => {
     localStorage.setItem('dejavu/language', 'en')
+    addEventListener('click', () => (window.tapped = Date.now()), true)
     const play = HTMLMediaElement.prototype.play
     HTMLMediaElement.prototype.play = function () {
       window.sound = this
@@ -153,7 +156,7 @@ async function together() {
     await phones[0].waitForTimeout(300)
     await all((phone) => tap(phone, /^Tap at 0:05/))
     const said = await watched
-    const starts = said.map((s) => s.find(([text]) => text === '5')[1])
+    const starts = await all((phone) => phone.evaluate(() => window.tapped))
     const ends = said.map((s) => s.at(-1)[1])
     assert.ok(Math.max(...ends) - Math.min(...ends) < Math.max(...starts) - Math.min(...starts) + 300, 'the phones drift apart')
     said.forEach((s, i) => {
@@ -201,5 +204,36 @@ async function together() {
   await coach.close()
 }
 
-await Promise.all([alone(), together()])
-await browser.close()
+/** A round that nobody has played, on a phone before the first real one. */
+async function warmUp() {
+  const phone = await visitor(true)
+  await step('whoever is new warms up with a made-up round, and goes on with the real ones', async () => {
+    await phone.goto(`${site}#/seat/${DECK}/viper`)
+    await phone.getByRole('link', { name: 'Warm up with a made-up round' }).tap()
+    await phone.getByRole('heading', { name: 'Tonight you are Viper' }).waitFor()
+    for (const name of ['Hear the voice', 'I can hear it', 'It has begun', /^Tap at 0:05/]) {
+      await phone.getByRole('button', { name }).tap()
+      await phone.waitForTimeout(400)
+    }
+    await headlinesUntil(phone, '^Now play freely$', 45)
+    await phone.getByRole('button', { name: 'Now the real rounds' }).tap()
+    await phone.getByText(`${deck.rounds[0].seats.find((s) => s.agent === 'viper').player}, round 1 of 6`).waitFor()
+    await phone.getByRole('button', { name: 'It has begun' }).waitFor()
+  })
+  await phone.context().close()
+}
+
+/** The same, in the editor of whoever wrote it. */
+async function writer() {
+  const page = await visitor(false, editor)
+  await step('somebody who writes a round hears it without touching the page', async () => {
+    await page.goto(`${site}#/seat/~${warmUps['haven-defense']}/omen?now=1`)
+    await hears(page)
+    const said = (await headlinesUntil(page, '^That was the last one$', 60)).map(([text]) => text)
+    for (const words of ['Smoke from Defender Spawn', 'Wait at B Back', '5', 'Go to B Site', 'Now']) assert.ok(said.includes(words), `${words} is not in ${said.join(' | ')}`)
+  })
+}
+
+// The five phones have to be on time, so nothing else runs beside them that could wait.
+await Promise.all([alone(), together().then(() => Promise.all([warmUp(), writer()]))])
+await Promise.all([browser.close(), editor.close()])

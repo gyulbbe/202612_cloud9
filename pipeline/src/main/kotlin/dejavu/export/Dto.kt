@@ -529,6 +529,8 @@ class IndexDto(
     val next: List<NextDto>,
     /** The names of the rehearsals that come with this export. */
     val rehearsals: List<String>,
+    /** Made-up rounds to warm up with, as they go into an address, by the side of a map: "haven-defense". */
+    val warmUps: Map<String, String>,
     /** One for every brief of a match that has been played, including those that had nothing to say. */
     val scores: List<ScoreDto>,
     /** How often our words came true, league-wide. */

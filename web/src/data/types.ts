@@ -43,6 +43,8 @@ export interface Index {
   next: { team: string; habits: number }[]
   /** The names of the rehearsals that come with this data. */
   rehearsals: string[]
+  /** Made-up rounds to warm up with, as they go into an address, by the side of a map: "haven-defense". */
+  warmUps: Record<string, string>
   /** One for every brief of a match that has been played, including those that had nothing to say. */
   scores: Score[]
   words: WordRecord[]

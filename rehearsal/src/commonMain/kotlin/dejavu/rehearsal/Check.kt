@@ -27,7 +27,23 @@ public sealed interface Problem {
 
     /** Orders come in the order in which they are done, and end when everybody starts to play as they like. */
     public data class OutOfTime(override val order: Int) : Problem {
-        override val words: String get() = "An order needs a second between 0 and ${Seat.ENDS.toInt()}, and not before the one above it."
+        override val words: String get() = "An order needs a time between ${Clock.at(0.0)} and ${Clock.at(Seat.ENDS)}, and not before the one above it."
+    }
+
+    /** @property meant the name that they probably had in mind */
+    public data class NoSuchPlace(val name: String, val meant: String?) : Problem {
+        override val order: Int? get() = null
+        override val words: String get() = "Nobody knows a place called \"$name\" on this map.${meant?.let { " Did you mean \"$it\"?" }.orEmpty()}"
+    }
+
+    public data class NoSuchAbility(val name: String, val meant: String?) : Problem {
+        override val order: Int? get() = null
+        override val words: String get() = "The voice has no words for \"$name\".${meant?.let { " Did you mean \"$it\"?" }.orEmpty()}"
+    }
+
+    public data object Nowhere : Problem {
+        override val order: Int? get() = null
+        override val words: String get() = "Say where they wait for the round to start."
     }
 }
 

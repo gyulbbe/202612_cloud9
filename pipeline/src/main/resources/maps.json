@@ -17,140 +17,117 @@
    ],
    "callouts": [
     {
-     "zone": "A",
-     "name": "Bridge",
+     "label": "A Bridge",
      "x": 5700,
      "y": -375
     },
     {
-     "zone": "A",
-     "name": "Link",
+     "label": "A Link",
      "x": 2800,
      "y": -2450
     },
     {
-     "zone": "A",
-     "name": "Lobby",
+     "label": "A Lobby",
      "x": 3250,
      "y": 3400
     },
     {
-     "zone": "A",
-     "name": "Main",
+     "label": "A Main",
      "x": 3800,
      "y": 1650
     },
     {
-     "zone": "A",
-     "name": "Site",
+     "label": "A Site",
      "x": 4300,
      "y": -200
     },
     {
-     "zone": "Attacker Side",
-     "name": "Spawn",
+     "label": "Attacker Spawn",
      "x": 950,
      "y": 4950
     },
     {
-     "zone": "A",
-     "name": "Tower",
+     "label": "A Tower",
      "x": 3025,
      "y": -125
     },
     {
-     "zone": "Mid",
-     "name": "Bend",
+     "label": "Mid Bend",
      "x": -1700,
      "y": 1075
     },
     {
-     "zone": "B",
-     "name": "Link",
+     "label": "B Link",
      "x": -2000,
      "y": -2350
     },
     {
-     "zone": "B",
-     "name": "Lobby",
+     "label": "B Lobby",
      "x": -3650,
      "y": 4025
     },
     {
-     "zone": "B",
-     "name": "Main",
+     "label": "B Main",
      "x": -4450,
      "y": 1525
     },
     {
-     "zone": "B",
-     "name": "Nest",
+     "label": "B Nest",
      "x": -4975,
      "y": 2150
     },
     {
-     "zone": "Mid",
-     "name": "Bottom",
+     "label": "Mid Bottom",
      "x": -400,
      "y": 575
     },
     {
-     "zone": "B",
-     "name": "Site",
+     "label": "B Site",
      "x": -4425,
      "y": -1175
     },
     {
-     "zone": "Mid",
-     "name": "Catwalk",
+     "label": "Mid Catwalk",
      "x": 600,
      "y": 525
     },
     {
-     "zone": "B",
-     "name": "Danger",
+     "label": "B Danger",
      "x": -5850,
      "y": 700
     },
     {
-     "zone": "Defender Side",
-     "name": "Spawn",
+     "label": "Defender Spawn",
      "x": 950,
      "y": -5275
     },
     {
-     "zone": "Mid",
-     "name": "Library",
+     "label": "Mid Library",
      "x": -325,
      "y": -600
     },
     {
-     "zone": "A",
-     "name": "Secret",
+     "label": "A Secret",
      "x": 3775,
      "y": -3850
     },
     {
-     "zone": "A",
-     "name": "Security",
+     "label": "A Security",
      "x": 4900,
      "y": -2975
     },
     {
-     "zone": "Mid",
-     "name": "Top",
+     "label": "Mid Top",
      "x": 775,
      "y": -2375
     },
     {
-     "zone": "B",
-     "name": "Tower",
+     "label": "B Tower",
      "x": -3925,
      "y": -2500
     },
     {
-     "zone": "A",
-     "name": "Vent",
+     "label": "A Vent",
      "x": 1700,
      "y": -325
     }
@@ -172,134 +149,112 @@
    ],
    "callouts": [
     {
-     "zone": "A",
-     "name": "Tree",
+     "label": "A Tree",
      "x": 3981,
      "y": -5939
     },
     {
-     "zone": "A",
-     "name": "Lobby",
+     "label": "A Lobby",
      "x": 4489,
      "y": -3014
     },
     {
-     "zone": "A",
-     "name": "Main",
+     "label": "A Main",
      "x": 5322,
      "y": -4710
     },
     {
-     "zone": "A",
-     "name": "Window",
+     "label": "A Window",
      "x": 4023,
      "y": -8181
     },
     {
-     "zone": "A",
-     "name": "Site",
+     "label": "A Site",
      "x": 6154,
      "y": -6626
     },
     {
-     "zone": "Attacker Side",
-     "name": "Spawn",
+     "label": "Attacker Spawn",
      "x": 60,
      "y": 50
     },
     {
-     "zone": "B",
-     "name": "Lobby",
+     "label": "B Lobby",
      "x": -1810,
      "y": -3055
     },
     {
-     "zone": "B",
-     "name": "Main",
+     "label": "B Main",
      "x": -1984,
      "y": -5841
     },
     {
-     "zone": "B",
-     "name": "Boat House",
+     "label": "B Boat House",
      "x": -4485,
      "y": -7763
     },
     {
-     "zone": "Mid",
-     "name": "Bottom",
+     "label": "Mid Bottom",
      "x": 1122,
      "y": -5952
     },
     {
-     "zone": "B",
-     "name": "Site",
+     "label": "B Site",
      "x": -2344,
      "y": -7549
     },
     {
-     "zone": "Mid",
-     "name": "Catwalk",
+     "label": "Mid Catwalk",
      "x": 2316,
      "y": -4127
     },
     {
-     "zone": "Mid",
-     "name": "Cubby",
+     "label": "Mid Cubby",
      "x": 3387,
      "y": -5130
     },
     {
-     "zone": "Defender Side",
-     "name": "Spawn",
+     "label": "Defender Spawn",
      "x": 1995,
      "y": -9745
     },
     {
-     "zone": "A",
-     "name": "Garden",
+     "label": "A Garden",
      "x": 3774,
      "y": -7551
     },
     {
-     "zone": "Mid",
-     "name": "Market",
+     "label": "Mid Market",
      "x": 1089,
      "y": -7363
     },
     {
-     "zone": "Mid",
-     "name": "Courtyard",
+     "label": "Mid Courtyard",
      "x": 1223,
      "y": -4587
     },
     {
-     "zone": "Mid",
-     "name": "Link",
+     "label": "Mid Link",
      "x": -632,
      "y": -4280
     },
     {
-     "zone": "Mid",
-     "name": "Pizza",
+     "label": "Mid Pizza",
      "x": 1802,
      "y": -7262
     },
     {
-     "zone": "A",
-     "name": "Rafters",
+     "label": "A Rafters",
      "x": 6130,
      "y": -8210
     },
     {
-     "zone": "Mid",
-     "name": "Top",
+     "label": "Mid Top",
      "x": 2754,
      "y": -2130
     },
     {
-     "zone": "A",
-     "name": "Wine",
+     "label": "A Wine",
      "x": 7359,
      "y": -4689
     }
@@ -321,146 +276,122 @@
    ],
    "callouts": [
     {
-     "zone": "A",
-     "name": "Exit",
+     "label": "A Exit",
      "x": 7550,
      "y": 5874
     },
     {
-     "zone": "A",
-     "name": "Link",
+     "label": "A Link",
      "x": 6366,
      "y": -1007
     },
     {
-     "zone": "A",
-     "name": "Lobby",
+     "label": "A Lobby",
      "x": 6113,
      "y": 3159
     },
     {
-     "zone": "A",
-     "name": "Short",
+     "label": "A Short",
      "x": 7983,
      "y": 804
     },
     {
-     "zone": "A",
-     "name": "Site",
+     "label": "A Site",
      "x": 10748,
      "y": 2664
     },
     {
-     "zone": "A",
-     "name": "Teleporter",
+     "label": "A Teleporter",
      "x": 9432,
      "y": 490
     },
     {
-     "zone": "Attacker Side",
-     "name": "Spawn",
+     "label": "Attacker Spawn",
      "x": 162,
      "y": 78
     },
     {
-     "zone": "B",
-     "name": "Exit",
+     "label": "B Exit",
      "x": 8921,
      "y": -1763
     },
     {
-     "zone": "B",
-     "name": "Hall",
+     "label": "B Hall",
      "x": 12982,
      "y": -4942
     },
     {
-     "zone": "B",
-     "name": "Link",
+     "label": "B Link",
      "x": 6362,
      "y": -2621
     },
     {
-     "zone": "B",
-     "name": "Fountain",
+     "label": "B Fountain",
      "x": 5737,
      "y": -5390
     },
     {
-     "zone": "B",
-     "name": "Long",
+     "label": "B Long",
      "x": 7667,
      "y": -6513
     },
     {
-     "zone": "B",
-     "name": "Short",
+     "label": "B Short",
      "x": 7424,
      "y": -3056
     },
     {
-     "zone": "B",
-     "name": "Site",
+     "label": "B Site",
      "x": 11108,
      "y": -4831
     },
     {
-     "zone": "B",
-     "name": "Teleporter",
+     "label": "B Teleporter",
      "x": 9028,
      "y": -7224
     },
     {
-     "zone": "B",
-     "name": "Window",
+     "label": "B Window",
      "x": 8827,
      "y": -4309
     },
     {
-     "zone": "A",
-     "name": "Bath",
+     "label": "A Bath",
      "x": 9107,
      "y": 4450
     },
     {
-     "zone": "Attacker Side",
-     "name": "Cave",
+     "label": "Attacker Cave",
      "x": 3920,
      "y": 257
     },
     {
-     "zone": "A",
-     "name": "Cubby",
+     "label": "A Cubby",
      "x": 8605,
      "y": 175
     },
     {
-     "zone": "Defender Side",
-     "name": "Spawn",
+     "label": "Defender Spawn",
      "x": 14642,
      "y": -1018
     },
     {
-     "zone": "B",
-     "name": "Elbow",
+     "label": "B Elbow",
      "x": 11213,
      "y": -7095
     },
     {
-     "zone": "B",
-     "name": "Garden",
+     "label": "B Garden",
      "x": 9144,
      "y": -5598
     },
     {
-     "zone": "A",
-     "name": "Lamps",
+     "label": "A Lamps",
      "x": 10649,
      "y": 80
     },
     {
-     "zone": "A",
-     "name": "Tower",
+     "label": "A Tower",
      "x": 12873,
      "y": 2557
     }
@@ -482,140 +413,117 @@
    ],
    "callouts": [
     {
-     "zone": "Mid",
-     "name": "Hall",
+     "label": "Mid Hall",
      "x": 3900,
      "y": 2070
     },
     {
-     "zone": "A",
-     "name": "Bridge",
+     "label": "A Bridge",
      "x": 8400,
      "y": 3525
     },
     {
-     "zone": "Defender Side",
-     "name": "Spawn",
+     "label": "Defender Spawn",
      "x": 8900,
      "y": 3525
     },
     {
-     "zone": "Defender Side",
-     "name": "Arches",
+     "label": "Defender Arches",
      "x": 10045,
      "y": -1430
     },
     {
-     "zone": "Mid",
-     "name": "Wood Doors",
+     "label": "Mid Wood Doors",
      "x": 5445,
      "y": 2500
     },
     {
-     "zone": "Mid",
-     "name": "Pillar",
+     "label": "Mid Pillar",
      "x": 4175,
      "y": 475
     },
     {
-     "zone": "Mid",
-     "name": "Top",
+     "label": "Mid Top",
      "x": 6185,
      "y": 0
     },
     {
-     "zone": "Mid",
-     "name": "Nest",
+     "label": "Mid Nest",
      "x": 8650,
      "y": 275
     },
     {
-     "zone": "B",
-     "name": "Window",
+     "label": "B Window",
      "x": 2685,
      "y": -4075
     },
     {
-     "zone": "B",
-     "name": "Main",
+     "label": "B Main",
      "x": 3550,
      "y": -4450
     },
     {
-     "zone": "B",
-     "name": "Elbow",
+     "label": "B Elbow",
      "x": 4675,
      "y": -2900
     },
     {
-     "zone": "B",
-     "name": "Site",
+     "label": "B Site",
      "x": 7015,
      "y": -4575
     },
     {
-     "zone": "B",
-     "name": "Tunnel",
+     "label": "B Tunnel",
      "x": 6450,
      "y": -1450
     },
     {
-     "zone": "A",
-     "name": "Ramp",
+     "label": "A Ramp",
      "x": 7615,
      "y": 2500
     },
     {
-     "zone": "B",
-     "name": "Back",
+     "label": "B Back",
      "x": 7550,
      "y": -5675
     },
     {
-     "zone": "B",
-     "name": "Wall",
+     "label": "B Wall",
      "x": 8550,
      "y": -3000
     },
     {
-     "zone": "Mid",
-     "name": "Cannon",
+     "label": "Mid Cannon",
      "x": 2900,
      "y": -1850
     },
     {
-     "zone": "Mid",
-     "name": "Bottom",
+     "label": "Mid Bottom",
      "x": 1575,
      "y": 475
     },
     {
-     "zone": "A",
-     "name": "Lobby",
+     "label": "A Lobby",
      "x": 1330,
      "y": 3000
     },
     {
-     "zone": "A",
-     "name": "Shop",
+     "label": "A Shop",
      "x": 2150,
      "y": 4250
     },
     {
-     "zone": "A",
-     "name": "Site",
+     "label": "A Site",
      "x": 4825,
      "y": 6325
     },
     {
-     "zone": "A",
-     "name": "Pyramids",
+     "label": "A Pyramids",
      "x": 5200,
      "y": 5450
     },
     {
-     "zone": "Attacker Side",
-     "name": "Spawn",
+     "label": "Attacker Spawn",
      "x": -575,
      "y": -450
     }
@@ -637,128 +545,107 @@
    ],
    "callouts": [
     {
-     "zone": "A",
-     "name": "Crane",
+     "label": "A Crane",
      "x": 4236,
      "y": -4045
     },
     {
-     "zone": "A",
-     "name": "Elbow",
+     "label": "A Elbow",
      "x": 5583,
      "y": -2074
     },
     {
-     "zone": "A",
-     "name": "Link",
+     "label": "A Link",
      "x": 1783,
      "y": -1050
     },
     {
-     "zone": "A",
-     "name": "Lobby",
+     "label": "A Lobby",
      "x": 2785,
      "y": 2340
     },
     {
-     "zone": "A",
-     "name": "Main",
+     "label": "A Main",
      "x": 4285,
      "y": 985
     },
     {
-     "zone": "A",
-     "name": "Pocket",
+     "label": "A Pocket",
      "x": 5583,
      "y": -799
     },
     {
-     "zone": "A",
-     "name": "Site",
+     "label": "A Site",
      "x": 3458,
      "y": -1825
     },
     {
-     "zone": "Attacker Side",
-     "name": "Spawn",
+     "label": "Attacker Spawn",
      "x": -25,
      "y": 5675
     },
     {
-     "zone": "A",
-     "name": "Yard",
+     "label": "A Yard",
      "x": 4333,
      "y": -800
     },
     {
-     "zone": "B",
-     "name": "Arch",
+     "label": "B Arch",
      "x": -2855,
      "y": -4775
     },
     {
-     "zone": "B",
-     "name": "Elbow",
+     "label": "B Elbow",
      "x": -5592,
      "y": -2925
     },
     {
-     "zone": "B",
-     "name": "Link",
+     "label": "B Link",
      "x": -1292,
      "y": -1825
     },
     {
-     "zone": "B",
-     "name": "Lobby",
+     "label": "B Lobby",
      "x": -1667,
      "y": 2775
     },
     {
-     "zone": "B",
-     "name": "Main",
+     "label": "B Main",
      "x": -2717,
      "y": 750
     },
     {
-     "zone": "Mid",
-     "name": "Bottom",
+     "label": "Mid Bottom",
      "x": 133,
      "y": 175
     },
     {
-     "zone": "B",
-     "name": "Site",
+     "label": "B Site",
      "x": -2717,
      "y": -1175
     },
     {
-     "zone": "B",
-     "name": "Tower",
+     "label": "B Tower",
      "x": -3517,
      "y": -2925
     },
     {
-     "zone": "Defender Side",
-     "name": "Spawn",
+     "label": "Defender Spawn",
      "x": 8,
      "y": -5750
     },
     {
-     "zone": "Mid",
-     "name": "Stairs",
+     "label": "Mid Stairs",
      "x": 133,
      "y": -1475
     },
     {
-     "zone": "Mid",
-     "name": "Window",
+     "label": "Mid Window",
      "x": 133,
      "y": -3100
     },
     {
-     "zone": "Mid",
-     "name": "Top",
+     "label": "Mid Top",
      "x": 133,
      "y": -1825
     }
@@ -780,134 +667,112 @@
    ],
    "callouts": [
     {
-     "zone": "Attacker Side",
-     "name": "Bridge",
+     "label": "Attacker Bridge",
      "x": 13204,
      "y": -756
     },
     {
-     "zone": "B",
-     "name": "Bench",
+     "label": "B Bench",
      "x": 11473,
      "y": -2897
     },
     {
-     "zone": "B",
-     "name": "Arcade",
+     "label": "B Arcade",
      "x": 10181,
      "y": -4179
     },
     {
-     "zone": "B",
-     "name": "Tower",
+     "label": "B Tower",
      "x": 9155,
      "y": -5601
     },
     {
-     "zone": "B",
-     "name": "Site",
+     "label": "B Site",
      "x": 8178,
      "y": -5942
     },
     {
-     "zone": "B",
-     "name": "Generator",
+     "label": "B Generator",
      "x": 8362,
      "y": -3380
     },
     {
-     "zone": "B",
-     "name": "Link",
+     "label": "B Link",
      "x": 9198,
      "y": -2741
     },
     {
-     "zone": "B",
-     "name": "Canteen",
+     "label": "B Canteen",
      "x": 7111,
      "y": -3138
     },
     {
-     "zone": "A",
-     "name": "Link",
+     "label": "A Link",
      "x": 8578,
      "y": 1302
     },
     {
-     "zone": "Defender Side",
-     "name": "Spawn",
+     "label": "Defender Spawn",
      "x": 9156,
      "y": -677
     },
     {
-     "zone": "B",
-     "name": "Main",
+     "label": "B Main",
      "x": 5967,
      "y": -5343
     },
     {
-     "zone": "B",
-     "name": "Tree",
+     "label": "B Tree",
      "x": 4965,
      "y": -4109
     },
     {
-     "zone": "B",
-     "name": "Tunnel",
+     "label": "B Tunnel",
      "x": 7402,
      "y": -4058
     },
     {
-     "zone": "A",
-     "name": "Hall",
+     "label": "A Hall",
      "x": 5064,
      "y": 2058
     },
     {
-     "zone": "A",
-     "name": "Door",
+     "label": "A Door",
      "x": 5808,
      "y": 1940
     },
     {
-     "zone": "A",
-     "name": "Rope",
+     "label": "A Rope",
      "x": 6639,
      "y": 1053
     },
     {
-     "zone": "A",
-     "name": "Main",
+     "label": "A Main",
      "x": 5879,
      "y": 3451
     },
     {
-     "zone": "A",
-     "name": "Site",
+     "label": "A Site",
      "x": 8126,
      "y": 3374
     },
     {
-     "zone": "A",
-     "name": "Drop",
+     "label": "A Drop",
      "x": 9307,
      "y": 2826
     },
     {
-     "zone": "A",
-     "name": "Dish",
+     "label": "A Dish",
      "x": 11297,
      "y": 1392
     },
     {
-     "zone": "A",
-     "name": "Gate",
+     "label": "A Gate",
      "x": 12962,
      "y": 1565
     },
     {
-     "zone": "Attacker Side",
-     "name": "Spawn",
+     "label": "Attacker Spawn",
      "x": 4346,
      "y": -948
     }
@@ -934,128 +799,107 @@
    ],
    "callouts": [
     {
-     "zone": "A",
-     "name": "Garden",
+     "label": "A Garden",
      "x": 3100,
      "y": -4684
     },
     {
-     "zone": "A",
-     "name": "Link",
+     "label": "A Link",
      "x": 4244,
      "y": -10716
     },
     {
-     "zone": "A",
-     "name": "Lobby",
+     "label": "A Lobby",
      "x": 3439,
      "y": -6260
     },
     {
-     "zone": "A",
-     "name": "Long",
+     "label": "A Long",
      "x": 6210,
      "y": -6901
     },
     {
-     "zone": "A",
-     "name": "Sewer",
+     "label": "A Sewer",
      "x": 3453,
      "y": -7916
     },
     {
-     "zone": "A",
-     "name": "Site",
+     "label": "A Site",
      "x": 6309,
      "y": -9226
     },
     {
-     "zone": "Attacker Side",
-     "name": "Spawn",
+     "label": "Attacker Spawn",
      "x": 1742,
      "y": -2643
     },
     {
-     "zone": "B",
-     "name": "Back",
+     "label": "B Back",
      "x": 1966,
      "y": -10665
     },
     {
-     "zone": "B",
-     "name": "Site",
+     "label": "B Site",
      "x": 1885,
      "y": -9231
     },
     {
-     "zone": "C",
-     "name": "Link",
+     "label": "C Link",
      "x": -88,
      "y": -10004
     },
     {
-     "zone": "C",
-     "name": "Lobby",
+     "label": "C Lobby",
      "x": -1295,
      "y": -4845
     },
     {
-     "zone": "C",
-     "name": "Long",
+     "label": "C Long",
      "x": -2765,
      "y": -6045
     },
     {
-     "zone": "C",
-     "name": "Garage",
+     "label": "C Garage",
      "x": 180,
      "y": -8000
     },
     {
-     "zone": "C",
-     "name": "Window",
+     "label": "C Window",
      "x": -10,
      "y": -8993
     },
     {
-     "zone": "C",
-     "name": "Site",
+     "label": "C Site",
      "x": -2378,
      "y": -9011
     },
     {
-     "zone": "C",
-     "name": "Cubby",
+     "label": "C Cubby",
      "x": -2120,
      "y": -6562
     },
     {
-     "zone": "Defender Side",
-     "name": "Spawn",
+     "label": "Defender Spawn",
      "x": 2946,
      "y": -12715
     },
     {
-     "zone": "Mid",
-     "name": "Doors",
+     "label": "Mid Doors",
      "x": 151,
      "y": -6263
     },
     {
-     "zone": "Mid",
-     "name": "Courtyard",
+     "label": "Mid Courtyard",
      "x": 1822,
      "y": -6713
     },
     {
-     "zone": "Mid",
-     "name": "Window",
+     "label": "Mid Window",
      "x": 1950,
      "y": -5568
     },
     {
-     "zone": "A",
-     "name": "Tower",
+     "label": "A Tower",
      "x": 6721,
      "y": -10473
     }
@@ -1077,152 +921,127 @@
    ],
    "callouts": [
     {
-     "zone": "B",
-     "name": "Garage",
+     "label": "B Garage",
      "x": -1250,
      "y": -1425
     },
     {
-     "zone": "A",
-     "name": "Belt",
+     "label": "A Belt",
      "x": -7200,
      "y": -850
     },
     {
-     "zone": "A",
-     "name": "Nest",
+     "label": "A Nest",
      "x": -6650,
      "y": 900
     },
     {
-     "zone": "A",
-     "name": "Pipes",
+     "label": "A Pipes",
      "x": -6150,
      "y": 450
     },
     {
-     "zone": "A",
-     "name": "Rafters",
+     "label": "A Rafters",
      "x": -6450,
      "y": 4250
     },
     {
-     "zone": "A",
-     "name": "Screen",
+     "label": "A Screen",
      "x": -5100,
      "y": 3325
     },
     {
-     "zone": "A",
-     "name": "Site",
+     "label": "A Site",
      "x": -6400,
      "y": 3200
     },
     {
-     "zone": "Attacker Side",
-     "name": "Spawn",
+     "label": "Attacker Spawn",
      "x": -3925,
      "y": -4450
     },
     {
-     "zone": "B",
-     "name": "Yellow",
+     "label": "B Yellow",
      "x": 2050,
      "y": -25
     },
     {
-     "zone": "B",
-     "name": "Back",
+     "label": "B Back",
      "x": 251,
      "y": 4269
     },
     {
-     "zone": "B",
-     "name": "Cubby",
+     "label": "B Cubby",
      "x": 1050,
      "y": -975
     },
     {
-     "zone": "B",
-     "name": "Green",
+     "label": "B Green",
      "x": -450,
      "y": -700
     },
     {
-     "zone": "B",
-     "name": "Hall",
+     "label": "B Hall",
      "x": 300,
      "y": 3050
     },
     {
-     "zone": "B",
-     "name": "Hut",
+     "label": "B Hut",
      "x": -1425,
      "y": 4400
     },
     {
-     "zone": "B",
-     "name": "Kitchen",
+     "label": "B Kitchen",
      "x": -2221,
      "y": 3404
     },
     {
-     "zone": "B",
-     "name": "Orange",
+     "label": "B Orange",
      "x": -632,
      "y": 1700
     },
     {
-     "zone": "B",
-     "name": "Site",
+     "label": "B Site",
      "x": 1725,
      "y": 2575
     },
     {
-     "zone": "B",
-     "name": "Snowman",
+     "label": "B Snowman",
      "x": 2250,
      "y": 3960
     },
     {
-     "zone": "B",
-     "name": "Snow Pile",
+     "label": "B Snow Pile",
      "x": -1775,
      "y": 2500
     },
     {
-     "zone": "B",
-     "name": "Tube",
+     "label": "B Tube",
      "x": -2300,
      "y": 1275
     },
     {
-     "zone": "Defender Side",
-     "name": "Spawn",
+     "label": "Defender Spawn",
      "x": -3750,
      "y": 7075
     },
     {
-     "zone": "Mid",
-     "name": "Blue",
+     "label": "Mid Blue",
      "x": -2825,
      "y": 975
     },
     {
-     "zone": "Mid",
-     "name": "Boiler",
+     "label": "Mid Boiler",
      "x": -3375,
      "y": 2925
     },
     {
-     "zone": "Mid",
-     "name": "Pallet",
+     "label": "Mid Pallet",
      "x": -4450,
      "y": 1775
     },
     {
-     "zone": "B",
-     "name": "Fence",
+     "label": "B Fence",
      "x": 363,
      "y": 3595
     }
@@ -1249,170 +1068,142 @@
    ],
    "callouts": [
     {
-     "zone": "A",
-     "name": "Top",
+     "label": "A Top",
      "x": 9260,
      "y": 5046
     },
     {
-     "zone": "A",
-     "name": "Drop",
+     "label": "A Drop",
      "x": 9516,
      "y": 6093
     },
     {
-     "zone": "A",
-     "name": "Site",
+     "label": "A Site",
      "x": 7736,
      "y": 5557
     },
     {
-     "zone": "A",
-     "name": "Hut",
+     "label": "A Hut",
      "x": 7917,
      "y": 5557
     },
     {
-     "zone": "A",
-     "name": "Tree",
+     "label": "A Tree",
      "x": 6150,
      "y": 5557
     },
     {
-     "zone": "A",
-     "name": "Door",
+     "label": "A Door",
      "x": 5609,
      "y": 5204
     },
     {
-     "zone": "A",
-     "name": "Main",
+     "label": "A Main",
      "x": 5288,
      "y": 4160
     },
     {
-     "zone": "A",
-     "name": "Rubble",
+     "label": "A Rubble",
      "x": 4401,
      "y": 4918
     },
     {
-     "zone": "A",
-     "name": "Root",
+     "label": "A Root",
      "x": 4401,
      "y": 3294
     },
     {
-     "zone": "A",
-     "name": "Lobby",
+     "label": "A Lobby",
      "x": 2686,
      "y": 2927
     },
     {
-     "zone": "C",
-     "name": "Lobby",
+     "label": "C Lobby",
      "x": 2050,
      "y": -1870
     },
     {
-     "zone": "B",
-     "name": "Pillars",
+     "label": "B Pillars",
      "x": 3565,
      "y": 668
     },
     {
-     "zone": "B",
-     "name": "Main",
+     "label": "B Main",
      "x": 4877,
      "y": -48
     },
     {
-     "zone": "C",
-     "name": "Door",
+     "label": "C Door",
      "x": 4819,
      "y": -1753
     },
     {
-     "zone": "B",
-     "name": "Site",
+     "label": "B Site",
      "x": 6368,
      "y": 668
     },
     {
-     "zone": "A",
-     "name": "Link",
+     "label": "A Link",
      "x": 6011,
      "y": 2088
     },
     {
-     "zone": "B",
-     "name": "Upper",
+     "label": "B Upper",
      "x": 7683,
      "y": 1517
     },
     {
-     "zone": "C",
-     "name": "Waterfall",
+     "label": "C Waterfall",
      "x": 6720,
      "y": -1994
     },
     {
-     "zone": "C",
-     "name": "Link",
+     "label": "C Link",
      "x": 7504,
      "y": -1378
     },
     {
-     "zone": "A",
-     "name": "Stairs",
+     "label": "A Stairs",
      "x": 8258,
      "y": 3861
     },
     {
-     "zone": "C",
-     "name": "Mound",
+     "label": "C Mound",
      "x": 4110,
      "y": -2470
     },
     {
-     "zone": "C",
-     "name": "Main",
+     "label": "C Main",
      "x": 5311,
      "y": -3148
     },
     {
-     "zone": "C",
-     "name": "Bend",
+     "label": "C Bend",
      "x": 5658,
      "y": -5281
     },
     {
-     "zone": "C",
-     "name": "Site",
+     "label": "C Site",
      "x": 6677,
      "y": -4266
     },
     {
-     "zone": "C",
-     "name": "Hall",
+     "label": "C Hall",
      "x": 7902,
      "y": -4266
     },
     {
-     "zone": "C",
-     "name": "Gravel",
+     "label": "C Gravel",
      "x": 8937,
      "y": -1752
     },
     {
-     "zone": "Defender Side",
-     "name": "Spawn",
+     "label": "Defender Spawn",
      "x": 9687,
      "y": 1698
     },
     {
-     "zone": "Attacker Side",
-     "name": "Spawn",
+     "label": "Attacker Spawn",
      "x": 1401,
      "y": 777
     }
@@ -1434,158 +1225,132 @@
    ],
    "callouts": [
     {
-     "zone": "B",
-     "name": "Hall",
+     "label": "B Hall",
      "x": 8000,
      "y": -3850
     },
     {
-     "zone": "Mid",
-     "name": "Doors",
+     "label": "Mid Doors",
      "x": 5270,
      "y": -5
     },
     {
-     "zone": "Mid",
-     "name": "Connector",
+     "label": "Mid Connector",
      "x": 7065,
      "y": 1020
     },
     {
-     "zone": "Defender Side",
-     "name": "Water",
+     "label": "Defender Water",
      "x": 8090,
      "y": 1210
     },
     {
-     "zone": "Defender Side",
-     "name": "Spawn",
+     "label": "Defender Spawn",
      "x": 10075,
      "y": 1150
     },
     {
-     "zone": "A",
-     "name": "Flowers",
+     "label": "A Flowers",
      "x": 8985,
      "y": 3390
     },
     {
-     "zone": "A",
-     "name": "Secret",
+     "label": "A Secret",
      "x": 9310,
      "y": 4740
     },
     {
-     "zone": "A",
-     "name": "Dugout",
+     "label": "A Dugout",
      "x": 8025,
      "y": 5530
     },
     {
-     "zone": "A",
-     "name": "Site",
+     "label": "A Site",
      "x": 7450,
      "y": 4675
     },
     {
-     "zone": "Defender Side",
-     "name": "Records",
+     "label": "Defender Records",
      "x": 8665,
      "y": -390
     },
     {
-     "zone": "Mid",
-     "name": "Top",
+     "label": "Mid Top",
      "x": 2410,
      "y": 1790
     },
     {
-     "zone": "B",
-     "name": "Tunnel",
+     "label": "B Tunnel",
      "x": 7770,
      "y": -1800
     },
     {
-     "zone": "B",
-     "name": "Tower",
+     "label": "B Tower",
      "x": 7385,
      "y": -2495
     },
     {
-     "zone": "A",
-     "name": "Main",
+     "label": "A Main",
      "x": 5015,
      "y": 5700
     },
     {
-     "zone": "A",
-     "name": "Restaurant",
+     "label": "A Restaurant",
      "x": 3345,
      "y": 3390
     },
     {
-     "zone": "B",
-     "name": "Link",
+     "label": "B Link",
      "x": 5140,
      "y": -2315
     },
     {
-     "zone": "A",
-     "name": "Art",
+     "label": "A Art",
      "x": 5270,
      "y": 2620
     },
     {
-     "zone": "A",
-     "name": "Link",
+     "label": "A Link",
      "x": 6810,
      "y": 2815
     },
     {
-     "zone": "Mid",
-     "name": "Plaza",
+     "label": "Mid Plaza",
      "x": 3730,
      "y": 825
     },
     {
-     "zone": "Mid",
-     "name": "Shops",
+     "label": "Mid Shops",
      "x": 2130,
      "y": -1030
     },
     {
-     "zone": "B",
-     "name": "Club",
+     "label": "B Club",
      "x": 1745,
      "y": -2505
     },
     {
-     "zone": "B",
-     "name": "Ramp",
+     "label": "B Ramp",
      "x": 2255,
      "y": -4620
     },
     {
-     "zone": "B",
-     "name": "Main",
+     "label": "B Main",
      "x": 4820,
      "y": -4750
     },
     {
-     "zone": "B",
-     "name": "Site",
+     "label": "B Site",
      "x": 6550,
      "y": -3790
     },
     {
-     "zone": "B",
-     "name": "Screen",
+     "label": "B Screen",
      "x": 6810,
      "y": -5005
     },
     {
-     "zone": "Attacker Side",
-     "name": "Spawn",
+     "label": "Attacker Spawn",
      "x": 335,
      "y": 675
     }
@@ -1607,146 +1372,122 @@
    ],
    "callouts": [
     {
-     "zone": "A",
-     "name": "Back",
+     "label": "A Back",
      "x": 7345,
      "y": -7858
     },
     {
-     "zone": "A",
-     "name": "Lobby",
+     "label": "A Lobby",
      "x": 6814,
      "y": -2458
     },
     {
-     "zone": "A",
-     "name": "Main",
+     "label": "A Main",
      "x": 6280,
      "y": -4493
     },
     {
-     "zone": "A",
-     "name": "Rafters",
+     "label": "A Rafters",
      "x": 5435,
      "y": -6258
     },
     {
-     "zone": "A",
-     "name": "Ramps",
+     "label": "A Ramps",
      "x": 4330,
      "y": -4750
     },
     {
-     "zone": "A",
-     "name": "Screens",
+     "label": "A Screens",
      "x": 5649,
      "y": -8869
     },
     {
-     "zone": "A",
-     "name": "Sewer",
+     "label": "A Sewer",
      "x": 4863,
      "y": -2367
     },
     {
-     "zone": "A",
-     "name": "Site",
+     "label": "A Site",
      "x": 6589,
      "y": -6761
     },
     {
-     "zone": "A",
-     "name": "Tower",
+     "label": "A Tower",
      "x": 4637,
      "y": -6748
     },
     {
-     "zone": "Attacker Side",
-     "name": "Spawn",
+     "label": "Attacker Spawn",
      "x": 1902,
      "y": 60
     },
     {
-     "zone": "B",
-     "name": "Alley",
+     "label": "B Alley",
      "x": -1158,
      "y": -8066
     },
     {
-     "zone": "B",
-     "name": "Back",
+     "label": "B Back",
      "x": -3107,
      "y": -7417
     },
     {
-     "zone": "B",
-     "name": "Link",
+     "label": "B Link",
      "x": -28,
      "y": -2370
     },
     {
-     "zone": "B",
-     "name": "Garage",
+     "label": "B Garage",
      "x": -2191,
      "y": -3848
     },
     {
-     "zone": "B",
-     "name": "Rafters",
+     "label": "B Rafters",
      "x": -637,
      "y": -6071
     },
     {
-     "zone": "B",
-     "name": "Site",
+     "label": "B Site",
      "x": -2167,
      "y": -6265
     },
     {
-     "zone": "B",
-     "name": "Stairs",
+     "label": "B Stairs",
      "x": 1061,
      "y": -6761
     },
     {
-     "zone": "B",
-     "name": "Tower",
+     "label": "B Tower",
      "x": 169,
      "y": -5290
     },
     {
-     "zone": "B",
-     "name": "Lobby",
+     "label": "B Lobby",
      "x": -1272,
      "y": -1984
     },
     {
-     "zone": "Defender Side",
-     "name": "Spawn",
+     "label": "Defender Spawn",
      "x": 2142,
      "y": -8965
     },
     {
-     "zone": "Mid",
-     "name": "Bottom",
+     "label": "Mid Bottom",
      "x": 1923,
      "y": -2899
     },
     {
-     "zone": "Mid",
-     "name": "Mail",
+     "label": "Mid Mail",
      "x": 1155,
      "y": -4809
     },
     {
-     "zone": "Mid",
-     "name": "Top",
+     "label": "Mid Top",
      "x": 2022,
      "y": -4597
     },
     {
-     "zone": "Mid",
-     "name": "Vent",
+     "label": "Mid Vent",
      "x": 3155,
      "y": -5339
     }
@@ -1768,146 +1509,122 @@
    ],
    "callouts": [
     {
-     "zone": "Mid",
-     "name": "Bottom",
+     "label": "Mid Bottom",
      "x": 7500,
      "y": 5825
     },
     {
-     "zone": "Mid",
-     "name": "Top",
+     "label": "Mid Top",
      "x": 4025,
      "y": 6525
     },
     {
-     "zone": "A",
-     "name": "Lobby",
+     "label": "A Lobby",
      "x": 3175,
      "y": 8625
     },
     {
-     "zone": "A",
-     "name": "Main",
+     "label": "A Main",
      "x": 5500,
      "y": 8625
     },
     {
-     "zone": "A",
-     "name": "Garden",
+     "label": "A Garden",
      "x": 7675,
      "y": 9925
     },
     {
-     "zone": "A",
-     "name": "Site",
+     "label": "A Site",
      "x": 7675,
      "y": 11600
     },
     {
-     "zone": "A",
-     "name": "Art",
+     "label": "A Art",
      "x": 9525,
      "y": 9925
     },
     {
-     "zone": "A",
-     "name": "Cave",
+     "label": "A Cave",
      "x": 9525,
      "y": 12125
     },
     {
-     "zone": "A",
-     "name": "Hall",
+     "label": "A Hall",
      "x": 9525,
      "y": 8600
     },
     {
-     "zone": "A",
-     "name": "Link",
+     "label": "A Link",
      "x": 8250,
      "y": 8050
     },
     {
-     "zone": "B",
-     "name": "Lobby",
+     "label": "B Lobby",
      "x": 4385,
      "y": 2700
     },
     {
-     "zone": "Defender Side",
-     "name": "Spawn",
+     "label": "Defender Spawn",
      "x": 12075,
      "y": 6175
     },
     {
-     "zone": "Mid",
-     "name": "Window",
+     "label": "Mid Window",
      "x": 8700,
      "y": 5825
     },
     {
-     "zone": "B",
-     "name": "Gym",
+     "label": "B Gym",
      "x": 10525,
      "y": 3100
     },
     {
-     "zone": "B",
-     "name": "Trophy",
+     "label": "B Trophy",
      "x": 9075,
      "y": 3675
     },
     {
-     "zone": "B",
-     "name": "Tower",
+     "label": "B Tower",
      "x": 10175,
      "y": 1450
     },
     {
-     "zone": "B",
-     "name": "Drop",
+     "label": "B Drop",
      "x": 9850,
      "y": 75
     },
     {
-     "zone": "B",
-     "name": "Site",
+     "label": "B Site",
      "x": 8550,
      "y": 1375
     },
     {
-     "zone": "B",
-     "name": "Link",
+     "label": "B Link",
      "x": 7500,
      "y": 3775
     },
     {
-     "zone": "Mid",
-     "name": "Fountain",
+     "label": "Mid Fountain",
      "x": 5675,
      "y": 6175
     },
     {
-     "zone": "Mid",
-     "name": "Bend",
+     "label": "Mid Bend",
      "x": 6475,
      "y": 7850
     },
     {
-     "zone": "Mid",
-     "name": "Tiles",
+     "label": "Mid Tiles",
      "x": 4961,
      "y": 4234
     },
     {
-     "zone": "B",
-     "name": "Main",
+     "label": "B Main",
      "x": 6500,
      "y": 1850
     },
     {
-     "zone": "Attacker Side",
-     "name": "Spawn",
+     "label": "Attacker Spawn",
      "x": 1050,
      "y": 5900
     }
@@ -1929,104 +1646,87 @@
    ],
    "callouts": [
     {
-     "zone": "B",
-     "name": "Boba",
+     "label": "B Boba",
      "x": 2830,
      "y": -3975
     },
     {
-     "zone": "Mid",
-     "name": "Tiles",
+     "label": "Mid Tiles",
      "x": -1080,
      "y": 1090
     },
     {
-     "zone": "B",
-     "name": "Market",
+     "label": "B Market",
      "x": 970,
      "y": -2565
     },
     {
-     "zone": "B",
-     "name": "Site",
+     "label": "B Site",
      "x": 1585,
      "y": -4745
     },
     {
-     "zone": "B",
-     "name": "Main",
+     "label": "B Main",
      "x": -1490,
      "y": -4230
     },
     {
-     "zone": "B",
-     "name": "Lobby",
+     "label": "B Lobby",
      "x": -2875,
      "y": -1665
     },
     {
-     "zone": "Mid",
-     "name": "Bottom",
+     "label": "Mid Bottom",
      "x": -1275,
      "y": -810
     },
     {
-     "zone": "Mid",
-     "name": "Courtyard",
+     "label": "Mid Courtyard",
      "x": 135,
      "y": -255
     },
     {
-     "zone": "A",
-     "name": "Lobby",
+     "label": "A Lobby",
      "x": -1340,
      "y": 3075
     },
     {
-     "zone": "A",
-     "name": "Main",
+     "label": "A Main",
      "x": 200,
      "y": 3395
     },
     {
-     "zone": "A",
-     "name": "Link",
+     "label": "A Link",
      "x": 2765,
      "y": 2115
     },
     {
-     "zone": "A",
-     "name": "Site",
+     "label": "A Site",
      "x": 1995,
      "y": 4040
     },
     {
-     "zone": "A",
-     "name": "Elbow",
+     "label": "A Elbow",
      "x": 1225,
      "y": 5605
     },
     {
-     "zone": "A",
-     "name": "Alley",
+     "label": "A Alley",
      "x": 3535,
      "y": 4000
     },
     {
-     "zone": "Defender Side",
-     "name": "Spawn",
+     "label": "Defender Spawn",
      "x": 5330,
      "y": 0
     },
     {
-     "zone": "Mid",
-     "name": "Top",
+     "label": "Mid Top",
      "x": 1840,
      "y": -255
     },
     {
-     "zone": "Attacker Side",
-     "name": "Spawn",
+     "label": "Attacker Spawn",
      "x": -4800,
      "y": 515
     }

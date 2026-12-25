@@ -20,8 +20,12 @@ export interface SeatView {
   page: 'seat'
   deck: string
   agent: string
-  /** Which of the rounds, from 1. Phones like to forget a page, and it goes on where it was. */
-  round: number
+  /** Which of the rounds, from 1. Phones like to forget a page, and it goes on where it was. Missing for whoever has just come. */
+  round?: number
+  /** Another deck to go on with, after a round to warm up. */
+  then?: string
+  /** The voice starts by itself, for somebody who writes a round and wants to hear it. A new number starts it again. */
+  now?: string
 }
 
 /** What an address asks for. A brief may leave everything open. The coach has a rehearsal on one page, and looks back at it on another. */
@@ -42,7 +46,10 @@ export function parse(hash: string): Asked {
   const q = new URLSearchParams(query)
   if (page === 'proof') return { page }
   if ((page === 'rehearse' || page === 'look') && match) return { page, deck: match }
-  if (page === 'seat' && match) return { page, deck: match, agent: team ?? '', round: Math.max(1, Math.floor(Number(q.get('round'))) || 1) }
+  if (page === 'seat' && match) {
+    const round = Math.floor(Number(q.get('round')))
+    return { page, deck: match, agent: team ?? '', round: round >= 1 ? round : undefined, then: q.get('then') || undefined, now: q.get('now') ?? undefined }
+  }
   if (page !== 'brief') return { page: 'solo' }
   if (!match) return { page }
   return {
@@ -57,7 +64,10 @@ export function parse(hash: string): Asked {
 }
 
 export const deckHref = (page: 'rehearse' | 'look', deck: string) => `#/${page}/${encodeURIComponent(deck)}`
-export const seatHref = (deck: string, agent: string, round = 1) => `#/seat/${encodeURIComponent(deck)}/${encodeURIComponent(agent)}${round > 1 ? `?round=${round}` : ''}`
+export const seatHref = (deck: string, agent: string, more: { round?: number; then?: string } = {}) => {
+  const q = new URLSearchParams(Object.entries(more).map(([name, value]) => [name, String(value)]))
+  return `#/seat/${encodeURIComponent(deck)}/${encodeURIComponent(agent)}${q.size ? `?${q}` : ''}`
+}
 
 export function href(v: View): string {
   const q = new URLSearchParams()

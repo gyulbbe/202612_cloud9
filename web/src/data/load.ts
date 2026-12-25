@@ -14,6 +14,9 @@ export class NotLoaded extends Error {
   }
 }
 
+/** The address of the page has been cut off, so nobody can say what it was about. */
+export class CutOff extends Error {}
+
 /** Loads a data file once and keeps it. */
 export function load<T>(path: string): Promise<T> {
   let hit = cache.get(path)

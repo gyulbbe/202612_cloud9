@@ -4,6 +4,8 @@ import dejavu.habit.Edition
 import dejavu.habit.Film
 import dejavu.rehearse.Decks
 import dejavu.rehearse.Grounds
+import dejavu.rehearse.flaws
+import dejavu.rounds.WRITTEN
 import dejavu.store.parMap
 import kotlinx.serialization.json.Json
 import java.nio.file.Files
@@ -26,6 +28,9 @@ class Export(private val film: Film, private val out: Path, private val results:
     private val names = film.matches.flatMap { it.teams }.associate { it.id to it.name.replace(Regex("""\s\(\d+\)$"""), "").trim() }
 
     fun run(everybody: Boolean) {
+        // The film decides which maps there are. A round that nobody could play must not reach the website.
+        val byHand = WRITTEN.filter { it.map in grounds.maps }
+        byHand.flatMap { grounds[it.map].callouts.flaws(it) }.let { flaws -> check(flaws.isEmpty()) { flaws.joinToString("\n") } }
         val graded = Edition.rolling(film).first().learnUntil until film.matches.size
         val fixtures = graded.filter { m -> everybody || film.matches[m].teams.any { it.id in HOME } }
         val teams = fixtures.flatMap { m -> film.matches[m].teams.map { it.id } }.toSet() + HOME
@@ -47,7 +52,7 @@ class Export(private val film: Film, private val out: Path, private val results:
         Files.writeString(results.resolve("README.md"), Report(r, scores, HOME, names).markdown())
         val sheets = teams.map(::team).sortedByDescending { it.last }
         val film = sheets.associate { it.id to it.matches }
-        write("index.json", IndexDto(HOME, sheets, names, fixtures.map(::dto), prepared.sortedWith(compareBy({ -it.habits }, { -film.getValue(it.team) }, { it.team })), rehearsals.all.keys.toList(), scores, r.words, r.filmSays, r.trial))
+        write("index.json", IndexDto(HOME, sheets, names, fixtures.map(::dto), prepared.sortedWith(compareBy({ -it.habits }, { -film.getValue(it.team) }, { it.team })), rehearsals.all.keys.toList(), byHand.associate { "${it.map}-${it.side}" to it.text }, scores, r.words, r.filmSays, r.trial))
         // Lets people without the match data copy the demo's aggregates: see web/tools/demo-data.mjs.
         write("files.json", written.toList())
         removeLeftovers()

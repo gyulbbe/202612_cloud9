@@ -41,6 +41,12 @@ export class Part {
     return this.orders.filter((o) => o.from === 0).map((o) => o.order)
   }
 
+  /** Before the round: the second at which the voice has said everything, and a moment for it to sink in. */
+  get told(): number {
+    const last = this.setUp.at(-1)!
+    return last.from + last.seconds + 1
+  }
+
   /** Before the round: which of the things to put down the voice is at. After the last one they wait. */
   placing(second: number): number {
     // Everything takes two phrases: from where, and what.

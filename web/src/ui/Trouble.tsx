@@ -1,5 +1,5 @@
 import { Component, type ContextType, type ReactNode } from 'react'
-import { NotLoaded } from '../data/load'
+import { CutOff, NotLoaded } from '../data/load'
 import { Spoken, useLanguage } from '../language/Languages'
 
 /** Says what went wrong and what to do, instead of leaving an empty page. */
@@ -20,7 +20,7 @@ export class Trouble extends Component<{ children: ReactNode }, { error?: Error 
       <main className="bg-sky grid h-full place-items-center p-6">
         <div className="max-w-md">
           <h1 className="text-3xl font-extrabold font-stretch-expanded">{t.failed}</h1>
-          <p className="mt-3">{error instanceof NotLoaded ? t.missing(error.file, error.status) : error.message}</p>
+          <p className="mt-3">{error instanceof NotLoaded ? t.missing(error.file, error.status) : error instanceof CutOff ? t.cutOff : error.message}</p>
           <a className="bg-ink text-cloud mt-5 inline-block rounded-full px-5 py-2.5 font-semibold" href="./" onClick={() => location.reload()}>
             {t.back}
           </a>

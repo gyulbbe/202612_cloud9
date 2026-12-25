@@ -24,6 +24,8 @@ if (language !== 'en') {
 }
 
 const stops = ['#/', '#/proof']
+// Rounds written by hand. Nobody could play the last two.
+for (const round of [...Object.values(index.warmUps), 'haven.defense~viper_.c-link_50.c-garage_60..snake-bite~sova_.c-x', 'haven.defense~viper_.c-x']) stops.push(`#/rehearse/~${round}`, `#/seat/~${round}/viper`)
 await Promise.all([
   ...index.rehearsals.map(async (deck) => {
     const { agents, rounds } = await read(`rehearsal/${deck}.json`)
@@ -50,7 +52,7 @@ function add(match, brief, fixture) {
 
 const problems = []
 /** Accessibility rules are slow to check, and the same components are on every page: one of each kind will do, and every fiftieth brief. */
-const audited = new Set([...['#/proof', '#/rehearse', '#/look', '#/seat'].map((kind) => stops.find((s) => s.startsWith(kind))), ...stops.filter((_, i) => i % 50 === 0)])
+const audited = new Set([...['#/proof', '#/rehearse/~', '#/rehearse/2', '#/look', '#/seat/2'].map((kind) => stops.find((s) => s.startsWith(kind))), ...stops.filter((_, i) => i % 50 === 0)])
 const seen = { marks: 0, sheets: 0, allSheets: 0 }
 /** Every map and side is meant to be handed out on one sheet of paper. It is the same sheet at every size, so one tour prints them. */
 const isPrinted = (stop) => +width >= 1400 && /^#\/brief(\/[^/?]+){4}$/.test(stop)

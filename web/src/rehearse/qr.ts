@@ -1,17 +1,29 @@
 /*
- * A QR code for an address, as in ISO/IEC 18004: bytes only, error correction level M, and no larger than version 6.
- * That is enough for 106 letters, and small enough for a phone to read from a screen across the table.
+ * A QR code for an address, as in ISO/IEC 18004, for up to 425 bytes. The short ones repair more scratches (level M), so
+ * that a phone can read them from a screen across the table. The long ones, for rounds that somebody wrote, repair less
+ * (level L) and stay as large as they have to be.
  */
 
-/** For each version from 1: error correction bytes per block, blocks, and data bytes per block. */
-const VERSIONS = [
-  [10, 1, 16],
-  [16, 1, 28],
-  [26, 1, 44],
-  [18, 2, 32],
-  [24, 2, 43],
-  [16, 4, 27],
+/** Version, level, error correction bytes per block, blocks, and data bytes per block. Only versions whose blocks are all of one size. */
+const KINDS = [
+  [1, 'M', 10, 1, 16],
+  [2, 'M', 16, 1, 28],
+  [3, 'M', 26, 1, 44],
+  [4, 'M', 18, 2, 32],
+  [5, 'M', 24, 2, 43],
+  [6, 'M', 16, 4, 27],
+  [7, 'L', 20, 2, 78],
+  [8, 'L', 24, 2, 97],
+  [9, 'L', 30, 2, 116],
+  [11, 'L', 20, 4, 81],
+  [13, 'L', 26, 4, 107],
 ] as const
+type Kind = (typeof KINDS)[number]
+
+/** Bits that say how long the text is. */
+const lengthBits = (version: number) => (version < 10 ? 8 : 16)
+/** Four bits say what follows. */
+const room = ([version, , , blocks, size]: Kind) => Math.floor((blocks * size * 8 - 4 - lengthBits(version)) / 8)
 
 /** Powers of 2 in the field of 256 elements that the error correction counts in, and how to get back. */
 const EXP = new Uint8Array(255)
@@ -39,14 +51,21 @@ function correction(data: number[], count: number): number[] {
   return rest.slice(data.length)
 }
 
+/** What is left of [value] when it is divided by [divisor], as polynomials of single bits. */
+function rest(value: number, divisor: number): number {
+  const top = 31 - Math.clz32(divisor)
+  for (let i = 31 - Math.clz32(value); i >= top; i--) if ((value >> i) & 1) value ^= divisor << (i - top)
+  return value
+}
+
 /** The text as bits in the order in which they go on the code: the blocks take turns, first with data and then with corrections. */
-function bitsOf(text: Uint8Array, [each, blocks, size]: (typeof VERSIONS)[number]): number[] {
+function bitsOf(text: Uint8Array, [version, , each, blocks, size]: Kind): number[] {
   const bits: number[] = []
   const put = (value: number, length: number) => {
     for (let i = length - 1; i >= 0; i--) bits.push((value >> i) & 1)
   }
   put(4, 4)
-  put(text.length, 8)
+  put(text.length, lengthBits(version))
   text.forEach((byte) => put(byte, 8))
   put(0, 4)
   while (bits.length % 8) bits.push(0)
@@ -76,9 +95,9 @@ const MASKS: ((x: number, y: number) => boolean)[] = [
 /** Rows of dark (true) and light squares, or nothing when the text is too long. */
 export function qr(text: string): boolean[][] | undefined {
   const bytes = new TextEncoder().encode(text)
-  // Twelve bits say what follows and how long it is.
-  const version = VERSIONS.findIndex(([, blocks, size]) => bytes.length <= blocks * size - 2) + 1
-  if (!version) return undefined
+  const kind = KINDS.find((k) => bytes.length <= room(k))
+  if (!kind) return undefined
+  const [version, level] = kind
   const size = 17 + 4 * version
   const grid = Array.from({ length: size }, () => Array<boolean | undefined>(size).fill(undefined))
   const set = (x: number, y: number, dark: boolean) => {
@@ -97,13 +116,24 @@ export function qr(text: string): boolean[][] | undefined {
     set(i, 6, i % 2 === 0)
     set(6, i, i % 2 === 0)
   }
+  const [middle, last] = [(size - 1) / 2, size - 7]
+  const lines = version < 7 ? [last] : [6, middle, last]
+  /** Three corners have a large target, and no room for a small one. */
+  const isTaken = (x: number, y: number) => (x === 6 && y !== middle) || (y === 6 && x !== middle)
+  if (version > 1) for (const x of lines) for (const y of lines) if (!isTaken(x, y)) target(x, y, 2)
   for (const [x, y] of [[3, 3], [size - 4, 3], [3, size - 4]] as const) target(x, y, 4)
-  if (version > 1) target(size - 7, size - 7, 2)
+  if (version >= 7) {
+    const code = (version << 12) | rest(version << 12, 0x1f25)
+    for (let i = 0; i < 18; i++) {
+      const [far, near] = [size - 11 + (i % 3), Math.floor(i / 3)]
+      set(far, near, Boolean((code >> i) & 1))
+      set(near, far, Boolean((code >> i) & 1))
+    }
+  }
   const format = (mask: number) => {
-    let rest = mask << 10
-    for (let i = 14; i >= 10; i--) if ((rest >> i) & 1) rest ^= 0x537 << (i - 10)
-    // Level M is written as 00, and the pattern at the end makes sure that not everything is light.
-    const code = ((mask << 10) | rest) ^ 0x5412
+    const words = ((level === 'L' ? 1 : 0) << 3) | mask
+    // The pattern at the end makes sure that not everything is light.
+    const code = ((words << 10) | rest(words << 10, 0x537)) ^ 0x5412
     for (let i = 0; i < 15; i++) {
       const dark = Boolean((code >> i) & 1)
       set(i < 8 ? size - 1 - i : i === 8 ? 7 : 14 - i, 8, dark)
@@ -113,7 +143,7 @@ export function qr(text: string): boolean[][] | undefined {
   }
   format(0)
 
-  const bits = bitsOf(bytes, VERSIONS[version - 1]!)
+  const bits = bitsOf(bytes, kind)
   const free = grid.map((row) => row.map((square) => square === undefined))
   let next = 0
   for (let right = size - 1, up = true; right > 0; right -= 2, up = !up) {

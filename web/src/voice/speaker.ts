@@ -39,10 +39,14 @@ export class Speaker {
   private readonly audio = new Audio()
   private readonly tracks = new Map<string, Track>()
   private playing?: Track
+  /** Goes up whenever something starts or stops, so that whoever was still waiting for a file knows that it is too late. */
+  private turn = 0
   private read = 0
   /** When the track would have started if nothing had ever held it up. */
   private started = 0
   private held?: number
+  /** Whether there was a sound when that happened. */
+  private sounding = false
   /** There is no sound to go by: no permission, no file, or the end of the track. */
   private silent = true
 
@@ -78,9 +82,10 @@ export class Speaker {
     return track
   }
 
-  /** Starts a track, at its beginning or at some second of it. When there can be no sound, only the clock runs. */
-  async play(name: string, phrases: Phrase[], tongue: Tongue, from = 0) {
+  /** Starts a track, at its beginning or at some second of it. When there can be no sound, only the clock runs, and the answer is no. */
+  async play(name: string, phrases: Phrase[], tongue: Tongue, from = 0): Promise<boolean> {
     this.stop()
+    const { turn } = this
     const track = this.prepare(name, phrases, tongue)
     this.playing = track
     this.read = phrases.filter((p) => p.from < from).length
@@ -90,19 +95,40 @@ export class Speaker {
       // The words wait for nobody: a slow line must not keep the round from starting. And a phone only plays what
       // somebody has just touched, so it does not even wait for a file that is there.
       const file = track.ready ?? (await Promise.race([track.file, new Promise<never>((_, no) => setTimeout(no, 1200))]))
-      if (this.playing !== track) return
+      if (this.turn !== turn) return true
       this.audio.src = file
       this.audio.currentTime = from
       await this.audio.play()
-      if (this.playing !== track) return
-      // Phones take a moment before they make a sound, and the clock of the game does not wait for them. As long as
-      // nobody would miss a word, that moment is skipped.
-      const late = performance.now() - this.started - this.audio.currentTime * 1000
-      if (performance.now() - this.started < (phrases[this.read]?.from ?? 0) * 1000) this.audio.currentTime += late / 1000
-      else this.started += late
+      await this.catchUp((phrases[this.read]?.from ?? 0) * 1000, turn)
+      if (this.turn !== turn) return true
+      this.started += this.late
       this.silent = false
+      return true
     } catch {
       // The words are on the screen as well.
+      return this.turn !== turn
+    }
+  }
+
+  /** How far the sound is behind the clock, in milliseconds. */
+  private get late() {
+    return performance.now() - this.started - this.audio.currentTime * 1000
+  }
+
+  /**
+   * Phones take a moment before they make a sound, and the clock of the game does not wait for them. As long as nobody
+   * would miss a word, that moment is skipped. To skip it takes a moment as well, so the second jump goes a bit further.
+   */
+  private async catchUp(quietUntil: number, turn: number) {
+    let cost = 0
+    for (let jump = 0; jump < 3; jump++) {
+      const by = this.late + cost
+      if (Math.abs(this.late) < 40 || performance.now() - this.started + by > quietUntil) return
+      const goal = this.audio.currentTime + by / 1000
+      this.audio.currentTime = goal
+      while (this.turn === turn && this.audio.currentTime <= goal) await new Promise((r) => setTimeout(r, 10))
+      if (this.turn !== turn) return
+      cost += this.late
     }
   }
 
@@ -112,8 +138,8 @@ export class Speaker {
     if (this.held !== undefined) return (this.held - this.started) / 1000
     // The sound tells the time in little jumps. A stopwatch runs evenly, and only has to be put right now and then.
     if (!this.silent) {
-      const off = this.audio.currentTime * 1000 - (performance.now() - this.started)
-      this.started -= Math.abs(off) > NOTICEABLE * 1000 ? off : off * 0.05
+      const { late } = this
+      this.started += Math.abs(late) > NOTICEABLE * 1000 ? late : late * 0.05
     }
     const second = (performance.now() - this.started) / 1000
     const { phrases, reader } = this.playing
@@ -126,16 +152,18 @@ export class Speaker {
     if (yes === (this.held !== undefined) || !this.playing) return
     if (yes) {
       this.held = performance.now()
+      this.sounding = !this.audio.paused
       this.audio.pause()
       this.hush()
     } else {
       this.started += performance.now() - this.held!
       this.held = undefined
-      if (!this.silent) this.audio.play().catch(() => (this.silent = true))
+      if (this.sounding) this.audio.play().catch(() => (this.silent = true))
     }
   }
 
   stop() {
+    this.turn++
     this.playing = undefined
     this.held = undefined
     this.audio.pause()

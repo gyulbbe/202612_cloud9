@@ -75,10 +75,65 @@ public class StandIn(private val agent: String, start: String, x: Int, y: Int) {
     private fun List<Cue>.phrases() = map { Phrase(it.phrase, it.from, it.seconds) }.toTypedArray()
 }
 
+/** One thing to do in a round that somebody wrote by hand, with its place on the map. */
+@JsExport
+public class WrittenOrder internal constructor(public val at: Double?, public val what: String?, public val place: String, public val x: Int, public val y: Int, public val way: Array<Int>?)
+
+/** What nobody could do: the number of the line from 0, one of the names in [Problem], and what is needed to put it into words. */
+@JsExport
+public class WrittenFlaw internal constructor(public val line: Int, public val kind: String, public val name: String?, public val meters: Double?, public val seconds: Double?)
+
+/** One seat of a written round. It has no [start] as long as there is a name in it that nobody knows. */
+@JsExport
+public class WrittenSeat internal constructor(
+    public val agent: String,
+    public val start: WrittenOrder?,
+    public val setUp: Array<WrittenOrder>,
+    public val orders: Array<WrittenOrder>,
+    public val flaws: Array<WrittenFlaw>,
+)
+
+/** A round that somebody wrote by hand, from the address of the page. */
+@JsExport
+public class Written internal constructor(private val script: Script) {
+    public val map: String get() = script.map
+    public val side: String get() = script.side
+
+    /** The same address for one seat. It is short enough for a code that a phone can read. */
+    public fun only(agent: String): String = script.only(agent).text
+
+    /** Everybody's orders on the [ground] of this map, whose callouts have these [names]. */
+    public fun seats(ground: Ground, names: Array<String>, xs: Array<Int>, ys: Array<Int>): Array<WrittenSeat> {
+        val casting = Casting(names.mapIndexed { i, name -> Place(name, Spot(xs[i], ys[i])) }, ground.floor)
+        return script.parts.map { part ->
+            val seat = casting.seat(part)
+            WrittenSeat(part.agent, seat?.start?.let { WrittenOrder(null, null, it.name, it.spot.x, it.spot.y, null) }, seat?.setUp.written(), seat?.orders.written(), casting.flaws(part).map(::flaw).toTypedArray())
+        }.toTypedArray()
+    }
+
+    private fun List<Order>?.written() = orEmpty().map { WrittenOrder(it.at, (it as? Use)?.ability, it.place.name, it.place.spot.x, it.place.spot.y, (it as? Move)?.way?.flat()) }.toTypedArray()
+
+    private fun flaw(it: Casting.Flaw): WrittenFlaw = when (val p = it.problem) {
+        is Problem.TooFar -> WrittenFlaw(it.line, "TooFar", null, p.meters, p.seconds)
+        is Problem.SpokenOver -> WrittenFlaw(it.line, "SpokenOver", null, null, null)
+        is Problem.TooMany -> WrittenFlaw(it.line, "TooMany", null, null, null)
+        is Problem.OutOfTime -> WrittenFlaw(it.line, "OutOfTime", null, null, null)
+        is Problem.NoSuchPlace -> WrittenFlaw(it.line, "NoSuchPlace", p.name, null, null)
+        is Problem.NoSuchAbility -> WrittenFlaw(it.line, "NoSuchAbility", p.name, null, null)
+        Problem.Nowhere -> WrittenFlaw(it.line, "Nowhere", null, null, null)
+    }
+}
+
+/** Null when a part of [text] is missing. */
+@JsExport
+public fun written(text: String): Written? = Script.of(text)?.let(::Written)
+
+private fun Way.flat() = corners.flatMap { listOf(it.x, it.y) }.toTypedArray()
+
 /** Where people can walk on a map, from its outline in maps.json. */
 @JsExport
 public class Ground(outline: String) {
-    private val floor = Floor.of(outline)
+    internal val floor = Floor.of(outline)
 
     public fun isOpen(x: Int, y: Int): Boolean = floor.isOpen(Spot(x, y))
     public fun sees(x1: Int, y1: Int, x2: Int, y2: Int): Boolean = floor.sees(Spot(x1, y1), Spot(x2, y2))
@@ -90,5 +145,5 @@ public class Ground(outline: String) {
     public fun nearest(x: Int, y: Int): Array<Int> = floor.nearest(Spot(x, y)).let { arrayOf(it.x, it.y) }
 
     /** x and y of every corner of the shortest way around the walls, or null when there is none. */
-    public fun way(x1: Int, y1: Int, x2: Int, y2: Int): Array<Int>? = floor.way(Spot(x1, y1), Spot(x2, y2))?.corners?.flatMap { listOf(it.x, it.y) }?.toTypedArray()
+    public fun way(x1: Int, y1: Int, x2: Int, y2: Int): Array<Int>? = floor.way(Spot(x1, y1), Spot(x2, y2))?.flat()
 }

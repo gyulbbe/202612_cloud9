@@ -65,6 +65,6 @@ class CheckTest {
     fun ordersComeOneAfterTheOtherWithinHalfAMinute() {
         val problems = check.problems(seat(A, use(12.0, "snake-bite", A), use(8.0, "snake-bite", A), use(31.0, "snake-bite", A)))
         assertEquals(listOf(1, 2), problems.map { it.order })
-        assertEquals("An order needs a second between 0 and 30, and not before the one above it.", problems.first().words)
+        assertEquals("An order needs a time between 1:40 and 1:10, and not before the one above it.", problems.first().words)
     }
 }

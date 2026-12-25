@@ -12,6 +12,7 @@ kotlin {
 dependencies {
     implementation(project(":engine"))
     implementation(project(":rehearsal"))
+    implementation(project(":rounds"))
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.jackson.core)
     implementation(libs.zstd.jni)

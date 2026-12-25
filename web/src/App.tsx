@@ -29,9 +29,9 @@ export function App() {
       return <ProofPage index={index} />
     // Another rehearsal starts from the beginning, whatever the last one was in the middle of.
     case 'rehearse':
-      return <RehearsePage key={asked.deck} index={index} maps={maps} name={asked.deck} />
+      return <RehearsePage key={asked.deck} maps={maps} name={asked.deck} />
     case 'seat':
-      return <SeatPage key={`${asked.deck}/${asked.agent}`} maps={maps} asked={asked} />
+      return <SeatPage key={[asked.deck, asked.agent, asked.now].join('/')} maps={maps} warmUps={index.warmUps} asked={asked} />
     case 'look':
       return <LookPage key={asked.deck} maps={maps} name={asked.deck} />
     case 'brief':

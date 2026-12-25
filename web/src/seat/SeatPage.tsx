@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { useData } from '../data/load'
-import type { MapSheet, Rehearsal } from '../data/types'
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react'
+import type { Index, MapSheet } from '../data/types'
 import { deckHref, replaceHash, seatHref, type SeatView } from '../data/view'
 import { onClock } from '../data/words'
 import { useLanguage } from '../language/Languages'
@@ -10,6 +9,8 @@ import { useNames } from '../night/marks'
 import { Night } from '../night/Night'
 import { leftOf, Part } from '../night/part'
 import { RULES } from '../rehearsal'
+import { Flaws } from '../rehearse/Flaws'
+import { partIn, useDeck, type WrittenRound } from '../rehearse/written'
 import type { Speaker, Tongue } from '../voice/speaker'
 import { useSpeaker, useTongue } from '../voice/useSpeaker'
 import { bigWords, cut } from '../voice/words'
@@ -19,16 +20,37 @@ import { Guide } from './guide'
 /** What somebody does with their phone in every round: hear what to put down, start the voice, and play on without it. */
 type Step = 'rule' | 'ready' | 'setup' | 'round' | 'free'
 
-/** One seat, on the phone next to somebody's keyboard. The voice says it all. The screen is for whoever did not catch it. */
-export function SeatPage({ maps, asked }: { maps: MapSheet[]; asked: SeatView }) {
+interface SeatPageProps {
+  maps: MapSheet[]
+  warmUps: Index['warmUps']
+  asked: SeatView
+}
+
+export function SeatPage({ maps, warmUps, asked }: SeatPageProps) {
   const t = useLanguage()
-  const deck = useData<Rehearsal>(`rehearsal/${asked.deck}.json`)
+  const deck = useDeck(asked.deck, maps)
+  if (deck.agents.length) return <Playing maps={maps} warmUps={warmUps} asked={asked} deck={deck} />
+  // Somebody wrote it, and has not finished yet.
+  return (
+    <main className="bg-night text-cloud min-h-dvh">
+      <Header />
+      <div className="mx-auto max-w-xl px-5 md:px-8">
+        <h1 className="text-[32px] leading-[1.1] font-black tracking-tight text-balance font-stretch-expanded ko:leading-[1.25]">{t.rehearse.own(deck.map)}</h1>
+        <Flaws flaws={deck.flaws ?? []} />
+      </div>
+    </main>
+  )
+}
+
+/** One seat, on the phone next to somebody's keyboard. The voice says it all. The screen is for whoever did not catch it. */
+function Playing({ maps, warmUps, asked, deck }: SeatPageProps & { deck: WrittenRound }) {
+  const t = useLanguage()
   const sheet = maps.find((m) => m.id === deck.map)!
   const seat = Math.max(0, deck.agents.indexOf(asked.agent))
   const agent = deck.agents[seat]!
   const parts = useMemo(() => deck.rounds.map((r) => new Part(r.seats[seat]!)), [deck, seat])
   const last = parts.length
-  const number = Math.min(asked.round, last)
+  const number = Math.min(asked.round ?? 1, last)
   const part = parts[number - 1]!
   const { seat: orders } = part
 
@@ -36,13 +58,13 @@ export function SeatPage({ maps, asked }: { maps: MapSheet[]; asked: SeatView })
   const speaker = useSpeaker({ waits: false })
   const missing = useTracks(speaker, parts, number, tongue)
   // Whoever comes back in the middle of the evening has read the rules.
-  const [step, setStep] = useState<Step>(number > 1 ? 'ready' : 'rule')
+  const [step, setStep] = useState<Step>(asked.round || asked.now ? 'ready' : 'rule')
   useAwake(step !== 'rule')
 
   const setUp = (n: number, from = 0) => {
-    if (n !== number) replaceHash(seatHref(asked.deck, agent, n))
-    speaker.play(`${n}/setup`, parts[n - 1]!.setUp, tongue, from)
+    if (n !== number) replaceHash(seatHref(asked.deck, agent, { round: n }))
     setStep('setup')
+    return speaker.play(`${n}/setup`, parts[n - 1]!.setUp, tongue, from)
   }
   const begin = () => {
     speaker.play(`${number}/round`, part.early, tongue)
@@ -52,6 +74,21 @@ export function SeatPage({ maps, asked }: { maps: MapSheet[]; asked: SeatView })
     speaker.stop()
     setStep('setup')
   }
+
+  /** Not every browser lets a page speak before somebody has touched it. */
+  const speak = useEffectEvent(async () => {
+    await speaker.prepare(`${number}/setup`, part.setUp, tongue).file.catch(() => {})
+    if (!(await setUp(number))) setStep('ready')
+  })
+  useEffect(() => {
+    if (asked.now) speak()
+  }, [asked.now])
+  /** Then there is no game to wait for either. */
+  const told = useLive(() => Boolean(asked.now) && step === 'setup' && speaker.tick() > part.told)
+  const goOn = useEffectEvent(begin)
+  useEffect(() => {
+    if (told) goOn()
+  }, [told])
 
   const second = () => speaker.tick() - RULES.lead
   const over = useLive(() => step === 'round' && second() >= RULES.ends)
@@ -69,29 +106,34 @@ export function SeatPage({ maps, asked }: { maps: MapSheet[]; asked: SeatView })
 
   if (step === 'rule') {
     const test = () => speaker.play('sample', sampleOf(parts), tongue)
-    return <Rule deck={deck} agent={agent} player={orders.player} missing={missing} onTest={test} onReady={() => setStep('ready')} />
+    const easy = deck.flaws ? undefined : partIn(warmUps[`${deck.map}-${deck.side}`], agent)
+    const warmUp = easy && seatHref(easy, agent, { then: asked.deck })
+    return <Rule deck={deck} agent={agent} player={orders.player} missing={missing} warmUp={warmUp} onTest={test} onReady={() => setStep('ready')} />
   }
 
   const next = number < last ? number + 1 : 1
+  const { then } = asked
   const main = {
     ready: { words: t.seat.setUp, act: () => setUp(number) },
     setup: { words: t.seat.go, when: t.seat.goWhen, act: begin },
     round: {},
-    free: { words: next > 1 ? t.seat.next(next) : t.seat.again, when: t.seat.nextWhen, act: () => setUp(next) },
+    free: then
+      ? { words: t.seat.real, act: () => (window.location.hash = seatHref(then, agent, { round: 1 })) }
+      : { words: next > 1 ? t.seat.next(next) : t.seat.again, when: t.seat.nextWhen, act: () => setUp(next) },
   }[step]
   return (
     <main className="bg-night text-cloud flex h-dvh flex-col md:flex-row">
       <section className="flex min-h-0 shrink-0 flex-col px-5 pt-4 md:order-first md:w-[46%] md:justify-center md:px-10">
         <p className="text-mist flex justify-between gap-4 text-sm font-semibold tabular-nums">
-          {t.seat.round(orders.player, number, last)}
-          <a href={deckHref('rehearse', asked.deck)} className="hover:text-cloud focus-visible:outline-cloud">
+          {t.seat.round(orders.player, agent, number, last)}
+          <a href={deckHref('rehearse', then ?? asked.deck)} className="hover:text-cloud focus-visible:outline-cloud">
             {t.seat.leave}
           </a>
         </p>
         {step === 'ready' && <Words big={t.seat.ready} small={t.seat.readyWhy} />}
         {step === 'setup' && <Before part={part} speaker={speaker} onAgain={() => setUp(number, part.again(speaker.tick()))} />}
         {step === 'round' && <During part={part} second={second} onStop={stop} />}
-        {step === 'free' && <Words big={next > 1 ? t.order.free : t.seat.last} small={next > 1 ? t.seat.freeWhy : t.seat.lastWhy} />}
+        {step === 'free' && <Words big={next > 1 || then ? t.order.free : t.seat.last} small={then ? t.seat.warm : next > 1 ? t.seat.freeWhy : t.seat.lastWhy} />}
         <Main {...main} />
       </section>
       <div ref={map} className="relative -order-1 min-h-0 grow md:order-none">
@@ -131,17 +173,19 @@ function useTracks(speaker: Speaker, parts: Part[], from: number, tongue: Tongue
 }
 
 interface RuleProps {
-  deck: Rehearsal
+  deck: WrittenRound
   agent: string
   player: string
   /** How many rounds the phone has not loaded yet. */
   missing: number
+  /** Where a round is to get used to all this. */
+  warmUp?: string
   onTest: () => void
   onReady: () => void
 }
 
 /** What somebody has to know who has just scanned the code. */
-function Rule({ deck, agent, player, missing, onTest, onReady }: RuleProps) {
+function Rule({ deck, agent, player, missing, warmUp, onTest, onReady }: RuleProps) {
   const t = useLanguage()
   const [tested, setTested] = useState(false)
   const test = () => {
@@ -152,7 +196,7 @@ function Rule({ deck, agent, player, missing, onTest, onReady }: RuleProps) {
     <main className="bg-night text-cloud flex min-h-dvh flex-col">
       <Header />
       <div className="flex w-full max-w-xl grow flex-col justify-center-safe px-5 pb-8 md:mx-auto md:px-8">
-        <h1 className="animate-rise text-[clamp(38px,11vw,64px)] leading-[1.02] font-black tracking-tight text-balance font-stretch-expanded ko:text-[clamp(32px,9.4vw,56px)] ko:leading-[1.2]">{t.seat.you(player)}</h1>
+        <h1 className="animate-rise text-[clamp(38px,11vw,64px)] leading-[1.02] font-black tracking-tight text-balance font-stretch-expanded ko:text-[clamp(32px,9.4vw,56px)] ko:leading-[1.2]">{t.seat.you(player, agent)}</h1>
         <p className="text-mist mt-4 text-[17px] leading-relaxed">{t.seat.how(agent, deck.name, deck.side, deck.map, deck.rounds.length)}</p>
         <ol className="mt-6 space-y-3 text-[17px] leading-snug">
           {t.seat.rules(agent).map((rule, i) => (
@@ -180,6 +224,14 @@ function Rule({ deck, agent, player, missing, onTest, onReady }: RuleProps) {
               t.seat.loaded
             )}
           </p>
+          {warmUp && (
+            <p className="text-sm">
+              {t.seat.new}{' '}
+              <a className={SMALL} href={warmUp}>
+                {t.seat.warmUp}
+              </a>
+            </p>
+          )}
         </div>
       </div>
     </main>
