@@ -20,6 +20,9 @@ export const onClock = (second: number) => {
   return `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`
 }
 
+/** So close to the second that a tenth of a second would show as 0.0. */
+export const isOnTime = (seconds: number) => Math.abs(seconds) < 0.05
+
 export const dayOf = (iso: string) => new Date(`${iso}T00:00:00Z`)
 export const daysBetween = (from: string, to: string) => Math.round((dayOf(to).getTime() - dayOf(from).getTime()) / 86_400_000)
 

@@ -1,6 +1,6 @@
 import { Fragment } from 'react'
 import type { Side, Verdict } from '../data/types'
-import { besideOf, dayOf, HAND_PLACED, percent as plain, points } from '../data/words'
+import { besideOf, dayOf, HAND_PLACED, isOnTime, percent as plain, points } from '../data/words'
 import type { Language } from './en'
 import { abilityOf, agentOf, fullAbilityOf, JOIN, mapOf, near, placeOf, weaponOf } from './ko-names'
 import type { Attacker, MayPick, Tempo } from './parts'
@@ -109,13 +109,78 @@ export const ko: Language = {
   seenIn: (seen, of) => `${of}라운드 중 ${seen}번`,
 
   page: {
-    title: 'Déjà Vu: 상대가 다음 경기에서 또 할 행동',
+    title: 'Déjà Vu: 내일 만날 상대와 오늘 밤 붙어 보기',
     home: 'Déjà Vu, 첫 화면',
     loading: '지난 경기 기록을 읽는 중…',
     failed: '페이지를 불러오지 못했습니다',
     missing: (file, status) => `${file} 파일을 불러오지 못했습니다${status ? `(${status})` : ''}`,
-    back: '첫 리포트로 돌아가기',
+    back: '첫 화면으로 돌아가기',
     country: '언어를 직접 고르기 전에는, 접속한 IP 주소가 어느 나라 것인지 country.is에 물어 언어를 정합니다.',
+  },
+
+  order: {
+    walk: (place) => `${by(place)} 가세요`,
+    towards: (place) => `${place} 쪽으로 가세요`,
+    from: (place) => `${place}에서`,
+    wait: (place) => `${place}에서 기다리세요`,
+    use: abilityOf,
+    count: { three: '셋', two: '둘', one: '하나', now: '지금' },
+    start: '시작하면',
+    free: '이제 마음대로 하세요',
+  },
+
+  solo: {
+    map: (map) => `위에서 내려다본 밤의 ${mapOf(map)}입니다. 주황색 점이 당신입니다.`,
+    title: '내일 만날 상대와 오늘 밤 붙어 보세요',
+    dot: '주황색 점',
+    you: (dot) => <>친구 다섯 명이 한쪽 귀로 지시를 들으며 그 팀처럼 움직입니다. 그중 한 자리에 앉아 보세요. {dot}이 당신입니다.</>,
+    sit: '자리에 앉기',
+    sound: '소리를 켜 주세요. 글자로도 나옵니다.',
+    soundOn: '소리 켜짐',
+    soundOff: '소리 꺼짐',
+    why: '왜 이 라운드인가요?',
+
+    use: (id, place) => `${place}에${HAND_PLACED.has(id) ? '' : '서'} ${abilityOf(id)}`,
+    before: (done, of) => `라운드 시작 전, ${of}개 중 ${done}개 설치`,
+    steer: (touch) => (touch ? '가고 싶은 곳을 손가락으로 누르고 계세요' : '방향키나 마우스를 눌러 원 안으로 걸어가세요'),
+    press: (touch) => (touch ? '이제 버튼을 누르세요' : '이제 스페이스 바를 누르세요'),
+    alone: (touch) => (touch ? '앱이 대신 걷고 있습니다. 지도를 누르면 직접 할 수 있습니다.' : '앱이 대신 걷고 있습니다. 방향키를 누르면 직접 할 수 있습니다.'),
+    starts: (n) => `${n}초 뒤에 라운드가 시작됩니다`,
+    listen: '라운드가 시작됐습니다. 목소리를 기다리세요.',
+    follow: '선을 따라가세요',
+    stay: '도착했습니다. 목소리를 기다리세요.',
+    onNow: (touch) => (touch ? '“지금”에 버튼을 누르세요' : '“지금”에 스페이스 바를 누르세요'),
+    space: '스페이스',
+
+    real: '실제로 있었던 라운드입니다.',
+    played: (who) => `방금 ${player(who)}가 되어 보셨습니다`,
+    when: (team, map, side, against, when, round) =>
+      `${when}, ${teamOf(against)}을 상대로 ${teamOf(team)}이 ${mapOf(map)}에서 ${SIDES[side]}하던 ${round}라운드입니다. 목소리가 알려 준 자리와 시간은 모두 그 경기 그대로입니다.`,
+    friends: '친구 다섯 명이 한쪽 귀에 이 목소리를 들으면, 여러분 팀은 오늘 밤 이 상대와 연습할 수 있습니다.',
+    off: (meters, seconds) =>
+      meters === undefined ? '하지 못함' : `${meters.toFixed(1)}m 차이${seconds === undefined ? '' : isOnTime(seconds) ? ', 제때' : `, ${Math.abs(seconds).toFixed(1)}초 ${seconds < 0 ? '빠름' : '늦음'}`}`,
+    key: (who, meters, seconds) => `흰색은 ${player(who)}, 주황색은 당신입니다. ${meters}m와 ${seconds}초 안이면 지시를 지킨 것으로 봅니다.`,
+    attack: '이제 공격해 보기',
+    again: '다시 하기',
+
+    otherSide: '이제 반대편에서 들어가 보세요',
+    asThen: (team) => `같은 라운드의 공격팀 자리입니다. ${teamOf(team)} 다섯 명은 그날 한 대로 움직이고, 당신에게 반응하지는 않습니다.`,
+    roam: (touch) => (touch ? '가고 싶은 곳을 손가락으로 누르고 계세요.' : '방향키나 마우스로 움직이세요.'),
+    skip: '건너뛰기',
+    met: (who, place) => `${place}에서 ${player(who)}를 만났습니다`,
+    next: (who, id, place, seconds) => `${seconds}초 뒤에 ${player(who)}가 ${place}에${HAND_PLACED.has(id) ? '' : '서'} ${object(abilityOf(id))} 씁니다.`,
+    stood: (who, id, seconds) => `${player(who)}의 요원은 ${agentOf(id)}입니다. 라운드 시작 ${seconds}초 만에 만났습니다.`,
+    nobody: '아무도 당신을 보지 못했습니다',
+    nobodySaw: '30초 동안 다섯 명 중 누구도 만나지 않았습니다. 여기부터는 모두 마음대로 움직입니다.',
+    question: '마지막 질문 하나',
+
+    where: (who, id) => `${player(who)}의 ${abilityOf(id)}은 어디서 나올까요?`,
+    later: (days, team, side, map, opponent, n) => `${days}일 뒤, ${teamOf(opponent)}을 상대로 ${teamOf(team)}이 ${mapOf(map)}에서 ${SIDES[side]}한 ${n}라운드입니다. 지도에서 한 곳을 고르세요.`,
+    result: (right, of) => `${of}번 중 ${right}번이 그곳에서 나왔습니다`,
+    said: (who, id, place, n, of, p, league) =>
+      `${player(who)}의 ${abilityOf(id)}은 ${of}라운드 중 ${n}번 ${place}에서 나왔습니다. 경기 전날 예상은 ${percent(p)}였고, 다른 팀이라면 ${percent(league)}입니다.`,
+    one: '저희가 고른 한 경기입니다.',
+    all: '다른 경기는 어땠는지 보기',
   },
 
   header: {

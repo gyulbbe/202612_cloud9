@@ -10,8 +10,9 @@ export default defineConfig({
   resolve: {
     preserveSymlinks: true,
     alias: {
-      // The forecasting engine is the Kotlin module next door, compiled to JavaScript by Gradle.
+      // The forecast and the rehearsal are the Kotlin modules next door, compiled to JavaScript by Gradle.
       'dejavu-engine': fileURLToPath(new URL('../engine/build/dist/js/productionLibrary/dejavu-engine.mjs', import.meta.url)),
+      'dejavu-rehearsal': fileURLToPath(new URL('../rehearsal/build/dist/js/productionLibrary/dejavu-rehearsal.mjs', import.meta.url)),
     },
   },
   server: { port: 5177, fs: { allow: ['..'] } },

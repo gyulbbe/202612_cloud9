@@ -17,17 +17,19 @@ describe('links to a moment', () => {
   })
 
   it('survive a team whose id needs escaping', () => {
-    expect(parse(href({ ...view, team: ':3/x' })).team).toBe(':3/x')
+    expect(parse(href({ ...view, team: ':3/x' }))).toMatchObject({ team: ':3/x' })
   })
 
   it('do not trust what they cannot read', () => {
-    expect(parse('')).toEqual({})
-    expect(parse('#/elsewhere/1')).toEqual({})
-    expect(parse('#/brief/1/2/haven/sideways').side).toBeUndefined()
+    expect(parse('')).toEqual({ page: 'solo' })
+    expect(parse('#/elsewhere/1')).toEqual({ page: 'solo' })
+    expect(parse('#/brief')).toEqual({ page: 'brief' })
+    expect(parse('#/brief/1/2/haven/sideways')).toMatchObject({ map: 'haven', side: undefined })
     expect(parse('#/proof')).toEqual({ page: 'proof' })
   })
 
-  it('open the first brief when nobody can read them', () => {
-    expect(parse('#/brief/%E0%A4%A/97/haven/defense')).toEqual({})
+  it('open the first brief when somebody has cut them', () => {
+    expect(parse('#/brief/%E0%A4%A/97/haven/defense')).toEqual({ page: 'brief' })
+    expect(parse('#/%E0%A4%A')).toEqual({ page: 'solo' })
   })
 })

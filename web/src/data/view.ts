@@ -1,9 +1,9 @@
-import { useCallback, useSyncExternalStore } from 'react'
+import { useCallback, useMemo, useSyncExternalStore } from 'react'
 import type { Side } from './types'
 
-/** Everything that decides what is on screen lives in the address bar, so a coach can send a link to a moment. */
+/** A brief. Everything that decides what is on screen lives in the address bar, so a coach can send a link to a moment. */
 export interface View {
-  page: 'brief' | 'proof'
+  page: 'brief'
   /** A match that has been played, or "next" for the one that has not. */
   match: string
   team: string
@@ -15,23 +15,27 @@ export interface View {
   round: number
 }
 
+/** What an address asks for. A brief may leave everything open. */
+export type Asked = ({ page: 'brief' } & Partial<Omit<View, 'page'>>) | { page: 'solo' } | { page: 'proof' }
+
 const listeners = new Set<() => void>()
 window.addEventListener('hashchange', () => listeners.forEach((l) => l()))
 
-/** Half a link, as chat programs like to cut them, is as good as none. */
-function partsOf(path: string): string[] {
+/** Chat programs like to cut links. A part that makes no sense any more is as good as none. */
+function decoded(part: string): string {
   try {
-    return path.split('/').map(decodeURIComponent)
+    return decodeURIComponent(part)
   } catch {
-    return []
+    return ''
   }
 }
 
-export function parse(hash: string): Partial<View> {
+export function parse(hash: string): Asked {
   const [path = '', query = ''] = hash.replace(/^#\/?/, '').split('?')
-  const [page, match, team, map, side] = partsOf(path)
+  const [page, match, team, map, side] = path.split('/').map(decoded)
   if (page === 'proof') return { page }
-  if (page !== 'brief') return {}
+  if (page !== 'brief') return { page: 'solo' }
+  if (!match) return { page }
   const q = new URLSearchParams(query)
   return {
     page,
@@ -45,7 +49,6 @@ export function parse(hash: string): Partial<View> {
 }
 
 export function href(v: View): string {
-  if (v.page === 'proof') return '#/proof'
   const q = new URLSearchParams()
   if (v.mode === 'did') q.set('show', 'did')
   if (v.round) q.set('round', String(v.round))
@@ -54,7 +57,7 @@ export function href(v: View): string {
   return `#/${path.map(encodeURIComponent).join('/')}${tail}`
 }
 
-export function useHash(): [Partial<View>, (v: View, replace?: boolean) => void] {
+export function useHash(): [Asked, (v: View, replace?: boolean) => void] {
   const hash = useSyncExternalStore(
     (l) => {
       listeners.add(l)
@@ -68,5 +71,5 @@ export function useHash(): [Partial<View>, (v: View, replace?: boolean) => void]
       listeners.forEach((l) => l())
     } else window.location.hash = href(v)
   }, [])
-  return [parse(hash), go]
+  return [useMemo(() => parse(hash), [hash]), go]
 }

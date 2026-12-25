@@ -23,7 +23,7 @@ if (language !== 'en') {
   for (const { name } of people) wordsOf(name).forEach((w) => names.add(w))
 }
 
-const stops = ['#/proof']
+const stops = ['#/', '#/proof']
 await Promise.all([
   ...index.fixtures.map(async ({ id }) => {
     const fixture = await read(`fixture/${id}.json`)

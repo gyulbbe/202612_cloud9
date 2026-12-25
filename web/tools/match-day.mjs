@@ -23,7 +23,7 @@ const chance = () => page.locator('ol > li .font-extrabold.font-stretch-expanded
 const step = async (what, run) => { await run(); console.log('ok ', what) }
 
 await step('opens with what the next opponent will do again', async () => {
-  await page.goto(site)
+  await page.goto(`${site}#/brief`)
   await page.getByRole('radio', { name: 'What they’ll do again', checked: true }).waitFor()
   assert.match(await headline(), /^\d things? NRG will do again defending on Haven$/)
 })
@@ -221,7 +221,7 @@ await step('a broken link still ends up somewhere useful', async () => {
 
 await step('a visitor from Korea reads Korean, and English is one button away', async () => {
   const guest = await visitor('KR')
-  await guest.goto(site)
+  await guest.goto(`${site}#/brief`)
   await guest.getByRole('radio', { name: '또 할 행동', checked: true }).waitFor()
   assert.match(await headline(guest), /^NRG 팀이 헤이븐 수비에서 또 할 행동 \d가지$/)
   assert.equal(await guest.evaluate(() => document.documentElement.lang), 'ko')

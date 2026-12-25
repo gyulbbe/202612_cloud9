@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from 'react'
 import type { Layer } from '../brief/film'
 import type { Side, Spot, Verdict } from '../data/types'
-import { besideOf, capital, dayOf, HAND_PLACED, percent, points } from '../data/words'
+import { besideOf, capital, dayOf, HAND_PLACED, isOnTime, percent, points } from '../data/words'
 import { byAbility, type Attacker, type MayPick, type Strong, type Tempo, type Won } from './parts'
 
 /** What players and coaches call things, agent by agent. The feed only knows ability ids. */
@@ -95,14 +95,82 @@ export const en = {
   seenIn: (seen: number, of: number) => `${seen} of ${of} rounds`,
 
   page: {
-    title: "Déjà Vu: what they'll do again",
+    title: 'Déjà Vu: play tomorrow’s opponent tonight',
     home: 'Déjà Vu, start page',
     loading: 'Reading the film…',
     failed: 'This page did not load',
     missing: (file: string, status?: number) => `Could not load ${file}${status ? ` (${status})` : ''}`,
-    back: 'Back to the first brief',
+    back: 'Back to the first page',
     /** Wherever a visitor may arrive, because that is where the browser asks. */
     country: 'Until you choose a language yourself, this page asks country.is which country your IP address is from.',
+  },
+
+  /** What the voice in one ear says, word for word. */
+  order: {
+    walk: (place: string) => `Go to ${place}`,
+    towards: (place: string) => `Move towards ${place}`,
+    from: (place: string) => `From ${place}`,
+    wait: (place: string) => `Wait at ${place}`,
+    use: (id: string) => capital(ability(id)),
+    count: { three: 'Three', two: 'Two', one: 'One', now: 'Now' },
+    start: 'When it starts',
+    free: 'Now play freely',
+  },
+
+  /** The first page: one real round, for somebody alone at a screen. */
+  solo: {
+    map: (map: string) => `${map} from above, at night. You are the amber dot.`,
+    title: 'Play tomorrow’s opponent tonight',
+    dot: 'the amber dot',
+    you: (dot: ReactNode): ReactNode => <>Five friends, each with a voice in one ear, play the way that team plays. Try one of their seats: {dot} is you.</>,
+    sit: 'Take the seat',
+    sound: 'Turn your sound on. The words appear too.',
+    soundOn: 'Sound on',
+    soundOff: 'Sound off',
+    why: 'Why this round?',
+
+    use: (id: string, place: string) => `${capital(ability(id))} ${at(id, place)}`,
+    before: (done: number, of: number) => `Before the round, ${done} of ${of} in place`,
+    steer: (touch: boolean): string => (touch ? 'Hold a finger where you want to go' : 'Walk into the ring: arrow keys, or hold the mouse'),
+    press: (touch: boolean): string => (touch ? 'Now tap the button' : 'Now press the space bar'),
+    alone: (touch: boolean): string => (touch ? 'The app walks for you. Touch the map to take over.' : 'The app walks for you. Press an arrow key to take over.'),
+    starts: (n: number) => `The round starts in ${n}`,
+    listen: 'The round is on. Wait for the voice.',
+    follow: 'Follow the line',
+    stay: 'You are there. Wait for the voice.',
+    onNow: (touch: boolean): string => (touch ? 'Tap the button on “now”' : 'Space bar on “now”'),
+    space: 'Space',
+
+    real: 'That round was real.',
+    played: (player: string) => `You just played as ${player}`,
+    when: (team: string, map: string, side: Side, against: string, day: string, round: number) =>
+      `${team} ${DOING[side]} on ${capital(map)} against ${against}, ${day}, round ${round}. The voice gave you every place and every second from the match.`,
+    friends: 'Five friends with a voice in one ear each: that is who your team can play tonight.',
+    off: (meters?: number, seconds?: number) =>
+      meters === undefined ? 'not done' : `${meters.toFixed(1)} m off${seconds === undefined ? '' : isOnTime(seconds) ? ', on time' : `, ${Math.abs(seconds).toFixed(1)} s ${seconds < 0 ? 'early' : 'late'}`}`,
+    key: (player: string, meters: number, seconds: number) => `White is what ${player} did, amber is you. Within ${meters} meters and ${seconds} seconds, an order counts as done.`,
+    attack: 'Now attack it',
+    again: 'Play it again',
+
+    otherSide: 'Now walk into it',
+    asThen: (team: string) => `The same round from the other side. All five of ${team} do what they did that day. They do not react to you.`,
+    roam: (touch: boolean): string => (touch ? 'Hold a finger where you want to go.' : 'Arrow keys, or hold the mouse.'),
+    skip: 'Skip this',
+    met: (player: string, place: string) => `You met ${player} at ${place}`,
+    next: (player: string, id: string, place: string, seconds: number) => `${count(seconds, 'second')} later ${player} uses the ${ability(id)} ${at(id, place)}.`,
+    stood: (player: string, id: string, seconds: number) => `${player} plays ${agent(id)}. You were ${count(seconds, 'second')} into the round.`,
+    nobody: 'Nobody saw you',
+    nobodySaw: 'In 30 seconds you met none of the five. From here on everybody plays as they like.',
+    question: 'One last question',
+
+    where: (player: string, id: string) => `Where will ${player}’s ${ability(id)} come from?`,
+    later: (days: number, team: string, side: Side, map: string, opponent: string, n: number) =>
+      `${count(days, 'day')} later: ${team} ${DOING[side]} on ${capital(map)} against ${opponent}, ${rounds(n)}. Point at the map.`,
+    result: (right: number, of: number) => `${right} of ${of} came from there`,
+    said: (player: string, id: string, place: string, n: number, of: number, p: number, league: number) =>
+      `${player}’s ${ability(id)} came ${at(id, place)} in ${n} of ${of} rounds. The evening before, we had said ${percent(p)}. For any other team it is ${percent(league)}.`,
+    one: 'One match, picked by us.',
+    all: 'See how the others went',
   },
 
   header: {

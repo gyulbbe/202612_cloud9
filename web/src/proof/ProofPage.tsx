@@ -119,7 +119,7 @@ export function ProofPage({ index }: { index: Index }) {
             ))}
           </dl>
           <p className="mt-8 flex flex-wrap gap-3">
-            <a className="bg-ink text-cloud rounded-full px-5 py-2.5 font-semibold" href="#/">
+            <a className="bg-ink text-cloud rounded-full px-5 py-2.5 font-semibold" href="#/brief">
               {t.honest.open}
             </a>
             <a className="bg-sky-soft rounded-full px-5 py-2.5 font-semibold" href={REPO}>
@@ -160,7 +160,7 @@ function Claim({ title, children, chart, first = false }: { title: string; child
           <div className="mb-10 flex items-center justify-between gap-4 lg:mb-20">
             <Wordmark />
             <nav className="flex flex-wrap justify-end gap-x-4 text-[15px] font-semibold">
-              <a href="#/" className="hover:underline">
+              <a href="#/brief" className="hover:underline">
                 {t.back}
               </a>
               <LanguageSwitch />

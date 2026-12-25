@@ -57,6 +57,17 @@
   }
 }
 
+/* Rehearsals happen in the evening. The map there is drawn on a canvas, which can only read colors that are always there. */
+@theme static {
+  --color-night: #06111f;
+  --color-night-2: #0c1d33;
+  --color-night-floor: #10294a;
+  --color-night-line: #315b85;
+  --color-mist: #a9c1d8;
+  --color-you: #ffb52e;
+  --color-foe: #ff7a8a;
+}
+
 @layer base {
   html,
   body,
