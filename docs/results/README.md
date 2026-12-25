@@ -18,19 +18,19 @@ The numbered habits on the briefs: what a player does clearly more often than ot
 
 | Our word | Film said | We said | It happened | Habits | Rounds | Count inside the range we printed (should be at least 80%) |
 |---|---:|---:|---:|---:|---:|---:|
-| Lock | 88% | 82% | 81% | 406 | 4,176 | 89% |
-| Likely | 68% | 59% | 60% | 632 | 6,590 | 81% |
-| Lean | 49% | 38% | 41% | 1,585 | 16,419 | 81% |
+| Lock | 88% | 83% | 82% | 425 | 4,391 | 90% |
+| Likely | 67% | 58% | 59% | 628 | 6,545 | 83% |
+| Lean | 49% | 38% | 41% | 1,580 | 16,354 | 81% |
 
 The rest of the page, which has no word next to it:
 
 | Part of the brief | Film said | We said | It happened | Habits | Rounds | Count inside the range we printed (should be at least 80%) |
 |---|---:|---:|---:|---:|---:|---:|
 | Where the spike goes down | 67% | 54% | 57% | 1,611 | 3,133 | 98% |
-| Things that every team does here | 64% | 61% | 61% | 2,225 | 18,109 | 90% |
-| Looks like a habit, isn't | 46% | 24% | 28% | 2,900 | 21,556 | 89% |
+| Things that every team does here | 64% | 61% | 61% | 2,240 | 18,226 | 91% |
+| Looks like a habit, isn't | 46% | 24% | 28% | 2,919 | 21,739 | 89% |
 
-For the same kinds of habits, film percentages between 70% and 80% averaged 75% and came back 61% of the time (4,941 rounds).
+For the same kinds of habits, film percentages between 70% and 80% averaged 74% and came back 60% of the time (5,009 rounds).
 
 ## What money does
 
@@ -38,12 +38,12 @@ The numbered utility habits, by what the team could afford in the round: pistol 
 
 | Round | We said for any round | Knowing what they can afford | It happened | Rounds |
 |---|---:|---:|---:|---:|
-| Pistol | 50% | 38% | 38% | 2,621 |
-| Eco | 50% | 38% | 35% | 2,466 |
-| Half | 50% | 50% | 52% | 2,817 |
-| Full | 50% | 52% | 56% | 19,281 |
+| Pistol | 50% | 44% | 42% | 2,631 |
+| Eco | 50% | 38% | 35% | 2,480 |
+| Half | 51% | 49% | 52% | 2,825 |
+| Full | 50% | 52% | 56% | 19,354 |
 
-Losing does not make them stop. From one full buy to the next, a numbered habit that had just been seen came back 69% of the time after a lost round (2,166) and 70% after a won one (5,092).
+Losing does not make them stop. From one full buy to the next, a numbered habit that had just been seen came back 69% of the time after a lost round (2,180) and 70% after a won one (5,114).
 
 ## What repeats
 
@@ -54,7 +54,7 @@ Share of the league average's error (Brier score) that goes away. 0 = no better 
 | Which agent a player picks | 47.1% | 2.0% | – | 32.3% | 3.0% | 1.2% |
 | What they buy in pistol rounds | 15.3% | 1.5% | 18.3% | 8.6% | 2.0% | 0.3% |
 | Vandal, Phantom or something else | 7.5% | 0.7% | 21.2% | 2.8% | 1.2% | 0.1% |
-| Where defenders place setup utility | 5.9% | 0.5% | 9.3% | 2.3% | 0.7% | 0.1% |
+| Where defenders place setup utility | 6.0% | 0.5% | 9.4% | 2.4% | 0.7% | 0.2% |
 | Where attackers use opening utility | 5.4% | 0.5% | 8.1% | 1.7% | 0.6% | 0.1% |
 | Where they plant on a site | 5.1% | 0.7% | 7.0% | -3.4% | 1.8% | 1.0% |
 | Which site a defender guards at the start | 5.1% | 0.6% | 8.2% | 0.7% | 1.0% | 0.5% |
@@ -93,9 +93,9 @@ How close must two uses be to count as the same spot? We say 3 meters. What the 
 
 | Spots of | Forecast, defense | Forecast, attack | Numbered habits | We said | It happened |
 |---|---:|---:|---:|---:|---:|
-| 2 m | 6.4% | 5.8% | 2,557 | 51% | 51% |
-| 3 m | 5.9% | 5.4% | 2,623 | 50% | 52% |
-| 4 m | 6.0% | 5.2% | 2,690 | 51% | 53% |
+| 2 m | 6.5% | 5.9% | 2,532 | 51% | 52% |
+| 3 m | 6.0% | 5.4% | 2,633 | 50% | 52% |
+| 4 m | 6.1% | 5.3% | 2,703 | 51% | 53% |
 
 ## What attacking into it costs
 
@@ -161,7 +161,7 @@ Two hunches that would tell a coach where to go, priced on early attacks in the 
 | Attacking the site that | Gain | Interval | First half | Second half | Rounds there | Rounds elsewhere | Proven |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | this team was expected to guard less than others do | -1 | -4 to +2 | +3 | -5 | 1,517 | 2,096 | no |
-| had been won more often than usual while the same utility was up | +4 | +1 to +7 | +5 | +3 | 1,752 | 2,703 | no |
+| had been won more often than usual while the same utility was up | +4 | 0 to +7 | +4 | +3 | 1,740 | 2,717 | no |
 
 The whole tool on trial: early attacks on a site where we gave a Cypher setup even odds or better, against early attacks on the same site when we did not. 95% intervals.
 
@@ -179,34 +179,34 @@ How often the numbered habits of both teams should have shown up, and how often 
 | Date | Match | Numbered habits | We said | It happened |
 |---|---:|---:|---:|---:|
 | 2025-07-27 | Cloud9 v Evil Geniuses | 5 | 28 | 24 |
-| 2025-08-02 | Cloud9 v Sentinels | 5 | 29 | 25 |
-| 2025-08-08 | 2GAME eSports v Cloud9 | 5 | 29 | 31 |
-| 2025-08-17 | G2 Esports v Cloud9 | 5 | 28 | 31 |
+| 2025-08-02 | Cloud9 v Sentinels | 6 | 33 | 28 |
+| 2025-08-08 | 2GAME eSports v Cloud9 | 4 | 18 | 20 |
+| 2025-08-17 | G2 Esports v Cloud9 | 6 | 31 | 31 |
 | 2025-08-21 | Cloud9 v Leviatán Esports | 14 | 74 | 60 |
-| 2025-08-22 | Sentinels v Cloud9 | 13 | 80 | 77 |
-| 2025-08-24 | Cloud9 v 100 Thieves | 8 | 44 | 49 |
-| 2025-08-29 | NRG v Cloud9 | 11 | 56 | 53 |
+| 2025-08-22 | Sentinels v Cloud9 | 13 | 81 | 78 |
+| 2025-08-24 | Cloud9 v 100 Thieves | 8 | 44 | 50 |
+| 2025-08-29 | NRG v Cloud9 | 12 | 59 | 58 |
 | 2026-07-20 | Cloud9 GC v FlyQuest Red | 10 | 50 | 51 |
-| 2026-07-27 | Cloud9 GC v The Spiders | 1 | 7 | 12 |
-| 2026-08-03 | Cloud9 GC v :3 | 4 | 26 | 26 |
-| 2026-08-10 | Cloud9 GC v Revitalize GC | 1 | 6 | 7 |
-| 2026-08-12 | Cloud9 GC v Los Chudeles | 5 | 25 | 33 |
-| 2026-08-17 | Cloud9 GC v SEN Otters | 4 | 27 | 37 |
+| 2026-07-27 | Cloud9 GC v The Spiders | 1 | 8 | 12 |
+| 2026-08-03 | Cloud9 GC v :3 | 4 | 27 | 26 |
+| 2026-08-10 | Cloud9 GC v Revitalize GC | 1 | 7 | 7 |
+| 2026-08-12 | Cloud9 GC v Los Chudeles | 5 | 26 | 33 |
+| 2026-08-17 | Cloud9 GC v SEN Otters | 5 | 31 | 40 |
 | 2026-09-01 | SwimTrek Blue v Cloud9 GC | 2 | 7 | 11 |
 | 2026-09-02 | Cloud9 GC v HIMMERS | 4 | 19 | 19 |
 
 ## Briefs on their opponents
 
-The same for one team only. 9 briefs, 219 expected, 220 seen. The other 9 had no numbered habit that got its chance: too little film, or nothing that sets the team apart.
+The same for one team only. 9 briefs, 226 expected, 228 seen. The other 9 had no numbered habit that got its chance: too little film, or nothing that sets the team apart.
 
 | Date | Opponent | We said | They did |
 |---|---:|---:|---:|
 | 2025-07-27 | Evil Geniuses | 16 | 13 |
-| 2025-08-02 | Sentinels | 11 | 12 |
+| 2025-08-02 | Sentinels | 15 | 15 |
 | 2025-08-08 | 2GAME eSports | 3 | 3 |
-| 2025-08-17 | G2 Esports | 14 | 13 |
-| 2025-08-21 | Leviatán Esports | 42 | 45 |
-| 2025-08-22 | Sentinels | 47 | 45 |
+| 2025-08-17 | G2 Esports | 13 | 13 |
+| 2025-08-21 | Leviatán Esports | 43 | 45 |
+| 2025-08-22 | Sentinels | 47 | 46 |
 | 2025-08-24 | 100 Thieves | 18 | 20 |
-| 2025-08-29 | NRG | 25 | 21 |
+| 2025-08-29 | NRG | 29 | 25 |
 | 2026-07-20 | FlyQuest Red | 42 | 48 |

@@ -30,11 +30,11 @@ class HabitModelTest {
 
     @Test
     fun theWorkedExampleInTheMethodologyIsRight() {
-        val wall = Temperament(strength = 2.0, spread = 32.0, halfLifeDays = 60.0)
+        val wall = Temperament(strength = 1.0, spread = 8.0, halfLifeDays = 30.0)
         val film = listOf(MatchTally(11, 12, 14.0), MatchTally(11, 13, 27.0), MatchTally(4, 5, 34.0))
-        near(7.7, HabitModel.worth(12, 14.0, wall), 0.05)
-        near(7.0, HabitModel.worth(13, 27.0, wall), 0.05)
-        near(3.0, HabitModel.worth(5, 34.0, wall), 0.05)
+        near(3.9, HabitModel.worth(12, 14.0, wall), 0.05)
+        near(3.0, HabitModel.worth(13, 27.0, wall), 0.05)
+        near(1.6, HabitModel.worth(5, 34.0, wall), 0.05)
         near(0.79, HabitModel.forecast(0.10, film, wall).probability, 0.005)
     }
 

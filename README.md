@@ -6,9 +6,9 @@
 
 ![The evening before NRG play Cloud9: 899 uses of utility by NRG defending on Haven gather into two things they will do again if s0m picks Viper, and one worth a look](docs/images/again.webp)
 
-A scouting report says "they do this 75% of the time". Next match, it is 61%. We replayed 491 professional VALORANT matches to see how much of a scouting report survives. On 25 of the 37 questions we asked about every team, percentages counted from film predicted the next match *worse* than assuming the opponent is an average team, by more than luck explains.
+A scouting report says "they do this 74% of the time". Next match, it is 60%. We replayed 491 professional VALORANT matches to see how much of a scouting report survives. On 25 of the 37 questions we asked about every team, percentages counted from film predicted the next match *worse* than assuming the opponent is an average team, by more than luck explains.
 
-Déjà Vu looks for habits: one player using the same ability from the same place, round after round, far more often than others do. It says how likely each one is in the next match and puts the rest aside. For the habits it calls a lock, film said 88%, Déjà Vu said 82%, and they happened in 81% of rounds.
+Déjà Vu looks for habits: one player using the same ability from the same place, round after round, far more often than others do. It says how likely each one is in the next match and puts the rest aside. For the habits it calls a lock, film said 88%, Déjà Vu said 83%, and they happened in 82% of rounds.
 
 Built for Cloud9's VALORANT and Game Changers coaches, for the Cloud9 x JetBrains hackathon *Sky's the Limit* (category 1).
 
@@ -18,7 +18,7 @@ Built for Cloud9's VALORANT and Game Changers coaches, for the Cloud9 x JetBrain
 
 **During the match.** Say who is on which agent, and the habits of an agent that stayed home step aside. After a round, tap its number and say which habits you saw, or tap once for none of them. It all fits on the screen of a phone. The forecast follows: five rounds without FlyQuest Red's Viper wall take it from 71% to 30%.
 
-**Afterward.** Replay the match round by round and see what we said against what they did. Nine briefs on opponents of Cloud9 and Cloud9 GC had a habit that got its chance. They expected 24 sightings each and were off by 2 on average. [All nine are listed](https://gyulbbe.github.io/202612_cloud9/#/proof), the good days and the bad.
+**Afterward.** Replay the match round by round and see what we said against what they did. Nine briefs on opponents of Cloud9 and Cloud9 GC had a habit that got its chance. They expected 25 sightings each and were off by 2 on average. [All nine are listed](https://gyulbbe.github.io/202612_cloud9/#/proof), the good days and the bad.
 
 **And before all that:** switch the team to **Us** and read what Cloud9 gives away, and what an opponent who sees it will know about the round.
 

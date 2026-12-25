@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
 
 class FamiliesTest {
     private val sites = Atlas[World.MAP].sites.map { it.at }
-    private val family = UtilitySpots(Side.DEFENSE, -45f, SETUP_ENDS, "defense-setup", "Setup")
+    private val family = Families.SETUP_DEFENSE
 
     private fun trip(at: Point, time: Float = -10f) = Cast(5, time, "trapwire", at, null)
 
@@ -26,6 +26,12 @@ class FamiliesTest {
         assertEquals(2, pool.habits.size)
         assertTrue(pool.habits.none { it.at!!.distanceTo(sites[0]) < 500 })
         assertEquals(80, pool.lines.sumOf { it.seen[0] })
+    }
+
+    @Test
+    fun aTimeoutDoesNotTakeTheTripAway() {
+        val film = Film(List(130) { day -> World.series(day, listOf(World.round(casts = listOf(trip(sites[0], -300f))))) })
+        assertEquals(1, family.pools(film, film.matches.size).single().lines.first().seen[0])
     }
 
     @Test

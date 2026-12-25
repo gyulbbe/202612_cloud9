@@ -309,8 +309,11 @@ class AfterPlant : ChoiceFamily() {
 
 /** Everything a scouting report might claim to know, from the comp screen to the post-plant. */
 object Families {
-    val SETUP_DEFENSE = UtilitySpots(Side.DEFENSE, -120f, SETUP_ENDS, "defense-setup", "Where defenders place setup utility")
-    val SETUP_ATTACK = UtilitySpots(Side.ATTACK, -120f, SETUP_ENDS, "attack-setup", "Where attackers use opening utility")
+    /** From the first second of the buy phase on. How long that is nobody knows: a timeout can make it five minutes. */
+    private const val SETUP_BEGINS = Float.NEGATIVE_INFINITY
+
+    val SETUP_DEFENSE = UtilitySpots(Side.DEFENSE, SETUP_BEGINS, SETUP_ENDS, "defense-setup", "Where defenders place setup utility")
+    val SETUP_ATTACK = UtilitySpots(Side.ATTACK, SETUP_BEGINS, SETUP_ENDS, "attack-setup", "Where attackers use opening utility")
     val LATE_DEFENSE = UtilitySpots(Side.DEFENSE, SETUP_ENDS, 100f, "defense-late", "Where defenders use utility after 15 s")
     val LATE_ATTACK = UtilitySpots(Side.ATTACK, SETUP_ENDS, 100f, "attack-late", "Where attackers use utility after 15 s")
 

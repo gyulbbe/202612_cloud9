@@ -35,6 +35,7 @@ Code: [`SeriesReader`](../pipeline/src/main/kotlin/dejavu/feed/SeriesReader.kt),
 Three details matter:
 
 - **What was taken back does not count.** Before the barriers drop, players pick utility up and place it again. Cypher has two trips, so only the last two placements were really out.
+- **Setup begins with the buy phase, however long that is.** It takes 30 seconds, unless a timeout, a pause or the start of a match stretches it to minutes. What somebody places right before a timeout still stands when the barriers drop. We used to look back two minutes and missed it. Pistol rounds, which follow the longest breaks, suffered most.
 - **Rounds without it are answers too.** A player who has the agent but does not use the spot gives a "no". Without the "no" everything would look like a habit.
 - **Spots are learned from the past.** They are found in matches before the stretch of the calendar that is being graded.
 
@@ -54,15 +55,15 @@ $$p = \frac{s\,q + \sum_m w_m r_m}{s + \sum_m w_m}$$
 
 The number of times it shows up in the next match then follows a Beta-binomial distribution around $p$. It is wider the less film there is and the more the habit switches on and off between matches. That gives the "6–11 of 11 rounds" on the brief.
 
-**Example.** s0m's Viper wall, NRG defending on Haven, before the match on August 29, 2025. The league walls from there in 10% of rounds. For this wall the model had learned $s = 2$, $\kappa = 32$, $h = 60$ days.
+**Example.** s0m's Viper wall, NRG defending on Haven, before the match on August 29, 2025. The league walls from there in 10% of rounds. For this wall the model had learned $s = 1$, $\kappa = 8$, $h = 30$ days.
 
 | Match | On film | Days before | Worth |
 |---|---:|---:|---:|
-| Aug 15 | 11 of 12 | 14 | 7.7 rounds |
-| Aug 2 | 11 of 13 | 27 | 7.0 rounds |
-| Jul 26 | 4 of 5 | 34 | 3.0 rounds |
+| Aug 15 | 11 of 12 | 14 | 3.9 rounds |
+| Aug 2 | 11 of 13 | 27 | 3.0 rounds |
+| Jul 26 | 4 of 5 | 34 | 1.6 rounds |
 
-$p = (2 \cdot 0.10 + 7.7 \cdot 0.92 + 7.0 \cdot 0.85 + 3.0 \cdot 0.80)\,/\,(2 + 17.7) = 79\%$. The next day it was there in 9 of 11 rounds. (This example is also [a unit test](../engine/src/commonTest/kotlin/dejavu/engine/HabitModelTest.kt).)
+$p = (1 \cdot 0.10 + 3.9 \cdot 0.92 + 3.0 \cdot 0.85 + 1.6 \cdot 0.80)\,/\,(1 + 8.5) = 79\%$. The next day it was there in 10 of 11 rounds. (This example is also [a unit test](../engine/src/commonTest/kotlin/dejavu/engine/HabitModelTest.kt).)
 
 $s$, $\kappa$ and $h$ are not chosen by hand. For each kind of habit they are the values under which earlier matches were least surprising (maximum Beta-binomial likelihood), and they are learned again at six points along the calendar. They tell a story of their own: a small $s$ means film is worth believing quickly. With a very large one, it makes little difference who is playing.
 
@@ -125,11 +126,11 @@ Two tests guard this. Forecasts are handed out by one class, [`Walk`](../pipelin
 
 | Our word | Film said | We said | It happened | Habits |
 |---|---:|---:|---:|---:|
-| Lock | 88% | 82% | **81%** | 406 |
-| Likely | 68% | 59% | **60%** | 632 |
-| Lean | 49% | 38% | **41%** | 1,585 |
+| Lock | 88% | 83% | **82%** | 425 |
+| Likely | 67% | 58% | **59%** | 628 |
+| Lean | 49% | 38% | **41%** | 1,580 |
 
-The range printed next to a habit ("6–11 of 11 rounds") is meant to hold at least four times out of five. It held for 89%, 81% and 81% of them. Among all 37 kinds of tendencies, the largest calibration error is 1.2 points.
+The range printed next to a habit ("6–11 of 11 rounds") is meant to hold at least four times out of five. It held for 90%, 83% and 81% of them. Among all 37 kinds of tendencies, the largest calibration error is 1.2 points.
 
 **Is it worth reading?** Only for some questions. The score is the Brier score: the squared distance between the percentage and what happened, round by round. We report the share of the **league average's** error that goes away. 0% means you might as well have prepared for an average team; negative means the report made you worse. The intervals treat whole matches as the unit, because rounds of one match resemble each other.
 
@@ -139,7 +140,7 @@ The range printed next to a habit ("6–11 of 11 rounds") is meant to hold at le
 |---|---:|---:|
 | Which agent a player picks | 47.1% ± 2.0 | 32.3% ± 3.0 |
 | What they buy in pistol rounds | 15.3% ± 1.5 | 8.6% ± 2.0 |
-| Where defenders place setup utility | 5.9% ± 0.5 | 2.3% ± 0.7 |
+| Where defenders place setup utility | 6.0% ± 0.5 | 2.4% ± 0.7 |
 | Where attackers use opening utility | 5.4% ± 0.5 | 1.7% ± 0.6 |
 | Where they plant on a site | 5.1% ± 0.7 | −3.4% ± 1.8 |
 | Which site a defender guards at the start | 5.1% ± 0.6 | 0.7% ± 1.0 |
@@ -153,7 +154,7 @@ A few percent sounds small. It is an average over every spot of every player, mo
 
 Two findings shaped the product:
 
-- **On 25 of 37 questions film percentages do worse than the league average**, by more than luck explains. They are too sure of themselves: for the kinds of habits on the brief, what film called 75% came back 61% of the time. The 37 are not equally different from each other: 21 of them ask where somebody stands at one moment of the round.
+- **On 25 of 37 questions film percentages do worse than the league average**, by more than luck explains. They are too sure of themselves: for the kinds of habits on the brief, what film called 74% came back 60% of the time. The 37 are not equally different from each other: 21 of them ask where somebody stands at one moment of the round.
 - **Habits fade as the round goes on.** Where a defender stands is worth knowing when the barriers drop and worth next to nothing 45 seconds later. That is why the brief covers setups and openings, says *who* will have the Operator, and refuses to guess *where*.
 
 ## 7. What to do about it
@@ -190,7 +191,7 @@ A price says where not to go. A coach would rather know where to go, so we tried
 | Attacking the site that | Points | Interval | Halves of the calendar | Rounds |
 |---|---:|---:|---:|---:|
 | this team should guard less than others do, by the forecast for 5 seconds in | −1 | −4 to +2 | +3, −5 | 3,613 |
-| was won more often than usual in earlier matches while the same utility was up | +4 | +1 to +7 | +5, +3 | 4,455 |
+| was won more often than usual in earlier matches while the same utility was up | +4 | 0 to +7 | +4, +3 | 4,457 |
 
 The first is nothing. The second points the right way, but with 40 questions on the table luck alone produces about one like it, and in the later half of the calendar it cannot be told from zero. By the rule we hold every other answer to, it is not proven. So the brief outlines the rounds they lost with a setup and does not say where to go. The one site it names is the worst one to hit early, where the price above is proven.
 
@@ -212,18 +213,18 @@ Rare abilities borrow from similar ones. The coach picks the kind of round and t
 
 | Round | Said for any round | Said knowing the money | It happened |
 |---|---:|---:|---:|
-| Pistol | 50% | 38% | **38%** |
+| Pistol | 50% | 44% | **42%** |
 | Eco | 50% | 38% | **35%** |
-| Half buy | 50% | 50% | **52%** |
+| Half buy | 51% | 49% | **52%** |
 | Full buy | 50% | 52% | **56%** |
 
 **Round by round.** After each round of today the forecast moves toward what was seen. With $c$ for how sure it was and $x = 1$ if the habit showed up, $0$ if not:
 
 $$p \leftarrow p + \frac{x - p_{\text{this kind of round}}}{c + 1}, \qquad c \leftarrow c + 1$$
 
-Loose habits move quickly, firm ones slowly, and a trip that is missing on an eco hardly counts. From the second round on, this raises the share of error removed from 6.2% to 9.3% for defensive setups and from 5.6% to 8.1% for openings.
+Loose habits move quickly, firm ones slowly, and a trip that is missing on an eco hardly counts. From the second round on, this raises the share of error removed from 6.3% to 9.4% for defensive setups and from 5.6% to 8.1% for openings.
 
-**Losing does not make them stop.** We expected teams to drop a habit after a lost round. From one full buy to the next, a habit that had just been seen came back 69% of the time after a loss (2,166 rounds) and 70% after a win (5,092). So the model has no term for it.
+**Losing does not make them stop.** We expected teams to drop a habit after a lost round. From one full buy to the next, a habit that had just been seen came back 69% of the time after a loss (2,180 rounds) and 70% after a win (5,114). So the model has no term for it.
 
 The browser does not repeat these formulas. The engine is a Kotlin Multiplatform module: compiled for the JVM it runs the backtest above, compiled to JavaScript it runs on the coach's screen. The number that moves during a match comes from the code that was graded, and the same tests run on both.
 
@@ -235,10 +236,10 @@ Most numbers in the model are learned from earlier matches. These are not. We pi
 
 | Choice | Ours | Moved |
 |---|---|---|
-| Two uses are the same spot | circles of 3 m | 2 m: said 51%, happened 51%. 4 m: said 51%, happened 53%. (3 m: 50% and 52%) |
+| Two uses are the same spot | circles of 3 m | 2 m: said 51%, happened 52%. 4 m: said 51%, happened 53%. (3 m: 50% and 52%) |
 | An attack is early | in the first 35 seconds | The price of a Cypher setup is −18 for 25 seconds, −16 for 30, −15 for 40 and −14 for 45 |
 | A full buy | 18,000 credits of equipment on the team | −15 from 15,000, −17 from 20,000 and −17 from 22,000 |
-| An eco | below 10,000 credits | Below 8,000: said 34%, happened 31%. Below 12,000: 40% and 38%. (10,000: 38% and 35%. Measured by moving [`Round.ECO`](../pipeline/src/main/kotlin/dejavu/model/Rounds.kt) and exporting again) |
+| An eco | below 10,000 credits | Below 8,000: said 34%, happened 32%. Below 12,000: 40% and 38%. (10,000: 38% and 35%. Measured by moving [`Round.ECO`](../pipeline/src/main/kotlin/dejavu/model/Rounds.kt) and exporting again) |
 | Lock, Likely, Lean | 70%, 50%, 30% | Names for parts of one scale. The forecast is right all along it ([chart](https://gyulbbe.github.io/202612_cloud9/#/proof)) |
 | Setup ends | 15 seconds into the round | What is used later is graded as a tendency of its own: it does not repeat (0.1%) |
 | Enough film | 8 rounds of the player on the agent; 4 for plants and pistol buys; 1 map for picks | Below that there is no forecast |

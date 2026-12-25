@@ -127,7 +127,7 @@ It was not the libraries. Exporting twice in a row *without* any change gave dif
 
 ## Kover: the code that no test had ever run
 
-An inspection reads code. It cannot tell whether a test runs it. [Kover](https://github.com/Kotlin/kotlinx-kover), JetBrains' coverage tool for Kotlin, can. It said 72% of lines, and showed what was missing: not one test ran [`Record.kt`](pipeline/src/main/kotlin/dejavu/export/Record.kt), the code that says our locks come true 81% of the time.
+An inspection reads code. It cannot tell whether a test runs it. [Kover](https://github.com/Kotlin/kotlinx-kover), JetBrains' coverage tool for Kotlin, can. It said 72% of lines, and showed what was missing: not one test ran [`Record.kt`](pipeline/src/main/kotlin/dejavu/export/Record.kt), the code that says our locks come true 82% of the time.
 
 How do you test a program that grades you? Give it a league in which you know the answers. [`Season.kt`](pipeline/src/test/kotlin/dejavu/Season.kt) makes one up: every Sova opens three attacks of four with the same dart, running into a Cypher's traps costs 50 points, and which site gets attacked is a roll of the dice. The whole pipeline has to [find that and nothing else](pipeline/src/test/kotlin/dejavu/export/RecordTest.kt):
 
