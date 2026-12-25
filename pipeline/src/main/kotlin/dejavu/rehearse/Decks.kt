@@ -56,7 +56,7 @@ class Deck(val team: String, val map: String, val side: Side, val film: List<Cli
 }
 
 /** Finds the rounds that a team can be rehearsed with. */
-class Decks(private val film: Film, private val grounds: Grounds = Grounds(film), private val voice: Voice = Voice()) {
+class Decks(private val film: Film, val grounds: Grounds = Grounds(film), private val voice: Voice = Voice()) {
     private data class Half(val team: String, val map: String, val side: Side)
 
     private val rounds: Map<Half, List<Clip>> = HashMap<Half, ArrayList<Clip>>().also { by ->

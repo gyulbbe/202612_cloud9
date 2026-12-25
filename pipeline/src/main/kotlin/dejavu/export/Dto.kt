@@ -128,6 +128,8 @@ class SideDto(
     val choices: List<ChoiceDto>,
     /** What the average team does here. Only there when we have nothing to say about this one. */
     val defaults: List<DefaultDto>? = null,
+    /** The name of the rounds to rehearse, see [RehearsalDto]. Null when there is too little film to pick them from. */
+    val rehearsal: String? = null,
 )
 
 @Serializable
@@ -221,6 +223,103 @@ class ReelDto(
     val kills: CellsDto,
     /** Seconds spent with an Operator in hand. */
     val operator: CellsDto,
+)
+
+// rehearsal/<match or "next">-<team>-<map>-<side>.json
+
+/** What a stand-in is told, see [dejavu.rehearsal.Order]. With [what] it is an ability, with a [way] it is a walk. */
+@Serializable
+class OrderDto(
+    /** Seconds into the round. Not there for what is put down before it. */
+    val at: Double? = null,
+    val what: String? = null,
+    val place: String,
+    val x: Int,
+    val y: Int,
+    /** Where the player looked, in degrees clockwise from the right of the map, when it matters for this ability. */
+    val facing: Int? = null,
+    /** For a few steps within one callout: the next callout on that side. */
+    val towards: String? = null,
+    /** x and y of every corner, one after the other. */
+    val way: List<Int>? = null,
+)
+
+/** One stand-in's part in a round. */
+@Serializable
+class SeatDto(
+    val agent: String,
+    /** Who really played it. */
+    val player: String,
+    val start: PlaceDto,
+    val setUp: List<OrderDto>,
+    val orders: List<OrderDto>,
+    /** How many abilities of the player nobody could have been told in time. */
+    val leftOut: Int,
+)
+
+@Serializable
+class RehearsedDto(
+    /** Index into [RehearsalDto.film]. */
+    val match: Int,
+    val number: Int,
+    val won: Boolean,
+    /** Which of [RehearsalDto.habits] the round shows. */
+    val habits: List<Int>,
+    /** In the order of [RehearsalDto.agents]. */
+    val seats: List<SeatDto>,
+)
+
+@Serializable
+class RehearsedHabitDto(val player: String, val agent: String, val what: String, val place: String, val x: Int, val y: Int, val p: Double, val league: Double)
+
+@Serializable
+class SourceDto(val match: MatchDto, /** The name of whom they played. */ val against: String)
+
+/** Rounds of one team on one side of a map, for five people who play it the evening before. */
+@Serializable
+class RehearsalDto(
+    /** What it prepares for. Null when that has not been played. */
+    val match: MatchDto? = null,
+    val team: String,
+    val name: String,
+    val map: String,
+    val side: String,
+    /** Five seats, the one with most to do first. */
+    val agents: List<String>,
+    val habits: List<RehearsedHabitDto>,
+    val film: List<SourceDto>,
+    /** How many rounds there were to pick from. */
+    val from: Int,
+    /** Share of everything they used in those that comes up in one of the picked rounds. Not there for rounds picked by hand. */
+    val covers: Double? = null,
+    val rounds: List<RehearsedDto>,
+)
+
+// solo.json
+
+/** Where somebody really was, second by second, until they died or the rehearsal of the round is over. */
+@Serializable
+class PathDto(
+    val agent: String,
+    val player: String,
+    /** x and y at every full second, one after the other. */
+    val xy: List<Int>,
+)
+
+/** The first page: one round to play alone, and what the same team did in the match after that evening. */
+@Serializable
+class SoloDto(
+    /** With this one round. */
+    val rehearsal: RehearsalDto,
+    /** The five who are rehearsed, in the order of [RehearsalDto.agents]. */
+    val team: List<PathDto>,
+    val opponents: List<PathDto>,
+    /** The habit that a visitor is asked about, as an index into [RehearsalDto.habits]. */
+    val habit: Int,
+    /** One character for each round of the match: 1 when it came from the usual place. */
+    val seen: String,
+    /** Where it came from in each of those rounds. Null when it did not come at all. */
+    val answers: List<PlaceDto?>,
 )
 
 // record.json
@@ -428,6 +527,8 @@ class IndexDto(
     val fixtures: List<MatchDto>,
     /** Only teams that have played lately. Most habits first. */
     val next: List<NextDto>,
+    /** The names of the rehearsals that come with this export. */
+    val rehearsals: List<String>,
     /** One for every brief of a match that has been played, including those that had nothing to say. */
     val scores: List<ScoreDto>,
     /** How often our words came true, league-wide. */

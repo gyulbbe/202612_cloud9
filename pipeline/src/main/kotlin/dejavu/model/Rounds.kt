@@ -5,7 +5,9 @@ import dejavu.engine.Money
 /** Which half of the round a team is playing. Attackers always take player slots 0..4, defenders 5..9. */
 enum class Side(val slots: IntRange) {
     ATTACK(0..4),
-    DEFENSE(5..9),
+    DEFENSE(5..9);
+
+    val other: Side get() = if (this == ATTACK) DEFENSE else ATTACK
 }
 
 /** A point on the map in game units (1 unit = 1 cm). */

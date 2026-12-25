@@ -20,6 +20,7 @@ import dejavu.maps.Atlas
 import dejavu.maps.screenX
 import dejavu.maps.screenY
 import dejavu.model.Side
+import dejavu.rehearse.Expected
 import dejavu.rehearse.Grounds
 import dejavu.store.parMap
 import java.util.concurrent.ConcurrentHashMap
@@ -57,6 +58,7 @@ class Briefs(
     fixtures: Set<Int>,
     private val upcoming: Set<String>,
     private val grounds: Grounds = Grounds(film),
+    private val rehearsals: Rehearsals? = null,
     private val dto: (Int) -> MatchDto,
 ) {
     private val next = film.matches.size
@@ -130,11 +132,13 @@ class Briefs(
         val picks = Picks(previews(Families.AGENTS))
         fun side(map: String, side: Side): SideDto {
             fun here(family: Family) = previews(family).filter { it.pool.key.map == map && it.pool.key.side == side && picks.isWorthSaying(it) }
-            val spots = SPOTS.flatMap { f -> here(f).flatMap { spots(it, picks.chance(it), match, reel) } }.sortedByDescending { it.p }
+            val said = SPOTS.flatMap { f -> here(f).flatMap { spots(it, picks.chance(it), match, reel) } }.sortedByDescending { (_, spot) -> spot.p }
+            val spots = said.map { it.second }
             return SideDto(
                 spots = spots,
                 choices = SITES.flatMap { f -> here(f).map { choice(it, reel, picks.chance(it)) } },
                 defaults = if (spots.any { it.kind == Kind.OWN.id || it.kind == Kind.STANDARD.id }) null else defaults.getValue(editionOf.getValue(match).learnUntil).of(map, side),
+                rehearsal = rehearsals?.deal(team, map, side, match, said.filter { (_, spot) -> spot.kind == Kind.OWN.id && spot.family != Families.PLANTS.id }),
             )
         }
         val briefs = maps.map { map ->
@@ -159,7 +163,7 @@ class Briefs(
         fun index(match: Int): Int = matches.indexOf(match).takeIf { it >= 0 } ?: matches.size.also { matches += match }
     }
 
-    private fun spots(p: Preview, pick: Double?, match: Int, reel: Reel): List<SpotDto> {
+    private fun spots(p: Preview, pick: Double?, match: Int, reel: Reel): List<Pair<Expected, SpotDto>> {
         val key = p.pool.key
         val said = p.pool.habits.indices.mapNotNull { h -> Kind.of(key.family, p.forecasts[h], p.filmRates[h])?.let { h to it } }
         val places = grounds[key.map!!].labels(said.map { (h, _) -> checkNotNull(p.pool.habits[h].at) })
@@ -167,7 +171,7 @@ class Briefs(
             val f = p.forecasts[h]
             val at = checkNotNull(p.pool.habits[h].at)
             val used = if (key.family == Families.PLANTS.id) emptyList() else uses.of(key, p.line.who, at, match)
-            SpotDto(
+            Expected(p, h) to SpotDto(
                 family = key.family, player = p.line.who, agent = key.agent, pick = pick?.let(::r3), what = key.ability!!, place = place,
                 x = at.screenX, y = at.screenY, aim = used.aim(), second = used.second(),
                 p = r3(f.probability), league = r3(f.league), certainty = r3(f.certainty), rounds = f.evidenceRounds, matches = f.evidenceMatches,
