@@ -95,6 +95,8 @@ object Kit {
         Ability("leer", Kind.FLASH),
     ).associateBy { it.id }
 
+    val abilities: Collection<Ability> get() = known.values
+
     fun ability(id: String): Ability = known[id] ?: Ability(id, Kind.OTHER)
 
     /** Utility that is in place before anybody sees where the attack goes, so it cannot be a reaction to it. */

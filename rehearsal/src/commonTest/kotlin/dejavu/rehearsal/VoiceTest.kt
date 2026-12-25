@@ -75,8 +75,15 @@ class VoiceTest {
     }
 
     @Test
-    fun unknownPhrasesGetAGuessThatIsLongEnough() {
-        assertTrue(Voice().seconds("walk/a-main") < Voice().seconds("walk/defender-spawn"))
+    fun whatNobodyHasRecordedGetsAGuessOnTheSafeSide() {
+        val recorded = Voice()
+        val guessed = Voice(emptyMap())
+        for (phrase in listOf("walk/a-main", "towards/defender-spawn", "from/b-site", "wait/mid-window", "use/snake-bite") + Voice.COUNTDOWN + Voice.NOW + Voice.AT_THE_START + Voice.FREE) {
+            assertTrue(recorded.isRecorded(phrase), phrase)
+            assertTrue(recorded.seconds(phrase) <= guessed.seconds(phrase), phrase)
+        }
+        assertTrue(!recorded.isRecorded("walk/the-moon"))
+        assertTrue(guessed.seconds("walk/a-main") < guessed.seconds("walk/defender-spawn"))
         assertEquals("walk/mid-wood-doors", Voice.move(Move(1.0, Place("Mid Wood Doors", A), Way(listOf(A)))))
         assertEquals("use/frag-ment", Voice.use("frag/ment"))
     }

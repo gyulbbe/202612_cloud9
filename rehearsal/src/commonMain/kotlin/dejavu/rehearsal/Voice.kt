@@ -8,7 +8,9 @@ package dejavu.rehearsal
  *
  * @param recorded how many seconds each recording lasts
  */
-public class Voice(private val recorded: Map<String, Double> = emptyMap()) {
+public class Voice(private val recorded: Map<String, Double> = RECORDINGS) {
+    public fun isRecorded(phrase: String): Boolean = phrase in recorded
+
     /** How many seconds [phrase] takes to say. What nobody has recorded yet gets a guess on the safe side. */
     public fun seconds(phrase: String): Double = recorded[phrase] ?: (0.5 + 0.08 * phrase.substringAfter('/').length)
 
