@@ -6,7 +6,7 @@
 
 ![The evening before NRG play Cloud9: 899 uses of utility by NRG defending on Haven gather into two things they will do again if s0m picks Viper, and one worth a look](docs/images/again.webp)
 
-A scouting report says "they do this 75% of the time". Next match, it is 61%. We replayed 491 professional VALORANT matches to see how much of a scouting report survives. On 25 of the 37 questions we asked about every team, percentages counted from film predicted the next match *worse* than assuming the opponent is an average team.
+A scouting report says "they do this 75% of the time". Next match, it is 61%. We replayed 491 professional VALORANT matches to see how much of a scouting report survives. On 25 of the 37 questions we asked about every team, percentages counted from film predicted the next match *worse* than assuming the opponent is an average team, by more than luck explains.
 
 Déjà Vu looks for habits: one player using the same ability from the same place, round after round, far more often than others do. It says how likely each one is in the next match and puts the rest aside. For the habits it calls a lock, film said 88%, Déjà Vu said 82%, and they happened in 81% of rounds.
 

@@ -92,8 +92,8 @@ export function ProofPage({ index }: { index: Index }) {
       <Claim title={`On ${worse} of ${r.families.length} questions about a team, film percentages did worse than the league average`} chart={<Repeats families={r.families} />}>
         <p>
           Something seen in 8 of 12 rounds is part habit and part chance, and only the habit comes back. Counting cannot tell them apart. On {worse} questions you would
-          have prepared better by assuming the opponent is an average team. We asked all {r.families.length} about every team; {places} of them ask where somebody stands at one moment
-          of the round.
+          have prepared better by assuming the opponent is an average team, by more than luck explains. We asked all {r.families.length} about every team; {places} of them ask
+          where somebody stands at one moment of the round.
         </p>
         <p>
           The top of this list deserves your evening. The bottom does not: which site they attack, how fast, who dies first and where the Operator holds change from match to
