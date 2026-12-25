@@ -9,6 +9,9 @@ public class Rules internal constructor() {
     public val ends: Double = Seat.ENDS
     public val metersPerSecond: Double = Stride.metersPerSecond
 
+    /** So many seconds before the round a stand-in starts the voice. */
+    public val lead: Double = Voice.LEAD
+
     /** An order counts as done when it is done this close to the right place and the right second. */
     public val meters: Double = Score.METERS
     public val seconds: Double = Score.SECONDS
@@ -53,8 +56,8 @@ public class StandIn(private val agent: String, start: String, x: Int, y: Int) {
     /** What they hear before the round, from the moment they ask for it. */
     public fun setUpPhrases(): Array<Phrase> = Voice().setUp(seat).phrases()
 
-    /** What they hear during the round, from the moment it starts. */
-    public fun roundPhrases(): Array<Phrase> = Voice().round(seat).phrases()
+    /** What they hear during the round, from [lead] seconds before it starts. */
+    public fun roundPhrases(lead: Double = 0.0): Array<Phrase> = Voice().round(seat, lead).phrases()
 
     /** For every order of the round, the second at which the voice begins with it. 0 when they have heard it before. */
     public fun begins(): Array<Double> = Voice().begins(orders).toTypedArray()

@@ -36,8 +36,17 @@ public class Voice(private val recorded: Map<String, Double> = RECORDINGS) {
         return cues
     }
 
-    /** What somebody hears during the round, second by second, until they may play as they like. */
-    public fun round(seat: Seat): List<Cue> = script(seat.orders).let { it + Cue(maxOf(Seat.ENDS, (it.lastOrNull()?.until ?: 0.0) + BREATH), FREE, seconds(FREE)) }
+    /**
+     * What somebody hears during the round, second by second, until they may play as they like.
+     *
+     * @param lead so many seconds before the round it begins, with "three, two, one". The cues count from there.
+     */
+    public fun round(seat: Seat, lead: Double = 0.0): List<Cue> {
+        val orders = script(seat.orders)
+        val free = Cue(maxOf(Seat.ENDS, (orders.lastOrNull()?.until ?: 0.0) + BREATH), FREE, seconds(FREE))
+        val count = COUNTDOWN.mapIndexed { i, word -> Cue((i - COUNTDOWN.size).toDouble(), word, seconds(word)) }
+        return (count + orders + free).map { it.copy(from = it.from + lead) }.filter { it.from >= 0 }
+    }
 
     /** The words for [orders]. What would have to begin before the round does is left out: they have heard it in the [setUp]. */
     public fun script(orders: List<Order>): List<Cue> = everything(orders).filter { it.from >= 0 }
@@ -73,6 +82,12 @@ public class Voice(private val recorded: Map<String, Double> = RECORDINGS) {
         public const val NOW: String = "count/now"
         public const val AT_THE_START: String = "say/when-it-starts"
         public const val FREE: String = "say/now-play-freely"
+
+        /**
+         * So many seconds before the round somebody starts the voice. The clock of the game shows them to all five, so
+         * their phones run together without being connected, and both hands are back on the keyboard in time.
+         */
+        public const val LEAD: Double = 5.0
 
         /** Seconds of silence between two phrases. */
         public const val BREATH: Double = 0.12

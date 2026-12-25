@@ -75,6 +75,17 @@ class VoiceTest {
     }
 
     @Test
+    fun countsDownToTheRoundForWhoeverStartsItEarly() {
+        val seat = seat(A, move(9.0, A, B))
+        assertEquals(listOf("walk/b-site" to 8.0, "say/now-play-freely" to 30.0), voice.round(seat).text())
+        assertEquals(
+            listOf("count/three" to 2.0, "count/two" to 3.0, "count/one" to 4.0, "walk/b-site" to 13.0, "say/now-play-freely" to 35.0),
+            voice.round(seat, lead = Voice.LEAD).text(),
+        )
+        assertEquals(listOf("count/two" to 0.0, "count/one" to 1.0), voice.round(seat, lead = 2.0).text().take(2), "there is no time for three")
+    }
+
+    @Test
     fun nobodyTalksOverTheLastOrder() {
         val cues = voice.round(seat(A, use(30.0, "snake-bite", A)))
         assertEquals("say/now-play-freely", cues.last().phrase)
