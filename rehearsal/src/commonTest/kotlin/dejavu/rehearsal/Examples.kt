@@ -16,7 +16,7 @@ internal object Square {
 }
 
 /** Where a player was, second by second. */
-internal class Steps(private val start: Spot) {
+internal class Steps(start: Spot) {
     private val all = arrayListOf(start)
 
     fun wait(seconds: Int) = apply { repeat(seconds) { all += all.last() } }

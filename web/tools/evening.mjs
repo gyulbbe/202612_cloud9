@@ -127,14 +127,14 @@ async function together() {
     }
   })
 
-  const links = await seats.evaluateAll((all) => all.map((a) => a.href))
+  const links = await seats.evaluateAll((all) => all.map((a) => a.getAttribute('href')))
   const phones = await Promise.all(links.map(() => visitor(true)))
   const all = (what) => Promise.all(phones.map((phone, i) => what(phone, deck.rounds[0].seats[i])))
   const tap = (phone, name) => phone.getByRole('button', { name }).tap()
 
   await step('five phones open a seat each and hear the voice', () =>
     all(async (phone, { player }) => {
-      await phone.goto(links[phones.indexOf(phone)])
+      await phone.goto(new URL(links[phones.indexOf(phone)], site).href)
       await phone.getByRole('heading', { name: `Tonight you are ${player}` }).waitFor()
       await phone.getByText('From here on it needs no connection.').waitFor({ timeout: 30_000 })
       await phone.context().setOffline(true)

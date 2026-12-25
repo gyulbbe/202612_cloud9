@@ -42,7 +42,7 @@ export class Camera {
     this.middle = middleOf(frame)
   }
 
-  /** @param quickness how much of the way is left behind in a second. Infinity jumps there. */
+  /** Moves on to another shot. The higher the quickness, the sooner it is there. Infinity jumps. */
   follow(shot: Shot, frame: Frame, seconds: number, quickness: number) {
     const k = 1 - Math.exp(-seconds * quickness)
     const [x, y] = middleOf(frame)

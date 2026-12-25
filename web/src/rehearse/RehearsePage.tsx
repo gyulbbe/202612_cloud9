@@ -73,7 +73,7 @@ export function RehearsePage({ maps, name }: { maps: MapSheet[]; name: string })
   )
 }
 
-/** What only a coach should see: which rounds these are, why, and how to find out afterwards whether it worked. */
+/** What only a coach should see: which rounds these are, why, and how to find out whether it worked. */
 function Picked({ deck, name, round, onRound, practice }: { deck: Rehearsal; name: string; round: number; onRound: (i: number) => void; practice: Practice }) {
   const t = useLanguage()
   return (

@@ -4,7 +4,6 @@ import dejavu.World
 import dejavu.maps.Atlas
 import dejavu.model.Cast
 import dejavu.model.Point
-import dejavu.model.Side
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

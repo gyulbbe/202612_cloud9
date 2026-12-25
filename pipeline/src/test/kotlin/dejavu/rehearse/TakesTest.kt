@@ -54,7 +54,7 @@ class TakesTest {
             val t = i + Track.FIRST
             val at = from.towards(to, (t.toDouble() / again).coerceIn(0.0, 1.0))
             for (slot in 0..9) { xy[(i * 10 + slot) * 2] = (-at.y).toShort(); xy[(i * 10 + slot) * 2 + 1] = at.x.toShort() }
-            if (t <= 0 || t >= again) sighted[i] = 0x3FF
+            if (t !in 1..<again) sighted[i] = 0x3FF
         }
         return Track(100, xy, ShortArray(100) { 0x3FF }, ShortArray(100), sighted)
     }

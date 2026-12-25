@@ -19,9 +19,10 @@ import dejavu.rehearse.Expected
 import dejavu.rehearse.Takes
 import java.util.Collections
 import java.util.TreeMap
+import kotlin.math.roundToLong
 
 /**
- * What a visitor without four friends plays on the first page, and what they are asked afterwards. Picked by hand,
+ * What a visitor without four friends plays on the first page, and what they are asked at the end. Picked by hand,
  * because it has to make sense to somebody who has never seen the game.
  *
  * @property rehearsal the evening it belongs to, by its name
@@ -127,7 +128,7 @@ class Rehearsals(
         private fun Place.dto() = PlaceDto(name, spot.x, spot.y)
 
         private fun order(order: Order, timed: Boolean): OrderDto {
-            val at = if (timed) Math.round(order.at * 100) / 100.0 else null
+            val at = if (timed) (order.at * 100).roundToLong() / 100.0 else null
             val (x, y) = order.place.spot
             return when (order) {
                 is Use -> OrderDto(at, order.ability, order.place.name, x, y, facing = order.facing)

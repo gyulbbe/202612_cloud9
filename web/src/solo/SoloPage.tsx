@@ -44,14 +44,14 @@ export function SoloPage({ index, maps }: { index: Index; maps: MapSheet[] }) {
     spoken.current = tongue
   }, [tongue])
   const play = () => {
-    const say = (part: number) => speaker.play(`setup-${part}`, setUp[part]!, spoken.current)
+    const say = (part: number) => void speaker.play(`setup-${part}`, setUp[part]!, spoken.current)
     const playing: Playing = new Playing(
       stage,
       () => speaker.tick(),
       (event) => {
         if (event === 'placed') say(playing.drill.uses.length)
         if (event === 'pause') say(setUp.length - 1)
-        if (event === 'round') speaker.play('round', stage.part.round, spoken.current)
+        if (event === 'round') void speaker.play('round', stage.part.round, spoken.current)
         if (event !== 'over') return
         speaker.stop()
         setScene(new Comparing(stage, playing.drill, still))

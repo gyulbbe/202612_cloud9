@@ -29,7 +29,7 @@ public data class Script(val map: String, val side: String, val parts: List<Part
     /** Only what [agent] has to do. */
     public fun only(agent: String): Script = copy(parts = parts.filter { Voice.slug(it.agent) == Voice.slug(agent) })
 
-    /** For an address: "haven.defense~viper_.b-site.toxic-screen_.c-link_65.c-garage_220..snake-bite", with tenths of a second. */
+    /** For an address: `haven.defense~viper_.b-site.toxic-screen_.c-link_65.c-garage_220..snake-bite`, with tenths of a second. */
     public val text: String
         get() = (listOf("${Voice.slug(map)}.$side") + parts.map { part -> (listOf(Voice.slug(part.agent)) + part.lines.map(::word)).joinToString("_") }).joinToString("~")
 
@@ -72,7 +72,7 @@ public class Casting(private val places: List<Place>, private val floor: Floor? 
     private val known = places.associateBy { Voice.slug(it.name) }
     private val check = Check(voice)
 
-    /** What is wrong with a line: its number in [Script.Part.lines]. */
+    /** What is wrong, and the number of the line in [Script.Part.lines]. */
     public data class Flaw(val line: Int, val problem: Problem)
 
     /** The part as orders for a person. Null as long as there is a name in it that nobody knows. */

@@ -16,8 +16,8 @@ public data class Act(val at: Double, val ability: String, val spot: Spot, val f
 /**
  * Turns what a player did into what their stand-in is told.
  *
- * Of all sets of orders that can be spoken in time and walked in time, it takes the one whose listener does the most of
- * the abilities at the right place, and then stays closest to the player, second by second.
+ * Many sets of orders can be spoken in time and walked in time. It takes the one whose listener does the most of the
+ * abilities at the right place, and then stays closest to the player, second by second.
  */
 public class Director(private val callouts: Callouts, private val voice: Voice = Voice(), private val limits: Limits = Limits()) {
     /**

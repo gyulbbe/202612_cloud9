@@ -76,7 +76,7 @@ public class Seat(
     }
 }
 
-/** How somebody walks who has to listen first. */
+/** The pace of somebody who has to listen first. */
 public open class Stride(
     /** Seconds between the last word and the first step. */
     public val reaction: Double,

@@ -58,7 +58,7 @@ public class Floor private constructor(internal val left: Int, internal val top:
     /** The shortest way around the walls, or null if there is none. */
     public fun way(from: Spot, to: Spot): Way? {
         val (start, goal) = nearest(from) to nearest(to)
-        // Whoever leaves the box around both by this much walks at least twice as far. So a shorter way inside it is the shortest.
+        // A way that leaves the box around both by this much is at least twice as long. So a shorter way inside it is the shortest.
         val around = max(NEAR, start.metersTo(goal))
         return way(start, goal, around)?.takeIf { it.meters <= 2 * around } ?: way(start, goal, EVERYWHERE)
     }

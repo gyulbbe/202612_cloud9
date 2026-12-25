@@ -42,6 +42,9 @@ const text = (xml, tag) =>
     .replace(/\s+/g, ' ')
     .replace(/ ([,.])/g, '$1')
     .trim()
+/** What Git ignores is not part of the project, but the IDE reads it all the same: builds, match data, notes. */
+const git = spawnSync('git', ['-c', 'core.quotePath=off', 'ls-files', '--cached', '--others', '--exclude-standard'], { cwd: project, encoding: 'utf8' })
+const ours = git.status === 0 ? new Set(git.stdout.split('\n')) : undefined
 /** Written by a program, by others, or quoted word for word. Nobody would act on a remark. */
 const untouchable = /(^|\/)(build|node_modules|dist|\.gradle|kotlin-js-store|docs\/results|docs\/junie\/\d[^/]*|resources\/rebuild|licenses)(\/|$)|(^|\/)(gradlew(\.bat)?|package-lock\.json|maps\.json)$/
 const findings = readdirSync(out)
@@ -54,7 +57,7 @@ const findings = readdirSync(out)
       what: text(p, 'description').replace(/^(.{200}).+$/, '$1 …'),
     })),
   )
-  .filter((p) => p.file && !p.file.startsWith('file:') && !untouchable.test(p.file))
+  .filter((p) => p.file && !p.file.startsWith('file:') && !untouchable.test(p.file) && (!ours || ours.has(p.file)))
   // Cypher is a person. The proofreader keeps suggesting "cipher".
   .filter((p) => !p.what.includes("'cipher'"))
   // The IDE asks GitHub whether the actions exist. After sixty questions in an hour GitHub stops answering.

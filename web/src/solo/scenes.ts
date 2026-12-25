@@ -144,7 +144,7 @@ export class Playing implements Scene {
     return goal !== undefined && metersTo(this.drill.me.at, goal) <= (goal.what ? RULES.meters : 1.5)
   }
 
-  /** Uses what is asked for, if it is asked for now and here. */
+  /** Uses what is asked for, as long as this is the time and the place. */
   act(): boolean {
     this.drill.touched()
     if (this.phase === 'round') return this.drill.act(this.second)

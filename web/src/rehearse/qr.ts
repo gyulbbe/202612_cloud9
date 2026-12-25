@@ -40,13 +40,13 @@ function correction(data: number[], count: number): number[] {
   let divisor = [1]
   for (let i = 0; i < count; i++) {
     const next = [...divisor, 0]
-    divisor.forEach((d, k) => (next[k + 1]! ^= times(d, EXP[i]!)))
+    divisor.forEach((d, k) => (next[k + 1] = next[k + 1]! ^ times(d, EXP[i]!)))
     divisor = next
   }
   const rest = [...data, ...Array<number>(count).fill(0)]
   for (let i = 0; i < data.length; i++) {
     const lead = rest[i]!
-    if (lead) divisor.forEach((d, k) => (rest[i + k]! ^= times(d, lead)))
+    if (lead) divisor.forEach((d, k) => (rest[i + k] = rest[i + k]! ^ times(d, lead)))
   }
   return rest.slice(data.length)
 }
@@ -154,7 +154,7 @@ export function qr(text: string): boolean[][] | undefined {
     }
   }
 
-  // Eight ways to turn some of the squares over. The one that looks least like something else can be read best.
+  // Eight ways to turn over some of the squares. Whichever looks least like something else is the easiest to read.
   const turned = MASKS.map((mask, i) => {
     format(i)
     return grid.map((row, y) => row.map((dark, x) => Boolean(dark) !== (free[y]![x]! && mask(x, y))))

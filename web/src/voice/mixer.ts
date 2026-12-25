@@ -31,11 +31,9 @@ function recording(name: string): Promise<AudioBuffer> {
 }
 
 /**
- * Puts phrases on one tape, each at its second. A browser plays a whole tape on time, even when it is too busy to start
- * single recordings on time, and it goes on when a phone turns its screen off.
- *
- * @param spoken whether the recorded voice speaks. If not, the tape only has the notes of the countdown.
- * @returns the address of a sound file
+ * Puts phrases on one tape, each at its second, and gives the address of the sound. A browser plays a whole tape on
+ * time, even when it is too busy to start single recordings on time, and it goes on when a phone turns its screen off.
+ * When the recorded voice is not the one that speaks, the tape only has the notes of the countdown.
  */
 export async function mix(phrases: Phrase[], spoken: boolean): Promise<string> {
   const seconds = Math.max(0, ...phrases.map((p) => p.from + p.seconds)) + 0.5

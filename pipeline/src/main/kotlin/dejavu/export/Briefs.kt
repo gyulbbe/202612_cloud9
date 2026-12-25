@@ -16,7 +16,6 @@ import dejavu.habit.Line
 import dejavu.habit.Preview
 import dejavu.habit.Study
 import dejavu.habit.Walk
-import dejavu.maps.Atlas
 import dejavu.maps.screenX
 import dejavu.maps.screenY
 import dejavu.model.Side

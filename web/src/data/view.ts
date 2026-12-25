@@ -31,7 +31,7 @@ export interface SeatView {
 /** What an address asks for. A brief may leave everything open. The coach has a rehearsal on one page, and looks back at it on another. */
 export type Asked = ({ page: 'brief' } & Partial<Omit<View, 'page'>>) | { page: 'solo' } | { page: 'proof' } | { page: 'rehearse' | 'look'; deck: string } | SeatView
 
-/** Chat programs like to cut links. A part that makes no sense any more is as good as none. */
+/** Chat programs like to cut links. A part that no longer makes sense is as good as none. */
 function decoded(part: string): string {
   try {
     return decodeURIComponent(part)

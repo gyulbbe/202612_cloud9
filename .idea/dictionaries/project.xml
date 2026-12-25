@@ -1,11 +1,13 @@
 <component name="ProjectDictionaryState">
   <dictionary name="project">
     <words>
+      <w>acompressor</w>
       <w>adverso</w>
       <w>alarmbot</w>
       <w>alikes</w>
       <w>archivo</w>
       <w>arrowdown</w>
+      <w>astype</w>
       <w>benjamini</w>
       <w>binomial</w>
       <w>boba</w>
@@ -17,23 +19,30 @@
       <w>callout</w>
       <w>callouts</w>
       <w>cdot</w>
+      <w>chunksize</w>
       <w>cloudburst</w>
+      <w>creds</w>
       <w>dejavu</w>
       <w>dersimonian</w>
       <w>douglas</w>
       <w>eSports</w>
       <w>ecos</w>
       <w>edgewise</w>
+      <w>espeakng</w>
       <w>evenodd</w>
       <w>fakeout</w>
+      <w>findall</w>
       <w>flashpoint</w>
+      <w>flatnonzero</w>
       <w>flyquest</w>
       <w>freezetime</w>
+      <w>frombuffer</w>
       <w>gekko</w>
       <w>gravnet</w>
       <w>gyulbbe</w>
       <w>harbor</w>
       <w>hochberg</w>
+      <w>initargs</w>
       <w>iso</w>
       <w>jackson</w>
       <w>jett</w>
@@ -46,6 +55,9 @@
       <w>latin</w>
       <w>leftarrow</w>
       <w>leviatán</w>
+      <w>libmp</w>
+      <w>linspace</w>
+      <w>ljust</w>
       <w>mada</w>
       <w>melya</w>
       <w>ment</w>
@@ -57,8 +69,11 @@
       <w>nrg</w>
       <w>odin</w>
       <w>omen</w>
+      <w>onnxruntime</w>
       <w>pageerror</w>
+      <w>pathlib</w>
       <w>peucker</w>
+      <w>phonemizer</w>
       <w>pistol</w>
       <w>playoffs</w>
       <w>postplant</w>
@@ -73,11 +88,15 @@
       <w>skye</w>
       <w>sova</w>
       <w>spycam</w>
+      <w>startswith</w>
+      <w>stie</w>
       <w>tejo</w>
+      <w>tobytes</w>
       <w>trapwire</w>
       <w>ushr</w>
       <w>valorant</w>
       <w>vyse</w>
+      <w>wavefmt</w>
       <w>waylay</w>
       <w>wingman</w>
       <w>xeppaa</w>

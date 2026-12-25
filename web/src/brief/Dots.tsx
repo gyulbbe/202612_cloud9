@@ -40,7 +40,8 @@ function heatOf(stage: Stage, dots: Dot[]): HTMLCanvasElement {
     const [cx, cy] = stage.at(d.x, d.y).map(Math.round) as [number, number]
     for (let y = Math.max(0, cy - reach); y <= Math.min(h - 1, cy + reach); y++) {
       for (let x = Math.max(0, cx - reach); x <= Math.min(w - 1, cx + reach); x++) {
-        field[y * w + x]! += d.n * Math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / spread)
+        const at = y * w + x
+        field[at] = field[at]! + d.n * Math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / spread)
       }
     }
   }

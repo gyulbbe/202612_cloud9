@@ -1,8 +1,8 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 
 /**
- * What [read] says right now. The map moves sixty times a second and React does not have to know. So the words around it
- * look at it before every picture, and are written anew only when what they say has changed.
+ * What [read] says right now. The map moves sixty times a second and React does not have to know. So the words beside it
+ * look before every picture, and are written anew only when they have changed.
  */
 export function useLive<T extends string | number | boolean | undefined>(read: () => T): T {
   const [value, setValue] = useState(read)

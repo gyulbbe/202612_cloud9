@@ -32,10 +32,6 @@ export class Others {
     }
   }
 
-  forget() {
-    this.seen.clear()
-  }
-
   /** Those in sight, and for a moment those who just were. */
   paint(brush: Brush, second: number, name: (one: Extra) => string, color: Color = 'foe') {
     for (const [one, { at, since }] of this.seen) {

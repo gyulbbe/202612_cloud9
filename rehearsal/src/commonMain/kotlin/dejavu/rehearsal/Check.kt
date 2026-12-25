@@ -32,22 +32,22 @@ public sealed interface Problem {
 
     /** @property meant the name that they probably had in mind */
     public data class NoSuchMap(val name: String, val meant: String?) : Problem {
-        override val order: Int? get() = null
+        override val order: Int? = null
         override val words: String get() = "Nobody knows a map called \"$name\"." + orDidThey(meant)
     }
 
     public data class NoSuchPlace(val name: String, val meant: String?) : Problem {
-        override val order: Int? get() = null
+        override val order: Int? = null
         override val words: String get() = "Nobody knows a place called \"$name\" on this map." + orDidThey(meant)
     }
 
     public data class NoSuchAbility(val name: String, val meant: String?) : Problem {
-        override val order: Int? get() = null
+        override val order: Int? = null
         override val words: String get() = "The voice has no words for \"$name\"." + orDidThey(meant)
     }
 
     public data object Nowhere : Problem {
-        override val order: Int? get() = null
+        override val order: Int? = null
         override val words: String get() = "Say where they wait for the round to start."
     }
 }
@@ -92,9 +92,9 @@ public class Check(private val voice: Voice = Voice()) {
                 is Move -> voice.seconds(Voice.move(order))
                 is Use -> voice.seconds(Voice.use(order.ability)) + Voice.BREATH
             }
-            // Whatever would begin before the round does has been told before.
+            // What would begin before the round has already been told.
             val begins = order.at - words
-            val over = begins >= 0 && begins < free
+            val over = begins in 0.0..<free
             free = order.at + if (order is Use) voice.seconds(Voice.NOW) else 0.0
             if (over) Problem.SpokenOver(i) else null
         }

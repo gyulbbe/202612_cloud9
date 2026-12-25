@@ -11,12 +11,12 @@ export function useAwake(yes: boolean) {
       if (document.hidden) return
       try {
         lock = await navigator.wakeLock.request('screen')
-        if (left) lock.release()
+        if (left) await lock.release()
       } catch {
         // The battery is low, or nobody has touched the page yet.
       }
     }
-    ask()
+    void ask()
     document.addEventListener('visibilitychange', ask)
     return () => {
       left = true

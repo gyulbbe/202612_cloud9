@@ -176,7 +176,7 @@ export function Attack({ stage, scene, onAsk }: { stage: Stage; scene: Attacking
   )
 }
 
-/** @param decks the rehearsals that can be opened */
+/** Asks what somebody has noticed. After that, [decks] are the rehearsals to open. */
 export function Ask({ stage, scene, names, decks }: { stage: Stage; scene: Asking; names: Record<string, string>; decks: string[] }) {
   const t = useLanguage()
   const { rehearsal: r, answers, seen } = stage.solo

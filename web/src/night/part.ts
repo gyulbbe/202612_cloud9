@@ -36,7 +36,7 @@ export class Part {
     return this.orders.findLast((o) => o.from <= second)
   }
 
-  /** What they have heard before the round starts, because there is no time for it afterwards. */
+  /** What they have heard before the round starts, because there is no time for it later. */
   get known(): Order[] {
     return this.orders.filter((o) => o.from === 0).map((o) => o.order)
   }

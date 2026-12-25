@@ -67,7 +67,7 @@ function Playing({ maps, warmUps, asked, deck }: SeatPageProps & { deck: Written
     return speaker.play(`${n}/setup`, parts[n - 1]!.setUp, tongue, from)
   }
   const begin = () => {
-    speaker.play(`${number}/round`, part.early, tongue)
+    void speaker.play(`${number}/round`, part.early, tongue)
     setStep('round')
   }
   const stop = () => {
@@ -81,7 +81,7 @@ function Playing({ maps, warmUps, asked, deck }: SeatPageProps & { deck: Written
     if (!(await setUp(number))) setStep('ready')
   })
   useEffect(() => {
-    if (asked.now) speak()
+    if (asked.now) void speak()
   }, [asked.now])
   /** Then there is no game to wait for either. */
   const told = useLive(() => Boolean(asked.now) && step === 'setup' && speaker.tick() > part.told)
@@ -164,7 +164,7 @@ function useTracks(speaker: Speaker, parts: Part[], from: number, tongue: Tongue
         setDone((d) => d + 1)
       }
     }
-    all()
+    void all()
     return () => {
       left = true
     }
