@@ -1,26 +1,24 @@
 import { describe, expect, it } from 'vitest'
-import { HALF, hasMarkAt, markRound, roundsOf, toCome } from './live'
+import { HALF, marksIn, roundsIn, withMark } from './live'
 
-describe('live rounds', () => {
-  const firstHalf = `1${'.'.repeat(HALF - 1)}`
+describe('a side with overtime', () => {
+  const yesInRoundOne = `1${'.'.repeat(HALF - 1)}`
 
-  it('keeps old marks and extends through a sparse overtime round', () => {
-    expect(markRound(firstHalf, 13, '0')).toBe(`${firstHalf}.0`)
+  it('has twelve rounds until somebody speaks about a later one', () => {
+    expect(roundsIn({})).toBe(HALF)
+    expect(roundsIn({ smoke: yesInRoundOne })).toBe(HALF)
+    expect(roundsIn(withMark({ smoke: yesInRoundOne }, HALF, '0', ['smoke']))).toBe(HALF + 1)
   })
 
-  it('counts twelve rounds until a later one has an answer', () => {
-    expect(roundsOf({ old: firstHalf })).toBe(HALF)
-    expect(roundsOf({ old: `${firstHalf}${'.'.repeat(4)}` })).toBe(HALF)
-    expect(roundsOf({ old: markRound(firstHalf, 12, '1') })).toBe(HALF + 1)
+  it('has one round less when that is taken back', () => {
+    const played = withMark({}, HALF, '1', ['smoke'])
+    expect(roundsIn(withMark(played, HALF, '.', ['smoke']))).toBe(HALF)
   })
 
-  it('knows when the last visible round has an answer', () => {
-    expect(hasMarkAt({ old: firstHalf }, HALF - 1)).toBe(false)
-    expect(hasMarkAt({ old: markRound(firstHalf, HALF - 1, '0') }, HALF - 1)).toBe(true)
-  })
-
-  it('does not count more rounds than exist', () => {
-    expect(toCome(13, 14)).toBe(0)
-    expect(toCome(15, 14)).toBe(1)
+  it('can always be asked about the round after the last, for every habit', () => {
+    const sheet = withMark({ smoke: yesInRoundOne }, HALF, '1', ['wire'])
+    expect(marksIn(sheet, 'smoke')).toBe(`${yesInRoundOne}..`)
+    expect(marksIn(sheet, 'wire')).toBe(`${'.'.repeat(HALF)}1.`)
+    expect(marksIn(sheet, 'dart')).toBe('.'.repeat(HALF + 2))
   })
 })

@@ -18,15 +18,18 @@ export interface View {
 const listeners = new Set<() => void>()
 window.addEventListener('hashchange', () => listeners.forEach((l) => l()))
 
+/** Half a link, as chat programs like to cut them, is as good as none. */
+function partsOf(path: string): string[] {
+  try {
+    return path.split('/').map(decodeURIComponent)
+  } catch {
+    return []
+  }
+}
+
 export function parse(hash: string): Partial<View> {
   const [path = '', query = ''] = hash.replace(/^#\/?/, '').split('?')
-  let parts: string[]
-  try {
-    parts = path.split('/').map(decodeURIComponent)
-  } catch {
-    return {}
-  }
-  const [page, match, team, map, side] = parts
+  const [page, match, team, map, side] = partsOf(path)
   if (page === 'proof') return { page }
   if (page !== 'brief') return {}
   const q = new URLSearchParams(query)

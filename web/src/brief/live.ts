@@ -2,17 +2,16 @@ import { useCallback, useMemo, useState } from 'react'
 
 /** Rounds of a side before anybody knows whether there is overtime. */
 export const HALF = 12
-const BLANK = '.'.repeat(HALF)
 
 /** Seen, not seen, or nothing said. */
 export type Mark = '1' | '0' | '.'
 
 /** What a coach saw during a match, kept on this device. */
 export interface Marks {
-  /** One [Mark] per round. */
+  /** One [Mark] per round, and one for the round that may come after them. */
   of: (key: string) => string
+  /** How many rounds the side has, as far as we know. */
   rounds: number
-  has: (round: number) => boolean
   set: (round: number, mark: Mark, ...keys: string[]) => void
   clear: () => void
   any: boolean
@@ -20,21 +19,15 @@ export interface Marks {
 
 type Sheet = Record<string, string>
 
-export function markRound(value: string, round: number, mark: Mark): string {
-  return [...value.padEnd(Math.max(HALF, round + 1), '.')].with(round, mark).join('')
-}
+/** Nobody can say how long overtime takes, so it is as long as somebody has said something about it. */
+export const roundsIn = (sheet: Sheet) => Math.max(HALF, ...Object.values(sheet).map((marks) => marks.replace(/\.+$/, '').length))
 
-export function roundsOf(sheet: Sheet): number {
-  return Object.values(sheet).reduce((rounds, value) => Math.max(rounds, value.lastIndexOf('1') + 1, value.lastIndexOf('0') + 1), HALF)
-}
+export const marksIn = (sheet: Sheet, key: string) => (sheet[key] ?? '').padEnd(roundsIn(sheet) + 1, '.')
 
-export function hasMarkAt(sheet: Sheet, round: number): boolean {
-  return Object.values(sheet).some((value) => value[round] === '1' || value[round] === '0')
-}
-
-export function toCome(rounds: number, answered: number): number {
-  return Math.max(0, rounds - answered)
-}
+export const withMark = (sheet: Sheet, round: number, mark: Mark, keys: string[]): Sheet => ({
+  ...sheet,
+  ...Object.fromEntries(keys.map((key) => [key, [...marksIn(sheet, key)].with(round, mark).join('')])),
+})
 
 function read(id: string): Sheet {
   try {
@@ -64,10 +57,9 @@ export function useMarks(match: string): Marks {
 
   return useMemo<Marks>(
     () => ({
-      of: (key) => sheet[key] ?? BLANK,
-      rounds: roundsOf(sheet),
-      has: (round) => hasMarkAt(sheet, round),
-      set: (round, mark, ...keys) => save({ ...sheet, ...Object.fromEntries(keys.map((key) => [key, markRound(sheet[key] ?? BLANK, round, mark)])) }),
+      of: (key) => marksIn(sheet, key),
+      rounds: roundsIn(sheet),
+      set: (round, mark, ...keys) => save(withMark(sheet, round, mark, keys)),
       clear: () => save({}),
       any: Object.values(sheet).some((r) => /[01]/.test(r)),
     }),

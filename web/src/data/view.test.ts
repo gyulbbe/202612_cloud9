@@ -27,7 +27,7 @@ describe('links to a moment', () => {
     expect(parse('#/proof')).toEqual({ page: 'proof' })
   })
 
-  it('treat malformed addresses as no view', () => {
+  it('open the first brief when nobody can read them', () => {
     expect(parse('#/brief/%E0%A4%A/97/haven/defense')).toEqual({})
   })
 })
