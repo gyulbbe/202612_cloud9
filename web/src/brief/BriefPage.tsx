@@ -213,7 +213,7 @@ export function BriefPage({ index, maps, view, go, onPrintAll, paper = false }: 
           )}
           {!fixture && own.length > 0 && view.mode === 'again' && (
             <Tracker
-              key={`${map.map}/${side}`}
+              key={`${view.match}/${brief.team}/${map.map}/${side}`}
               habits={on}
               forecasts={shown}
               marks={marks}

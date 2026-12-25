@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { agentName, count, percent } from '../data/words'
 import type { LiveForecast } from '../engine'
-import { HALF, type Mark, type Marks } from './live'
+import type { Mark, Marks } from './live'
 import { whereOf, type Doubt, type Habit } from './model'
 import { NumberMark } from './NumberMark'
 import { RoundCell } from './RoundCell'
@@ -26,6 +26,9 @@ export const pickKey = ({ player, agent }: { player: string; agent?: string }) =
 export function Tracker({ habits, forecasts, marks, doubts, picks, ours, onActive }: Props) {
   const [round, setRound] = useState<number>()
   const said = (i: number) => habits.map((h) => marks.of(h.key)[i])
+  const isPast = (i: number) => said(i).some((m) => m !== '.')
+  /** With the round of overtime that is being talked about. */
+  const cells = Math.max(marks.rounds, (round ?? 0) + 1)
   // On a phone the questions open below the edge of the screen.
   const card = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -37,6 +40,7 @@ export function Tracker({ habits, forecasts, marks, doubts, picks, ours, onActiv
       round={round}
       open={habits.filter((h) => marks.of(h.key)[round] === '.').map((h) => h.key)}
       all={habits.length}
+      last={round + 1 >= marks.rounds}
       onRest={(keys) => marks.set(round, '0', ...keys)}
       onRound={setRound}
     />
@@ -76,10 +80,10 @@ export function Tracker({ habits, forecasts, marks, doubts, picks, ours, onActiv
           ))}
         </ul>
       )}
-      <ol className="grid grid-cols-6 gap-1 sm:grid-cols-12 lg:order-last">
-        {Array.from({ length: HALF }, (_, i) => {
+      <ol className="grid grid-cols-6 gap-1 sm:grid-cols-12 lg:order-last lg:grid-cols-none lg:grid-flow-col lg:auto-cols-fr">
+        {Array.from({ length: cells }, (_, i) => {
           const seen = said(i).filter((m) => m === '1').length
-          const past = said(i).some((m) => m !== '.')
+          const past = isPast(i)
           return (
             <li key={i}>
               <RoundCell
@@ -93,6 +97,13 @@ export function Tracker({ habits, forecasts, marks, doubts, picks, ours, onActiv
             </li>
           )
         })}
+        {isPast(cells - 1) && (
+          <li>
+            <button type="button" aria-label="Add a round of overtime" onClick={() => setRound(cells)} className="bg-sky-soft hover:bg-sky/40 h-9 w-full rounded-lg font-semibold">
+              +
+            </button>
+          </li>
+        )}
       </ol>
       {round !== undefined && (
         <div key={round} className="animate-rise">
@@ -120,20 +131,22 @@ interface OnwardProps {
   /** Habits nobody has said anything about in this round. */
   open: string[]
   all: number
+  /** Whether there is another round, only the coach knows. */
+  last: boolean
   onRest: (keys: string[]) => void
   onRound: (round?: number) => void
 }
 
 /** Most rounds show one habit or none. So one tap says no to the rest and moves on. */
-function Onward({ round, open, all, onRest, onRound }: OnwardProps) {
+function Onward({ round, open, all, last, onRest, onRound }: OnwardProps) {
   const no = open.length === 0 ? '' : open.length === all ? 'None of these' : 'No to the rest'
-  const next = round + 1 < HALF ? `on to round ${round + 2}` : ''
+  const next = last ? '' : `on to round ${round + 2}`
   return (
     <button
       type="button"
       onClick={() => {
         if (open.length) onRest(open)
-        onRound(next ? round + 1 : undefined)
+        onRound(last ? undefined : round + 1)
       }}
       className="bg-ink text-cloud h-10 w-full rounded-lg px-5 text-sm font-semibold sm:w-auto lg:h-8 lg:px-4"
     >

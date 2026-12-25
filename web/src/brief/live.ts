@@ -2,21 +2,32 @@ import { useCallback, useMemo, useState } from 'react'
 
 /** Rounds of a side before anybody knows whether there is overtime. */
 export const HALF = 12
-const BLANK = '.'.repeat(HALF)
 
 /** Seen, not seen, or nothing said. */
 export type Mark = '1' | '0' | '.'
 
 /** What a coach saw during a match, kept on this device. */
 export interface Marks {
-  /** One [Mark] per round. */
+  /** One [Mark] per round, and one for the round that may come after them. */
   of: (key: string) => string
+  /** How many rounds the side has, as far as we know. */
+  rounds: number
   set: (round: number, mark: Mark, ...keys: string[]) => void
   clear: () => void
   any: boolean
 }
 
 type Sheet = Record<string, string>
+
+/** Nobody can say how long overtime takes, so it is as long as somebody has said something about it. */
+export const roundsIn = (sheet: Sheet) => Math.max(HALF, ...Object.values(sheet).map((marks) => marks.replace(/\.+$/, '').length))
+
+export const marksIn = (sheet: Sheet, key: string) => (sheet[key] ?? '').padEnd(roundsIn(sheet) + 1, '.')
+
+export const withMark = (sheet: Sheet, round: number, mark: Mark, keys: string[]): Sheet => ({
+  ...sheet,
+  ...Object.fromEntries(keys.map((key) => [key, [...marksIn(sheet, key)].with(round, mark).join('')])),
+})
 
 function read(id: string): Sheet {
   try {
@@ -46,8 +57,9 @@ export function useMarks(match: string): Marks {
 
   return useMemo<Marks>(
     () => ({
-      of: (key) => sheet[key] ?? BLANK,
-      set: (round, mark, ...keys) => save({ ...sheet, ...Object.fromEntries(keys.map((key) => [key, [...(sheet[key] ?? BLANK)].with(round, mark).join('')])) }),
+      of: (key) => marksIn(sheet, key),
+      rounds: roundsIn(sheet),
+      set: (round, mark, ...keys) => save(withMark(sheet, round, mark, keys)),
       clear: () => save({}),
       any: Object.values(sheet).some((r) => /[01]/.test(r)),
     }),

@@ -96,8 +96,8 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
   const isOpen = p.open === habit.key
   const isActive = p.active.includes(habit.key)
   const fate = fateOf(spot, p.sites)
-  /** By hand, a side has twelve rounds and the marks say which of them are over. */
-  const total = p.total || HALF
+  /** By hand, the marks say which rounds are over. */
+  const total = p.marks?.rounds ?? (p.total || HALF)
   const today = p.marks ? p.marks.of(habit.key).replace(/\.+$/, '').replaceAll('.', '-') : (spot.actual?.slice(0, p.played) ?? '')
   const left = total - (p.marks ? asked(today).length : p.played)
 
