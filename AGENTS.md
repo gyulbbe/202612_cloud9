@@ -31,8 +31,9 @@ Without match data, `npm run demo-data` in `web` fetches the aggregates of the p
 
 ## How we work
 
-- **No forecast sees the future.** `Walk` is the only place that hands out forecasts, and `WalkTest` guards it. What a brief prints never depends on what happened, and `BriefsTest` guards that. Anything learned (spots, temperaments, tells, prices) takes a `learnUntil`.
+- **No forecast sees the future.** `Walk` is the only place that hands out forecasts, and `WalkTest` guards it. All a brief knows about its own match is who plays and on which maps, and `BriefsTest` guards that. Anything learned (spots, temperaments, tells, prices) takes a `learnUntil`.
 - **One engine.** Do not rewrite a formula in TypeScript. Add it to `engine` with a test and export it in `jsMain`.
+- **The text says what the code does.** `RebuildTest` compares the engine with a program that Junie wrote from `docs/METHODOLOGY.md` alone. If you change the forecast, change the text first. Then have an agent that has not seen the code write the program again ([the brief](docs/junie/5-from-the-text-alone.md)).
 - **Say only what the data shows.** If a number has no proof behind it, the screen says so. No invented tactical advice.
 - **The same film gives the same files.** Export twice, compare: they must be byte for byte the same.
 - Style with Tailwind classes; the few tokens are in `web/src/app.css`.

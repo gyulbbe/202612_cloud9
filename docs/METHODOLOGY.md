@@ -66,6 +66,20 @@ $p = (2 \cdot 0.10 + 7.7 \cdot 0.92 + 7.0 \cdot 0.85 + 3.0 \cdot 0.80)\,/\,(2 + 
 
 $s$, $\kappa$ and $h$ are not chosen by hand. For each kind of habit they are the values under which earlier matches were least surprising (maximum Beta-binomial likelihood), and they are learned again at six points along the calendar. They tell a story of their own: a small $s$ means film is worth believing quickly. With a very large one, it makes little difference who is playing.
 
+### To build it again
+
+What is still missing to compute the same numbers:
+
+- **The league average.** $q$ counts everybody's earlier rounds with the same map, side and agent, and half a round of doubt, so that nothing is impossible. For one of $n$ spots: $q = (\text{seen} + \frac{0.5}{n+1})\,/\,(\text{rounds} + 0.5)$. There is no forecast while the league has fewer than 80 rounds there, or the player fewer than 8.
+- **How sure we are.** The chance in the next match follows a Beta distribution with mean $p$ and concentration $c = 1/v - 1$. Two things make it wide: matches differ, and we may have misjudged the player.
+
+$$v = \frac{1}{\kappa+1} + \frac{\kappa}{\kappa+1} \cdot \frac{1}{s + \sum_m w_m + 1}$$
+
+- **The range.** The number of rounds with the habit, $X$ out of $n$, is Beta-binomial with $\alpha = c\,p$ and $\beta = c\,(1-p)$. The range goes from the smallest $k$ with $P(X \le k) > 10\%$ to the largest with $P(X \ge k) > 10\%$.
+- **Learning.** With $u$ earlier matches to learn from, the first $\lfloor u/4 \rfloor$ are only film. The others are forecast, each from the matches before it. A setting is as good as the sum of the logarithms of the Beta-binomial probabilities of what was seen, over all players, matches and spots. The steps are 1, 2, 4 … 256 for $s$, ½, 1, 2 … 128 for $\kappa$, and 7, 14, 30, 60, 120, 240, 480 and 960 days for $h$. The search starts at 16, 32 and 60. It looks at all settings that are one step away in one of the three, moves to the best of them if that is better than staying, and stops otherwise. All abilities do this together first. Then each does it alone from where that ended, if it has at least 150 pairs of a player and a match in the stretch that is forecast, with enough film or not. The rarer ones keep the setting of all.
+
+**Is that enough?** We gave these pages to [Junie](junie/5-from-the-text-alone.md), JetBrains' coding agent, with a made-up league of 160 matches and without our code. [The program it wrote](../pipeline/src/test/resources/rebuild/forecast.py) shares nothing with ours but the text. On its first run it made the same 2,295 forecasts, the same to 14 digits, and the same ranges. [A test](../pipeline/src/test/kotlin/dejavu/habit/RebuildTest.kt) keeps it that way.
+
 Code: [`HabitModel`](../engine/src/commonMain/kotlin/dejavu/engine/Habit.kt), without dependencies.
 
 ## 4. What goes on the brief
@@ -89,6 +103,8 @@ Code: [`Kind`](../pipeline/src/main/kotlin/dejavu/export/Kind.kt). The backtest 
 We replay the calendar. The first 40% of the matches (326) are only learned from. For each of the other 491, the program makes its forecasts knowing nothing but earlier matches, then looks at what happened, and only then adds the match to its memory.
 
 Two tests guard this. Forecasts are handed out by one class, [`Walk`](../pipeline/src/main/kotlin/dejavu/habit/Walk.kt), and [`WalkTest`](../pipeline/src/test/kotlin/dejavu/habit/WalkTest.kt) changes the future and checks that no forecast moves. [`BriefsTest`](../pipeline/src/test/kotlin/dejavu/export/BriefsTest.kt) does the same from the outside: it turns a match and everything after it upside down and checks that the brief of the evening before is the same, line by line.
+
+**What a brief does know about its match** is who plays and on which maps. Both are settled before the first round, but not always the evening before: in 178 of 925 cases a team came with somebody who had not played its last match. They decide which forecasts are printed, not what the forecasts say. A test swaps a player and checks that nobody else's numbers move.
 
 **Does it find what is there, and nothing else?** In the real league nobody knows the truth. So we made up a league in which we do ([`Season`](../pipeline/src/test/kotlin/dejavu/Season.kt)) and put it through everything on this page. Tests hold the pipeline to it ([`RecordTest`](../pipeline/src/test/kotlin/dejavu/export/RecordTest.kt)):
 

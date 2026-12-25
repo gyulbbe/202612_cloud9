@@ -1,0 +1,1601 @@
+match,day,ability,agent,map,player,rounds,seen
+0,3,trapwire,cypher,lotus,player0,8,4 8 0
+0,3,trapwire,cypher,lotus,player1,9,5 3 1
+0,3,trapwire,cypher,lotus,player3,8,0 2 0
+0,3,trapwire,cypher,lotus,player6,9,0 1 0
+0,3,trapwire,cypher,lotus,player9,12,6 0 2
+0,3,recon-bolt,sova,lotus,player10,13,3 0
+0,3,recon-bolt,sova,lotus,player11,8,3 5
+0,3,recon-bolt,sova,lotus,player12,13,11 0
+0,3,recon-bolt,sova,lotus,player14,12,0 1
+0,3,recon-bolt,sova,lotus,player15,10,8 5
+1,6,trapwire,cypher,haven,player2,8,2 5 3
+1,6,trapwire,cypher,haven,player7,9,8 3 1
+1,6,trapwire,cypher,haven,player8,8,2 0 0
+1,6,recon-bolt,sova,haven,player10,8,3 5
+1,6,recon-bolt,sova,haven,player11,11,0 7
+1,6,recon-bolt,sova,haven,player12,9,6 1
+1,6,recon-bolt,sova,haven,player13,8,0 1
+1,6,recon-bolt,sova,haven,player14,12,0 0
+1,6,recon-bolt,sova,haven,player15,10,0 7
+1,6,alarmbot,killjoy,haven,player19,9,0
+2,8,trapwire,cypher,haven,player1,13,0 0 12
+2,8,trapwire,cypher,haven,player5,8,0 4 0
+2,8,trapwire,cypher,haven,player6,11,2 0 2
+2,8,trapwire,cypher,haven,player7,13,10 8 0
+2,8,recon-bolt,sova,haven,player10,13,0 4
+2,8,recon-bolt,sova,haven,player12,13,9 1
+2,8,recon-bolt,sova,haven,player16,11,6 8
+2,8,recon-bolt,sova,haven,player17,12,1 6
+2,8,alarmbot,killjoy,haven,player18,8,0
+2,8,alarmbot,killjoy,haven,player19,8,3
+3,9,trapwire,cypher,lotus,player0,13,5 12 3
+3,9,trapwire,cypher,lotus,player1,8,2 2 0
+3,9,trapwire,cypher,lotus,player3,8,0 4 2
+3,9,trapwire,cypher,lotus,player4,13,9 2 0
+3,9,trapwire,cypher,lotus,player5,11,2 9 2
+3,9,trapwire,cypher,lotus,player9,10,7 1 4
+3,9,recon-bolt,sova,lotus,player10,11,2 1
+3,9,recon-bolt,sova,lotus,player11,10,0 0
+3,9,recon-bolt,sova,lotus,player17,8,0 2
+3,9,alarmbot,killjoy,lotus,player18,11,0
+4,12,trapwire,cypher,haven,player4,8,0 2 0
+4,12,trapwire,cypher,haven,player5,13,5 11 3
+4,12,trapwire,cypher,haven,player7,9,8 4 3
+4,12,trapwire,cypher,haven,player8,9,3 1 0
+4,12,trapwire,cypher,haven,player9,12,1 3 0
+4,12,recon-bolt,sova,haven,player10,11,0 5
+4,12,recon-bolt,sova,haven,player11,11,1 9
+4,12,recon-bolt,sova,haven,player14,8,0 0
+4,12,recon-bolt,sova,haven,player16,12,2 3
+4,12,recon-bolt,sova,haven,player17,8,6 4
+5,13,trapwire,cypher,lotus,player0,10,2 10 2
+5,13,trapwire,cypher,lotus,player1,8,7 0 3
+5,13,trapwire,cypher,lotus,player2,12,0 4 1
+5,13,trapwire,cypher,lotus,player7,12,7 12 0
+5,13,trapwire,cypher,lotus,player8,9,2 7 0
+5,13,recon-bolt,sova,lotus,player10,8,1 3
+5,13,recon-bolt,sova,lotus,player14,10,1 3
+5,13,recon-bolt,sova,lotus,player15,10,1 3
+5,13,recon-bolt,sova,lotus,player16,12,5 5
+5,13,alarmbot,killjoy,lotus,player18,8,0
+6,16,trapwire,cypher,haven,player0,13,11 2 0
+6,16,trapwire,cypher,haven,player1,9,0 1 7
+6,16,trapwire,cypher,haven,player2,13,3 10 2
+6,16,trapwire,cypher,haven,player4,8,0 1 1
+6,16,trapwire,cypher,haven,player6,9,5 0 2
+6,16,trapwire,cypher,haven,player8,8,4 0 0
+6,16,trapwire,cypher,haven,player9,8,1 0 4
+6,16,recon-bolt,sova,haven,player11,9,0 9
+6,16,recon-bolt,sova,haven,player15,12,5 12
+6,16,recon-bolt,sova,haven,player17,13,7 6
+7,19,trapwire,cypher,haven,player0,10,5 2 0
+7,19,trapwire,cypher,haven,player1,8,0 1 8
+7,19,trapwire,cypher,haven,player3,10,6 1 2
+7,19,trapwire,cypher,haven,player5,10,3 5 1
+7,19,trapwire,cypher,haven,player7,10,6 1 1
+7,19,trapwire,cypher,haven,player8,9,1 0 0
+7,19,trapwire,cypher,haven,player9,13,3 5 5
+7,19,recon-bolt,sova,haven,player11,8,2 5
+7,19,recon-bolt,sova,haven,player14,8,1 0
+7,19,alarmbot,killjoy,haven,player19,10,0
+8,19,trapwire,cypher,lotus,player0,10,1 8 2
+8,19,trapwire,cypher,lotus,player4,13,6 2 2
+8,19,trapwire,cypher,lotus,player5,13,1 11 3
+8,19,trapwire,cypher,lotus,player6,8,2 1 0
+8,19,trapwire,cypher,lotus,player7,12,11 8 0
+8,19,trapwire,cypher,lotus,player9,9,5 0 0
+8,19,recon-bolt,sova,lotus,player10,11,3 2
+8,19,recon-bolt,sova,lotus,player11,13,0 1
+8,19,recon-bolt,sova,lotus,player13,9,9 0
+8,19,recon-bolt,sova,lotus,player16,9,2 0
+9,19,trapwire,cypher,lotus,player3,10,0 4 1
+9,19,trapwire,cypher,lotus,player5,10,0 9 3
+9,19,trapwire,cypher,lotus,player6,13,6 0 1
+9,19,trapwire,cypher,lotus,player8,9,0 6 0
+9,19,trapwire,cypher,lotus,player9,13,8 1 0
+9,19,recon-bolt,sova,lotus,player10,10,3 1
+9,19,recon-bolt,sova,lotus,player12,11,4 7
+9,19,recon-bolt,sova,lotus,player13,13,13 2
+9,19,recon-bolt,sova,lotus,player14,9,6 2
+9,19,alarmbot,killjoy,lotus,player19,11,2
+10,22,trapwire,cypher,lotus,player2,11,0 0 0
+10,22,trapwire,cypher,lotus,player4,9,9 1 0
+10,22,trapwire,cypher,lotus,player5,8,0 6 1
+10,22,recon-bolt,sova,lotus,player10,10,3 4
+10,22,recon-bolt,sova,lotus,player11,10,4 3
+10,22,recon-bolt,sova,lotus,player14,8,3 1
+10,22,recon-bolt,sova,lotus,player15,8,0 0
+10,22,recon-bolt,sova,lotus,player17,11,6 2
+10,22,alarmbot,killjoy,lotus,player18,9,1
+10,22,alarmbot,killjoy,lotus,player19,13,1
+11,22,trapwire,cypher,lotus,player0,8,2 8 3
+11,22,trapwire,cypher,lotus,player1,9,6 6 4
+11,22,trapwire,cypher,lotus,player3,13,0 5 2
+11,22,trapwire,cypher,lotus,player5,10,0 9 4
+11,22,trapwire,cypher,lotus,player7,10,10 10 0
+11,22,trapwire,cypher,lotus,player8,13,1 8 0
+11,22,recon-bolt,sova,lotus,player10,12,0 3
+11,22,recon-bolt,sova,lotus,player12,13,5 2
+11,22,alarmbot,killjoy,lotus,player18,10,5
+11,22,alarmbot,killjoy,lotus,player19,8,1
+12,25,trapwire,cypher,lotus,player2,13,0 4 1
+12,25,trapwire,cypher,lotus,player3,8,1 2 1
+12,25,trapwire,cypher,lotus,player5,9,0 7 1
+12,25,trapwire,cypher,lotus,player6,13,4 0 1
+12,25,recon-bolt,sova,lotus,player12,12,8 1
+12,25,recon-bolt,sova,lotus,player13,12,10 0
+12,25,recon-bolt,sova,lotus,player14,11,2 1
+12,25,recon-bolt,sova,lotus,player17,10,2 0
+12,25,alarmbot,killjoy,lotus,player18,8,2
+12,25,alarmbot,killjoy,lotus,player19,10,0
+13,27,trapwire,cypher,haven,player0,11,9 0 2
+13,27,trapwire,cypher,haven,player1,10,0 1 9
+13,27,trapwire,cypher,haven,player2,13,1 7 1
+13,27,trapwire,cypher,haven,player3,8,4 0 1
+13,27,trapwire,cypher,haven,player4,13,3 1 0
+13,27,trapwire,cypher,haven,player8,8,1 0 1
+13,27,trapwire,cypher,haven,player9,13,4 5 1
+13,27,recon-bolt,sova,haven,player11,13,0 10
+13,27,recon-bolt,sova,haven,player12,12,11 2
+13,27,recon-bolt,sova,haven,player14,11,6 5
+14,30,trapwire,cypher,haven,player0,9,9 1 0
+14,30,trapwire,cypher,haven,player3,8,5 0 1
+14,30,trapwire,cypher,haven,player5,8,1 4 1
+14,30,recon-bolt,sova,haven,player11,10,1 8
+14,30,recon-bolt,sova,haven,player13,13,2 1
+14,30,recon-bolt,sova,haven,player14,8,1 1
+14,30,recon-bolt,sova,haven,player15,10,7 10
+14,30,recon-bolt,sova,haven,player17,13,5 6
+14,30,alarmbot,killjoy,haven,player18,11,5
+14,30,alarmbot,killjoy,haven,player19,8,3
+15,32,trapwire,cypher,lotus,player0,10,3 9 2
+15,32,trapwire,cypher,lotus,player3,8,0 3 1
+15,32,trapwire,cypher,lotus,player8,11,4 8 0
+15,32,trapwire,cypher,lotus,player9,12,4 1 2
+15,32,recon-bolt,sova,lotus,player11,11,3 2
+15,32,recon-bolt,sova,lotus,player12,8,6 7
+15,32,recon-bolt,sova,lotus,player14,12,2 3
+15,32,recon-bolt,sova,lotus,player15,11,4 0
+15,32,recon-bolt,sova,lotus,player17,9,0 0
+15,32,alarmbot,killjoy,lotus,player19,8,2
+16,33,trapwire,cypher,haven,player2,12,3 9 1
+16,33,trapwire,cypher,haven,player3,12,5 0 3
+16,33,trapwire,cypher,haven,player4,11,0 3 0
+16,33,trapwire,cypher,haven,player6,8,1 0 1
+16,33,trapwire,cypher,haven,player9,12,3 4 1
+16,33,recon-bolt,sova,haven,player10,9,6 6
+16,33,recon-bolt,sova,haven,player11,10,2 8
+16,33,recon-bolt,sova,haven,player17,12,11 12
+16,33,alarmbot,killjoy,haven,player18,9,0
+16,33,alarmbot,killjoy,haven,player19,9,3
+17,33,trapwire,cypher,haven,player1,8,0 1 5
+17,33,trapwire,cypher,haven,player3,10,4 0 1
+17,33,trapwire,cypher,haven,player6,11,3 0 2
+17,33,trapwire,cypher,haven,player8,9,5 0 1
+17,33,recon-bolt,sova,haven,player12,12,11 5
+17,33,recon-bolt,sova,haven,player13,12,9 2
+17,33,recon-bolt,sova,haven,player15,13,1 12
+17,33,recon-bolt,sova,haven,player16,12,6 0
+17,33,recon-bolt,sova,haven,player17,13,12 9
+17,33,alarmbot,killjoy,haven,player19,11,1
+18,33,trapwire,cypher,lotus,player0,13,3 13 4
+18,33,trapwire,cypher,lotus,player7,12,11 12 0
+18,33,trapwire,cypher,lotus,player8,10,2 8 0
+18,33,trapwire,cypher,lotus,player9,8,6 0 2
+18,33,recon-bolt,sova,lotus,player11,9,2 4
+18,33,recon-bolt,sova,lotus,player13,12,11 4
+18,33,recon-bolt,sova,lotus,player14,8,3 4
+18,33,recon-bolt,sova,lotus,player17,13,3 10
+18,33,alarmbot,killjoy,lotus,player18,8,1
+18,33,alarmbot,killjoy,lotus,player19,12,2
+19,36,trapwire,cypher,lotus,player3,11,0 3 4
+19,36,trapwire,cypher,lotus,player4,11,9 1 0
+19,36,trapwire,cypher,lotus,player5,12,0 12 3
+19,36,trapwire,cypher,lotus,player6,8,2 0 2
+19,36,trapwire,cypher,lotus,player7,11,7 11 0
+19,36,trapwire,cypher,lotus,player8,13,0 10 0
+19,36,recon-bolt,sova,lotus,player12,10,9 7
+19,36,recon-bolt,sova,lotus,player13,11,9 0
+19,36,alarmbot,killjoy,lotus,player18,13,0
+19,36,alarmbot,killjoy,lotus,player19,10,0
+20,36,trapwire,cypher,haven,player1,13,1 4 11
+20,36,trapwire,cypher,haven,player2,13,4 9 2
+20,36,trapwire,cypher,haven,player3,12,7 0 2
+20,36,trapwire,cypher,haven,player4,12,3 1 1
+20,36,trapwire,cypher,haven,player8,11,6 0 0
+20,36,recon-bolt,sova,haven,player11,11,4 8
+20,36,recon-bolt,sova,haven,player12,9,9 1
+20,36,recon-bolt,sova,haven,player14,8,1 3
+20,36,recon-bolt,sova,haven,player16,13,4 3
+20,36,recon-bolt,sova,haven,player17,12,5 8
+21,37,trapwire,cypher,haven,player0,13,11 1 0
+21,37,trapwire,cypher,haven,player1,10,0 1 6
+21,37,trapwire,cypher,haven,player3,8,5 0 1
+21,37,trapwire,cypher,haven,player5,8,0 8 1
+21,37,trapwire,cypher,haven,player7,13,12 4 2
+21,37,recon-bolt,sova,haven,player11,8,2 7
+21,37,recon-bolt,sova,haven,player14,8,0 2
+21,37,recon-bolt,sova,haven,player15,11,3 2
+21,37,alarmbot,killjoy,haven,player18,13,1
+21,37,alarmbot,killjoy,haven,player19,13,2
+22,38,trapwire,cypher,lotus,player0,13,2 13 1
+22,38,trapwire,cypher,lotus,player1,10,6 2 2
+22,38,trapwire,cypher,lotus,player4,12,10 1 0
+22,38,trapwire,cypher,lotus,player7,11,10 10 0
+22,38,trapwire,cypher,lotus,player8,12,3 10 2
+22,38,recon-bolt,sova,lotus,player10,13,2 5
+22,38,recon-bolt,sova,lotus,player11,13,4 0
+22,38,recon-bolt,sova,lotus,player12,9,4 0
+22,38,recon-bolt,sova,lotus,player14,10,5 4
+22,38,recon-bolt,sova,lotus,player16,11,0 4
+23,40,trapwire,cypher,lotus,player0,8,3 8 2
+23,40,trapwire,cypher,lotus,player2,8,0 3 0
+23,40,trapwire,cypher,lotus,player3,9,1 0 3
+23,40,trapwire,cypher,lotus,player6,11,3 0 1
+23,40,trapwire,cypher,lotus,player8,9,1 8 1
+23,40,trapwire,cypher,lotus,player9,10,5 0 0
+23,40,recon-bolt,sova,lotus,player11,13,9 7
+23,40,recon-bolt,sova,lotus,player12,10,4 0
+23,40,recon-bolt,sova,lotus,player16,9,2 0
+23,40,recon-bolt,sova,lotus,player17,10,2 2
+24,41,trapwire,cypher,haven,player0,11,11 5 0
+24,41,trapwire,cypher,haven,player1,13,0 8 9
+24,41,trapwire,cypher,haven,player2,13,1 9 6
+24,41,trapwire,cypher,haven,player3,12,7 0 1
+24,41,trapwire,cypher,haven,player4,12,3 1 0
+24,41,trapwire,cypher,haven,player7,9,9 3 0
+24,41,trapwire,cypher,haven,player8,11,3 0 2
+24,41,recon-bolt,sova,haven,player10,11,4 11
+24,41,recon-bolt,sova,haven,player16,10,0 0
+24,41,alarmbot,killjoy,haven,player18,13,5
+25,44,trapwire,cypher,haven,player0,13,11 3 0
+25,44,trapwire,cypher,haven,player2,13,2 10 3
+25,44,trapwire,cypher,haven,player3,10,2 1 0
+25,44,trapwire,cypher,haven,player8,10,3 0 0
+25,44,trapwire,cypher,haven,player9,8,4 2 1
+25,44,recon-bolt,sova,haven,player10,12,3 4
+25,44,recon-bolt,sova,haven,player13,10,1 3
+25,44,recon-bolt,sova,haven,player15,9,0 9
+25,44,recon-bolt,sova,haven,player17,9,7 9
+25,44,alarmbot,killjoy,haven,player19,13,0
+26,44,trapwire,cypher,haven,player2,11,2 4 3
+26,44,trapwire,cypher,haven,player3,12,8 0 1
+26,44,trapwire,cypher,haven,player7,11,7 3 3
+26,44,trapwire,cypher,haven,player8,10,3 2 0
+26,44,trapwire,cypher,haven,player9,8,2 4 2
+26,44,recon-bolt,sova,haven,player11,11,0 11
+26,44,recon-bolt,sova,haven,player12,8,7 2
+26,44,recon-bolt,sova,haven,player14,12,1 3
+26,44,alarmbot,killjoy,haven,player18,11,1
+26,44,alarmbot,killjoy,haven,player19,9,0
+27,46,trapwire,cypher,lotus,player0,9,2 8 1
+27,46,trapwire,cypher,lotus,player2,11,0 1 0
+27,46,trapwire,cypher,lotus,player4,10,8 0 0
+27,46,trapwire,cypher,lotus,player6,12,1 0 0
+27,46,recon-bolt,sova,lotus,player14,9,4 5
+27,46,recon-bolt,sova,lotus,player15,10,2 0
+27,46,recon-bolt,sova,lotus,player16,8,1 0
+27,46,recon-bolt,sova,lotus,player17,11,8 4
+27,46,alarmbot,killjoy,lotus,player18,11,1
+27,46,alarmbot,killjoy,lotus,player19,8,2
+28,48,trapwire,cypher,lotus,player0,13,3 12 4
+28,48,trapwire,cypher,lotus,player3,12,0 1 2
+28,48,trapwire,cypher,lotus,player4,13,6 0 0
+28,48,trapwire,cypher,lotus,player6,9,3 0 0
+28,48,trapwire,cypher,lotus,player8,10,0 6 1
+28,48,recon-bolt,sova,lotus,player10,13,0 5
+28,48,recon-bolt,sova,lotus,player12,8,6 0
+28,48,recon-bolt,sova,lotus,player15,13,1 1
+28,48,recon-bolt,sova,lotus,player16,10,2 5
+28,48,alarmbot,killjoy,lotus,player19,10,2
+29,48,trapwire,cypher,haven,player0,8,5 0 0
+29,48,trapwire,cypher,haven,player1,10,0 2 10
+29,48,trapwire,cypher,haven,player5,13,2 8 3
+29,48,trapwire,cypher,haven,player8,10,3 1 1
+29,48,recon-bolt,sova,haven,player10,12,7 2
+29,48,recon-bolt,sova,haven,player11,12,0 12
+29,48,recon-bolt,sova,haven,player12,8,7 2
+29,48,recon-bolt,sova,haven,player14,10,0 0
+29,48,recon-bolt,sova,haven,player16,12,8 0
+29,48,alarmbot,killjoy,haven,player19,13,4
+30,49,trapwire,cypher,haven,player0,12,12 1 0
+30,49,trapwire,cypher,haven,player1,9,0 2 6
+30,49,trapwire,cypher,haven,player4,8,1 1 0
+30,49,trapwire,cypher,haven,player7,8,3 1 0
+30,49,trapwire,cypher,haven,player9,9,1 3 2
+30,49,recon-bolt,sova,haven,player10,13,5 10
+30,49,recon-bolt,sova,haven,player11,13,6 9
+30,49,recon-bolt,sova,haven,player12,12,10 0
+30,49,recon-bolt,sova,haven,player14,10,4 3
+30,49,alarmbot,killjoy,haven,player18,10,0
+31,49,trapwire,cypher,haven,player1,8,2 1 7
+31,49,trapwire,cypher,haven,player2,11,1 10 3
+31,49,trapwire,cypher,haven,player6,11,4 0 2
+31,49,trapwire,cypher,haven,player7,10,9 5 1
+31,49,trapwire,cypher,haven,player8,8,1 0 2
+31,49,trapwire,cypher,haven,player9,10,3 3 0
+31,49,recon-bolt,sova,haven,player11,13,2 8
+31,49,recon-bolt,sova,haven,player13,13,2 2
+31,49,recon-bolt,sova,haven,player15,8,0 7
+31,49,recon-bolt,sova,haven,player16,11,0 0
+32,49,trapwire,cypher,lotus,player1,11,8 1 0
+32,49,trapwire,cypher,lotus,player2,12,2 2 0
+32,49,trapwire,cypher,lotus,player3,10,1 2 0
+32,49,trapwire,cypher,lotus,player5,12,0 8 4
+32,49,trapwire,cypher,lotus,player6,13,5 0 0
+32,49,trapwire,cypher,lotus,player7,11,9 10 0
+32,49,trapwire,cypher,lotus,player8,10,3 8 2
+32,49,recon-bolt,sova,lotus,player10,12,0 7
+32,49,recon-bolt,sova,lotus,player15,9,6 1
+32,49,alarmbot,killjoy,lotus,player18,10,0
+33,50,trapwire,cypher,haven,player1,12,0 1 9
+33,50,trapwire,cypher,haven,player3,10,5 1 2
+33,50,trapwire,cypher,haven,player4,9,1 1 0
+33,50,trapwire,cypher,haven,player5,10,0 7 0
+33,50,trapwire,cypher,haven,player8,8,2 0 1
+33,50,trapwire,cypher,haven,player9,8,3 1 1
+33,50,recon-bolt,sova,haven,player10,12,4 7
+33,50,recon-bolt,sova,haven,player13,11,2 0
+33,50,recon-bolt,sova,haven,player14,10,0 3
+33,50,recon-bolt,sova,haven,player15,11,2 5
+34,52,trapwire,cypher,lotus,player1,13,11 1 1
+34,52,trapwire,cypher,lotus,player4,13,9 4 2
+34,52,trapwire,cypher,lotus,player5,13,0 13 1
+34,52,trapwire,cypher,lotus,player6,11,1 0 0
+34,52,trapwire,cypher,lotus,player8,9,1 8 0
+34,52,recon-bolt,sova,lotus,player10,11,4 1
+34,52,recon-bolt,sova,lotus,player12,8,6 3
+34,52,recon-bolt,sova,lotus,player16,9,0 0
+34,52,alarmbot,killjoy,lotus,player18,13,2
+34,52,alarmbot,killjoy,lotus,player19,13,0
+35,54,trapwire,cypher,haven,player1,11,1 0 9
+35,54,trapwire,cypher,haven,player4,11,1 1 1
+35,54,trapwire,cypher,haven,player6,11,7 0 4
+35,54,trapwire,cypher,haven,player7,10,4 1 0
+35,54,trapwire,cypher,haven,player8,8,4 0 0
+35,54,recon-bolt,sova,haven,player10,13,4 11
+35,54,recon-bolt,sova,haven,player14,11,1 3
+35,54,recon-bolt,sova,haven,player15,9,2 3
+35,54,recon-bolt,sova,haven,player17,8,2 6
+35,54,alarmbot,killjoy,haven,player18,10,1
+36,57,trapwire,cypher,lotus,player1,13,8 0 0
+36,57,trapwire,cypher,lotus,player3,9,0 4 1
+36,57,trapwire,cypher,lotus,player4,9,5 1 0
+36,57,trapwire,cypher,lotus,player5,12,0 11 1
+36,57,trapwire,cypher,lotus,player6,12,1 2 0
+36,57,trapwire,cypher,lotus,player8,9,3 5 0
+36,57,recon-bolt,sova,lotus,player10,10,2 0
+36,57,recon-bolt,sova,lotus,player12,9,9 1
+36,57,recon-bolt,sova,lotus,player14,10,0 1
+36,57,recon-bolt,sova,lotus,player15,13,1 1
+37,58,trapwire,cypher,haven,player0,13,11 0 1
+37,58,trapwire,cypher,haven,player3,8,5 0 2
+37,58,trapwire,cypher,haven,player5,10,1 8 3
+37,58,trapwire,cypher,haven,player6,13,4 0 1
+37,58,trapwire,cypher,haven,player7,10,9 4 1
+37,58,trapwire,cypher,haven,player8,11,1 0 0
+37,58,recon-bolt,sova,haven,player12,10,9 1
+37,58,recon-bolt,sova,haven,player13,8,7 0
+37,58,recon-bolt,sova,haven,player17,8,8 3
+37,58,alarmbot,killjoy,haven,player18,13,0
+38,61,trapwire,cypher,haven,player0,9,7 3 0
+38,61,trapwire,cypher,haven,player2,10,0 8 1
+38,61,trapwire,cypher,haven,player5,13,2 12 4
+38,61,trapwire,cypher,haven,player6,13,5 0 1
+38,61,trapwire,cypher,haven,player7,10,5 1 1
+38,61,trapwire,cypher,haven,player9,11,3 3 3
+38,61,recon-bolt,sova,haven,player11,9,1 8
+38,61,recon-bolt,sova,haven,player12,11,10 0
+38,61,recon-bolt,sova,haven,player13,8,2 0
+38,61,alarmbot,killjoy,haven,player18,8,1
+39,62,trapwire,cypher,lotus,player0,13,3 10 1
+39,62,trapwire,cypher,lotus,player1,10,8 1 0
+39,62,trapwire,cypher,lotus,player4,13,12 2 0
+39,62,trapwire,cypher,lotus,player5,8,1 7 3
+39,62,trapwire,cypher,lotus,player9,10,6 0 0
+39,62,recon-bolt,sova,lotus,player10,12,2 1
+39,62,recon-bolt,sova,lotus,player11,9,3 0
+39,62,recon-bolt,sova,lotus,player15,10,5 2
+39,62,recon-bolt,sova,lotus,player16,8,5 3
+39,62,alarmbot,killjoy,lotus,player19,13,0
+40,64,trapwire,cypher,lotus,player1,12,9 2 4
+40,64,trapwire,cypher,lotus,player2,10,0 4 0
+40,64,trapwire,cypher,lotus,player7,12,10 10 1
+40,64,recon-bolt,sova,lotus,player11,8,2 0
+40,64,recon-bolt,sova,lotus,player13,10,6 6
+40,64,recon-bolt,sova,lotus,player14,11,1 6
+40,64,recon-bolt,sova,lotus,player15,13,0 4
+40,64,recon-bolt,sova,lotus,player16,11,8 4
+40,64,recon-bolt,sova,lotus,player17,10,4 1
+40,64,alarmbot,killjoy,lotus,player18,13,5
+41,67,trapwire,cypher,lotus,player1,8,4 0 3
+41,67,trapwire,cypher,lotus,player5,9,0 9 2
+41,67,trapwire,cypher,lotus,player7,8,7 8 0
+41,67,trapwire,cypher,lotus,player8,11,5 10 1
+41,67,trapwire,cypher,lotus,player9,12,9 2 0
+41,67,recon-bolt,sova,lotus,player10,8,0 0
+41,67,recon-bolt,sova,lotus,player13,9,9 3
+41,67,recon-bolt,sova,lotus,player14,10,8 2
+41,67,recon-bolt,sova,lotus,player15,10,4 0
+41,67,recon-bolt,sova,lotus,player16,13,8 6
+42,70,trapwire,cypher,lotus,player0,8,1 7 1
+42,70,trapwire,cypher,lotus,player3,8,0 1 0
+42,70,trapwire,cypher,lotus,player4,8,4 1 0
+42,70,trapwire,cypher,lotus,player6,13,4 3 0
+42,70,recon-bolt,sova,lotus,player11,13,0 8
+42,70,recon-bolt,sova,lotus,player12,9,5 2
+42,70,recon-bolt,sova,lotus,player13,12,12 0
+42,70,recon-bolt,sova,lotus,player16,11,6 1
+42,70,recon-bolt,sova,lotus,player17,10,1 4
+42,70,alarmbot,killjoy,lotus,player19,10,1
+43,72,trapwire,cypher,haven,player2,10,1 5 4
+43,72,trapwire,cypher,haven,player5,9,1 7 0
+43,72,trapwire,cypher,haven,player8,13,3 0 1
+43,72,trapwire,cypher,haven,player9,10,4 3 1
+43,72,recon-bolt,sova,haven,player10,12,0 6
+43,72,recon-bolt,sova,haven,player11,13,1 12
+43,72,recon-bolt,sova,haven,player13,10,6 0
+43,72,recon-bolt,sova,haven,player15,13,5 4
+43,72,recon-bolt,sova,haven,player17,9,6 9
+43,72,alarmbot,killjoy,haven,player19,11,0
+44,75,trapwire,cypher,haven,player0,13,12 0 0
+44,75,trapwire,cypher,haven,player9,11,2 4 2
+44,75,recon-bolt,sova,haven,player10,12,4 6
+44,75,recon-bolt,sova,haven,player11,13,1 10
+44,75,recon-bolt,sova,haven,player13,13,9 2
+44,75,recon-bolt,sova,haven,player14,11,1 2
+44,75,recon-bolt,sova,haven,player16,12,5 4
+44,75,recon-bolt,sova,haven,player17,10,2 10
+44,75,alarmbot,killjoy,haven,player18,11,0
+44,75,alarmbot,killjoy,haven,player19,8,0
+45,75,trapwire,cypher,lotus,player2,12,0 1 0
+45,75,trapwire,cypher,lotus,player5,11,0 11 3
+45,75,trapwire,cypher,lotus,player6,13,3 0 0
+45,75,trapwire,cypher,lotus,player8,9,1 9 1
+45,75,trapwire,cypher,lotus,player9,11,6 2 3
+45,75,recon-bolt,sova,lotus,player10,12,3 2
+45,75,recon-bolt,sova,lotus,player14,8,0 1
+45,75,recon-bolt,sova,lotus,player15,11,3 1
+45,75,recon-bolt,sova,lotus,player16,11,4 2
+45,75,alarmbot,killjoy,lotus,player18,12,0
+46,75,trapwire,cypher,haven,player0,13,10 0 0
+46,75,trapwire,cypher,haven,player2,12,1 8 2
+46,75,trapwire,cypher,haven,player4,13,0 1 0
+46,75,trapwire,cypher,haven,player6,10,3 0 3
+46,75,trapwire,cypher,haven,player7,10,6 3 1
+46,75,trapwire,cypher,haven,player8,12,1 1 0
+46,75,recon-bolt,sova,haven,player10,8,4 4
+46,75,recon-bolt,sova,haven,player14,10,2 0
+46,75,recon-bolt,sova,haven,player16,8,4 2
+46,75,recon-bolt,sova,haven,player17,10,10 8
+47,76,trapwire,cypher,haven,player3,9,5 0 0
+47,76,trapwire,cypher,haven,player6,9,2 0 3
+47,76,trapwire,cypher,haven,player7,9,6 0 0
+47,76,trapwire,cypher,haven,player8,10,6 1 1
+47,76,trapwire,cypher,haven,player9,10,4 3 2
+47,76,recon-bolt,sova,haven,player11,12,1 7
+47,76,recon-bolt,sova,haven,player12,8,7 3
+47,76,recon-bolt,sova,haven,player14,10,3 4
+47,76,recon-bolt,sova,haven,player16,8,0 0
+47,76,alarmbot,killjoy,haven,player19,10,0
+48,76,trapwire,cypher,haven,player1,8,0 0 7
+48,76,trapwire,cypher,haven,player2,9,1 6 3
+48,76,trapwire,cypher,haven,player5,10,6 9 2
+48,76,trapwire,cypher,haven,player6,10,3 0 4
+48,76,trapwire,cypher,haven,player7,10,9 0 2
+48,76,trapwire,cypher,haven,player8,12,5 0 3
+48,76,trapwire,cypher,haven,player9,11,3 2 2
+48,76,recon-bolt,sova,haven,player10,11,3 8
+48,76,recon-bolt,sova,haven,player14,13,5 8
+48,76,recon-bolt,sova,haven,player16,10,1 3
+49,78,trapwire,cypher,lotus,player1,13,8 2 6
+49,78,trapwire,cypher,lotus,player5,11,1 11 2
+49,78,trapwire,cypher,lotus,player9,12,11 1 1
+49,78,recon-bolt,sova,lotus,player10,11,1 6
+49,78,recon-bolt,sova,lotus,player11,11,6 2
+49,78,recon-bolt,sova,lotus,player12,10,6 0
+49,78,recon-bolt,sova,lotus,player14,8,0 1
+49,78,recon-bolt,sova,lotus,player15,10,0 2
+49,78,recon-bolt,sova,lotus,player16,11,0 2
+49,78,alarmbot,killjoy,lotus,player18,8,0
+50,79,trapwire,cypher,haven,player0,13,9 0 0
+50,79,trapwire,cypher,haven,player1,9,0 1 7
+50,79,trapwire,cypher,haven,player2,12,7 8 5
+50,79,trapwire,cypher,haven,player3,9,8 0 0
+50,79,trapwire,cypher,haven,player7,9,5 2 2
+50,79,trapwire,cypher,haven,player8,11,5 0 0
+50,79,recon-bolt,sova,haven,player11,9,0 2
+50,79,recon-bolt,sova,haven,player16,8,1 2
+50,79,recon-bolt,sova,haven,player17,8,7 7
+50,79,alarmbot,killjoy,haven,player19,10,2
+51,81,trapwire,cypher,haven,player0,11,7 1 1
+51,81,trapwire,cypher,haven,player2,9,0 5 0
+51,81,trapwire,cypher,haven,player5,8,1 6 1
+51,81,trapwire,cypher,haven,player6,11,0 0 3
+51,81,trapwire,cypher,haven,player9,12,8 4 4
+51,81,recon-bolt,sova,haven,player10,11,0 4
+51,81,recon-bolt,sova,haven,player13,9,3 1
+51,81,recon-bolt,sova,haven,player14,11,0 0
+51,81,recon-bolt,sova,haven,player15,11,3 11
+51,81,alarmbot,killjoy,haven,player19,8,1
+52,82,trapwire,cypher,lotus,player1,13,7 1 0
+52,82,trapwire,cypher,lotus,player4,13,5 1 0
+52,82,trapwire,cypher,lotus,player5,10,1 7 3
+52,82,trapwire,cypher,lotus,player8,13,4 13 0
+52,82,trapwire,cypher,lotus,player9,11,7 1 0
+52,82,recon-bolt,sova,lotus,player11,10,5 1
+52,82,recon-bolt,sova,lotus,player12,8,3 1
+52,82,recon-bolt,sova,lotus,player14,9,2 7
+52,82,recon-bolt,sova,lotus,player16,11,4 1
+52,82,alarmbot,killjoy,lotus,player18,10,0
+53,84,trapwire,cypher,lotus,player2,9,0 1 0
+53,84,trapwire,cypher,lotus,player3,10,0 3 1
+53,84,trapwire,cypher,lotus,player4,10,4 1 0
+53,84,trapwire,cypher,lotus,player5,12,0 11 2
+53,84,trapwire,cypher,lotus,player7,12,12 11 0
+53,84,recon-bolt,sova,lotus,player10,11,6 3
+53,84,recon-bolt,sova,lotus,player12,10,7 3
+53,84,recon-bolt,sova,lotus,player14,13,2 1
+53,84,recon-bolt,sova,lotus,player15,9,3 3
+53,84,recon-bolt,sova,lotus,player17,11,1 1
+54,84,trapwire,cypher,haven,player1,13,0 7 12
+54,84,trapwire,cypher,haven,player5,11,0 7 3
+54,84,trapwire,cypher,haven,player6,8,0 0 0
+54,84,trapwire,cypher,haven,player9,10,3 3 3
+54,84,recon-bolt,sova,haven,player10,12,0 9
+54,84,recon-bolt,sova,haven,player12,10,10 4
+54,84,recon-bolt,sova,haven,player14,9,1 4
+54,84,recon-bolt,sova,haven,player15,12,0 11
+54,84,recon-bolt,sova,haven,player17,10,10 10
+54,84,alarmbot,killjoy,haven,player19,13,4
+55,84,trapwire,cypher,lotus,player1,8,8 2 3
+55,84,trapwire,cypher,lotus,player2,9,0 6 1
+55,84,trapwire,cypher,lotus,player5,9,0 5 2
+55,84,trapwire,cypher,lotus,player6,11,2 3 0
+55,84,trapwire,cypher,lotus,player7,10,6 9 0
+55,84,trapwire,cypher,lotus,player9,12,10 1 0
+55,84,recon-bolt,sova,lotus,player12,11,4 0
+55,84,recon-bolt,sova,lotus,player17,8,5 7
+55,84,alarmbot,killjoy,lotus,player18,13,4
+55,84,alarmbot,killjoy,lotus,player19,10,5
+56,85,trapwire,cypher,lotus,player0,12,5 12 1
+56,85,trapwire,cypher,lotus,player1,10,7 2 2
+56,85,trapwire,cypher,lotus,player3,11,2 3 2
+56,85,trapwire,cypher,lotus,player5,11,0 9 8
+56,85,trapwire,cypher,lotus,player7,10,9 10 0
+56,85,trapwire,cypher,lotus,player8,8,3 5 0
+56,85,recon-bolt,sova,lotus,player12,8,7 3
+56,85,recon-bolt,sova,lotus,player13,10,4 0
+56,85,recon-bolt,sova,lotus,player17,10,0 0
+56,85,alarmbot,killjoy,lotus,player18,12,2
+57,86,trapwire,cypher,lotus,player0,12,1 11 1
+57,86,trapwire,cypher,lotus,player1,11,6 3 1
+57,86,trapwire,cypher,lotus,player4,11,7 1 0
+57,86,trapwire,cypher,lotus,player7,11,10 9 0
+57,86,trapwire,cypher,lotus,player9,8,6 0 0
+57,86,recon-bolt,sova,lotus,player11,10,2 0
+57,86,recon-bolt,sova,lotus,player12,8,7 1
+57,86,recon-bolt,sova,lotus,player13,8,3 0
+57,86,recon-bolt,sova,lotus,player14,11,0 2
+57,86,recon-bolt,sova,lotus,player16,11,1 7
+58,89,trapwire,cypher,lotus,player1,13,10 4 3
+58,89,trapwire,cypher,lotus,player4,9,5 1 0
+58,89,trapwire,cypher,lotus,player6,12,2 1 0
+58,89,trapwire,cypher,lotus,player7,9,9 9 0
+58,89,trapwire,cypher,lotus,player8,8,3 7 0
+58,89,trapwire,cypher,lotus,player9,13,11 1 5
+58,89,recon-bolt,sova,lotus,player10,10,3 3
+58,89,recon-bolt,sova,lotus,player12,11,10 0
+58,89,recon-bolt,sova,lotus,player13,11,8 7
+58,89,alarmbot,killjoy,lotus,player18,10,1
+59,89,trapwire,cypher,lotus,player0,12,4 11 6
+59,89,trapwire,cypher,lotus,player2,11,0 1 1
+59,89,trapwire,cypher,lotus,player4,12,5 0 0
+59,89,trapwire,cypher,lotus,player6,11,1 1 0
+59,89,trapwire,cypher,lotus,player8,13,4 11 0
+59,89,recon-bolt,sova,lotus,player11,8,1 1
+59,89,recon-bolt,sova,lotus,player12,9,4 1
+59,89,recon-bolt,sova,lotus,player15,11,2 2
+59,89,recon-bolt,sova,lotus,player16,9,5 1
+59,89,alarmbot,killjoy,lotus,player19,9,0
+60,89,trapwire,cypher,lotus,player1,9,6 3 0
+60,89,trapwire,cypher,lotus,player3,10,2 5 0
+60,89,trapwire,cypher,lotus,player4,10,5 1 0
+60,89,trapwire,cypher,lotus,player6,9,0 0 0
+60,89,trapwire,cypher,lotus,player7,9,7 7 0
+60,89,trapwire,cypher,lotus,player8,9,1 6 0
+60,89,recon-bolt,sova,lotus,player13,8,7 0
+60,89,recon-bolt,sova,lotus,player15,12,3 4
+60,89,recon-bolt,sova,lotus,player17,11,0 4
+60,89,alarmbot,killjoy,lotus,player18,11,0
+61,91,trapwire,cypher,haven,player4,13,0 3 1
+61,91,trapwire,cypher,haven,player6,11,8 3 0
+61,91,trapwire,cypher,haven,player8,13,3 4 13
+61,91,trapwire,cypher,haven,player9,8,1 2 1
+61,91,recon-bolt,sova,haven,player10,10,9 2
+61,91,recon-bolt,sova,haven,player12,12,1 12
+61,91,recon-bolt,sova,haven,player13,8,3 0
+61,91,recon-bolt,sova,haven,player15,13,7 1
+61,91,recon-bolt,sova,haven,player16,10,3 3
+61,91,alarmbot,killjoy,haven,player19,10,1
+62,91,trapwire,cypher,haven,player0,8,3 2 0
+62,91,trapwire,cypher,haven,player1,8,8 1 6
+62,91,trapwire,cypher,haven,player2,12,6 0 1
+62,91,trapwire,cypher,haven,player3,12,1 0 2
+62,91,trapwire,cypher,haven,player6,8,8 1 1
+62,91,recon-bolt,sova,haven,player10,11,7 0
+62,91,recon-bolt,sova,haven,player11,8,3 2
+62,91,recon-bolt,sova,haven,player13,12,0 0
+62,91,recon-bolt,sova,haven,player15,11,4 5
+62,91,alarmbot,killjoy,haven,player18,12,0
+63,91,trapwire,cypher,lotus,player0,12,3 1 3
+63,91,trapwire,cypher,lotus,player6,8,2 5 1
+63,91,recon-bolt,sova,lotus,player10,9,4 0
+63,91,recon-bolt,sova,lotus,player12,12,2 6
+63,91,recon-bolt,sova,lotus,player13,8,2 7
+63,91,recon-bolt,sova,lotus,player14,11,1 0
+63,91,recon-bolt,sova,lotus,player15,12,8 4
+63,91,recon-bolt,sova,lotus,player16,9,1 0
+63,91,alarmbot,killjoy,lotus,player18,10,0
+63,91,alarmbot,killjoy,lotus,player19,12,10
+64,94,trapwire,cypher,lotus,player0,11,1 1 0
+64,94,trapwire,cypher,lotus,player1,11,1 2 1
+64,94,trapwire,cypher,lotus,player4,12,0 8 9
+64,94,recon-bolt,sova,lotus,player12,11,3 11
+64,94,recon-bolt,sova,lotus,player13,8,1 6
+64,94,recon-bolt,sova,lotus,player14,10,2 1
+64,94,recon-bolt,sova,lotus,player15,12,12 1
+64,94,recon-bolt,sova,lotus,player16,11,1 8
+64,94,recon-bolt,sova,lotus,player17,12,5 2
+64,94,alarmbot,killjoy,lotus,player19,12,12
+65,94,trapwire,cypher,haven,player1,13,10 1 11
+65,94,trapwire,cypher,haven,player4,8,0 1 1
+65,94,trapwire,cypher,haven,player7,9,8 1 2
+65,94,trapwire,cypher,haven,player8,10,2 1 9
+65,94,trapwire,cypher,haven,player9,10,0 2 2
+65,94,recon-bolt,sova,haven,player10,9,9 4
+65,94,recon-bolt,sova,haven,player12,11,7 5
+65,94,recon-bolt,sova,haven,player13,10,8 3
+65,94,recon-bolt,sova,haven,player16,13,5 4
+65,94,alarmbot,killjoy,haven,player18,8,1
+66,94,trapwire,cypher,haven,player1,8,5 1 7
+66,94,trapwire,cypher,haven,player2,9,2 0 1
+66,94,trapwire,cypher,haven,player3,12,1 1 0
+66,94,trapwire,cypher,haven,player4,13,1 6 5
+66,94,trapwire,cypher,haven,player7,11,9 3 2
+66,94,trapwire,cypher,haven,player8,9,0 1 8
+66,94,recon-bolt,sova,haven,player10,13,6 5
+66,94,recon-bolt,sova,haven,player11,11,9 2
+66,94,recon-bolt,sova,haven,player15,10,1 1
+66,94,recon-bolt,sova,haven,player17,9,3 1
+67,95,trapwire,cypher,lotus,player0,9,1 1 1
+67,95,trapwire,cypher,lotus,player3,13,12 9 3
+67,95,trapwire,cypher,lotus,player5,11,0 6 0
+67,95,trapwire,cypher,lotus,player6,12,1 9 1
+67,95,trapwire,cypher,lotus,player7,12,1 2 2
+67,95,recon-bolt,sova,lotus,player10,9,9 1
+67,95,recon-bolt,sova,lotus,player12,8,0 7
+67,95,recon-bolt,sova,lotus,player13,9,1 8
+67,95,recon-bolt,sova,lotus,player16,13,0 7
+67,95,recon-bolt,sova,lotus,player17,9,6 6
+68,98,trapwire,cypher,haven,player0,12,6 5 0
+68,98,trapwire,cypher,haven,player3,9,0 1 1
+68,98,trapwire,cypher,haven,player4,10,0 3 1
+68,98,trapwire,cypher,haven,player6,13,8 5 0
+68,98,trapwire,cypher,haven,player8,13,6 4 12
+68,98,trapwire,cypher,haven,player9,11,0 0 2
+68,98,recon-bolt,sova,haven,player10,11,9 1
+68,98,recon-bolt,sova,haven,player11,13,7 3
+68,98,recon-bolt,sova,haven,player13,9,1 2
+68,98,alarmbot,killjoy,haven,player18,8,2
+69,98,trapwire,cypher,haven,player0,11,1 3 0
+69,98,trapwire,cypher,haven,player2,12,6 0 5
+69,98,trapwire,cypher,haven,player6,8,6 3 0
+69,98,trapwire,cypher,haven,player8,10,3 1 10
+69,98,recon-bolt,sova,haven,player11,10,5 3
+69,98,recon-bolt,sova,haven,player12,10,0 9
+69,98,recon-bolt,sova,haven,player13,11,9 0
+69,98,recon-bolt,sova,haven,player15,10,9 2
+69,98,recon-bolt,sova,haven,player16,13,3 0
+69,98,alarmbot,killjoy,haven,player18,11,2
+70,100,trapwire,cypher,haven,player1,11,7 2 8
+70,100,trapwire,cypher,haven,player4,9,1 5 4
+70,100,trapwire,cypher,haven,player7,12,12 2 1
+70,100,trapwire,cypher,haven,player8,12,0 3 10
+70,100,trapwire,cypher,haven,player9,8,1 0 2
+70,100,recon-bolt,sova,haven,player10,9,8 4
+70,100,recon-bolt,sova,haven,player12,11,0 11
+70,100,recon-bolt,sova,haven,player15,10,0 2
+70,100,recon-bolt,sova,haven,player16,13,0 1
+70,100,alarmbot,killjoy,haven,player19,12,6
+71,103,trapwire,cypher,lotus,player1,10,0 0 0
+71,103,trapwire,cypher,lotus,player3,11,8 8 2
+71,103,trapwire,cypher,lotus,player4,8,1 8 3
+71,103,trapwire,cypher,lotus,player8,9,0 1 9
+71,103,recon-bolt,sova,lotus,player11,13,13 10
+71,103,recon-bolt,sova,lotus,player12,10,4 5
+71,103,recon-bolt,sova,lotus,player13,8,2 7
+71,103,recon-bolt,sova,lotus,player14,8,2 4
+71,103,recon-bolt,sova,lotus,player17,10,1 4
+71,103,alarmbot,killjoy,lotus,player19,8,5
+72,103,trapwire,cypher,lotus,player0,13,3 3 0
+72,103,trapwire,cypher,lotus,player2,8,1 1 4
+72,103,trapwire,cypher,lotus,player3,10,9 8 2
+72,103,trapwire,cypher,lotus,player4,12,0 9 7
+72,103,trapwire,cypher,lotus,player7,11,2 1 1
+72,103,recon-bolt,sova,lotus,player10,8,8 2
+72,103,recon-bolt,sova,lotus,player12,9,0 9
+72,103,recon-bolt,sova,lotus,player13,9,0 5
+72,103,recon-bolt,sova,lotus,player15,11,10 0
+72,103,recon-bolt,sova,lotus,player16,10,3 0
+73,106,trapwire,cypher,haven,player0,9,4 1 1
+73,106,trapwire,cypher,haven,player3,9,1 2 2
+73,106,trapwire,cypher,haven,player4,11,1 4 2
+73,106,trapwire,cypher,haven,player7,8,8 2 1
+73,106,trapwire,cypher,haven,player8,13,0 4 12
+73,106,recon-bolt,sova,haven,player11,13,0 0
+73,106,recon-bolt,sova,haven,player12,11,0 9
+73,106,recon-bolt,sova,haven,player13,8,1 0
+73,106,alarmbot,killjoy,haven,player18,9,4
+73,106,alarmbot,killjoy,haven,player19,8,1
+74,106,trapwire,cypher,lotus,player0,8,3 3 2
+74,106,trapwire,cypher,lotus,player1,10,1 0 0
+74,106,trapwire,cypher,lotus,player5,11,0 10 1
+74,106,trapwire,cypher,lotus,player6,9,2 5 3
+74,106,trapwire,cypher,lotus,player9,12,1 0 1
+74,106,recon-bolt,sova,lotus,player10,10,8 3
+74,106,recon-bolt,sova,lotus,player14,11,2 6
+74,106,recon-bolt,sova,lotus,player15,13,8 7
+74,106,recon-bolt,sova,lotus,player16,12,8 1
+74,106,alarmbot,killjoy,lotus,player18,12,4
+75,108,trapwire,cypher,haven,player1,12,10 3 10
+75,108,trapwire,cypher,haven,player2,8,2 1 0
+75,108,trapwire,cypher,haven,player4,8,0 1 2
+75,108,recon-bolt,sova,haven,player10,8,6 0
+75,108,recon-bolt,sova,haven,player14,9,8 9
+75,108,recon-bolt,sova,haven,player15,12,4 5
+75,108,recon-bolt,sova,haven,player16,9,3 1
+75,108,recon-bolt,sova,haven,player17,10,0 4
+75,108,alarmbot,killjoy,haven,player18,8,1
+75,108,alarmbot,killjoy,haven,player19,13,5
+76,108,trapwire,cypher,haven,player2,12,4 0 4
+76,108,trapwire,cypher,haven,player3,8,1 1 0
+76,108,trapwire,cypher,haven,player6,12,11 2 0
+76,108,trapwire,cypher,haven,player7,8,4 1 0
+76,108,trapwire,cypher,haven,player8,13,3 3 12
+76,108,recon-bolt,sova,haven,player11,13,6 0
+76,108,recon-bolt,sova,haven,player14,10,2 7
+76,108,recon-bolt,sova,haven,player16,12,7 5
+76,108,alarmbot,killjoy,haven,player18,9,3
+76,108,alarmbot,killjoy,haven,player19,13,0
+77,109,trapwire,cypher,lotus,player4,13,1 11 6
+77,109,trapwire,cypher,lotus,player5,9,0 3 3
+77,109,trapwire,cypher,lotus,player7,9,1 1 1
+77,109,recon-bolt,sova,lotus,player10,9,7 1
+77,109,recon-bolt,sova,lotus,player12,9,3 8
+77,109,recon-bolt,sova,lotus,player13,13,2 7
+77,109,recon-bolt,sova,lotus,player14,10,0 3
+77,109,recon-bolt,sova,lotus,player16,10,0 4
+77,109,recon-bolt,sova,lotus,player17,9,5 7
+77,109,alarmbot,killjoy,lotus,player18,9,2
+78,112,trapwire,cypher,haven,player0,12,4 3 0
+78,112,trapwire,cypher,haven,player1,11,11 0 9
+78,112,trapwire,cypher,haven,player4,12,2 5 4
+78,112,trapwire,cypher,haven,player5,11,2 2 2
+78,112,trapwire,cypher,haven,player6,12,7 3 0
+78,112,trapwire,cypher,haven,player7,9,9 0 2
+78,112,recon-bolt,sova,haven,player11,11,5 5
+78,112,recon-bolt,sova,haven,player13,9,1 4
+78,112,recon-bolt,sova,haven,player15,10,1 0
+78,112,alarmbot,killjoy,haven,player18,10,5
+79,113,trapwire,cypher,haven,player0,11,0 5 0
+79,113,trapwire,cypher,haven,player6,10,9 1 0
+79,113,trapwire,cypher,haven,player7,8,8 2 2
+79,113,trapwire,cypher,haven,player8,13,5 4 12
+79,113,trapwire,cypher,haven,player9,8,1 1 2
+79,113,recon-bolt,sova,haven,player10,12,0 2
+79,113,recon-bolt,sova,haven,player11,13,13 0
+79,113,recon-bolt,sova,haven,player12,10,0 9
+79,113,recon-bolt,sova,haven,player15,9,2 1
+79,113,recon-bolt,sova,haven,player16,12,2 3
+80,115,trapwire,cypher,lotus,player2,11,2 3 11
+80,115,trapwire,cypher,lotus,player4,8,2 6 3
+80,115,trapwire,cypher,lotus,player5,13,0 9 0
+80,115,trapwire,cypher,lotus,player6,13,4 11 1
+80,115,trapwire,cypher,lotus,player8,8,0 0 7
+80,115,trapwire,cypher,lotus,player9,10,2 1 0
+80,115,recon-bolt,sova,lotus,player10,10,7 1
+80,115,recon-bolt,sova,lotus,player15,9,6 3
+80,115,recon-bolt,sova,lotus,player17,10,0 10
+80,115,alarmbot,killjoy,lotus,player18,8,0
+81,117,trapwire,cypher,haven,player0,11,5 2 0
+81,117,trapwire,cypher,haven,player2,11,0 3 4
+81,117,trapwire,cypher,haven,player3,11,1 1 3
+81,117,trapwire,cypher,haven,player4,12,2 6 3
+81,117,trapwire,cypher,haven,player7,10,8 3 3
+81,117,recon-bolt,sova,haven,player10,9,7 3
+81,117,recon-bolt,sova,haven,player11,8,7 2
+81,117,recon-bolt,sova,haven,player12,12,1 2
+81,117,recon-bolt,sova,haven,player17,13,0 0
+81,117,alarmbot,killjoy,haven,player18,10,1
+82,117,trapwire,cypher,lotus,player1,10,0 0 2
+82,117,trapwire,cypher,lotus,player2,13,4 5 12
+82,117,trapwire,cypher,lotus,player4,8,1 7 4
+82,117,trapwire,cypher,lotus,player5,10,0 8 0
+82,117,trapwire,cypher,lotus,player7,12,3 0 0
+82,117,trapwire,cypher,lotus,player9,8,2 3 1
+82,117,recon-bolt,sova,lotus,player10,9,9 1
+82,117,recon-bolt,sova,lotus,player16,10,0 0
+82,117,recon-bolt,sova,lotus,player17,12,1 12
+82,117,alarmbot,killjoy,lotus,player19,8,4
+83,117,trapwire,cypher,haven,player0,11,1 2 0
+83,117,trapwire,cypher,haven,player1,11,9 1 11
+83,117,trapwire,cypher,haven,player4,9,1 3 1
+83,117,trapwire,cypher,haven,player8,11,2 0 9
+83,117,recon-bolt,sova,haven,player10,12,7 0
+83,117,recon-bolt,sova,haven,player11,10,10 4
+83,117,recon-bolt,sova,haven,player13,10,4 6
+83,117,recon-bolt,sova,haven,player17,8,0 0
+83,117,alarmbot,killjoy,haven,player18,8,1
+83,117,alarmbot,killjoy,haven,player19,9,1
+84,120,trapwire,cypher,haven,player0,11,3 3 1
+84,120,trapwire,cypher,haven,player3,11,1 2 1
+84,120,trapwire,cypher,haven,player4,12,2 5 2
+84,120,trapwire,cypher,haven,player6,9,7 2 0
+84,120,trapwire,cypher,haven,player8,11,1 5 11
+84,120,recon-bolt,sova,haven,player11,10,9 1
+84,120,recon-bolt,sova,haven,player13,8,2 1
+84,120,recon-bolt,sova,haven,player15,10,5 6
+84,120,recon-bolt,sova,haven,player16,10,1 3
+84,120,alarmbot,killjoy,haven,player19,11,4
+85,123,trapwire,cypher,lotus,player1,13,1 0 0
+85,123,trapwire,cypher,lotus,player2,8,1 3 1
+85,123,trapwire,cypher,lotus,player3,12,12 10 4
+85,123,trapwire,cypher,lotus,player4,9,2 7 9
+85,123,trapwire,cypher,lotus,player5,9,0 6 0
+85,123,recon-bolt,sova,lotus,player13,12,6 6
+85,123,recon-bolt,sova,lotus,player14,8,4 1
+85,123,recon-bolt,sova,lotus,player15,13,11 1
+85,123,recon-bolt,sova,lotus,player16,12,1 0
+85,123,alarmbot,killjoy,lotus,player18,13,6
+86,125,trapwire,cypher,haven,player3,9,1 0 1
+86,125,trapwire,cypher,haven,player5,9,1 0 0
+86,125,trapwire,cypher,haven,player6,9,6 3 0
+86,125,trapwire,cypher,haven,player9,10,0 0 0
+86,125,recon-bolt,sova,haven,player10,13,11 2
+86,125,recon-bolt,sova,haven,player11,8,6 2
+86,125,recon-bolt,sova,haven,player14,10,5 10
+86,125,recon-bolt,sova,haven,player15,13,4 1
+86,125,recon-bolt,sova,haven,player17,10,0 0
+86,125,alarmbot,killjoy,haven,player18,11,2
+87,127,trapwire,cypher,haven,player0,9,3 1 0
+87,127,trapwire,cypher,haven,player1,11,11 0 10
+87,127,trapwire,cypher,haven,player3,12,0 2 1
+87,127,trapwire,cypher,haven,player9,9,2 1 0
+87,127,recon-bolt,sova,haven,player10,12,5 5
+87,127,recon-bolt,sova,haven,player11,9,7 7
+87,127,recon-bolt,sova,haven,player12,9,0 6
+87,127,recon-bolt,sova,haven,player14,9,4 8
+87,127,recon-bolt,sova,haven,player16,8,4 5
+87,127,recon-bolt,sova,haven,player17,13,8 2
+88,128,trapwire,cypher,haven,player1,8,8 5 5
+88,128,trapwire,cypher,haven,player3,12,2 1 3
+88,128,trapwire,cypher,haven,player4,10,0 4 3
+88,128,trapwire,cypher,haven,player6,8,7 2 1
+88,128,recon-bolt,sova,haven,player10,8,8 3
+88,128,recon-bolt,sova,haven,player11,12,12 8
+88,128,recon-bolt,sova,haven,player12,11,1 9
+88,128,recon-bolt,sova,haven,player13,13,1 2
+88,128,recon-bolt,sova,haven,player15,8,1 1
+88,128,alarmbot,killjoy,haven,player19,9,1
+89,129,trapwire,cypher,lotus,player2,11,2 5 7
+89,129,trapwire,cypher,lotus,player6,12,3 8 0
+89,129,trapwire,cypher,lotus,player8,10,1 0 4
+89,129,recon-bolt,sova,lotus,player10,13,9 3
+89,129,recon-bolt,sova,lotus,player11,9,7 0
+89,129,recon-bolt,sova,lotus,player13,9,0 8
+89,129,recon-bolt,sova,lotus,player14,11,2 0
+89,129,recon-bolt,sova,lotus,player15,10,10 1
+89,129,recon-bolt,sova,lotus,player16,12,1 2
+89,129,alarmbot,killjoy,lotus,player19,12,8
+90,131,trapwire,cypher,lotus,player0,8,1 4 1
+90,131,trapwire,cypher,lotus,player1,11,0 1 1
+90,131,trapwire,cypher,lotus,player6,8,4 4 2
+90,131,trapwire,cypher,lotus,player7,12,2 0 0
+90,131,trapwire,cypher,lotus,player8,9,0 1 9
+90,131,recon-bolt,sova,lotus,player10,13,3 3
+90,131,recon-bolt,sova,lotus,player11,10,6 2
+90,131,recon-bolt,sova,lotus,player13,10,2 8
+90,131,recon-bolt,sova,lotus,player15,10,10 0
+90,131,recon-bolt,sova,lotus,player16,13,2 2
+91,132,trapwire,cypher,haven,player0,8,2 1 1
+91,132,trapwire,cypher,haven,player1,12,12 2 12
+91,132,trapwire,cypher,haven,player5,11,0 1 0
+91,132,trapwire,cypher,haven,player7,8,6 0 2
+91,132,trapwire,cypher,haven,player9,9,4 3 3
+91,132,recon-bolt,sova,haven,player10,12,7 2
+91,132,recon-bolt,sova,haven,player13,11,0 3
+91,132,recon-bolt,sova,haven,player14,10,6 5
+91,132,alarmbot,killjoy,haven,player18,11,9
+91,132,alarmbot,killjoy,haven,player19,9,3
+92,135,trapwire,cypher,lotus,player1,8,1 0 1
+92,135,trapwire,cypher,lotus,player2,10,3 3 8
+92,135,trapwire,cypher,lotus,player4,11,2 10 10
+92,135,trapwire,cypher,lotus,player5,11,1 8 3
+92,135,recon-bolt,sova,lotus,player10,13,9 0
+92,135,recon-bolt,sova,lotus,player12,12,6 11
+92,135,recon-bolt,sova,lotus,player16,8,0 2
+92,135,recon-bolt,sova,lotus,player17,8,4 7
+92,135,alarmbot,killjoy,lotus,player18,9,1
+92,135,alarmbot,killjoy,lotus,player19,9,5
+93,135,trapwire,cypher,haven,player0,9,3 4 0
+93,135,trapwire,cypher,haven,player1,8,5 1 8
+93,135,trapwire,cypher,haven,player2,8,0 0 1
+93,135,trapwire,cypher,haven,player4,10,2 2 2
+93,135,trapwire,cypher,haven,player5,13,1 4 4
+93,135,trapwire,cypher,haven,player6,12,6 1 0
+93,135,trapwire,cypher,haven,player8,9,2 0 9
+93,135,trapwire,cypher,haven,player9,13,4 2 5
+93,135,recon-bolt,sova,haven,player14,11,3 11
+93,135,alarmbot,killjoy,haven,player18,10,1
+94,138,trapwire,cypher,haven,player2,10,3 0 4
+94,138,trapwire,cypher,haven,player3,8,0 0 0
+94,138,trapwire,cypher,haven,player5,12,3 1 0
+94,138,trapwire,cypher,haven,player6,10,8 3 0
+94,138,trapwire,cypher,haven,player9,13,3 1 3
+94,138,recon-bolt,sova,haven,player10,9,8 0
+94,138,recon-bolt,sova,haven,player12,9,7 6
+94,138,recon-bolt,sova,haven,player15,11,3 3
+94,138,alarmbot,killjoy,haven,player18,12,2
+94,138,alarmbot,killjoy,haven,player19,9,0
+95,138,trapwire,cypher,lotus,player2,12,0 3 9
+95,138,trapwire,cypher,lotus,player3,12,10 8 1
+95,138,trapwire,cypher,lotus,player4,13,0 7 8
+95,138,trapwire,cypher,lotus,player5,12,0 10 3
+95,138,trapwire,cypher,lotus,player6,9,5 5 1
+95,138,recon-bolt,sova,lotus,player10,8,6 2
+95,138,recon-bolt,sova,lotus,player11,8,8 2
+95,138,recon-bolt,sova,lotus,player12,8,4 4
+95,138,recon-bolt,sova,lotus,player14,12,0 0
+95,138,recon-bolt,sova,lotus,player15,11,9 1
+96,138,trapwire,cypher,haven,player2,12,3 0 2
+96,138,trapwire,cypher,haven,player4,9,2 3 2
+96,138,trapwire,cypher,haven,player7,12,11 1 5
+96,138,trapwire,cypher,haven,player8,9,0 2 9
+96,138,trapwire,cypher,haven,player9,13,1 2 5
+96,138,recon-bolt,sova,haven,player12,9,6 8
+96,138,recon-bolt,sova,haven,player13,11,7 3
+96,138,recon-bolt,sova,haven,player14,9,0 6
+96,138,recon-bolt,sova,haven,player16,9,0 2
+96,138,recon-bolt,sova,haven,player17,13,10 7
+97,140,trapwire,cypher,haven,player0,11,2 1 0
+97,140,trapwire,cypher,haven,player2,11,6 0 2
+97,140,trapwire,cypher,haven,player3,8,0 5 2
+97,140,trapwire,cypher,haven,player4,10,1 3 2
+97,140,trapwire,cypher,haven,player8,8,2 3 7
+97,140,recon-bolt,sova,haven,player10,12,11 3
+97,140,recon-bolt,sova,haven,player13,9,4 4
+97,140,recon-bolt,sova,haven,player14,10,1 6
+97,140,recon-bolt,sova,haven,player17,10,1 2
+97,140,alarmbot,killjoy,haven,player18,9,4
+98,140,trapwire,cypher,lotus,player1,12,1 1 0
+98,140,trapwire,cypher,lotus,player3,9,7 8 2
+98,140,trapwire,cypher,lotus,player6,11,1 6 2
+98,140,trapwire,cypher,lotus,player9,12,0 0 0
+98,140,recon-bolt,sova,lotus,player10,11,10 5
+98,140,recon-bolt,sova,lotus,player12,10,1 9
+98,140,recon-bolt,sova,lotus,player13,13,0 12
+98,140,recon-bolt,sova,lotus,player16,8,1 2
+98,140,alarmbot,killjoy,lotus,player18,13,5
+98,140,alarmbot,killjoy,lotus,player19,13,9
+99,142,trapwire,cypher,haven,player1,13,12 1 11
+99,142,trapwire,cypher,haven,player3,12,1 2 7
+99,142,trapwire,cypher,haven,player5,10,1 0 3
+99,142,trapwire,cypher,haven,player6,9,4 2 0
+99,142,trapwire,cypher,haven,player8,12,0 1 12
+99,142,trapwire,cypher,haven,player9,11,2 4 4
+99,142,recon-bolt,sova,haven,player10,12,9 1
+99,142,recon-bolt,sova,haven,player13,10,3 2
+99,142,recon-bolt,sova,haven,player15,11,8 6
+99,142,recon-bolt,sova,haven,player17,12,3 7
+100,142,trapwire,cypher,lotus,player0,11,2 3 3
+100,142,trapwire,cypher,lotus,player1,9,1 2 1
+100,142,trapwire,cypher,lotus,player2,9,3 1 7
+100,142,trapwire,cypher,lotus,player3,12,10 7 1
+100,142,trapwire,cypher,lotus,player6,9,2 6 1
+100,142,trapwire,cypher,lotus,player7,12,1 0 0
+100,142,trapwire,cypher,lotus,player8,8,2 0 8
+100,142,recon-bolt,sova,lotus,player11,12,12 3
+100,142,recon-bolt,sova,lotus,player14,8,1 3
+100,142,recon-bolt,sova,lotus,player16,10,0 2
+101,143,trapwire,cypher,haven,player2,8,2 0 4
+101,143,trapwire,cypher,haven,player3,9,1 1 1
+101,143,trapwire,cypher,haven,player7,11,7 1 6
+101,143,recon-bolt,sova,haven,player11,13,9 7
+101,143,recon-bolt,sova,haven,player14,13,2 9
+101,143,recon-bolt,sova,haven,player15,11,10 3
+101,143,recon-bolt,sova,haven,player16,13,2 1
+101,143,recon-bolt,sova,haven,player17,9,0 0
+101,143,alarmbot,killjoy,haven,player18,9,2
+101,143,alarmbot,killjoy,haven,player19,10,0
+102,146,trapwire,cypher,lotus,player0,9,0 4 1
+102,146,trapwire,cypher,lotus,player2,12,3 4 11
+102,146,trapwire,cypher,lotus,player4,12,1 9 7
+102,146,trapwire,cypher,lotus,player5,9,0 8 0
+102,146,trapwire,cypher,lotus,player7,9,2 0 0
+102,146,recon-bolt,sova,lotus,player13,13,5 8
+102,146,recon-bolt,sova,lotus,player15,9,9 0
+102,146,recon-bolt,sova,lotus,player16,8,1 1
+102,146,alarmbot,killjoy,lotus,player18,11,0
+102,146,alarmbot,killjoy,lotus,player19,13,12
+103,146,trapwire,cypher,haven,player5,11,2 4 0
+103,146,trapwire,cypher,haven,player6,9,4 5 3
+103,146,trapwire,cypher,haven,player7,10,9 1 4
+103,146,trapwire,cypher,haven,player9,13,1 5 2
+103,146,recon-bolt,sova,haven,player10,12,8 1
+103,146,recon-bolt,sova,haven,player12,8,1 8
+103,146,recon-bolt,sova,haven,player13,13,2 0
+103,146,recon-bolt,sova,haven,player16,8,1 6
+103,146,recon-bolt,sova,haven,player17,8,4 0
+103,146,alarmbot,killjoy,haven,player18,10,1
+104,149,trapwire,cypher,haven,player0,13,4 3 0
+104,149,trapwire,cypher,haven,player1,8,7 2 7
+104,149,trapwire,cypher,haven,player2,8,2 0 2
+104,149,trapwire,cypher,haven,player3,13,4 2 1
+104,149,trapwire,cypher,haven,player5,10,1 1 1
+104,149,trapwire,cypher,haven,player8,13,2 2 13
+104,149,trapwire,cypher,haven,player9,13,0 2 4
+104,149,recon-bolt,sova,haven,player10,13,9 0
+104,149,recon-bolt,sova,haven,player14,10,3 9
+104,149,alarmbot,killjoy,haven,player18,11,1
+105,152,trapwire,cypher,haven,player1,8,5 1 6
+105,152,trapwire,cypher,haven,player2,9,2 0 0
+105,152,trapwire,cypher,haven,player3,11,0 4 3
+105,152,trapwire,cypher,haven,player4,13,1 6 0
+105,152,trapwire,cypher,haven,player5,9,1 0 1
+105,152,trapwire,cypher,haven,player6,9,8 1 0
+105,152,trapwire,cypher,haven,player7,12,10 0 4
+105,152,trapwire,cypher,haven,player8,11,1 5 11
+105,152,trapwire,cypher,haven,player9,10,1 1 0
+105,152,alarmbot,killjoy,haven,player19,8,0
+106,155,trapwire,cypher,haven,player1,11,11 3 7
+106,155,trapwire,cypher,haven,player5,13,1 5 3
+106,155,trapwire,cypher,haven,player6,11,6 6 0
+106,155,trapwire,cypher,haven,player7,13,10 0 1
+106,155,recon-bolt,sova,haven,player10,13,11 2
+106,155,recon-bolt,sova,haven,player12,8,1 7
+106,155,recon-bolt,sova,haven,player13,8,2 0
+106,155,recon-bolt,sova,haven,player16,11,5 0
+106,155,alarmbot,killjoy,haven,player18,12,4
+106,155,alarmbot,killjoy,haven,player19,9,1
+107,155,trapwire,cypher,haven,player0,11,6 3 0
+107,155,trapwire,cypher,haven,player2,11,4 0 3
+107,155,trapwire,cypher,haven,player4,13,2 5 1
+107,155,trapwire,cypher,haven,player7,8,5 1 1
+107,155,trapwire,cypher,haven,player8,13,1 6 12
+107,155,trapwire,cypher,haven,player9,13,1 2 4
+107,155,recon-bolt,sova,haven,player10,13,9 1
+107,155,recon-bolt,sova,haven,player11,12,12 2
+107,155,recon-bolt,sova,haven,player13,11,2 3
+107,155,recon-bolt,sova,haven,player17,12,2 0
+108,158,trapwire,cypher,lotus,player1,12,3 0 0
+108,158,trapwire,cypher,lotus,player2,9,1 3 5
+108,158,trapwire,cypher,lotus,player3,8,8 4 1
+108,158,trapwire,cypher,lotus,player7,10,2 0 0
+108,158,recon-bolt,sova,lotus,player10,12,9 5
+108,158,recon-bolt,sova,lotus,player11,12,4 6
+108,158,recon-bolt,sova,lotus,player13,10,2 9
+108,158,recon-bolt,sova,lotus,player14,13,0 0
+108,158,recon-bolt,sova,lotus,player16,11,3 1
+108,158,alarmbot,killjoy,lotus,player19,9,4
+109,161,trapwire,cypher,lotus,player2,11,3 2 8
+109,161,trapwire,cypher,lotus,player3,10,8 10 1
+109,161,trapwire,cypher,lotus,player4,9,0 8 7
+109,161,trapwire,cypher,lotus,player6,12,2 6 1
+109,161,trapwire,cypher,lotus,player7,8,1 0 0
+109,161,trapwire,cypher,lotus,player9,8,2 1 1
+109,161,recon-bolt,sova,lotus,player12,10,2 10
+109,161,recon-bolt,sova,lotus,player17,10,1 1
+109,161,alarmbot,killjoy,lotus,player18,8,3
+109,161,alarmbot,killjoy,lotus,player19,11,10
+110,161,trapwire,cypher,haven,player1,8,8 1 8
+110,161,trapwire,cypher,haven,player2,10,0 0 1
+110,161,trapwire,cypher,haven,player3,13,2 4 6
+110,161,trapwire,cypher,haven,player4,12,1 6 2
+110,161,trapwire,cypher,haven,player5,8,1 3 1
+110,161,recon-bolt,sova,haven,player11,8,6 7
+110,161,recon-bolt,sova,haven,player12,13,8 13
+110,161,recon-bolt,sova,haven,player15,12,9 8
+110,161,recon-bolt,sova,haven,player16,11,3 4
+110,161,recon-bolt,sova,haven,player17,12,10 2
+111,163,trapwire,cypher,lotus,player0,12,0 3 1
+111,163,trapwire,cypher,lotus,player2,10,3 0 9
+111,163,trapwire,cypher,lotus,player5,9,1 6 0
+111,163,trapwire,cypher,lotus,player6,8,0 8 2
+111,163,trapwire,cypher,lotus,player8,8,0 0 7
+111,163,recon-bolt,sova,lotus,player10,12,10 2
+111,163,recon-bolt,sova,lotus,player11,12,9 4
+111,163,recon-bolt,sova,lotus,player16,9,3 7
+111,163,recon-bolt,sova,lotus,player17,9,1 9
+111,163,alarmbot,killjoy,lotus,player18,8,3
+112,164,trapwire,cypher,haven,player0,13,2 4 0
+112,164,trapwire,cypher,haven,player5,11,0 0 1
+112,164,trapwire,cypher,haven,player9,9,0 1 1
+112,164,recon-bolt,sova,haven,player10,13,11 0
+112,164,recon-bolt,sova,haven,player11,13,6 6
+112,164,recon-bolt,sova,haven,player13,11,4 1
+112,164,recon-bolt,sova,haven,player14,12,1 3
+112,164,recon-bolt,sova,haven,player17,12,7 2
+112,164,alarmbot,killjoy,haven,player18,8,1
+112,164,alarmbot,killjoy,haven,player19,8,1
+113,167,trapwire,cypher,lotus,player0,11,1 3 1
+113,167,trapwire,cypher,lotus,player1,11,2 2 0
+113,167,trapwire,cypher,lotus,player3,12,9 7 0
+113,167,trapwire,cypher,lotus,player4,9,3 9 7
+113,167,trapwire,cypher,lotus,player5,9,0 8 0
+113,167,trapwire,cypher,lotus,player6,9,0 6 3
+113,167,recon-bolt,sova,lotus,player10,8,8 2
+113,167,recon-bolt,sova,lotus,player13,11,1 6
+113,167,recon-bolt,sova,lotus,player17,9,0 5
+113,167,alarmbot,killjoy,lotus,player18,12,0
+114,168,trapwire,cypher,lotus,player1,8,0 0 0
+114,168,trapwire,cypher,lotus,player3,13,11 11 3
+114,168,trapwire,cypher,lotus,player5,9,0 7 1
+114,168,trapwire,cypher,lotus,player6,13,3 10 2
+114,168,trapwire,cypher,lotus,player8,8,2 0 5
+114,168,trapwire,cypher,lotus,player9,10,1 0 0
+114,168,recon-bolt,sova,lotus,player11,8,6 4
+114,168,recon-bolt,sova,lotus,player12,8,2 7
+114,168,recon-bolt,sova,lotus,player13,10,0 9
+114,168,recon-bolt,sova,lotus,player16,13,2 1
+115,171,trapwire,cypher,haven,player1,12,11 3 10
+115,171,trapwire,cypher,haven,player4,9,0 1 5
+115,171,trapwire,cypher,haven,player6,11,8 1 0
+115,171,trapwire,cypher,haven,player7,11,8 2 2
+115,171,trapwire,cypher,haven,player8,11,1 1 8
+115,171,recon-bolt,sova,haven,player10,8,2 0
+115,171,recon-bolt,sova,haven,player12,12,3 11
+115,171,recon-bolt,sova,haven,player14,13,3 12
+115,171,recon-bolt,sova,haven,player15,9,2 3
+115,171,alarmbot,killjoy,haven,player18,9,3
+116,173,trapwire,cypher,haven,player0,9,2 3 0
+116,173,trapwire,cypher,haven,player7,9,8 4 3
+116,173,trapwire,cypher,haven,player8,12,2 2 11
+116,173,trapwire,cypher,haven,player9,9,0 1 1
+116,173,recon-bolt,sova,haven,player11,9,4 2
+116,173,recon-bolt,sova,haven,player12,8,1 7
+116,173,recon-bolt,sova,haven,player13,10,9 0
+116,173,recon-bolt,sova,haven,player14,13,1 7
+116,173,alarmbot,killjoy,haven,player18,13,7
+116,173,alarmbot,killjoy,haven,player19,9,4
+117,173,trapwire,cypher,haven,player1,10,7 4 7
+117,173,trapwire,cypher,haven,player2,8,2 0 0
+117,173,trapwire,cypher,haven,player3,10,2 1 2
+117,173,trapwire,cypher,haven,player8,12,3 5 11
+117,173,trapwire,cypher,haven,player9,9,1 2 0
+117,173,recon-bolt,sova,haven,player11,10,7 2
+117,173,recon-bolt,sova,haven,player14,12,3 7
+117,173,recon-bolt,sova,haven,player16,13,3 5
+117,173,alarmbot,killjoy,haven,player18,11,4
+117,173,alarmbot,killjoy,haven,player19,10,3
+118,173,trapwire,cypher,haven,player4,13,0 5 5
+118,173,trapwire,cypher,haven,player5,13,1 2 2
+118,173,trapwire,cypher,haven,player6,8,4 1 0
+118,173,trapwire,cypher,haven,player8,9,1 0 9
+118,173,trapwire,cypher,haven,player9,12,4 5 4
+118,173,recon-bolt,sova,haven,player12,10,7 10
+118,173,recon-bolt,sova,haven,player13,11,5 3
+118,173,recon-bolt,sova,haven,player14,10,2 6
+118,173,recon-bolt,sova,haven,player16,13,7 1
+118,173,recon-bolt,sova,haven,player17,9,0 6
+119,176,trapwire,cypher,haven,player1,11,10 2 10
+119,176,trapwire,cypher,haven,player4,9,0 1 2
+119,176,trapwire,cypher,haven,player5,12,0 2 2
+119,176,trapwire,cypher,haven,player6,8,5 2 1
+119,176,trapwire,cypher,haven,player8,9,0 3 7
+119,176,recon-bolt,sova,haven,player11,10,10 1
+119,176,recon-bolt,sova,haven,player12,13,5 13
+119,176,recon-bolt,sova,haven,player16,13,0 0
+119,176,recon-bolt,sova,haven,player17,11,4 9
+119,176,alarmbot,killjoy,haven,player19,11,2
+120,176,trapwire,cypher,lotus,player1,9,1 0 0
+120,176,trapwire,cypher,lotus,player2,11,2 2 9
+120,176,trapwire,cypher,lotus,player3,8,7 6 3
+120,176,trapwire,cypher,lotus,player5,10,0 8 2
+120,176,trapwire,cypher,lotus,player9,13,3 3 0
+120,176,recon-bolt,sova,lotus,player11,11,8 2
+120,176,recon-bolt,sova,lotus,player12,12,3 10
+120,176,recon-bolt,sova,lotus,player15,12,12 2
+120,176,alarmbot,killjoy,lotus,player18,11,1
+120,176,alarmbot,killjoy,lotus,player19,9,4
+121,178,trapwire,cypher,haven,player0,13,3 5 0
+121,178,trapwire,cypher,haven,player2,9,2 0 3
+121,178,trapwire,cypher,haven,player3,9,1 0 2
+121,178,trapwire,cypher,haven,player5,10,0 3 2
+121,178,trapwire,cypher,haven,player6,11,7 3 0
+121,178,trapwire,cypher,haven,player7,10,9 3 2
+121,178,trapwire,cypher,haven,player8,9,1 0 9
+121,178,recon-bolt,sova,haven,player11,10,10 4
+121,178,recon-bolt,sova,haven,player14,10,4 6
+121,178,recon-bolt,sova,haven,player17,10,1 4
+122,181,trapwire,cypher,lotus,player0,10,0 2 9
+122,181,trapwire,cypher,lotus,player3,9,2 2 2
+122,181,trapwire,cypher,lotus,player5,11,7 7 3
+122,181,trapwire,cypher,lotus,player6,10,9 2 0
+122,181,trapwire,cypher,lotus,player9,12,2 1 1
+122,181,recon-bolt,sova,lotus,player10,13,3 9
+122,181,recon-bolt,sova,lotus,player12,11,11 0
+122,181,recon-bolt,sova,lotus,player13,10,10 1
+122,181,recon-bolt,sova,lotus,player14,10,5 0
+122,181,recon-bolt,sova,lotus,player15,8,1 3
+123,184,trapwire,cypher,haven,player2,12,2 1 8
+123,184,trapwire,cypher,haven,player3,8,0 4 7
+123,184,trapwire,cypher,haven,player4,10,1 3 0
+123,184,trapwire,cypher,haven,player5,13,1 0 3
+123,184,trapwire,cypher,haven,player7,13,1 0 10
+123,184,trapwire,cypher,haven,player8,10,1 3 7
+123,184,trapwire,cypher,haven,player9,12,2 4 3
+123,184,recon-bolt,sova,haven,player12,10,3 10
+123,184,recon-bolt,sova,haven,player13,8,0 5
+123,184,recon-bolt,sova,haven,player16,12,2 5
+124,186,trapwire,cypher,haven,player0,13,11 0 2
+124,186,trapwire,cypher,haven,player2,10,1 3 6
+124,186,trapwire,cypher,haven,player9,9,0 1 6
+124,186,recon-bolt,sova,haven,player10,10,4 10
+124,186,recon-bolt,sova,haven,player11,10,3 4
+124,186,recon-bolt,sova,haven,player13,8,0 8
+124,186,recon-bolt,sova,haven,player16,13,2 6
+124,186,recon-bolt,sova,haven,player17,10,8 1
+124,186,alarmbot,killjoy,haven,player18,8,1
+124,186,alarmbot,killjoy,haven,player19,8,8
+125,186,trapwire,cypher,lotus,player0,13,0 4 13
+125,186,trapwire,cypher,lotus,player1,9,1 1 3
+125,186,trapwire,cypher,lotus,player4,13,4 2 4
+125,186,trapwire,cypher,lotus,player5,13,6 0 6
+125,186,trapwire,cypher,lotus,player6,12,8 2 1
+125,186,trapwire,cypher,lotus,player8,13,2 11 0
+125,186,recon-bolt,sova,lotus,player13,11,11 4
+125,186,recon-bolt,sova,lotus,player14,13,1 2
+125,186,recon-bolt,sova,lotus,player15,13,0 4
+125,186,recon-bolt,sova,lotus,player16,12,1 1
+126,189,trapwire,cypher,haven,player0,11,8 0 5
+126,189,trapwire,cypher,haven,player7,13,0 0 7
+126,189,trapwire,cypher,haven,player9,11,0 3 6
+126,189,recon-bolt,sova,haven,player12,12,3 7
+126,189,recon-bolt,sova,haven,player13,10,0 10
+126,189,recon-bolt,sova,haven,player14,10,3 3
+126,189,recon-bolt,sova,haven,player15,8,3 2
+126,189,recon-bolt,sova,haven,player16,13,0 10
+126,189,alarmbot,killjoy,haven,player18,13,3
+126,189,alarmbot,killjoy,haven,player19,13,13
+127,189,trapwire,cypher,haven,player1,12,0 3 2
+127,189,trapwire,cypher,haven,player3,9,0 1 9
+127,189,trapwire,cypher,haven,player5,13,4 1 0
+127,189,trapwire,cypher,haven,player7,10,3 1 7
+127,189,trapwire,cypher,haven,player9,12,0 2 3
+127,189,recon-bolt,sova,haven,player13,9,0 6
+127,189,recon-bolt,sova,haven,player14,13,8 0
+127,189,recon-bolt,sova,haven,player15,12,0 3
+127,189,recon-bolt,sova,haven,player16,10,0 0
+127,189,alarmbot,killjoy,haven,player18,8,1
+128,191,trapwire,cypher,lotus,player1,8,2 0 2
+128,191,trapwire,cypher,lotus,player2,10,0 2 0
+128,191,trapwire,cypher,lotus,player3,13,1 2 2
+128,191,trapwire,cypher,lotus,player7,13,0 9 11
+128,191,recon-bolt,sova,lotus,player10,13,5 6
+128,191,recon-bolt,sova,lotus,player12,10,0 1
+128,191,recon-bolt,sova,lotus,player13,13,10 0
+128,191,recon-bolt,sova,lotus,player15,10,2 5
+128,191,alarmbot,killjoy,lotus,player18,11,9
+128,191,alarmbot,killjoy,lotus,player19,11,0
+129,193,trapwire,cypher,haven,player0,8,5 2 1
+129,193,trapwire,cypher,haven,player1,12,2 2 1
+129,193,trapwire,cypher,haven,player2,13,0 1 7
+129,193,trapwire,cypher,haven,player4,9,0 4 0
+129,193,trapwire,cypher,haven,player8,10,2 2 5
+129,193,trapwire,cypher,haven,player9,13,0 5 2
+129,193,recon-bolt,sova,haven,player11,11,2 9
+129,193,recon-bolt,sova,haven,player14,11,2 1
+129,193,recon-bolt,sova,haven,player15,13,0 2
+129,193,recon-bolt,sova,haven,player17,9,2 1
+130,193,trapwire,cypher,lotus,player0,13,0 0 12
+130,193,trapwire,cypher,lotus,player1,13,1 1 3
+130,193,trapwire,cypher,lotus,player2,9,0 2 0
+130,193,trapwire,cypher,lotus,player4,13,1 1 3
+130,193,trapwire,cypher,lotus,player6,8,7 2 1
+130,193,recon-bolt,sova,lotus,player10,12,2 9
+130,193,recon-bolt,sova,lotus,player11,8,0 3
+130,193,recon-bolt,sova,lotus,player13,8,1 0
+130,193,recon-bolt,sova,lotus,player15,12,2 11
+130,193,alarmbot,killjoy,lotus,player19,10,3
+131,194,trapwire,cypher,lotus,player2,8,1 0 0
+131,194,trapwire,cypher,lotus,player3,11,3 4 2
+131,194,trapwire,cypher,lotus,player4,11,4 0 3
+131,194,trapwire,cypher,lotus,player5,13,11 6 5
+131,194,trapwire,cypher,lotus,player9,11,0 0 4
+131,194,recon-bolt,sova,lotus,player10,12,6 12
+131,194,recon-bolt,sova,lotus,player12,13,13 1
+131,194,recon-bolt,sova,lotus,player13,11,9 0
+131,194,recon-bolt,sova,lotus,player15,13,0 3
+131,194,alarmbot,killjoy,lotus,player19,8,2
+132,194,trapwire,cypher,haven,player0,11,7 2 2
+132,194,trapwire,cypher,haven,player1,8,1 1 1
+132,194,trapwire,cypher,haven,player3,9,0 1 7
+132,194,trapwire,cypher,haven,player6,10,10 0 8
+132,194,trapwire,cypher,haven,player9,8,0 1 0
+132,194,recon-bolt,sova,haven,player11,11,5 11
+132,194,recon-bolt,sova,haven,player12,10,0 5
+132,194,recon-bolt,sova,haven,player16,12,10 2
+132,194,recon-bolt,sova,haven,player17,9,0 0
+132,194,alarmbot,killjoy,haven,player18,8,2
+133,197,trapwire,cypher,haven,player0,11,9 0 1
+133,197,trapwire,cypher,haven,player2,11,0 0 9
+133,197,trapwire,cypher,haven,player3,8,0 1 8
+133,197,trapwire,cypher,haven,player4,10,0 1 0
+133,197,trapwire,cypher,haven,player6,9,8 2 6
+133,197,trapwire,cypher,haven,player7,8,0 1 8
+133,197,trapwire,cypher,haven,player8,9,2 2 8
+133,197,trapwire,cypher,haven,player9,10,1 2 2
+133,197,alarmbot,killjoy,haven,player18,13,1
+133,197,alarmbot,killjoy,haven,player19,10,6
+134,200,trapwire,cypher,lotus,player0,10,0 5 8
+134,200,trapwire,cypher,lotus,player3,8,0 1 0
+134,200,trapwire,cypher,lotus,player6,12,9 2 0
+134,200,trapwire,cypher,lotus,player8,13,4 12 0
+134,200,recon-bolt,sova,lotus,player10,12,1 9
+134,200,recon-bolt,sova,lotus,player11,8,5 0
+134,200,recon-bolt,sova,lotus,player12,8,4 4
+134,200,recon-bolt,sova,lotus,player15,11,2 7
+134,200,recon-bolt,sova,lotus,player16,9,3 1
+134,200,alarmbot,killjoy,lotus,player18,8,2
+135,201,trapwire,cypher,haven,player0,13,11 2 6
+135,201,trapwire,cypher,haven,player3,11,0 2 10
+135,201,trapwire,cypher,haven,player5,8,2 1 0
+135,201,trapwire,cypher,haven,player7,13,3 1 10
+135,201,recon-bolt,sova,haven,player10,8,3 7
+135,201,recon-bolt,sova,haven,player11,12,5 10
+135,201,recon-bolt,sova,haven,player13,13,6 12
+135,201,recon-bolt,sova,haven,player14,13,0 0
+135,201,recon-bolt,sova,haven,player17,9,1 3
+135,201,alarmbot,killjoy,haven,player19,12,10
+136,203,trapwire,cypher,haven,player0,11,10 0 4
+136,203,trapwire,cypher,haven,player2,13,2 0 9
+136,203,trapwire,cypher,haven,player3,11,0 1 9
+136,203,trapwire,cypher,haven,player5,9,1 2 1
+136,203,recon-bolt,sova,haven,player11,11,3 10
+136,203,recon-bolt,sova,haven,player12,9,3 5
+136,203,recon-bolt,sova,haven,player13,12,4 8
+136,203,recon-bolt,sova,haven,player16,12,0 3
+136,203,alarmbot,killjoy,haven,player18,9,0
+136,203,alarmbot,killjoy,haven,player19,11,10
+137,204,trapwire,cypher,lotus,player0,10,1 3 10
+137,204,trapwire,cypher,lotus,player3,8,0 2 0
+137,204,trapwire,cypher,lotus,player5,11,8 2 4
+137,204,recon-bolt,sova,lotus,player10,9,5 7
+137,204,recon-bolt,sova,lotus,player12,10,10 3
+137,204,recon-bolt,sova,lotus,player13,9,2 5
+137,204,recon-bolt,sova,lotus,player14,8,2 4
+137,204,recon-bolt,sova,lotus,player15,10,3 1
+137,204,alarmbot,killjoy,lotus,player18,13,11
+137,204,alarmbot,killjoy,lotus,player19,9,1
+138,207,trapwire,cypher,haven,player0,11,9 1 1
+138,207,trapwire,cypher,haven,player1,8,2 0 2
+138,207,trapwire,cypher,haven,player2,8,1 0 5
+138,207,trapwire,cypher,haven,player5,10,4 1 4
+138,207,trapwire,cypher,haven,player8,12,2 1 10
+138,207,recon-bolt,sova,haven,player11,13,3 12
+138,207,recon-bolt,sova,haven,player14,8,3 2
+138,207,recon-bolt,sova,haven,player16,8,3 0
+138,207,alarmbot,killjoy,haven,player18,10,0
+138,207,alarmbot,killjoy,haven,player19,12,9
+139,208,trapwire,cypher,lotus,player2,8,0 2 2
+139,208,trapwire,cypher,lotus,player3,9,0 2 1
+139,208,trapwire,cypher,lotus,player4,10,0 2 1
+139,208,trapwire,cypher,lotus,player7,9,1 6 6
+139,208,trapwire,cypher,lotus,player8,12,3 8 0
+139,208,trapwire,cypher,lotus,player9,12,0 1 6
+139,208,recon-bolt,sova,lotus,player12,12,12 5
+139,208,recon-bolt,sova,lotus,player13,13,9 2
+139,208,recon-bolt,sova,lotus,player16,12,3 4
+139,208,alarmbot,killjoy,lotus,player19,13,0
+140,209,trapwire,cypher,lotus,player0,13,1 2 13
+140,209,trapwire,cypher,lotus,player4,12,2 1 3
+140,209,trapwire,cypher,lotus,player6,12,10 2 1
+140,209,trapwire,cypher,lotus,player7,13,1 6 9
+140,209,trapwire,cypher,lotus,player9,13,0 0 6
+140,209,recon-bolt,sova,lotus,player10,13,7 12
+140,209,recon-bolt,sova,lotus,player13,8,8 6
+140,209,recon-bolt,sova,lotus,player15,10,1 1
+140,209,recon-bolt,sova,lotus,player17,8,0 0
+140,209,alarmbot,killjoy,lotus,player19,10,3
+141,211,trapwire,cypher,lotus,player0,11,0 4 11
+141,211,trapwire,cypher,lotus,player2,8,0 1 1
+141,211,trapwire,cypher,lotus,player4,11,6 1 3
+141,211,trapwire,cypher,lotus,player5,8,7 3 0
+141,211,trapwire,cypher,lotus,player7,9,0 6 4
+141,211,trapwire,cypher,lotus,player9,12,1 0 4
+141,211,recon-bolt,sova,lotus,player10,13,2 8
+141,211,recon-bolt,sova,lotus,player12,13,11 1
+141,211,recon-bolt,sova,lotus,player13,12,4 6
+141,211,recon-bolt,sova,lotus,player16,10,4 2
+142,211,trapwire,cypher,haven,player0,11,9 0 2
+142,211,trapwire,cypher,haven,player1,9,3 0 3
+142,211,trapwire,cypher,haven,player2,13,2 0 9
+142,211,trapwire,cypher,haven,player3,11,0 2 11
+142,211,trapwire,cypher,haven,player6,12,12 0 10
+142,211,trapwire,cypher,haven,player9,12,0 5 0
+142,211,recon-bolt,sova,haven,player13,12,0 12
+142,211,recon-bolt,sova,haven,player15,9,0 2
+142,211,alarmbot,killjoy,haven,player18,9,0
+142,211,alarmbot,killjoy,haven,player19,8,5
+143,212,trapwire,cypher,lotus,player1,11,0 2 5
+143,212,trapwire,cypher,lotus,player4,9,3 2 2
+143,212,trapwire,cypher,lotus,player5,10,6 2 4
+143,212,trapwire,cypher,lotus,player7,8,0 5 6
+143,212,trapwire,cypher,lotus,player8,8,2 7 2
+143,212,recon-bolt,sova,lotus,player12,9,9 1
+143,212,recon-bolt,sova,lotus,player13,12,7 2
+143,212,recon-bolt,sova,lotus,player14,9,3 0
+143,212,recon-bolt,sova,lotus,player16,10,6 0
+143,212,recon-bolt,sova,lotus,player17,11,4 0
+144,214,trapwire,cypher,haven,player2,10,2 1 7
+144,214,trapwire,cypher,haven,player3,13,0 3 11
+144,214,trapwire,cypher,haven,player4,9,0 4 0
+144,214,trapwire,cypher,haven,player8,9,1 3 5
+144,214,trapwire,cypher,haven,player9,8,1 1 6
+144,214,recon-bolt,sova,haven,player10,12,0 11
+144,214,recon-bolt,sova,haven,player14,10,0 3
+144,214,recon-bolt,sova,haven,player16,9,0 4
+144,214,recon-bolt,sova,haven,player17,12,1 4
+144,214,alarmbot,killjoy,haven,player18,11,0
+145,216,trapwire,cypher,lotus,player1,12,1 0 1
+145,216,trapwire,cypher,lotus,player2,10,0 1 0
+145,216,trapwire,cypher,lotus,player3,12,0 4 2
+145,216,trapwire,cypher,lotus,player4,12,1 2 5
+145,216,trapwire,cypher,lotus,player5,9,4 5 3
+145,216,trapwire,cypher,lotus,player7,13,4 9 8
+145,216,recon-bolt,sova,lotus,player13,9,9 0
+145,216,recon-bolt,sova,lotus,player15,12,7 5
+145,216,recon-bolt,sova,lotus,player17,11,2 1
+145,216,alarmbot,killjoy,lotus,player19,9,3
+146,216,trapwire,cypher,haven,player1,10,2 3 4
+146,216,trapwire,cypher,haven,player2,10,1 0 8
+146,216,trapwire,cypher,haven,player4,13,0 2 0
+146,216,trapwire,cypher,haven,player6,10,9 0 10
+146,216,trapwire,cypher,haven,player8,12,0 4 7
+146,216,recon-bolt,sova,haven,player10,12,4 11
+146,216,recon-bolt,sova,haven,player13,10,2 1
+146,216,recon-bolt,sova,haven,player14,8,2 2
+146,216,alarmbot,killjoy,haven,player18,9,1
+146,216,alarmbot,killjoy,haven,player19,8,7
+147,216,trapwire,cypher,haven,player1,12,2 2 1
+147,216,trapwire,cypher,haven,player2,13,2 1 10
+147,216,trapwire,cypher,haven,player4,8,0 0 0
+147,216,trapwire,cypher,haven,player7,13,4 0 12
+147,216,trapwire,cypher,haven,player8,10,2 1 8
+147,216,trapwire,cypher,haven,player9,11,1 5 1
+147,216,recon-bolt,sova,haven,player11,12,0 8
+147,216,recon-bolt,sova,haven,player13,8,0 2
+147,216,recon-bolt,sova,haven,player14,12,0 0
+147,216,recon-bolt,sova,haven,player15,8,0 3
+148,218,trapwire,cypher,lotus,player3,11,0 2 3
+148,218,trapwire,cypher,lotus,player4,8,3 4 4
+148,218,trapwire,cypher,lotus,player6,13,10 6 1
+148,218,recon-bolt,sova,lotus,player10,8,3 5
+148,218,recon-bolt,sova,lotus,player12,11,7 0
+148,218,recon-bolt,sova,lotus,player13,12,12 0
+148,218,recon-bolt,sova,lotus,player14,11,6 5
+148,218,recon-bolt,sova,lotus,player16,11,5 1
+148,218,recon-bolt,sova,lotus,player17,12,3 1
+148,218,alarmbot,killjoy,lotus,player19,13,3
+149,221,trapwire,cypher,haven,player1,11,2 5 2
+149,221,trapwire,cypher,haven,player6,8,7 1 7
+149,221,trapwire,cypher,haven,player8,12,0 2 9
+149,221,trapwire,cypher,haven,player9,10,0 2 0
+149,221,recon-bolt,sova,haven,player10,8,4 5
+149,221,recon-bolt,sova,haven,player13,12,1 10
+149,221,recon-bolt,sova,haven,player14,10,1 4
+149,221,recon-bolt,sova,haven,player16,13,6 5
+149,221,alarmbot,killjoy,haven,player18,13,3
+149,221,alarmbot,killjoy,haven,player19,9,9
+150,224,trapwire,cypher,lotus,player1,10,0 0 0
+150,224,trapwire,cypher,lotus,player2,13,0 2 0
+150,224,trapwire,cypher,lotus,player5,13,10 9 2
+150,224,trapwire,cypher,lotus,player6,10,8 1 1
+150,224,trapwire,cypher,lotus,player8,11,4 10 0
+150,224,trapwire,cypher,lotus,player9,13,1 0 3
+150,224,recon-bolt,sova,lotus,player14,10,3 5
+150,224,recon-bolt,sova,lotus,player17,12,11 6
+150,224,alarmbot,killjoy,lotus,player18,11,9
+150,224,alarmbot,killjoy,lotus,player19,9,1
+151,224,trapwire,cypher,haven,player0,8,6 3 2
+151,224,trapwire,cypher,haven,player1,8,1 4 0
+151,224,trapwire,cypher,haven,player3,12,1 2 9
+151,224,trapwire,cypher,haven,player4,12,0 3 1
+151,224,trapwire,cypher,haven,player5,13,1 3 0
+151,224,trapwire,cypher,haven,player7,13,1 1 10
+151,224,recon-bolt,sova,haven,player13,12,5 9
+151,224,recon-bolt,sova,haven,player16,8,0 6
+151,224,alarmbot,killjoy,haven,player18,10,0
+151,224,alarmbot,killjoy,haven,player19,9,9
+152,224,trapwire,cypher,lotus,player0,11,2 0 11
+152,224,trapwire,cypher,lotus,player2,12,0 0 0
+152,224,trapwire,cypher,lotus,player5,8,6 0 4
+152,224,trapwire,cypher,lotus,player6,11,10 1 4
+152,224,trapwire,cypher,lotus,player7,12,0 6 9
+152,224,trapwire,cypher,lotus,player8,13,2 10 0
+152,224,recon-bolt,sova,lotus,player13,8,3 4
+152,224,recon-bolt,sova,lotus,player15,8,3 3
+152,224,recon-bolt,sova,lotus,player17,13,8 5
+152,224,alarmbot,killjoy,lotus,player19,13,6
+153,227,trapwire,cypher,haven,player0,13,9 4 5
+153,227,trapwire,cypher,haven,player1,9,4 0 3
+153,227,trapwire,cypher,haven,player4,9,0 4 0
+153,227,trapwire,cypher,haven,player5,12,4 0 3
+153,227,trapwire,cypher,haven,player6,9,9 0 7
+153,227,trapwire,cypher,haven,player7,10,2 0 9
+153,227,recon-bolt,sova,haven,player10,10,3 6
+153,227,recon-bolt,sova,haven,player13,12,5 12
+153,227,recon-bolt,sova,haven,player15,13,0 1
+153,227,alarmbot,killjoy,haven,player19,8,7
+154,227,trapwire,cypher,haven,player0,10,6 1 1
+154,227,trapwire,cypher,haven,player1,13,1 0 1
+154,227,trapwire,cypher,haven,player3,12,0 6 8
+154,227,recon-bolt,sova,haven,player11,10,4 10
+154,227,recon-bolt,sova,haven,player12,12,3 10
+154,227,recon-bolt,sova,haven,player13,10,2 10
+154,227,recon-bolt,sova,haven,player14,11,0 2
+154,227,recon-bolt,sova,haven,player16,8,3 2
+154,227,recon-bolt,sova,haven,player17,9,5 4
+154,227,alarmbot,killjoy,haven,player18,9,1
+155,228,trapwire,cypher,lotus,player0,10,0 3 10
+155,228,trapwire,cypher,lotus,player1,12,2 2 5
+155,228,trapwire,cypher,lotus,player2,9,0 0 1
+155,228,trapwire,cypher,lotus,player5,8,4 1 5
+155,228,recon-bolt,sova,lotus,player10,12,1 12
+155,228,recon-bolt,sova,lotus,player11,10,3 2
+155,228,recon-bolt,sova,lotus,player13,12,12 2
+155,228,recon-bolt,sova,lotus,player15,12,4 1
+155,228,alarmbot,killjoy,lotus,player18,13,10
+155,228,alarmbot,killjoy,lotus,player19,11,1
+156,231,trapwire,cypher,lotus,player0,10,0 4 10
+156,231,trapwire,cypher,lotus,player1,9,0 2 1
+156,231,trapwire,cypher,lotus,player4,9,1 0 2
+156,231,trapwire,cypher,lotus,player8,10,3 9 0
+156,231,trapwire,cypher,lotus,player9,13,1 1 2
+156,231,recon-bolt,sova,lotus,player10,8,6 6
+156,231,recon-bolt,sova,lotus,player13,12,11 2
+156,231,recon-bolt,sova,lotus,player14,13,1 5
+156,231,recon-bolt,sova,lotus,player16,9,7 4
+156,231,alarmbot,killjoy,lotus,player18,10,7
+157,234,trapwire,cypher,lotus,player1,12,0 1 2
+157,234,trapwire,cypher,lotus,player4,13,2 3 4
+157,234,trapwire,cypher,lotus,player5,8,4 3 2
+157,234,trapwire,cypher,lotus,player6,10,8 2 1
+157,234,trapwire,cypher,lotus,player9,8,0 0 1
+157,234,recon-bolt,sova,lotus,player10,12,2 11
+157,234,recon-bolt,sova,lotus,player11,8,7 8
+157,234,recon-bolt,sova,lotus,player13,11,8 2
+157,234,alarmbot,killjoy,lotus,player18,13,11
+157,234,alarmbot,killjoy,lotus,player19,12,4
+158,236,trapwire,cypher,lotus,player6,8,5 1 1
+158,236,trapwire,cypher,lotus,player7,8,0 4 3
+158,236,trapwire,cypher,lotus,player8,13,3 10 0
+158,236,recon-bolt,sova,lotus,player11,11,3 3
+158,236,recon-bolt,sova,lotus,player12,13,11 0
+158,236,recon-bolt,sova,lotus,player13,8,6 1
+158,236,recon-bolt,sova,lotus,player14,10,5 3
+158,236,recon-bolt,sova,lotus,player15,8,2 2
+158,236,recon-bolt,sova,lotus,player16,9,4 1
+158,236,recon-bolt,sova,lotus,player17,11,4 5
+159,239,trapwire,cypher,lotus,player1,12,0 1 1
+159,239,trapwire,cypher,lotus,player2,13,1 2 2
+159,239,trapwire,cypher,lotus,player4,8,1 1 3
+159,239,trapwire,cypher,lotus,player5,10,5 4 2
+159,239,trapwire,cypher,lotus,player6,12,10 3 2
+159,239,trapwire,cypher,lotus,player8,12,2 12 0
+159,239,trapwire,cypher,lotus,player9,9,2 0 2
+159,239,recon-bolt,sova,lotus,player12,8,8 1
+159,239,alarmbot,killjoy,lotus,player18,9,6
+159,239,alarmbot,killjoy,lotus,player19,9,2
