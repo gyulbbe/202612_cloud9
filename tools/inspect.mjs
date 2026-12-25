@@ -42,7 +42,8 @@ const text = (xml, tag) =>
     .replace(/\s+/g, ' ')
     .replace(/ ([,.])/g, '$1')
     .trim()
-const generated = /(^|\/)(build|node_modules|dist|\.gradle|kotlin-js-store|docs\/results|licenses)\/|(^|\/)(gradlew(\.bat)?|package-lock\.json|maps\.json)$/
+/** Written by a program, by others, or quoted word for word. Nobody would act on a remark. */
+const untouchable = /(^|\/)(build|node_modules|dist|\.gradle|kotlin-js-store|docs\/results|docs\/junie\/\d[^/]*|resources\/rebuild|licenses)(\/|$)|(^|\/)(gradlew(\.bat)?|package-lock\.json|maps\.json)$/
 const findings = readdirSync(out)
   .filter((f) => f.endsWith('.xml') && !f.startsWith('.') && !f.endsWith('_aggregate.xml'))
   .flatMap((f) =>
@@ -53,9 +54,11 @@ const findings = readdirSync(out)
       what: text(p, 'description').replace(/^(.{200}).+$/, '$1 …'),
     })),
   )
-  .filter((p) => p.file && !p.file.startsWith('file:') && !generated.test(p.file))
+  .filter((p) => p.file && !p.file.startsWith('file:') && !untouchable.test(p.file))
   // Cypher is a person. The proofreader keeps suggesting "cipher".
   .filter((p) => !p.what.includes("'cipher'"))
+  // The IDE asks GitHub whether the actions exist. After sixty questions in an hour GitHub stops answering.
+  .filter((p) => !p.what.includes('API rate limit exceeded'))
 rmSync(work, { recursive: true, force: true })
 
 for (const [rule, list] of Object.entries(Object.groupBy(findings, (f) => f.rule)).sort((a, b) => b[1].length - a[1].length)) {

@@ -2,13 +2,15 @@
 
 Déjà Vu was built by one person directing AI agents. Most of the code was written by Claude Code, an agent that works in a terminal. That makes one question more important than any other: *how do you know that what the agent wrote is right?*
 
-For the forecast, the answer is the backtest and the tests: it is graded on matches it has not seen. For the code, the answer is JetBrains tools. One language carries the forecast from the backtest to the coach's screen, an IDE reads everything the agent writes, and a coverage tool shows what no test runs. Each step below has a commit or a file you can open.
+For the forecast, the answer is the backtest and the tests: it is graded on matches it has not seen. For the code, the answer is JetBrains tools. One language carries the forecast from the backtest to the coach's screen, a second agent tries to prove it wrong, an IDE reads everything either of them writes, and a coverage tool shows what no test runs. Each step below has a commit or a file you can open.
 
 ```mermaid
 flowchart LR
-  agent["an agent<br/>writes code"] --> kotlin["Kotlin<br/>one engine, graded on the JVM,<br/>running in the browser"]
+  agent["Claude Code<br/>writes most<br/>of the code"] --> kotlin["Kotlin<br/>one engine, graded on the JVM,<br/>running in the browser"]
+  kotlin --> junie["Junie<br/>another maker's agent<br/>tries to prove it wrong"]
   kotlin --> idea["IntelliJ IDEA<br/>reads everything,<br/>reports as text"]
   kotlin --> kover["Kover<br/>shows what<br/>no test runs"]
+  junie -- "findings and code" --> agent
   idea -- remarks --> agent
   kover -- gaps --> agent
   idea --> qodana["Qodana<br/>same profile,<br/>on GitHub"]
@@ -27,6 +29,25 @@ The forecast is a [Kotlin Multiplatform module](engine/src/commonMain/kotlin/dej
 The TypeScript side gets [typed declarations](engine/src/jsMain/kotlin/dejavu/engine) from the compiler. There is no second implementation that could drift, and [the same tests](engine/src/commonTest/kotlin/dejavu/engine) run on both targets for every push to `main`.
 
 What that is worth showed when we taught the forecast about money. It is [one Kotlin file](engine/src/commonMain/kotlin/dejavu/engine/Budget.kt). On the JVM the backtest said whether it helps: on ecos the briefs had said 50% where 35% came true, and now they say 38%. The same file, compiled to JavaScript, moves the numbers when a coach asks for an eco. Nobody had to write it again.
+
+## Junie: the same numbers from an agent that never saw the code
+
+One engine has one weakness: there is nothing to compare it with. And whoever wrote it is a poor judge of it. So we brought in a second agent, by another maker and on another model: [Junie](https://junie.jetbrains.com/), JetBrains' coding agent, running on OpenAI's GPT-6 Luna. It got a folder with [our methodology](docs/METHODOLOGY.md), a made-up league of 160 matches, and one order: write the forecast again, without looking for our code.
+
+Three minutes later there was [a Python program](pipeline/src/test/resources/rebuild/forecast.py). It learns its settings from the first 64 matches and forecasts the rest. **All 2,295 forecasts are the same as ours, to 14 digits.** So the methodology does not just describe the code. It says exactly what the code does, and [a test](pipeline/src/test/kotlin/dejavu/habit/RebuildTest.kt) fails as soon as the engine and Junie's program disagree.
+
+Four more jobs, each in a clone without match data:
+
+| The job | What came of it |
+|---|---|
+| "Check what has to hold for any film" | [Eight properties](engine/src/commonTest/kotlin/dejavu/engine/HabitPropertiesTest.kt), 2,000 random cases each, on the JVM and in JavaScript. Seven held. In the eighth, the mean of a nearly certain forecast was off by 0.00002 rounds. Junie [repaired the engine](https://github.com/gyulbbe/202612_cloud9/commit/086f4d2). It is shorter now, and all 189 files we export stayed the same |
+| "Prove the numbers wrong" | No forecast was. One promise was: we had written that a brief never depends on what happened in its match. But it does know who plays. Now [the text says so](docs/METHODOLOGY.md#5-how-it-was-graded), and [two more tests](https://github.com/gyulbbe/202612_cloud9/commit/efa1b62) check that nothing else gets through |
+| "Prove the screen wrong" | There was no way to follow overtime, a broken link broke the page, and a round opened for one match stayed open in the next. [All three are repaired](https://github.com/gyulbbe/202612_cloud9/commit/9f6793a) |
+| "One button for the whole brief" | ["Print all"](https://github.com/gyulbbe/202612_cloud9/commit/86f7bba). We compared its 93 sheets with single prints and found [two old bugs of our own](https://github.com/gyulbbe/202612_cloud9/commit/ea3ca3d): the colored bars were missing on paper, and in the first two seconds "Print" gave the film instead of the forecast |
+
+It goes both ways. When we played a match with Junie's overtime, round 13 had no button for "none of these" ([repaired](https://github.com/gyulbbe/202612_cloud9/commit/729f3fb)). Neither agent has the last word on its own work.
+
+[Every brief and every answer, word for word](docs/junie/README.md).
 
 ## IntelliJ IDEA: a reviewer that reads everything
 

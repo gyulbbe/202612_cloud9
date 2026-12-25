@@ -14,7 +14,7 @@ Built for Cloud9's VALORANT and Game Changers coaches, for the Cloud9 x JetBrain
 
 ## What a coach does with it
 
-**The evening before.** Pick the opponent. It opens on the map and side with most to say. Hundreds of dots of film gather into a handful of spots: who puts what where, how likely it is tomorrow if they pick that agent, how often everybody else does it, and how attacks did against it: "With it, attacks won 4 of 10 on A, 0 of 5 on B, 4 of 7 on C." Where running into a setup early has a proven price, the brief opens with it: "Worst site to hit in the first 35 seconds: C, −9 points of win chance if tex picks Cypher." Then it plans your evening: "Watch 6 of their 65 rounds first: 7 of 84 minutes." They lost those with the habits on the map, and the list says which site the attack got onto and when. Open a habit for all its rounds. Ask for a pistol round, an eco or a full buy and the percentages follow. Print it: one sheet per map and side.
+**The evening before.** Pick the opponent. It opens on the map and side with most to say. Hundreds of dots of film gather into a handful of spots: who puts what where, how likely it is tomorrow if they pick that agent, how often everybody else does it, and how attacks did against it: "With it, attacks won 4 of 10 on A, 0 of 5 on B, 4 of 7 on C." Where running into a setup early has a proven price, the brief opens with it: "Worst site to hit in the first 35 seconds: C, −9 points of win chance if tex picks Cypher." Then it plans your evening: "Watch 6 of their 65 rounds first: 7 of 84 minutes." They lost those with the habits on the map, and the list says which site the attack got onto and when. Open a habit for all its rounds. Ask for a pistol round, an eco or a full buy and the percentages follow. Print it: one sheet per map and side, or all of them with one button.
 
 **During the match.** Say who is on which agent, and the habits of an agent that stayed home step aside. After a round, tap its number and say which habits you saw, or tap once for none of them. It all fits on the screen of a phone. The forecast follows: five rounds without FlyQuest Red's Viper wall take it from 71% to 30%.
 
@@ -89,7 +89,8 @@ flowchart LR
 
 | | |
 |---|---|
-| Kotlin tests | The engine's run on the JVM and again in JavaScript. The pipeline's use a made-up league, because match data never enters this repository. Two of them turn the future upside down and check that no forecast moves. Others plant habits and prices, and check that we find those and nothing else. |
+| Kotlin tests | The engine's run on the JVM and again in JavaScript. The pipeline's use a made-up league, because match data never enters this repository. Two of them turn the future upside down and check that no forecast moves. Others plant habits and prices, and check that we find those and nothing else. Eight properties have to hold for 2,000 random cases each. |
+| [A second forecast](docs/junie/5-from-the-text-alone.md) | Junie, JetBrains' coding agent, wrote the forecast again from [the methodology](docs/METHODOLOGY.md#to-build-it-again) alone. [A test](pipeline/src/test/kotlin/dejavu/habit/RebuildTest.kt) compares the two: 2,295 forecasts, all the same. |
 | `./gradlew :koverLog :koverVerify` | [Kover](https://github.com/Kotlin/kotlinx-kover) counts what these tests run: 96% of the lines of Kotlin. Below 90% [the check on GitHub](.github/workflows/check.yml) fails. |
 | Web tests | What goes on a brief and how it is graded. |
 | `npm run match-day` | Does what a coach does on a match day and checks that the screen answers. Also [on GitHub](.github/workflows/check.yml), for every push to `main` and every pull request, against the published data. |
