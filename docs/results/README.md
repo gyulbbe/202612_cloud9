@@ -66,24 +66,24 @@ Share of the league average's error (Brier score) that goes away. 0 = no better 
 | Where a defender is at the start | 3.6% | 0.2% | 5.8% | -0.3% | 0.5% | 0.1% |
 | Where a defender is 5 s in | 2.4% | 0.2% | 3.8% | -1.7% | 0.4% | 0.1% |
 | Which site a defender guards 20 s in | 2.0% | 0.3% | 3.3% | -2.3% | 0.7% | 0.4% |
-| Where an attacker is 5 s in | 1.5% | 0.1% | 2.3% | -2.5% | 0.4% | 0.1% |
-| Where a defender is 10 s in | 1.2% | 0.1% | 2.0% | -2.8% | 0.4% | 0.1% |
-| Where they hold after the plant | 1.2% | 0.2% | 1.3% | -4.7% | 0.6% | 0.1% |
+| Where an attacker is 5 s in | 1.5% | 0.2% | 2.4% | -2.3% | 0.4% | 0.1% |
+| Where they hold after the plant | 1.3% | 0.2% | 1.4% | -4.5% | 0.6% | 0.1% |
+| Where a defender is 10 s in | 1.2% | 0.1% | 2.0% | -2.8% | 0.3% | 0.1% |
 | Which site a defender guards 30 s in | 1.0% | 0.2% | 1.5% | -3.9% | 0.7% | 0.3% |
-| Where an attacker is 10 s in | 0.7% | 0.1% | 1.2% | -3.4% | 0.3% | 0.1% |
-| Where their Operator holds 5 s in | 0.7% | 0.3% | 0.7% | -4.9% | 1.3% | 0.1% |
+| Where an attacker is 10 s in | 0.8% | 0.1% | 1.2% | -3.3% | 0.3% | 0.1% |
+| Where their Operator holds 5 s in | 0.6% | 0.3% | 0.8% | -5.2% | 1.3% | 0.1% |
 | Which site a defender guards 45 s in | 0.5% | 0.2% | 0.7% | -4.2% | 0.6% | 0.6% |
 | Where a defender is 20 s in | 0.5% | 0.1% | 0.8% | -3.9% | 0.3% | 0.0% |
-| Where a defender is 30 s in | 0.3% | 0.0% | 0.5% | -4.5% | 0.3% | 0.1% |
-| Where their Operator holds 10 s in | 0.3% | 0.2% | 0.4% | -5.5% | 1.1% | 0.2% |
+| Where a defender is 30 s in | 0.3% | 0.0% | 0.4% | -4.5% | 0.3% | 0.1% |
+| Where an attacker is 20 s in | 0.3% | 0.0% | 0.4% | -4.1% | 0.2% | 0.1% |
+| Where their Operator holds 10 s in | 0.3% | 0.2% | 0.5% | -5.4% | 1.1% | 0.2% |
 | Who dies first on attack | 0.3% | 0.1% | 0.3% | -2.1% | 0.3% | 0.6% |
-| Where an attacker is 20 s in | 0.2% | 0.0% | 0.4% | -4.3% | 0.2% | 0.1% |
-| Where their Operator holds 20 s in | 0.2% | 0.1% | 0.3% | -5.9% | 1.0% | 0.1% |
+| Where their Operator holds 20 s in | 0.2% | 0.2% | 0.3% | -5.9% | 1.1% | 0.1% |
 | How fast they attack | 0.2% | 0.2% | 0.3% | -4.0% | 0.7% | 0.7% |
 | Who dies first on defense | 0.2% | 0.1% | 0.1% | -2.0% | 0.3% | 0.5% |
 | Where a defender is 45 s in | 0.1% | 0.0% | 0.2% | -5.1% | 0.3% | 0.1% |
-| Where an attacker is 30 s in | 0.1% | 0.0% | 0.2% | -4.8% | 0.2% | 0.1% |
-| Where their Operator holds 30 s in | 0.1% | 0.1% | 0.1% | -6.3% | 1.1% | 0.2% |
+| Where an attacker is 30 s in | 0.1% | 0.0% | 0.2% | -4.9% | 0.2% | 0.1% |
+| Where their Operator holds 30 s in | 0.1% | 0.1% | 0.2% | -6.3% | 1.1% | 0.1% |
 | Where defenders use utility after 15 s | 0.1% | 0.0% | 0.2% | -3.9% | 0.2% | 0.1% |
 | Where attackers use utility after 15 s | 0.1% | 0.0% | 0.2% | -3.9% | 0.2% | 0.1% |
 | Which site they attack | 0.1% | 0.1% | -0.1% | -2.9% | 0.6% | 0.5% |
@@ -171,6 +171,43 @@ The whole tool on trial: early attacks on a site where we gave a Cypher setup ev
 | The brief, kept up to date during the match | -13 | -25 to -1 | 664 |
 
 Reading the opening utility removes 14% of the error of the plain site split, on matches it had not seen.
+
+## What a rehearsal shows before the match
+
+Somebody practices the evening before. How much of what the opponent then uses in the first half minute of the rounds have they met: the same ability, from within 5 meters of the same place? Counted on 2,442 halves in 465 of the graded matches, 230,061 abilities. ± is the 95% interval, with whole matches as the unit. To meet something is not to learn it: nobody has measured whether it wins rounds.
+
+| The evening before | 6 rounds | 12 rounds |
+|---|---:|---:|
+| Scrim against any other team | 19.7% ± 0.4 | 26.1% ± 0.5 |
+| Scrim against one of the five teams with the most equal agents | 26.9% ± 0.6 | 35.3% ± 0.7 |
+| The best rounds of such a team, played without a mistake | 31.8% ± 0.7 | 38.2% ± 0.8 |
+| Five stand-ins who do all of their orders | 43.0% | 50.5% |
+| Five stand-ins who do 80% of their orders | 38.6% | 46.9% |
+| Five stand-ins who do 70% of their orders | 36.0% | 44.6% |
+| Five stand-ins who do 60% of their orders | 33.1% | 42.1% |
+| Five stand-ins who do 50% of their orders | 29.7% | 39.0% |
+| Four stand-ins who do all of their orders | 41.9% | 49.1% |
+| Four stand-ins who do 80% of their orders | 37.6% | 45.6% |
+| Four stand-ins who do 70% of their orders | 35.1% | 43.5% |
+| Four stand-ins who do 60% of their orders | 32.3% | 41.0% |
+| Four stand-ins who do 50% of their orders | 29.0% | 38.1% |
+| Three stand-ins who do all of their orders | 37.0% | 43.3% |
+| Three stand-ins who do 80% of their orders | 33.4% | 40.4% |
+| Three stand-ins who do 70% of their orders | 31.2% | 38.6% |
+| Three stand-ins who do 60% of their orders | 28.8% | 36.5% |
+| Three stand-ins who do 50% of their orders | 26.0% | 34.0% |
+| Everything on film that the rounds are picked from | 56.8% | 56.8% |
+
+Side by side, five stand-ins who do 70% of their orders show more than a scrim against a similar team by 9.1% ± 0.6 (6 rounds) and 9.3% ± 0.7 (12 rounds), and more than the best rounds of such a team by 4.2% ± 0.6 and 6.4% ± 0.7.
+
+So this is the bar for people who try it: the smallest share of orders with which stand-ins show more than even the best rounds of a similar team would.
+
+| Stand-ins | 6 rounds | 12 rounds |
+|---|---:|---:|
+| Five | 60% | 50% |
+| Four | 60% | 55% |
+| Three | 75% | 70% |
+| Two | never enough | never enough |
 
 ## Matches of Cloud9 and Cloud9 GC
 
