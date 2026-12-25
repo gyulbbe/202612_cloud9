@@ -14,7 +14,7 @@ import { Header } from './Header'
 import { Lineup } from './Lineup'
 import { useMarks } from './live'
 import { MapStage } from './MapStage'
-import { hangsOn, habitsOf, isSure, lineupOf, numbered, roundsOf, SAFE_PICK, stageOf, type Habit, type OnAgent } from './model'
+import { hangsOn, habitsOf, isSure, lineupOf, numbered, roundsOf, SAFE_PICK, sheetsOf, stageOf, type Habit, type OnAgent } from './model'
 import { MinorHabits } from './MinorHabits'
 import { SetupCard, WorstEarly } from './SetupCard'
 import { useOneSheet } from './paper'
@@ -30,17 +30,23 @@ interface Props {
   maps: MapSheet[]
   view: View
   go: (v: View, replace?: boolean) => void
+  printCopy?: boolean
+  onCopyReady?: (key: string) => void
 }
 
 /** Whether the opening move, film turning into forecast, has been shown in this tab. */
 let introduced = false
 
 const ANY = 'any'
+const noNavigation = (_view: View) => {}
 
-export function BriefPage({ index, maps, view, go }: Props) {
+export function BriefPage(props: Props) {
+  const { index, maps, go, printCopy = false, onCopyReady } = props
+  const view = printCopy ? { ...props.view, mode: 'again' as const, round: 0 } : props.view
   const teams = useMemo(() => new Map(index.teams.map((t) => [t.id, t])), [index])
   const fixture = view.match === 'next' ? undefined : use(load<Fixture>(`fixture/${view.match}.json`))
   const brief = fixture ? fixture.briefs.find((b) => b.team === view.team)! : use(load<Brief>(`upcoming/${view.team}.json`))
+  const sheets = useMemo(() => sheetsOf(brief), [brief])
   const { map, side } = useMemo(() => stageOf(brief, view.map, view.side), [brief, view.map, view.side])
   /** The address of what is on screen, with nothing left open. */
   const here = { ...view, map: map.map, side }
@@ -77,13 +83,45 @@ export function BriefPage({ index, maps, view, go }: Props) {
   const shown = useMemo(() => new Map(habits.map((h) => [h.key, inRoundsWith(money, h.spot, forecasts.get(h.key)!)])), [habits, forecasts, money])
 
   const sheetOfPaper = useOneSheet()
-  const reel = useReel(brief.team, map.map)
+  const { reel, loaded: reelLoaded } = useReel(brief.team, map.map)
+  const [mapReady, setMapReady] = useState(false)
+  const onMapSized = useCallback(() => setMapReady(true), [])
+  const [printAll, setPrintAll] = useState(false)
+  const [readyCopies, setReadyCopies] = useState<Set<string>>(() => new Set())
+  const printStarted = useRef(false)
+  const copyReady = useCallback((key: string) => {
+    setReadyCopies((ready) => (ready.has(key) ? ready : new Set(ready).add(key)))
+  }, [])
+  const startPrintAll = () => {
+    printStarted.current = false
+    setReadyCopies(new Set())
+    setPrintAll(true)
+  }
+  useEffect(() => {
+    if (printCopy || !printAll || sheets.length < 2 || readyCopies.size < sheets.length || printStarted.current) return
+    printStarted.current = true
+    window.print()
+  }, [printCopy, printAll, sheets.length, readyCopies])
+  useEffect(() => {
+    if (!printCopy || !mapReady || !reelLoaded) return
+    onCopyReady?.(`${map.map}/${side}`)
+  }, [printCopy, mapReady, reelLoaded, onCopyReady, map.map, side])
+  useEffect(() => {
+    if (printCopy) return
+    const finish = () => {
+      printStarted.current = false
+      setPrintAll(false)
+      setReadyCopies(new Set())
+    }
+    window.addEventListener('afterprint', finish)
+    return () => window.removeEventListener('afterprint', finish)
+  }, [printCopy])
   const [filter, setFilter] = useState<FilmFilter>(EVERYTHING)
   const [spotlight, setSpotlight] = useState<{ player: string; what: string }>()
   const [active, setActive] = useState<readonly string[]>([])
   const onActive = useCallback((...keys: string[]) => setActive(keys), [])
   const [open, setOpen] = useState<string | null>(null)
-  const intro = useIntro(view.mode === 'again' && view.round === 0, reel !== undefined)
+  const intro = useIntro(!printCopy && view.mode === 'again' && view.round === 0, reel !== undefined)
   const gathered = view.mode === 'again' && !intro
   const dots = useMemo(() => (reel ? dotsOf(reel, side, view.mode === 'did' ? filter : EVERYTHING, habits, before) : []), [reel, side, view.mode, filter, habits, before])
 
@@ -155,9 +193,10 @@ export function BriefPage({ index, maps, view, go }: Props) {
   }
 
   return (
-    <div className="flex min-h-full flex-col lg:h-full lg:flex-row print:h-auto print:flex-row">
+    <>
+    <div className={`flex min-h-full flex-col lg:h-full lg:flex-row print:h-auto print:flex-row ${printAll && !printCopy ? 'print:hidden' : ''}`}>
       <main className="bg-sky relative flex flex-col lg:min-w-0 lg:flex-1 print:w-[44%] print:bg-transparent">
-        <Header index={index} teams={teams} view={here} fixture={fixture} brief={brief} onChange={to} />
+        <Header index={index} teams={teams} view={here} fixture={fixture} brief={brief} onChange={to} onPrintAll={printCopy ? undefined : startPrintAll} />
         <div className="relative min-h-[78vw] flex-1 sm:min-h-[560px] lg:min-h-0 print:h-[158mm] print:min-h-0 print:flex-none">
           <div className="absolute inset-x-3 inset-y-2 lg:inset-x-6 print:inset-0">
             <MapStage
@@ -175,6 +214,7 @@ export function BriefPage({ index, maps, view, go }: Props) {
               happened={happened}
               round={played}
               defaults={defaults}
+              onSized={printCopy ? onMapSized : undefined}
             />
           </div>
           {view.mode === 'again' && <Key numbers={on.length > 0} plants={habits.some((h) => h.kind === 'plant')} aims={on.some((h) => h.spot.aim !== undefined)} />}
@@ -313,6 +353,26 @@ export function BriefPage({ index, maps, view, go }: Props) {
         )}
       </aside>
     </div>
+    {!printCopy && printAll && (
+      <div aria-hidden="true" inert className="fixed top-0 -left-[200vw] w-screen print:static print:w-full">
+        {sheets.map(({ map: printMap, side: printSide }) => {
+          const key = `${printMap.map}/${printSide}`
+          return (
+            <div key={key} className="h-screen w-screen shrink-0 print:h-auto print:w-full print:break-after-page last:print:break-after-auto">
+              <BriefPage
+                index={index}
+                maps={maps}
+                view={{ ...here, map: printMap.map, side: printSide, mode: 'again', round: 0 }}
+                go={noNavigation}
+                printCopy
+                onCopyReady={copyReady}
+              />
+            </div>
+          )
+        })}
+      </div>
+    )}
+    </>
   )
 }
 
@@ -371,16 +431,21 @@ function Silence({ brief, map, name, team, ours, spots, onChange }: SilenceProps
 }
 
 /** The film loads after the brief, because the brief is what you came for. */
-function useReel(team: string, map: string): Reel | undefined {
-  const [reel, setReel] = useState<Reel>()
+function useReel(team: string, map: string): { reel?: Reel; loaded: boolean } {
+  const [state, setState] = useState<{ team: string; map: string; reel?: Reel }>()
   useEffect(() => {
     let current = true
-    load<Reel>(`reel/${team}/${map}.json`).then((r) => current && setReel(r), () => current && setReel(undefined))
+    load<Reel>(`reel/${team}/${map}.json`).then(
+      (reel) => current && setState({ team, map, reel }),
+      () => current && setState({ team, map }),
+    )
     return () => {
       current = false
     }
   }, [team, map])
-  return reel?.team === team && reel.map === map ? reel : undefined
+  const current = state?.team === team && state.map === map
+  const reel = current && state.reel?.team === team && state.reel.map === map ? state.reel : undefined
+  return { reel, loaded: current }
 }
 
 /** Shows the film for a moment before the first forecast, once per visit. */

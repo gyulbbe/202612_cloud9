@@ -53,6 +53,14 @@ export const SIDES: Side[] = ['defense', 'attack']
 /** How many numbered habits there are on one side of a map. */
 export const numbered = (map: MapBrief, side: Side) => map[side].spots.filter((s) => s.kind === 'own').length
 
+export function sheetsOf(brief: Brief): { map: MapBrief; side: Side }[] {
+  return brief.maps.flatMap((map) =>
+    SIDES.toSorted((a, b) => numbered(map, b) - numbered(map, a))
+      .filter((side) => numbered(map, side) > 0)
+      .map((side) => ({ map, side })),
+  )
+}
+
 /** What to open: the map and side in the address, or else where there is most to say about them. */
 export function stageOf(brief: Brief, map?: string, side?: Side): { map: MapBrief; side: Side } {
   const named = brief.maps.filter((m) => m.map === map)

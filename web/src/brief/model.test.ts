@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { brief, fixture, map, spot } from '../test/made-up'
 import type { Choice } from '../data/types'
-import { fateOf, grade, habitsOf, hangsOn, isSure, leadsTo, lineupOf, roundsOf, stageOf, whereOf } from './model'
+import { fateOf, grade, habitsOf, hangsOn, isSure, leadsTo, lineupOf, roundsOf, sheetsOf, stageOf, whereOf } from './model'
 import { costsOf, setupsOf, worstOf } from './setups'
 
 const habits = (...spots: ReturnType<typeof spot>[]) => {
@@ -49,6 +49,25 @@ describe('what the brief opens with', () => {
     expect(opens(undefined, 'defense')).toEqual(['haven', 'defense'])
   })
   it('does not trust a map that was not played', () => expect(opens('sunset')).toEqual(['lotus', 'attack']))
+})
+
+it('chooses numbered sheets in map order, with defense first on a tie', () => {
+  const side = (...spots: ReturnType<typeof spot>[]) => ({ spots, choices: [] })
+  const maps = [
+    map({ map: 'lotus', defense: side(spot(), spot({ x: 2 })), attack: side(spot({ x: 3 })) }),
+    map({ map: 'ascent', defense: side(spot()), attack: side(spot({ x: 4 })) }),
+    map({ map: 'abyss', defense: side(), attack: side(spot()) }),
+    map({ map: 'icebox', defense: side(), attack: side() }),
+  ]
+
+  expect(sheetsOf(brief({ maps })).map(({ map, side }) => [map.map, side])).toEqual([
+    ['lotus', 'defense'],
+    ['lotus', 'attack'],
+    ['ascent', 'defense'],
+    ['ascent', 'attack'],
+    ['abyss', 'attack'],
+  ])
+  expect(sheetsOf(brief({ maps: [map({ defense: side(), attack: side() })] }))).toEqual([])
 })
 
 describe('how it is graded', () => {

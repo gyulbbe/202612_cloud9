@@ -1,4 +1,4 @@
-import { useMemo, type CSSProperties } from 'react'
+import { useEffect, useId, useMemo, type CSSProperties } from 'react'
 import type { Default, MapSheet } from '../data/types'
 import { abilityLingo, agentName, percent, placeLine, points, WALL_LENGTH } from '../data/words'
 import type { LiveForecast } from '../engine'
@@ -29,6 +29,7 @@ interface Props {
   round: number
   /** What the average team does, for teams we know nothing about. */
   defaults?: Default[]
+  onSized?: () => void
 }
 
 const RING = 4.5
@@ -36,9 +37,13 @@ const RING = 4.5
 /** The floor plan, drawn from where players walked, with the film or the forecast on top. */
 export function MapStage(p: Props) {
   const { sheet, habits, off, gathered } = p
+  const floorId = `floor-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   const stepsBack = (key: string) => p.active.length > 0 && !p.active.includes(key)
   const [ref, stage] = useStage(sheet.box)
   const floor = useFloor(sheet)
+  useEffect(() => {
+    if (stage.width > 0 && stage.height > 0) p.onSized?.()
+  }, [stage.width, stage.height, p.onSized])
   // Glyphs keep their size on a laptop and shrink with the map on a phone.
   const size = Math.min(1, Math.max(0.68, stage.width / 620))
   const shown = useMemo(() => habits.filter((h) => !off.has(h.key) && (h.kind === 'own' || h.kind === 'plant')), [habits, off])
@@ -94,10 +99,10 @@ export function MapStage(p: Props) {
                 {c.label}
               </text>
             ))}
-            <clipPath id="floor">
+            <clipPath id={floorId}>
               <path d={sheet.floor[0]} clipRule="evenodd" transform={`translate(${stage.left} ${stage.top}) scale(${stage.scale})`} />
             </clipPath>
-            <g clipPath="url(#floor)" className={`transition-opacity duration-500 ${gathered ? 'opacity-100 delay-500' : 'opacity-0'}`}>
+            <g clipPath={`url(#${floorId})`} className={`transition-opacity duration-500 ${gathered ? 'opacity-100 delay-500' : 'opacity-0'}`}>
               {glyphs.map(({ habit: h, fromX, fromY }) => {
                 const length = WALL_LENGTH[h.spot.what]
                 if (length === undefined || h.spot.aim === undefined) return null
@@ -222,6 +227,7 @@ function Plant({ label }: { label: string }) {
 
 /** Once this lands, this is where the round goes. */
 function TellArrow({ habit, sheet, from, at }: { habit: Habit; sheet: MapSheet; from: [number, number]; at: (x: number, y: number) => [number, number] }) {
+  const tellId = `tell-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   const lead = leadsTo(habit.spot.tell)
   if (!lead) return null
   const site = sheet.sites.find((s) => s.label === lead.site)!
@@ -236,11 +242,11 @@ function TellArrow({ habit, sheet, from, at }: { habit: Habit; sheet: MapSheet; 
   return (
     <g className="pointer-events-none">
       <defs>
-        <marker id="tell" viewBox="0 0 8 8" refX={6} refY={4} markerWidth={5} markerHeight={5} orient="auto-start-reverse">
+        <marker id={tellId} viewBox="0 0 8 8" refX={6} refY={4} markerWidth={5} markerHeight={5} orient="auto-start-reverse">
           <path d="M0 0 8 4 0 8z" className="fill-ink" />
         </marker>
       </defs>
-      <path d={`M${start}Q${bend} ${end}`} className="stroke-ink fill-none" strokeWidth={3} markerEnd="url(#tell)" />
+      <path d={`M${start}Q${bend} ${end}`} className="stroke-ink fill-none" strokeWidth={3} markerEnd={`url(#${tellId})`} />
       <g transform={`translate(${bend})`}>
         <rect x={-40} y={-13} width={80} height={26} rx={13} className="fill-ink" />
         <text textAnchor="middle" dominantBaseline="central" className="fill-cloud text-[13px] font-bold">
