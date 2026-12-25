@@ -1,7 +1,6 @@
 package dejavu.maps
 
 import dejavu.World
-import dejavu.habit.Film
 import dejavu.model.Point
 import kotlin.math.abs
 import kotlin.math.hypot
@@ -27,7 +26,7 @@ class FootprintTest {
             val here = List(10) { spots[(next++) % spots.size] }
             World.round(i % 24 + 1, track = World.still { here[it] })
         }
-        val rings = Footprint.of(Film(rounds.chunked(24).mapIndexed { day, r -> World.series(day, r) }).clips).walls(1.5)
+        val rings = Footprint.of(rounds).walls(1.5)
         assertEquals(2, rings.size, "one outer wall and one pillar")
         val (room, pillar) = rings.sortedByDescending { abs(Footprint.area(it)) }.map { Footprint.area(it) / 10_000 }
         assertTrue(room in 1_450.0..1_800.0, "the room is $room square meters")

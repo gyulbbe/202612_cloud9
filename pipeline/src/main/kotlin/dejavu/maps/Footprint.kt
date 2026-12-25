@@ -1,7 +1,7 @@
 package dejavu.maps
 
-import dejavu.habit.Clip
 import dejavu.model.Point
+import dejavu.model.Round
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.hypot
@@ -63,29 +63,29 @@ class Footprint private constructor(private val x0: Float, private val y0: Float
         /** Positions outside of this are players parked under the map by the game. */
         private const val LIMIT = 20_000f
 
-        fun of(clips: List<Clip>): Footprint {
+        fun of(rounds: List<Round>): Footprint {
             val xs = ArrayList<Float>()
-            for (c in clips.filterIndexed { i, _ -> i % 7 == 0 }) for (s in 0 until 10) c.round.track.at(5, s)?.let { if (inside(it)) { xs += it.x } }
+            for (r in rounds.filterIndexed { i, _ -> i % 7 == 0 }) for (s in 0 until 10) r.track.at(5, s)?.let { if (inside(it)) { xs += it.x } }
             check(xs.isNotEmpty()) { "no positions to draw a map from" }
             var minX = Float.MAX_VALUE; var minY = Float.MAX_VALUE; var maxX = -Float.MAX_VALUE; var maxY = -Float.MAX_VALUE
-            positions(clips) { p -> minX = minOf(minX, p.x); maxX = maxOf(maxX, p.x); minY = minOf(minY, p.y); maxY = maxOf(maxY, p.y) }
+            positions(rounds) { p -> minX = minOf(minX, p.x); maxX = maxOf(maxX, p.x); minY = minOf(minY, p.y); maxY = maxOf(maxY, p.y) }
             val x0 = minX - MARGIN; val y0 = minY - MARGIN
             val w = ((maxX + MARGIN - x0) / CELL).toInt() + 1
             val h = ((maxY + MARGIN - y0) / CELL).toInt() + 1
             val count = FloatArray(w * h)
-            positions(clips) { p -> count[((p.y - y0) / CELL).toInt() * w + ((p.x - x0) / CELL).toInt()] += 1f }
+            positions(rounds) { p -> count[((p.y - y0) / CELL).toInt() * w + ((p.x - x0) / CELL).toInt()] += 1f }
             // A crowd in one corner must not blur into the wall next to it.
-            val crowd = clips.size / 100f + 4
+            val crowd = rounds.size / 100f + 4
             for (i in count.indices) count[i] = minOf(count[i], crowd)
             // The less film we have, the more a single visit has to stand for its surroundings.
-            return Footprint(x0, y0, w, h, blur(count, w, h, if (clips.size > 1000) 1.2 else 2.4))
+            return Footprint(x0, y0, w, h, blur(count, w, h, if (rounds.size > 1000) 1.2 else 2.4))
         }
 
         private const val MARGIN = 200f
 
-        private inline fun positions(clips: List<Clip>, use: (Point) -> Unit) {
-            for (c in clips) for (t in 0..minOf(c.round.end.toInt(), 139)) for (s in 0 until 10) {
-                if (c.round.track.isAlive(t, s)) c.round.track.at(t, s)?.let { if (inside(it)) use(it) }
+        private inline fun positions(rounds: List<Round>, use: (Point) -> Unit) {
+            for (r in rounds) for (t in 0..minOf(r.end.toInt(), 139)) for (s in 0 until 10) {
+                if (r.track.isAlive(t, s)) r.track.at(t, s)?.let { if (inside(it)) use(it) }
             }
         }
 

@@ -16,7 +16,7 @@ object Maps {
     private const val FLOOR = 10.0
 
     fun of(film: Film): List<MapDto> = film.clips.groupBy { it.game.map }.toList().sortedBy { it.first }.parMap { (map, clips) ->
-        val foot = Footprint.of(clips)
+        val foot = Footprint.of(clips.map { it.round })
         val floor = maxOf(FLOOR * clips.size / 1000, 1.5)
         val levels = listOf(foot.walls(floor), foot.traffic(foot.busiest(0.45, floor)), foot.traffic(foot.busiest(0.15, floor)))
         val all = levels.first().flatten()
