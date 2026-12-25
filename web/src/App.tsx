@@ -43,7 +43,8 @@ export function App() {
 
 /** Fills the gaps of an address with sensible defaults. */
 function complete(asked: Partial<View>, index: Index): View {
-  const fixture = index.fixtures.find((f) => f.id === (asked.match ?? OPENING)) ?? index.fixtures.at(-1)!
+  const played = (id?: string) => index.fixtures.find((f) => f.id === id)
+  const fixture = played(asked.match) ?? played(OPENING) ?? index.fixtures.at(-1)!
   const next = asked.match === 'next' && index.next.some((n) => n.team === asked.team)
   const team = next || fixture.teams.includes(asked.team ?? '') ? asked.team! : (fixture.teams.find((t) => !index.home.includes(t)) ?? fixture.teams[0]!)
   return {

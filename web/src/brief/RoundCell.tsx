@@ -1,17 +1,18 @@
 interface Props {
-  number: number
+  /** Or a plus, for a round that may come. */
+  number: number | '+'
   label: string
   /** Habits seen in this round. */
-  seen: number
+  seen?: number
   /** Something is known about this round. */
-  past: boolean
+  past?: boolean
   /** The round on screen. */
-  now: boolean
+  now?: boolean
   onClick: () => void
 }
 
 /** One round of a side: its number, over a bar for how much of what we expected was seen. */
-export function RoundCell({ number, label, seen, past, now, onClick }: Props) {
+export function RoundCell({ number, label, seen = 0, past, now, onClick }: Props) {
   return (
     <button
       type="button"

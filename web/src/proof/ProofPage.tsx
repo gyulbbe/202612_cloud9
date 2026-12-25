@@ -70,8 +70,8 @@ export function ProofPage({ index }: { index: Index }) {
         }
       >
         <p>
-          We replayed the calendar. Before each of {r.gradedMatches} professional matches the tool wrote down what sets both teams apart and will come back, knowing only the
-          matches before it. Then we counted. Every dot is one of the {r.grades.length} matches in which a habit got its chance.
+          We replayed the calendar. Before each of {r.gradedMatches} professional matches the tool wrote down what sets both teams apart and will come back. It knew the matches
+          before it, who plays and on which maps. Then we counted. Every dot is one of the {r.grades.length} matches in which a habit got its chance.
         </p>
         <p className="text-base">
           A habit needs its agent. The brief prints the chance that they pick it, and the habit is graded in the rounds in which they did.

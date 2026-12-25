@@ -107,7 +107,8 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
 
   const when = () => {
     if (p.money !== undefined) return IN_ROUNDS[p.money]
-    if (left === 0) return 'side over'
+    // Whether a side is over, only the coach knows.
+    if (left === 0) return p.marks ? `seen in ${[...today].filter((r) => r === '1').length} of ${total}` : 'side over'
     const begun = left < total
     return begun && left <= 2 ? `${left} to come` : `${expected(p.forecasts.get(habit.key)!, left)} ${begun ? 'to come' : 'rounds'}`
   }

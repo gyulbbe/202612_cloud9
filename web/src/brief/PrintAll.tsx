@@ -14,7 +14,7 @@ interface Props {
 
 const nowhere = () => {}
 
-/** Every sheet worth handing out, as on the evening before. They lie next to the screen, out of sight, until they are printed. */
+/** Every sheet worth handing out, the way it looked the evening before. They lie next to the screen, out of sight, until they are printed. */
 export function PrintAll({ index, maps, view, onDone }: Props) {
   const { brief } = useBrief(view)
 

@@ -136,6 +136,33 @@ await step('one tap says no to the rest and moves on, and the headline follows t
   assert.equal(await headline(), said)
 })
 
+await step('a side can go to overtime', async () => {
+  const start = await chance()
+  await page.getByRole('button', { name: /^Round 1, nothing/ }).click()
+  for (let next = 2; next <= 12; next++) await page.getByRole('button', { name: `None of these, on to round ${next}` }).click()
+  await page.getByRole('button', { name: 'None of these', exact: true }).click()
+  const low = await chance()
+  await page.getByRole('button', { name: 'Add a round of overtime' }).click()
+  await page.getByRole('button', { name: /^Round 13, .*: Yes$/ }).first().click()
+  const up = await chance()
+  assert.ok(up > low, `${up} should be more than ${low}`)
+  await page.reload()
+  await page.getByRole('button', { name: 'Round 13, 1 habit seen' }).waitFor()
+  assert.equal(await chance(), up)
+  await page.getByRole('button', { name: 'Clear all' }).click()
+  assert.equal(await page.getByRole('button', { name: /^Round \d+, nothing said yet$/ }).count(), 12)
+  assert.equal(await chance(), start)
+})
+
+await step('another team starts with the evening before', async () => {
+  await page.getByRole('button', { name: /^Round 3, nothing/ }).click()
+  await page.getByText(/^Round 3: did they do it/).waitFor()
+  await page.getByRole('combobox', { name: 'Match' }).selectOption('next/57787')
+  await page.getByText('Match on?').waitFor()
+  await page.getByRole('combobox', { name: 'Match' }).selectOption('next/52324')
+  await page.getByText('Match on?').waitFor()
+})
+
 await step('an agent that stays home takes its habits along, on both sides', async () => {
   const [who, agent] = (await page.getByRole('button', { name: / on [A-Z].*: No$/ }).first().getAttribute('aria-label')).match(/^(.+) on (.+): No$/).slice(1)
   await page.getByRole('button', { name: `${who} on ${agent}: No` }).click()
@@ -168,8 +195,12 @@ await step('the proof page lists every brief, and what it says is what the repla
 })
 
 await step('a broken link still ends up somewhere useful', async () => {
-  await page.goto(`${site}#/brief/nonsense/0/atlantis/up?round=banana`)
-  await page.waitForFunction(() => /will do again|worth a look|sets \w+ apart/.test(document.querySelector('h1')?.innerText.replace(/\s+/g, ' ') ?? ''))
+  for (const link of ['nonsense/0/atlantis/up?round=banana', '%E0%A4%A/97/haven/defense']) {
+    await page.goto('about:blank')
+    await page.goto(`${site}#/brief/${link}`)
+    await page.waitForSelector('h1')
+    assert.match(await headline(), /^\d things? NRG will do again defending on Haven$/)
+  }
 })
 
 await browser.close()

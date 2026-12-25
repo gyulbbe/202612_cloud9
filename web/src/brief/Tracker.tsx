@@ -99,9 +99,7 @@ export function Tracker({ habits, forecasts, marks, doubts, picks, ours, onActiv
         })}
         {isPast(cells - 1) && (
           <li>
-            <button type="button" aria-label="Add a round of overtime" onClick={() => setRound(cells)} className="bg-sky-soft hover:bg-sky/40 h-9 w-full rounded-lg font-semibold">
-              +
-            </button>
+            <RoundCell number="+" label="Add a round of overtime" onClick={() => setRound(cells)} />
           </li>
         )}
       </ol>
