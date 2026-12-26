@@ -29,6 +29,7 @@ export function LookPage({ maps, name }: { maps: MapSheet[]; name: string }) {
   }
   const [at, setAt] = useState(() => open(0))
   const one = asked[at]
+  const silent = seated.filter((agent) => !asked.some((a) => a.agent === agent))
 
   const say = (done: 0 | 1) => {
     if (!one) return
@@ -79,6 +80,7 @@ export function LookPage({ maps, name }: { maps: MapSheet[]; name: string }) {
             </button>
           ))}
         </div>
+        {silent.length > 0 && <p className="text-mist mt-2 text-sm">{t.look.walks(silent)}</p>}
         {one ? (
           <Question deck={deck} one={one} at={at} of={asked.length} said={answers[one.id]} onSay={say} onBack={at > 0 ? () => setAt(at - 1) : undefined} />
         ) : (

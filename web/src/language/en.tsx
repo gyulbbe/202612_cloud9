@@ -300,6 +300,7 @@ export const en = {
     between: (from: string, to: string) => `between ${from} and ${to} on the clock`,
     yes: 'Done',
     no: 'Not done',
+    walks: (ids: string[]) => `${and.format(ids.map(agent))} only ${ids.length > 1 ? 'walk' : 'walks'} in these rounds, so there is nothing to count.`,
     order: (n: number, of: number) => `Order ${n} of ${of}`,
     undo: 'One back',
     all: 'You have been through all of them.',

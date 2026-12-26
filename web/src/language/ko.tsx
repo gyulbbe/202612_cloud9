@@ -296,6 +296,7 @@ export const ko: Language = {
     which: (round, of, who, id) => `${of}라운드 중 ${round}번째, ${who && `${player(who)}의 `}${agentOf(id)}`,
     before: '라운드가 시작되기 전',
     between: (from, to) => `게임 시계로 ${from}에서 ${to} 사이`,
+    walks: (ids) => `${ids.map(agentOf).join(', ')} 자리는 이 라운드들에서 걷기만 하므로 셀 것이 없습니다.`,
     yes: '했음',
     no: '못함',
     order: (n, of) => `지시 ${of}개 중 ${n}번째`,
