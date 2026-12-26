@@ -10,7 +10,11 @@ group = "dejavu"
 version = "1.0.0"
 
 val ideaHome = providers.gradleProperty("ideaHome").orNull
-val localIdeaBuild = ideaHome?.let { file("$it/build.txt").readText().substringAfter('-').substringBefore('.').toInt() }
+val localIdeaBuild = ideaHome?.let { home ->
+    // On a Mac, the file is inside the app.
+    val build = listOf("build.txt", "Contents/Resources/build.txt").map { file("$home/$it") }.first { it.exists() }
+    build.readText().substringAfter('-').substringBefore('.').toInt()
+}
 
 kotlin {
     jvmToolchain(21)
