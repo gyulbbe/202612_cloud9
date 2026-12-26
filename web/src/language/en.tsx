@@ -211,7 +211,7 @@ export const en = {
     settings: (map: string, side: Side, longest?: number) => [
       `A custom game, Standard, on ${capital(map)}. The friends start as ${side === 'defense' ? 'defenders' : 'attackers'}.`,
       'In the lobby, switch on the replay and “Allow Cheats”. The replay shows later what worked. “Allow Cheats” is what VALORANT calls its own practice settings.',
-      'In the game, press Esc and open Cheats. “Infinite Creds” lets everybody buy everything.',
+      'In the game, press Esc and open Cheats. Switch on “Infinite Creds” and check that all five can buy everything.',
       ...(longest ? [`A buy phase has 30 seconds, and the longest setup here takes about ${longest}. So press “Pause Match Timer” when a buy phase begins, and again when all five say that they are ready.`] : []),
       'Everybody in it has agreed to this. Never use it in a real match.',
     ],
