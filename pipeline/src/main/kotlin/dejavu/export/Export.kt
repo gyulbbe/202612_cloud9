@@ -84,10 +84,13 @@ class Export(private val film: Film, private val out: Path, private val results:
         /** Cloud9 and Cloud9 GC. */
         val HOME = listOf("79", "3429")
         /**
-         * The rehearsals in the public demo: NRG as Cloud9 met them, and FlyQuest Red for whoever meets them next in Game
-         * Changers. Rounds are excerpts of licensed data, so there are only a few of them.
+         * The rehearsals in the public demo: NRG and Sentinels as Cloud9 met them, and FlyQuest Red for whoever meets them
+         * next in Game Changers. Rounds are excerpts of licensed data, so there are only a few of them.
          */
-        private val IN_PUBLIC = setOf("2843069-97-haven-defense", "2843069-97-haven-attack", "2972883-52324-haven-defense", "next-52324-haven-defense", "next-52324-haven-attack")
+        private val IN_PUBLIC = setOf(
+            "2843062-1079-corrode-defense", "2843069-97-haven-defense", "2843069-97-haven-attack",
+            "2972883-52324-haven-defense", "next-52324-haven-defense", "next-52324-haven-attack", "next-52324-split-defense",
+        )
         private val JSON = Json { explicitNulls = false }
     }
 }
