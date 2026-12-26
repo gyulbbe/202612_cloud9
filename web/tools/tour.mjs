@@ -93,7 +93,7 @@ await Promise.all(Array.from({ length: 5 }, async () => {
         const [words, pill] = [tag, tag.previousElementSibling].map((e) => e.getBoundingClientRect().width)
         if (words > pill * 0.9) out.push(`"${tag.textContent}" does not fit on its tag`)
       }
-      for (const map of document.querySelectorAll('canvas[role=img]')) {
+      for (const map of [...document.querySelectorAll('canvas')].filter((c) => c.ariaLabel)) {
         const small = Object.assign(document.createElement('canvas'), { width: 60, height: 60 }).getContext('2d')
         small.drawImage(map, 0, 0, 60, 60)
         const count = {}
