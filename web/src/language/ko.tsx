@@ -651,6 +651,7 @@ export const ko: Language = {
       }. ${teamOf(team)}이 ${r.won ? '이겼' : '졌'}습니다.`,
     score: (said, did, strong) => (
       <>
+    ahead: (round) => `라운드 ${round}, 아직 하지 않음`,
         습관: 예상 {strong(`${said}회`)}, 실제 {strong(`${did}회`)}
       </>
     ),

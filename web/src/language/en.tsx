@@ -645,6 +645,7 @@ export const en = {
         We said {strong(said)}, they did it {strong(did)} times
       </>
     ),
+    ahead: (round: number) => `Round ${round}, not played yet`,
     whole: (said: number, did: number) => `· whole match ${said} and ${did}`,
   },
 

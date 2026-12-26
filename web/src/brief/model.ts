@@ -1,5 +1,6 @@
 import type { Brief, Choice, Fixture, Kind, MapBrief, Side, Spot, Tell } from '../data/types'
 import { asked } from '../engine'
+import { HALF } from './live'
 
 /** A spot that made it onto the brief. */
 export interface Habit {
@@ -142,6 +143,9 @@ export function roundsOf(fixture: Fixture | undefined, brief: Brief, map: string
 }
 
 export type SideRound = ReturnType<typeof roundsOf>[number]
+
+/** Of how many rounds a side has, a coach can know at this moment: twelve, until the match is won before or goes to overtime. */
+export const knownRounds = (played: number, all: number) => (played < all ? Math.max(HALF, played + 1) : all)
 
 /** What the numbered habits promised for the first [played] rounds, and what happened. The proof page counts the same way. */
 export function grade(habits: Habit[], played: number): { expected: number; seen: number; count: number } {

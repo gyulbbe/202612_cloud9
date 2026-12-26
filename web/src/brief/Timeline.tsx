@@ -4,7 +4,7 @@ import { onClock } from '../data/words'
 import { PISTOL } from '../engine'
 import { useLanguage } from '../language/Languages'
 import type { Strong } from '../language/parts'
-import { grade, type Habit, type SideRound } from './model'
+import { grade, knownRounds, type Habit, type SideRound } from './model'
 import { RoundCell } from './RoundCell'
 
 interface Props {
@@ -114,17 +114,20 @@ export function Timeline({ rounds, round, onRound, habits, sheet, team, attackin
           {t.before}
         </button>
         <ol ref={strip} className="grid flex-1 auto-cols-[minmax(30px,1fr)] grid-flow-col gap-1 overflow-x-auto">
-          {rounds.map((r, i) => {
-            const seen = habits.filter((h) => h.kind === 'own' && h.spot.actual?.[i] === '1').length
+          {Array.from({ length: knownRounds(round, last) }, (_, i) => {
+            const number = rounds[i]?.number ?? rounds[0]!.number + i
+            const over = i < round ? rounds[i] : undefined
+            const seen = over && habits.filter((h) => h.kind === 'own' && h.spot.actual?.[i] === '1').length
             return (
-              <li key={r.number}>
+              <li key={number}>
                 <RoundCell
-                  number={r.number}
-                  label={t.cell(r.number, team, r.won, seen)}
+                  number={number}
+                  label={over ? t.cell(number, team, over.won, seen!) : t.ahead(number)}
                   seen={seen}
                   past={i < round}
                   now={round === i + 1}
-                  onClick={() => onRound(i + 1)}
+                  // The match can be over before this round.
+                  onClick={() => onRound(Math.min(last, i + 1))}
                 />
               </li>
             )

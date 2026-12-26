@@ -16,7 +16,7 @@ import { Header } from './Header'
 import { Lineup } from './Lineup'
 import { useMarks } from './live'
 import { MapStage } from './MapStage'
-import { hangsOn, habitsOf, isSure, lineupOf, numbered, roundsOf, SAFE_PICK, stageOf, type Habit, type OnAgent } from './model'
+import { hangsOn, habitsOf, isSure, knownRounds, lineupOf, numbered, roundsOf, SAFE_PICK, stageOf, type Habit, type OnAgent } from './model'
 import { MinorHabits } from './MinorHabits'
 import { SetupCard, WorstEarly } from './SetupCard'
 import { useOneSheet } from './paper'
@@ -152,7 +152,7 @@ export function BriefPage({ index, maps, view, go, onPrintAll, paper = false }: 
       open={open}
       onOpen={setOpen}
       played={played}
-      total={rounds.length}
+      total={knownRounds(played, rounds.length)}
       marks={fixture ? undefined : marks}
       ours={ours}
       sites={sheet.sites.map((s) => s.label)}

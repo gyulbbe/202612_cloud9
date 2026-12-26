@@ -206,6 +206,7 @@ await step('the proof page lists every brief, and what it says is what the repla
   const [said, did] = (await row.getByRole('cell').allInnerTexts()).slice(-2)
   await row.getByRole('link').click()
   await page.getByText('Nothing below has happened yet').waitFor()
+  assert.equal(await page.getByRole('button', { name: /^Round \d+, not played yet$/ }).count(), 12, 'nobody knows yet how many rounds there will be')
   await page.getByRole('button', { name: /^Round \d+, / }).last().click()
   assert.ok((await page.getByText(/We said \d+, they did it/).innerText()).endsWith(`whole match ${said} and ${did}`))
 })

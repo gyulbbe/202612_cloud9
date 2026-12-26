@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { brief, fixture, map, spot } from '../test/made-up'
 import type { Choice } from '../data/types'
-import { fateOf, grade, habitsOf, hangsOn, isSure, leadsTo, lineupOf, roundsOf, sheetsOf, stageOf } from './model'
+import { fateOf, grade, habitsOf, hangsOn, isSure, knownRounds, leadsTo, lineupOf, roundsOf, sheetsOf, stageOf } from './model'
 import { costsOf, setupsOf, worstOf } from './setups'
 
 const habits = (...spots: ReturnType<typeof spot>[]) => {
@@ -179,4 +179,11 @@ it('finds the rounds in which the scouted team played a side', () => {
   ])
   expect(roundsOf(fixture, brief(), 'haven', 'attack').map((r) => r.number)).toEqual([13])
   expect(roundsOf(undefined, brief(), 'haven', 'attack')).toEqual([])
+})
+
+it('does not give away before the end how many rounds a side will have', () => {
+  // The match was won in the eleventh of them.
+  expect([0, 5, 10, 11].map((played) => knownRounds(played, 11))).toEqual([12, 12, 12, 11])
+  expect([0, 11, 12, 13, 14].map((played) => knownRounds(played, 14))).toEqual([12, 12, 13, 14, 14])
+  expect(knownRounds(0, 0)).toBe(0)
 })

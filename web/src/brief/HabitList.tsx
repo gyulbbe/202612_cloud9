@@ -33,7 +33,7 @@ interface Props {
   onActive: (...keys: string[]) => void
   open: string | null
   onOpen: (key: string | null) => void
-  /** Rounds of this side that have been played, of the total. Zero before the match. */
+  /** Rounds of this side that have been played, of as many as anybody knows of by then. Zero before the match. */
   played: number
   total: number
   /** Set while tracking a match by hand. */
@@ -151,7 +151,7 @@ function Row({ habit, ...p }: { habit: Habit } & Props) {
         </span>
         <span className="col-span-2 col-start-2 mt-2 flex min-h-4 flex-wrap items-center gap-x-2 gap-y-1">
           {today ? (
-            <Squares rounds={today} ahead={(spot.actual?.length ?? total) - today.length} size="big" now={today.length - 1} />
+            <Squares rounds={today} ahead={total - today.length} size="big" now={today.length - 1} />
           ) : (
             spot.tape.slice(0, 3).map((t) => <Squares key={t.match} rounds={asked(t.rounds)} />)
           )}
