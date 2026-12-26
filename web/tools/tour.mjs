@@ -59,6 +59,14 @@ const isPrinted = (stop) => +width >= 1400 && /^#\/brief(\/[^/?]+){4}$/.test(sto
 /** A4 in landscape inside the margins that app.css sets, in CSS pixels. */
 const PAPER = { width: 1054, height: 725 }
 const isTeamBrief = (stop) => /^#\/brief\/[^/?]+\/[^/?]+$/.test(stop)
+/** Runs in the page. An empty map has hardly more than one color. */
+const isDrawn = () => [...document.querySelectorAll('canvas')].filter((c) => c.ariaLabel).every((map) => {
+  const small = Object.assign(document.createElement('canvas'), { width: 60, height: 60 }).getContext('2d')
+  small.drawImage(map, 0, 0, 60, 60)
+  const count = {}
+  for (const color of new Uint32Array(small.getImageData(0, 0, 60, 60).data.buffer)) count[color] = (count[color] ?? 0) + 1
+  return Math.max(...Object.values(count)) < 3600 * 0.95
+})
 const browser = await chromium.launch({ channel: 'chrome' })
 const total = stops.length
 await Promise.all(Array.from({ length: 5 }, async () => {
@@ -75,6 +83,8 @@ await Promise.all(Array.from({ length: 5 }, async () => {
     await page.evaluate((h) => { location.hash = h }, here)
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
     await page.waitForSelector('h1', { timeout: 15_000 }).catch(() => report('no headline'))
+    // The floor plan can come later than the headline.
+    await page.waitForFunction(isDrawn, undefined, { timeout: 5000 }).catch(() => report('the map is empty'))
     const found = await page.evaluate(() => {
       const out = []
       const text = document.body.innerText + [...document.querySelectorAll('[aria-label],[title]')].map((e) => `${e.getAttribute('aria-label')} ${e.getAttribute('title') ?? ''}`).join(' ').replaceAll('null', '')
@@ -92,13 +102,6 @@ await Promise.all(Array.from({ length: 5 }, async () => {
       for (const tag of document.querySelectorAll('main svg rect + text')) {
         const [words, pill] = [tag, tag.previousElementSibling].map((e) => e.getBoundingClientRect().width)
         if (words > pill * 0.9) out.push(`"${tag.textContent}" does not fit on its tag`)
-      }
-      for (const map of [...document.querySelectorAll('canvas')].filter((c) => c.ariaLabel)) {
-        const small = Object.assign(document.createElement('canvas'), { width: 60, height: 60 }).getContext('2d')
-        small.drawImage(map, 0, 0, 60, 60)
-        const count = {}
-        for (const color of new Uint32Array(small.getImageData(0, 0, 60, 60).data.buffer)) count[color] = (count[color] ?? 0) + 1
-        if (Math.max(...Object.values(count)) > 3600 * 0.95) out.push('the map is empty')
       }
       const marks = [...document.querySelectorAll('main [data-mark]')]
       for (const m of marks) {
