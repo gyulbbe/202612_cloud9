@@ -2,6 +2,7 @@ package dejavu.habit
 
 import dejavu.World
 import dejavu.maps.Atlas
+import dejavu.maps.Kit
 import dejavu.model.Cast
 import dejavu.model.Point
 import kotlin.test.Test
@@ -49,6 +50,17 @@ class FamiliesTest {
         val pool = family.pools(film, learnUntil = 130).single()
         assertEquals(1, pool.habits.size)
         assertTrue(pool.habits[0].at!!.distanceTo(sites[0]) < 100, "the second place was first used later")
+    }
+
+    /** The app lists what is equally likely in this order. It once was another one in every run of the program. */
+    @Test
+    fun theQuestionsComeInTheOrderOfTheFilm() {
+        val setups = Kit.SENTINELS.flatMap { (agent, abilities) -> abilities.map { agent to it } }
+        val rounds = setups.map { (agent, ability) ->
+            World.round(players = World.players("red", "blue", sentinel = agent), casts = listOf(Cast(5, -10f, ability, sites[0], null)))
+        }
+        val film = Film(List(120) { World.series(it, rounds) })
+        assertEquals(setups, family.pools(film, film.matches.size).map { it.key.agent to it.key.ability })
     }
 
     @Test

@@ -45,7 +45,7 @@ class TellBook(private val film: Film, learnUntil: Int = film.matches.size, stea
             val n = rounds.first().value.sheet.sites.size
             DoubleArray(n) { s -> (rounds.count { it.value.attackedSite() == s } + 1.0) / (rounds.size + n) }
         }
-        val counts = HashMap<Pair<PoolKey, Int>, IntArray>()
+        val counts = LinkedHashMap<Pair<PoolKey, Int>, IntArray>()
         for ((i, clip) in learned) for (seen in trace.seen(i, clip)) if (!Kit.isHidden(seen.first.ability!!)) {
             counts.getOrPut(seen) { IntArray(clip.sheet.sites.size) }[clip.attackedSite()!!]++
         }

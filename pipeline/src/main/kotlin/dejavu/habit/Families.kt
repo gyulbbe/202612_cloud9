@@ -43,7 +43,8 @@ class UtilitySpots(
 
     /** Learns the spots from the matches before [learnUntil] and then looks them up in all matches. */
     fun trace(film: Film, learnUntil: Int): Trace {
-        val uses = HashMap<PoolKey, ArrayList<Use>>()
+        // Keeps the order of the film. A key has a side in it, and the hash of an enum is another one in every run.
+        val uses = LinkedHashMap<PoolKey, ArrayList<Use>>()
         film.clips.forEachIndexed { i, clip ->
             for (slot in side.slots) {
                 val agent = clip.round.players[slot].agent
