@@ -96,6 +96,21 @@ It goes both ways. When we played a match with Junie's overtime, round 13 had no
 
 [Every brief and every answer we got, word for word](docs/junie/README.md).
 
+## JetBrains Air: the update that broke our plugin
+
+[Air](https://www.jetbrains.com/air/) runs agents inside the IDE. It is part of IntelliJ IDEA 2026.3, so on December 26 we updated the IDE to try it. The first job came with the update: our own plugin no longer built. Since 2026.2, [the browser inside the IDE](https://plugins.jetbrains.com/docs/intellij/embedded-browser-jcef.html) is a plugin of its own. Whoever had followed our README with a new IDE would have got an error. And the new inspections had 15 remarks about code that had none the day before.
+
+So that is what we gave to Junie in Air. The brief lay in the folder, and the request was one sentence. After 6 minutes and 57 seconds the answer stood in the editor, above a list of the six files that had changed:
+
+| The job | What came of it |
+|---|---|
+| "Make the plugin build with both versions" | The build looks at the version of the IDE and asks for the browser only where it is a plugin |
+| "An inspection is a reader, not a boss" | Three remarks were worth a change. Twelve were not, and two of those were wrong: they wanted `val` for variables that do change. Junie looked, left them alone, and turned that rule off |
+
+Then the usual loop. Claude Code read every line and found that the version would not be found on a Mac, where that file is inside the app. It is [repaired](https://github.com/gyulbbe/202612_cloud9/commit/a717370).
+
+This is the only job that ran in Air. All others ran in a terminal. [The brief, the answer and a picture of the session](docs/junie/7-in-air-ready-for-2026-3.md).
+
 ## IntelliJ IDEA: a reviewer that reads everything
 
 An agent works in a terminal and never sees the yellow lines in the editor. So we gave it the IDE. [`tools/inspect.mjs`](tools/inspect.mjs) starts IntelliJ IDEA without a window, lets it read the whole project with [our inspection profile](.idea/inspectionProfiles/Project_Default.xml), and prints what it found as plain text an agent can act on:
