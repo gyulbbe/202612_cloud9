@@ -107,7 +107,7 @@ async function alone() {
   await page.close()
 }
 
-/** Somebody with a phone who takes over from the app, and goes back afterwards. */
+/** Somebody with a phone who takes over from the app, and then goes back. */
 async function mine() {
   const phone = await visitor(true)
   await step('whoever moves the dot gets marks for it, and the back button leads to the first page', async () => {

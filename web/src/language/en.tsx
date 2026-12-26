@@ -171,7 +171,7 @@ export const en = {
     where: (player: string, id: string) => `Where will ${player}’s ${ability(id)} come from?`,
     later: (days: number, team: string, side: Side, map: string, opponent: string, n: number) =>
       `${count(days, 'day')} later: ${team} ${DOING[side]} on ${capital(map)} against ${opponent}, ${rounds(n)}. Point at the map.`,
-    /** @param place when it was the right one by name, but not the corner of it that somebody pointed at */
+    /** With a [place] when it was the right one by name, but not the corner of it that somebody pointed at. */
     result: (right: number, of: number, place?: string) => `${right} of ${of} came from ${place ?? 'there'}`,
     said: (player: string, id: string, place: string, n: number, of: number, p: number, league: number) =>
       `${player}’s ${ability(id)} came ${at(id, place)} in ${n} of ${of} rounds. The evening before, we had said ${percent(p)}. For any other team it is ${percent(league)}.`,
@@ -205,10 +205,10 @@ export const en = {
     local: 'This page runs on your own computer, so no phone can open these. Open a seat here, or use the page that is online.',
 
     game: 'You open a private game',
-    /** @param longest seconds that somebody needs before a round, when a buy phase has fewer */
+    /** [longest] is how many seconds somebody needs before a round, when a buy phase has fewer. */
     settings: (map: string, side: Side, longest?: number) => [
       `A custom game, Standard, on ${capital(map)}. The friends start as ${side === 'defense' ? 'defenders' : 'attackers'}.`,
-      'In the lobby, switch on the replay, which shows afterwards what worked, and “Allow Cheats”. That is VALORANT’s name for its own practice settings.',
+      'In the lobby, switch on the replay, which shows afterwards what worked, and “Allow Cheats”. That is what VALORANT calls its own practice settings.',
       'In the game, press Esc and open Cheats. “Infinite Creds” lets everybody buy everything.',
       ...(longest ? [`A buy phase has 30 seconds, and the longest setup here takes about ${longest}. So press “Pause Match Timer” when a buy phase begins, and again when all five say that they are ready.`] : []),
       'Everybody in it has agreed to this. Never use it in a real match.',
@@ -253,7 +253,7 @@ export const en = {
   seat: {
     /** In a round that somebody wrote by hand, there is only the agent. */
     you: (player: string, id: string) => `Tonight you are ${player || agent(id)}`,
-    /** @param uses whether there is anything to use in one of the rounds */
+    /** [uses] says whether there is anything to use in one of the rounds. */
     how: (id: string, team: string, side: Side, map: string, n: number, uses: boolean) =>
       `${agent(id)}${team && ` for ${team}`}, ${DOING[side]} on ${capital(map)}. For ${rounds(n)}, a voice tells you where to go${uses ? ' and what to use' : ''}. After 30 seconds you play as you like.`,
     rules: (id: string) => [

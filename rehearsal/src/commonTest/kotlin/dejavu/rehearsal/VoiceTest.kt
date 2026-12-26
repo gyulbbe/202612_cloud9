@@ -83,7 +83,7 @@ class VoiceTest {
         val (soon, late) = listOf(straight, around).map { voice.setUp(it).map(Cue::from) }
         assertEquals(soon[2] + 30.0 / Stride.metersPerSecond, late[2], 1e-9, "from where the team comes in, it is 30 meters to the first thing")
         assertEquals(soon[4] + 90.0 / Stride.metersPerSecond, late[4], 1e-9, "and around the wall it is 60 meters more to the second one")
-        // At last they are sent to their start, 30 meters away.
+        // The start is 30 meters away from there.
         assertEquals(voice.setUp(around).last().until + Stride.seconds(30.0), voice.settled(around), 1e-9)
     }
 

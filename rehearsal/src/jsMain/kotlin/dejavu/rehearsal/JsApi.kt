@@ -65,7 +65,7 @@ public class StandIn(private val agent: String, start: String, x: Int, y: Int) {
     /** What they hear before the round, from the moment they ask for it. */
     public fun setUpPhrases(): Array<Phrase> = Voice().setUp(seat).phrases()
 
-    /** How many seconds after they ask for it they stand where they wait and have heard everything. */
+    /** Seconds from the moment they ask for it until they have heard everything and stand where they wait. */
     public fun settled(): Double = Voice().settled(seat)
 
     /** What they hear during the round, from [lead] seconds before it starts. */
