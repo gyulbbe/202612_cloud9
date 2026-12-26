@@ -202,7 +202,7 @@ async function together() {
   })
   await Promise.all(phones.map((phone) => phone.context().close()))
 
-  await step('afterwards somebody counts what worked, with two keys', async () => {
+  await step('afterward somebody counts what worked, with two keys', async () => {
     await coach.getByRole('link', { name: 'Count the orders' }).click()
     await coach.getByRole('heading', { name: 'How many orders worked?' }).waitFor()
     const [, of] = plain(await coach.getByText(/^Order 1 of \d+$/).innerText()).match(/of (\d+)/).map(Number)

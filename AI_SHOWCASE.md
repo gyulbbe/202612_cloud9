@@ -144,7 +144,9 @@ These three are small. But no test looks at them, and the next reader, person or
 
 The best find came from following up. After replacing the vulnerable libraries we exported all data again, to be sure the numbers had not moved. 11 of 197 files were different.
 
-It was not the libraries. Exporting twice in a row *without* any change gave different files too, 18 of them that time. Briefs are computed on many threads, and habits with equal percentages were listed in whatever order the threads finished. No test had noticed, because every single brief was correct. Now they are sorted, and two exports are byte for byte the same ([commit](https://github.com/gyulbbe/202612_cloud9/commit/56aeb2a)).
+It was not the libraries. Exporting twice in a row *without* any change gave different files too, 18 of them that time. Briefs are computed on many threads, and habits with equal percentages were listed in whatever order the threads finished. No test had noticed, because every single brief was correct. Now they are sorted ([commit](https://github.com/gyulbbe/202612_cloud9/commit/56aeb2a)).
+
+We kept comparing, and found another one. Two setups of a Killjoy, equally likely, had changed places in 2 of 194 files. This time it was not the threads: a table listed its entries by their hash codes, and the hash of an enum is another one in every run of the JVM. Now it keeps the order of the film ([commit](https://github.com/gyulbbe/202612_cloud9/commit/880134c)), and four exports with four kinds of hash codes are byte for byte the same.
 
 ## Kover: the code that no test had ever run
 
@@ -159,7 +161,7 @@ How do you test a program that grades you? Give it a league in which you know th
 | Traps that cost nothing | −1 (−6 to +5), not proven |
 | Attacks by a roll of the dice | Does not repeat |
 
-[Another test](pipeline/src/test/kotlin/dejavu/export/ExportTest.kt) exports that season twice and compares the files. We put the bug from above back in, and the test failed five times out of five.
+[Another test](pipeline/src/test/kotlin/dejavu/export/ExportTest.kt) exports that season twice and compares the files. We put the bug with the threads back in, and the test failed five times out of five. The one with the hash codes only shows from one run to the next, so [a test of its own](pipeline/src/test/kotlin/dejavu/habit/FamiliesTest.kt) looks at the order.
 
 The tests now run 96% of the lines of Kotlin. Most of the rest is the command line. Below 90%, [the check on GitHub](.github/workflows/check.yml) fails.
 

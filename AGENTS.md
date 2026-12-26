@@ -44,7 +44,7 @@ Without match data, `npm run demo-data` in `web` fetches the aggregates of the p
 - **Practice, not cheating.** The voice is for private games in which everybody has agreed to it. Nothing here reads from the game client or writes to it.
 - **The text says what the code does.** `RebuildTest` compares the engine with a program that Junie wrote from `docs/METHODOLOGY.md` alone. If you change the forecast, change the text too. Then `node tools/rebuild.mjs 5` has five sessions of an agent that has not seen the code write the program again.
 - **Say only what the data shows.** If a number has no proof behind it, the screen says so. No invented tactical advice.
-- **The same film gives the same files.** Export twice, compare: they must be byte for byte the same.
+- **The same film gives the same files.** Export twice, compare: they must be byte for byte the same. Never let a `HashMap` decide an order, because the hash of an enum is another one in every run.
 - Style with Tailwind classes; the few tokens are in `web/src/app.css`.
 - American English. Players are "they": the data includes Game Changers.
 - **Every word on screen is in `web/src/language`.** `en.tsx` says what there is to say, and TypeScript refuses a language that leaves something out. A new sentence needs its Korean twin in `ko.tsx`: 합니다체, names of players and teams in Latin letters, and never a particle right behind them ("s0m 선수가", not "s0m이"). Agents, maps, weapons, abilities and places have Korean names in `ko-names.ts`.

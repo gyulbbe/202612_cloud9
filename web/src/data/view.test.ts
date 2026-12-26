@@ -26,7 +26,7 @@ describe('links to a moment', () => {
     expect(parse('#/proof')).toEqual({ page: 'proof' })
   })
 
-  it('lead to a rehearsal, to a seat in it, and back to it afterwards', () => {
+  it('lead to a rehearsal, to a seat in it, and back to it afterward', () => {
     expect(parse(deckHref('rehearse', '1-97-haven-defense'))).toEqual({ page: 'rehearse', deck: '1-97-haven-defense' })
     expect(parse(deckHref('look', '1-97-haven-defense'))).toEqual({ page: 'look', deck: '1-97-haven-defense' })
     expect(parse(seatHref('1-97-haven-defense', 'kay/o'))).toEqual({ page: 'seat', deck: '1-97-haven-defense', agent: 'kay/o' })

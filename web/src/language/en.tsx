@@ -208,7 +208,7 @@ export const en = {
     /** [longest] is how many seconds somebody needs before a round, when a buy phase has fewer. */
     settings: (map: string, side: Side, longest?: number) => [
       `A custom game, Standard, on ${capital(map)}. The friends start as ${side === 'defense' ? 'defenders' : 'attackers'}.`,
-      'In the lobby, switch on the replay, which shows afterwards what worked, and “Allow Cheats”. That is what VALORANT calls its own practice settings.',
+      'In the lobby, switch on the replay and “Allow Cheats”. The replay shows later what worked. “Allow Cheats” is what VALORANT calls its own practice settings.',
       'In the game, press Esc and open Cheats. “Infinite Creds” lets everybody buy everything.',
       ...(longest ? [`A buy phase has 30 seconds, and the longest setup here takes about ${longest}. So press “Pause Match Timer” when a buy phase begins, and again when all five say that they are ready.`] : []),
       'Everybody in it has agreed to this. Never use it in a real match.',
