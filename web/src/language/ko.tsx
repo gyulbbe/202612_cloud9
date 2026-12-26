@@ -155,6 +155,8 @@ export const ko: Language = {
 
     real: '실제로 있었던 라운드입니다.',
     played: (who) => `방금 ${player(who)}가 되어 보셨습니다`,
+    watched: (who) => `이번에는 앱이 ${player(who)} 자리를 맡았습니다`,
+    yours: '직접 해 보기',
     when: (team, map, side, against, when, round) =>
       `${when}, ${teamOf(against)}을 상대로 ${teamOf(team)}이 ${mapOf(map)}에서 ${SIDES[side]}하던 ${round}라운드입니다. 목소리가 알려 준 자리와 시간은 모두 그 경기 그대로입니다.`,
     friends: '친구 다섯 명이 한쪽 귀에 이 목소리를 들으면, 여러분 팀은 오늘 밤 이 상대와 연습할 수 있습니다.',
@@ -177,7 +179,7 @@ export const ko: Language = {
 
     where: (who, id) => `${player(who)}의 ${abilityOf(id)}은 어디서 나올까요?`,
     later: (days, team, side, map, opponent, n) => `${days}일 뒤, ${teamOf(opponent)}을 상대로 ${teamOf(team)}이 ${mapOf(map)}에서 ${SIDES[side]}한 ${n}라운드입니다. 지도에서 한 곳을 고르세요.`,
-    result: (right, of) => `${of}번 중 ${right}번이 그곳에서 나왔습니다`,
+    result: (right, of, place) => `${of}번 중 ${right}번이 ${place ?? '그곳'}에서 나왔습니다`,
     said: (who, id, place, n, of, p, league) =>
       `${player(who)}의 ${abilityOf(id)}은 ${of}라운드 중 ${n}번 ${place}에서 나왔습니다. 경기 전날 예상은 ${percent(p)}였고, 다른 팀이라면 ${percent(league)}입니다.`,
     one: '저희가 고른 한 경기입니다.',

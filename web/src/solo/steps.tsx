@@ -113,27 +113,30 @@ export function Reveal({ stage, scene, onAgain, onAttack }: { stage: Stage; scen
   const { seat, round, solo } = stage
   const film = solo.rehearsal.film[round.match]!
   const marks = useMemo(() => scene.drill.marks, [scene])
+  /** Nobody gets praise for what the app has done. */
+  const { mine } = scene.drill
+  const [first, second] = mine ? [onAttack, onAgain] : [onAgain, onAttack]
   return (
     <>
       <p className="text-you animate-rise mb-2 font-bold md:mb-3 md:text-lg">{t.solo.real}</p>
-      <Title>{t.solo.played(seat.player)}</Title>
+      <Title>{mine ? t.solo.played(seat.player) : t.solo.watched(seat.player)}</Title>
       <Text>{t.solo.when(solo.rehearsal.name, stage.sheet.id, solo.rehearsal.side, film.against, t.date(film.match.date), round.number)}</Text>
       <ul className="animate-rise mt-4 max-w-md md:mt-5">
         {[...seat.setUp, ...seat.orders.filter((o) => o.what)].map((o, i) => (
           <li key={i} className="border-cloud/15 flex items-baseline gap-3 border-t py-1.5 md:py-2">
             <span className="font-bold">{t.order.use(o.what!)}</span>
             <span className="text-mist text-sm">{t.place(o.place)}</span>
-            <span className={`ml-auto tabular-nums ${marks[i]!.result === 'DONE' ? '' : 'text-you'}`}>{t.solo.off(marks[i]!.meters ?? undefined, marks[i]!.seconds ?? undefined)}</span>
+            {mine && <span className={`ml-auto tabular-nums ${marks[i]!.result === 'DONE' ? '' : 'text-you'}`}>{t.solo.off(marks[i]!.meters ?? undefined, marks[i]!.seconds ?? undefined)}</span>}
           </li>
         ))}
       </ul>
-      <p className="animate-rise text-mist mt-1 max-w-md text-[13px] md:mt-2 md:text-sm">{t.solo.key(seat.player, RULES.meters, RULES.seconds)}</p>
+      {mine && <p className="animate-rise text-mist mt-1 max-w-md text-[13px] md:mt-2 md:text-sm">{t.solo.key(seat.player, RULES.meters, RULES.seconds)}</p>}
       <Row>
-        <button type="button" className={BIG} onClick={onAttack}>
-          {t.solo.attack}
+        <button type="button" className={BIG} onClick={first}>
+          {mine ? t.solo.attack : t.solo.yours}
         </button>
-        <button type="button" className={SMALL} onClick={onAgain}>
-          {t.solo.again}
+        <button type="button" className={SMALL} onClick={second}>
+          {mine ? t.solo.again : t.solo.attack}
         </button>
       </Row>
     </>
@@ -184,13 +187,14 @@ export function Ask({ stage, scene, names, decks }: { stage: Stage; scene: Askin
   const guessed = useLive(() => scene.guess !== undefined)
   const told = useLive(() => scene.told)
   const over = told >= answers.length
+  const { right } = scene
   const usual = [...seen].filter((c) => c === '1').length
   const film = r.film[stage.round.match]!
   const opponent = names[r.match!.teams.find((id) => id !== r.team)!]!
   const deck = [r.match!.id, r.team, r.map, r.side].join('-')
   return (
     <>
-      <Title>{over ? t.solo.result(scene.right, answers.length) : t.solo.where(habit.player, habit.what)}</Title>
+      <Title>{over ? t.solo.result(right.n, answers.length, right.place && t.place(right.place)) : t.solo.where(habit.player, habit.what)}</Title>
       {!guessed && <Text>{t.solo.later(daysBetween(film.match.date, r.match!.date), r.name, r.side, r.map, opponent, answers.length)}</Text>}
       {guessed && (
         <ol className="mt-5 flex flex-wrap gap-1.5" aria-label={t.seenIn(usual, answers.length)}>

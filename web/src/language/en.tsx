@@ -145,6 +145,9 @@ export const en = {
 
     real: 'That round was real.',
     played: (player: string) => `You just played as ${player}`,
+    /** For whoever has touched nothing. */
+    watched: (player: string) => `The app just played ${player} for you`,
+    yours: 'Now you',
     when: (team: string, map: string, side: Side, against: string, day: string, round: number) =>
       `${team} ${DOING[side]} on ${capital(map)} against ${against}, ${day}, round ${round}. The voice gave you every place and every second from the match.`,
     friends: 'Five friends with a voice in one ear each: that is who your team can play tonight.',
@@ -168,7 +171,8 @@ export const en = {
     where: (player: string, id: string) => `Where will ${player}’s ${ability(id)} come from?`,
     later: (days: number, team: string, side: Side, map: string, opponent: string, n: number) =>
       `${count(days, 'day')} later: ${team} ${DOING[side]} on ${capital(map)} against ${opponent}, ${rounds(n)}. Point at the map.`,
-    result: (right: number, of: number) => `${right} of ${of} came from there`,
+    /** @param place when it was the right one by name, but not the corner of it that somebody pointed at */
+    result: (right: number, of: number, place?: string) => `${right} of ${of} came from ${place ?? 'there'}`,
     said: (player: string, id: string, place: string, n: number, of: number, p: number, league: number) =>
       `${player}’s ${ability(id)} came ${at(id, place)} in ${n} of ${of} rounds. The evening before, we had said ${percent(p)}. For any other team it is ${percent(league)}.`,
     one: 'One match, picked by us.',

@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { useData } from '../data/load'
 import type { Index, MapSheet, Solo } from '../data/types'
+import { parse } from '../data/view'
 import { useLanguage } from '../language/Languages'
 import { Header } from '../night/controls'
 import { useNames } from '../night/marks'
@@ -10,6 +11,11 @@ import { useSpeaker, useTongue } from '../voice/useSpeaker'
 import { cut } from '../voice/words'
 import { Asking, Attacking, Comparing, Playing, Stage, Waiting } from './scenes'
 import { Ask, Attack, Orders, Reveal, Sit } from './steps'
+
+/** What the browser remembers for its back button. Whoever comes back from another page sees the last question again. */
+interface Kept {
+  solo?: 'seat' | 'question'
+}
 
 /** The first page: one real round to play alone, before anybody explains anything. */
 export function SoloPage({ index, maps }: { index: Index; maps: MapSheet[] }) {
@@ -37,13 +43,15 @@ export function SoloPage({ index, maps }: { index: Index; maps: MapSheet[] }) {
   }, [speaker, stage, setUp, tongue])
 
   const [still] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const [scene, setScene] = useState<Scene>(() => new Waiting(stage, still))
+  const [scene, setScene] = useState<Scene>(() => ((history.state as Kept | null)?.solo === 'question' ? new Asking(stage, still) : new Waiting(stage, still)))
   // The round goes on when somebody changes the language in the middle of it, and the next words are in the new one.
   const spoken = useRef(tongue)
   useEffect(() => {
     spoken.current = tongue
   }, [tongue])
   const play = () => {
+    // From here, the back button leads to the first page and not off the site.
+    if (scene instanceof Waiting) history.pushState({ solo: 'seat' } satisfies Kept, '')
     const say = (part: number) => void speaker.play(`setup-${part}`, setUp[part]!, spoken.current)
     const playing: Playing = new Playing(
       stage,
@@ -64,6 +72,19 @@ export function SoloPage({ index, maps }: { index: Index; maps: MapSheet[] }) {
   const home = () => {
     speaker.stop()
     setScene(new Waiting(stage, still))
+  }
+  const back = useEffectEvent(() => {
+    // Going to another page is a step in the same history.
+    if (parse(window.location.hash).page === 'solo') home()
+  })
+  useEffect(() => {
+    const popped = () => back()
+    window.addEventListener('popstate', popped)
+    return () => window.removeEventListener('popstate', popped)
+  }, [])
+  const ask = () => {
+    history.replaceState({ solo: 'question' } satisfies Kept, '')
+    setScene(new Asking(stage, still))
   }
 
   const opening = useRef<HTMLDivElement>(null)
@@ -88,7 +109,7 @@ export function SoloPage({ index, maps }: { index: Index; maps: MapSheet[] }) {
           {scene instanceof Waiting && <Sit stage={stage} onSit={play} />}
           {scene instanceof Playing && <Orders scene={scene} />}
           {scene instanceof Comparing && <Reveal stage={stage} scene={scene} onAgain={play} onAttack={() => setScene(new Attacking(stage))} />}
-          {scene instanceof Attacking && <Attack stage={stage} scene={scene} onAsk={() => setScene(new Asking(stage, still))} />}
+          {scene instanceof Attacking && <Attack stage={stage} scene={scene} onAsk={ask} />}
           {scene instanceof Asking && <Ask stage={stage} scene={scene} names={index.names} decks={index.rehearsals} />}
         </section>
         <div ref={opening} className="mt-14 min-h-0 grow md:my-8 md:mr-6" />

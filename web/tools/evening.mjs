@@ -33,6 +33,8 @@ async function visitor(phone = false, inside = browser) {
   page.on('console', (m) => assert.ok(!['error', 'warning'].includes(m.type()) || /ERR_INTERNET_DISCONNECTED/.test(m.text()), m.text()))
   return page
 }
+/** How far something was from where it should have been, or that it was not there. */
+const MARK = /\d m off|not done/
 /** Waits until a sound is running on this page. */
 const hears = (page) => page.waitForFunction(() => window.sound && !window.sound.paused && !window.sound.error && window.sound.currentTime > 0.2, undefined, { timeout: 5000 })
 
@@ -65,22 +67,22 @@ async function alone() {
 
   await step('the voice leads through a real round, without anybody touching the map', async () => {
     await main.click()
-    const said = (await headlinesUntil(page, '^You just played as ', 75)).map(([text]) => text)
+    const said = (await headlinesUntil(page, '^The app just played ', 75)).map(([text]) => text)
     const { player, start, setUp, orders } = solo.rehearsal.rounds[0].seats.find((s) => s.agent === solo.rehearsal.habits[solo.habit].agent)
     const wanted = [
       ...setUp.map((o) => new RegExp(`^\\w+ (from|at) ${o.place}$`)),
       new RegExp(`^Wait at ${start.label}$`),
       ...orders.flatMap((o) => (o.what ? [/^\w+$/, /^3$/, /^2$/, /^1$/, /^Now$/] : [new RegExp(`^(Go to|Move towards) ${o.towards ?? o.place}$`)])),
-      new RegExp(`^You just played as ${player}$`),
+      new RegExp(`^The app just played ${player} for you$`),
     ]
     assert.equal(said.length, wanted.length, said.join(' | '))
     wanted.forEach((words, i) => assert.match(said[i], words))
-    const missed = await page.locator('section li', { hasText: 'not done' }).count()
-    assert.equal(missed, 0, 'whoever leaves it to the app gets everything done')
+    assert.equal(await page.locator('section li', { hasText: MARK }).count(), 0, 'nobody gets marks for what the app did')
+    await page.getByRole('button', { name: 'Now you' }).waitFor()
   })
 
   await step('the same round from the other side ends with a meeting', async () => {
-    await main.click()
+    await page.getByRole('button', { name: 'Now attack it' }).click()
     assert.equal(await headline(page), 'Now walk into it')
     await headlinesUntil(page, '^You met ', 45)
     console.log('    ', await headline(page))
@@ -92,7 +94,7 @@ async function alone() {
     await page.waitForTimeout(1500)
     const { x, y, width, height } = await page.locator('canvas').boundingBox()
     await page.mouse.click(x + width * 0.64, y + height * 0.5)
-    await page.getByText(/^\d+ of 11 came from there$/).waitFor({ timeout: 15_000 })
+    await page.getByText(/^\d+ of 11 came from (there|[A-Z][\w ]+)$/).waitFor({ timeout: 15_000 })
     const usual = [...solo.seen].filter((c) => c === '1').length
     await page.getByText(`in ${usual} of ${solo.seen.length} rounds. The evening before, we had said ${Math.round(solo.rehearsal.habits[solo.habit].p * 100)}%.`).waitFor()
   })
@@ -103,6 +105,24 @@ async function alone() {
     assert.ok(page.url().endsWith(`#/rehearse/${DECK}`))
   })
   await page.close()
+}
+
+/** Somebody with a phone who takes over from the app, and goes back afterwards. */
+async function mine() {
+  const phone = await visitor(true)
+  await step('whoever moves the dot gets marks for it, and the back button leads to the first page', async () => {
+    await phone.goto(site)
+    const sit = phone.getByRole('button', { name: 'Take the seat' })
+    await sit.tap()
+    const { x, y, width, height } = await phone.locator('canvas').boundingBox()
+    await phone.touchscreen.tap(x + width / 2, y + height * 0.3)
+    await headlinesUntil(phone, '^You just played as ', 75)
+    assert.ok((await phone.locator('section li', { hasText: MARK }).count()) > 0, 'no marks')
+    await phone.goBack()
+    await sit.waitFor()
+    assert.equal(phone.url(), site)
+  })
+  await phone.context().close()
 }
 
 /** A coach, five friends with a phone each, and one round. */
@@ -235,5 +255,5 @@ async function writer() {
 }
 
 // The five phones have to be on time, so nothing else runs beside them that could wait.
-await Promise.all([alone(), together().then(() => Promise.all([warmUp(), writer()]))])
+await Promise.all([alone(), together().then(() => Promise.all([warmUp(), writer(), mine()]))])
 await Promise.all([browser.close(), editor.close()])

@@ -21,6 +21,8 @@ export class Drill {
   readonly trail: Spot[] = []
   /** The app walks, because nobody has touched anything. */
   alone = false
+  /** Somebody has done at least a part of it. */
+  mine = false
   private untouched = 0
   /** Where the app walks when it has to catch up. */
   private goal?: Spot
@@ -49,6 +51,7 @@ export class Drill {
 
   /** Somebody pressed a key or touched the map. */
   touched() {
+    this.mine = true
     this.untouched = 0
     if (!this.alone) return
     this.alone = false

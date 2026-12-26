@@ -70,6 +70,9 @@ export class Stage {
   }
 }
 
+/** What players call this place. */
+const nearest = ({ callouts }: MapSheet, at: Spot) => callouts.toSorted((a, b) => metersTo(a, at) - metersTo(b, at))[0]!.label
+
 /** Meters from there to the first thing to put down. */
 const APPROACH = 11
 /** Close enough to read each other's name. */
@@ -332,14 +335,9 @@ export class Attacking implements Scene {
       else this.me.step(seconds)
       this.others.look(this.second, [this.me.at])
       const seat = this.stage.team.findIndex((d) => canSee(this.stage.ground, this.me.at, d.whereAt(this.second), MET))
-      if (seat >= 0) this.met = { who: this.stage.team[seat]!, seat, second: this.second, place: this.nearest(this.stage.team[seat]!.whereAt(this.second)) }
+      if (seat >= 0) this.met = { who: this.stage.team[seat]!, seat, second: this.second, place: nearest(this.stage.sheet, this.stage.team[seat]!.whereAt(this.second)) }
     }
     return { ...close(this.me.at, CLOSE_UP * 1.1, frame), quickness: 3 }
-  }
-
-  private nearest(at: Spot): string {
-    const { callouts } = this.stage.sheet
-    return callouts.toSorted((a, b) => metersTo(a, at) - metersTo(b, at))[0]!.label
   }
 
   paint(brush: Brush) {
@@ -363,17 +361,27 @@ export class Asking implements Scene {
   /** How many answers have been given. */
   told = 0
   private since = 0
+  /** Where they came from, under the name that the forecast has for its place. */
+  private readonly from: (string | undefined)[]
   constructor(
     private readonly stage: Stage,
     private readonly still: boolean,
-  ) {}
+  ) {
+    const { rehearsal, habit, seen, answers } = stage.solo
+    this.from = answers.map((a, i) => (seen[i] === '1' ? rehearsal.habits[habit]!.place : a?.label))
+  }
 
   get answers(): (Place | null)[] {
     return this.stage.solo.answers
   }
-  /** How many of them came from where somebody pointed. */
-  get right(): number {
-    return this.answers.filter((a) => a && this.guess && metersTo(a, this.guess) <= RULES.meters).length
+  /** How many of them came from where somebody pointed. Whoever hits the right site but not the corner of it gets its name. */
+  get right(): { n: number; place?: string } {
+    const { guess, answers, from } = this
+    if (!guess) return { n: 0 }
+    const place = nearest(this.stage.sheet, guess)
+    const near = answers.filter((a) => a && metersTo(a, guess) <= RULES.meters).length
+    const there = from.filter((name) => name === place).length
+    return there > near ? { n: there, place } : { n: near }
   }
   point(to: Spot) {
     if (this.guess) return
@@ -405,10 +413,9 @@ export class Asking implements Scene {
     const usual = habits[stage.solo.habit]!
     const places = new Map<string, { at: Spot; n: number; last: number }>()
     this.answers.slice(0, told).forEach((a, i) => {
-      if (!a) return
-      const isUsual = stage.solo.seen[i] === '1'
-      const label = isUsual ? usual.place : a.label
-      const place = places.get(label) ?? { at: isUsual ? usual : a, n: 0, last: i }
+      const label = this.from[i]
+      if (!a || !label) return
+      const place = places.get(label) ?? { at: stage.solo.seen[i] === '1' ? usual : a, n: 0, last: i }
       places.set(label, { ...place, n: place.n + 1, last: i })
     })
     for (const [label, { at, n, last }] of places) {
