@@ -1,18 +1,18 @@
 import type { Index, Side } from '../data/types'
-import { deckHref } from '../data/view'
+import { deckHref, writeHref } from '../data/view'
 import { useLanguage } from '../language/Languages'
 import { DEALT, minutesOf } from '../rehearse/deck'
 
 interface Props {
   index: Index
+  map: string
+  side: Side
   /** The rehearsal for this side of the map. Missing when there is too little film for one. */
   name?: string
-  /** Whether there is any habit to rehearse. */
-  any: boolean
 }
 
-/** From reading about them to playing against them. */
-export function Rehearse({ index, name, any }: Props) {
+/** From reading about them to playing against them. Where that is not possible, it says why, and what is. */
+export function Rehearse({ index, map, side, name }: Props) {
   const t = useLanguage()
   if (name && index.rehearsals.includes(name)) {
     return (
@@ -24,29 +24,39 @@ export function Rehearse({ index, name, any }: Props) {
       </p>
     )
   }
-  if (!any) return null
+  const link = 'text-ink font-semibold underline'
   return (
     <p className="text-ink-2 mt-3 text-sm print:hidden">
       {name ? (
         <>
           {t.rehearse.elsewhere}{' '}
-          {index.rehearsals.map((r, i) => {
-            const [match, team, map, side] = r.split('-') as [string, string, string, Side]
-            const day = index.fixtures.find((f) => f.id === match)?.date
-            return (
-              <span key={r}>
-                {i > 0 && ' · '}
-                <a href={deckHref('rehearse', r)} className="text-ink font-semibold underline">
-                  {t.rehearse.one(index.names[team]!, map, side)}
-                </a>
-                {day ? ` (${t.date(day)})` : ''}
-              </span>
-            )
-          })}
+          {eveningsOf(index).map(({ deck, team, map }, i) => (
+            <span key={deck}>
+              {i > 0 && ' · '}
+              <a href={deckHref('rehearse', deck)} className={link}>
+                {t.rehearse.one(index.names[team]!, map)}
+              </a>
+            </span>
+          ))}
+          .
         </>
       ) : (
         t.rehearse.tooFew
-      )}
+      )}{' '}
+      {t.rehearse.yourself((words) => (
+        <a href={writeHref(`${map}.${side}`)} className={link}>
+          {words}
+        </a>
+      ))}
     </p>
   )
+}
+
+/** One rehearsal for every team and map. Of several, the last in the list wins: the next match, and defending. */
+function eveningsOf({ rehearsals }: Index) {
+  const all = rehearsals.map((deck) => {
+    const [, team, map] = deck.split('-') as [string, string, string]
+    return { deck, team, map }
+  })
+  return [...new Map(all.map((one) => [`${one.team} ${one.map}`, one])).values()]
 }

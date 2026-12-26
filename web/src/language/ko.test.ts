@@ -88,5 +88,7 @@ describe('Korean', () => {
     same((t) => t.cost.elsewhere('…', -0.06, -0.14, 0.03, 1059))
     same((t) => t.replay.round({ number: 5, money: 3, site: 'A', clock: '1:05', won: true }, 'NRG', false))
     same((t) => t.proof.briefs.all(9, 219, 220))
+    same((t) => t.proof.briefs.others(9, 5))
+    same((t) => t.proof.evenings.title(0.355, 0.7, 0.269))
   })
 })

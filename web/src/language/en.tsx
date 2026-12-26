@@ -184,10 +184,12 @@ export const en = {
   rehearse: {
     button: 'Rehearse this',
     about: (n: number, minutes: number) => `${rounds(n)}, about ${minutes} minutes, with five friends and their phones`,
-    elsewhere: 'The public demo has the rounds to rehearse only for these:',
-    /** One of them: "NRG, Haven, defending" */
-    one: (team: string, map: string, side: Side) => `${team}, ${capital(map)}, ${DOING[side]}`,
-    tooFew: 'Too little film with the agents they bring now to pick rounds for a rehearsal.',
+    elsewhere: 'The public demo has rounds to rehearse only for',
+    /** One of them: "NRG on Haven" */
+    one: (team: string, map: string) => `${team} on ${capital(map)}`,
+    tooFew: 'There is too little film with the agents they bring now to pick rounds for a rehearsal.',
+    /** What to do then. */
+    yourself: (link: Strong): ReactNode => <>What you have seen on a stream, you can {link('write down yourself')}.</>,
 
     map: (map: string) => `${capital(map)} from above, at night, with one of the rounds on it`,
     title: (team: string, map: string) => `Play ${team} on ${capital(map)} tonight`,
@@ -249,8 +251,6 @@ export const en = {
     data: (team: string, n: number) => `Picked from ${rounds(n)} that ${team} played on this map and side with the same five agents. Match data by GRID.`,
   },
 
-  /** One of the five seats, on the phone of whoever sits in it. */
-  seat: {
   /** A round that a coach writes line by line, because it is on no film. */
   write: {
     map: (map: string) => `${capital(map)} from above, at night, with the round you are writing on it`,
@@ -287,6 +287,8 @@ export const en = {
     another: 'Something else in mind? Write a round yourself',
   },
 
+  /** One of the five seats, on the phone of whoever sits in it. */
+  seat: {
     /** In a round that somebody wrote by hand, there is only the agent. */
     you: (player: string, id: string) => `Tonight you are ${player || agent(id)}`,
     /** [uses] says whether there is anything to use in one of the rounds. */
@@ -723,7 +725,8 @@ export const en = {
     },
 
     evenings: {
-      title: (friends: number, scrim: number) => `Counted on film, an evening with five friends shows ${percent(friends)} of what comes. A scrim shows ${percent(scrim)}.`,
+      title: (friends: number, done: number, scrim: number) =>
+        `Counted on film, five friends who get ${percent(done)} right show ${percent(friends)} of what comes. A scrim against a similar team shows ${percent(scrim)}.`,
       how: (graded: number, uses: number, done: number) =>
         `Before ${graded} of these matches we asked: how much of what a team then used in the first half minute could its opponent have met the evening before, the same ability from the same place? ${number(uses)} abilities. The friends do ${percent(done)} of what they are told, because people miss things. Nobody has film of scrims, so a scrim here is as many rounds from the matches of another team, picked at random.`,
       can: (l: { seats: number; metersOff: number; asked: number; problems: number; pauses: number }) =>
@@ -746,8 +749,9 @@ export const en = {
       title: (miss: number, of: number) => `Briefs on Cloud9’s opponents: off by ${miss} in ${of}, on average`,
       all: (n: number, said: number, did: number) =>
         `All ${n} briefs on opponents of Cloud9 and Cloud9 GC with a habit that got its chance, the good days and the bad. Too many here and too few there cancel out: over all of them we said ${said} times and they did it ${did} times. Open one and play the match against it, round by round.`,
-      others: (n: number) =>
-        `The other ${n} briefs had no numbered habit, or only on agents that stayed home. Most of what a team does is what every team does, and then the brief says so.`,
+      /** For [unseen] of these there was nothing to learn from. */
+      others: (n: number, unseen: number) =>
+        `The other ${n} briefs have nothing to count. For ${unseen} of them the data had no earlier match of that team on these maps. The rest had no numbered habit, or only on agents that stayed home: most of what a team does is what every team does, and then the brief says so.`,
       opponent: 'Opponent',
     },
 

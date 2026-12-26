@@ -106,7 +106,7 @@ export function SoloPage({ index, maps }: { index: Index; maps: MapSheet[] }) {
               : '-mt-12 max-h-[72%] overflow-y-auto from-75% pt-12 pb-7 md:mt-0 md:flex md:max-h-none md:w-[clamp(360px,42vw,640px)] md:flex-col md:justify-center-safe md:bg-none md:px-8 md:py-20'
           }`}
         >
-          {scene instanceof Waiting && <Sit stage={stage} onSit={play} />}
+          {scene instanceof Waiting && <Sit stage={stage} decks={index.rehearsals} onSit={play} />}
           {scene instanceof Playing && <Orders scene={scene} />}
           {scene instanceof Comparing && <Reveal stage={stage} scene={scene} onAgain={play} onAttack={() => setScene(new Attacking(stage))} />}
           {scene instanceof Attacking && <Attack stage={stage} scene={scene} onAsk={ask} />}

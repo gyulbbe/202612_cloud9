@@ -5,7 +5,7 @@ import { useLanguage } from '../language/Languages'
 import { BIG, Fuse, isTouch, SMALL, Spoken } from '../night/controls'
 import { useKeys, useLive } from '../night/live'
 import { leftOf } from '../night/part'
-import { briefOf } from '../rehearse/deck'
+import { briefOf, nameOf } from '../rehearse/deck'
 import { RULES } from '../rehearsal'
 import { bigWords } from '../voice/words'
 import { PAUSE, type Asking, type Attacking, type Comparing, type Playing, type Stage } from './scenes'
@@ -22,8 +22,10 @@ function Row({ children }: { children: ReactNode }) {
   return <div className="animate-rise mt-5 flex flex-wrap items-center gap-x-6 gap-y-4 md:mt-6">{children}</div>
 }
 
-export function Sit({ stage, onSit }: { stage: Stage; onSit: () => void }) {
+/** Whoever has no time to play finds the rest from here. [decks] are the rehearsals to open. */
+export function Sit({ stage, decks, onSit }: { stage: Stage; decks: string[]; onSit: () => void }) {
   const t = useLanguage().solo
+  const deck = nameOf(stage.solo.rehearsal)
   return (
     <>
       <Title>{t.title}</Title>
@@ -34,10 +36,15 @@ export function Sit({ stage, onSit }: { stage: Stage; onSit: () => void }) {
         </button>
         <span className="text-mist text-sm">{t.sound}</span>
       </Row>
-      <p className="animate-rise mt-5 md:mt-7">
+      <p className="animate-rise mt-5 flex flex-wrap gap-x-6 gap-y-3 md:mt-7">
         <a className={SMALL} href={briefOf(stage.solo.rehearsal)}>
           {t.why}
         </a>
+        {decks.includes(deck) && (
+          <a className={SMALL} href={deckHref('rehearse', deck)}>
+            {t.five}
+          </a>
+        )}
       </p>
     </>
   )
@@ -191,7 +198,7 @@ export function Ask({ stage, scene, names, decks }: { stage: Stage; scene: Askin
   const usual = [...seen].filter((c) => c === '1').length
   const film = r.film[stage.round.match]!
   const opponent = names[r.match!.teams.find((id) => id !== r.team)!]!
-  const deck = [r.match!.id, r.team, r.map, r.side].join('-')
+  const deck = nameOf(r)
   return (
     <>
       <Title>{over ? t.solo.result(right.n, answers.length, right.place && t.place(right.place)) : t.solo.where(habit.player, habit.what)}</Title>

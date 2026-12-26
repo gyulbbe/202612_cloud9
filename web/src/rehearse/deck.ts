@@ -5,6 +5,9 @@ import { RULES, standInFor } from '../rehearsal'
 /** Where a coach reads why these rounds were picked. */
 export const briefOf = ({ match, team, map, side }: Rehearsal) => href({ page: 'brief', match: match?.id ?? 'next', team, map, side, mode: 'again', round: 0 })
 
+/** The name of a rehearsal, as the pipeline gives it. */
+export const nameOf = ({ match, team, map, side }: Rehearsal) => [match?.id ?? 'next', team, map, side].join('-')
+
 /** So many rounds the pipeline picks for a rehearsal. */
 export const DEALT = 6
 /** Seconds from one buy phase to the next, when most of a round is played and the clock is paused until everybody is ready. */

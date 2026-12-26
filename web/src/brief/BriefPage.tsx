@@ -283,7 +283,7 @@ export function BriefPage({ index, maps, view, go, onPrintAll, paper = false }: 
                 {t.brief.unseen(team.name, map.map)} {t.brief.otherFilm(elsewhere)}
               </p>
             )}
-            <Rehearse index={index} name={map[side].rehearsal} any={own.length > 0} />
+            <Rehearse index={index} map={map.map} side={side} name={map[side].rehearsal} />
             <WorstEarly setups={setups} sheet={sheet} onWhy={() => bring(price)} />
             {clips.length > 0 && (
               <p className="mt-1.5 text-[15px] print:hidden">

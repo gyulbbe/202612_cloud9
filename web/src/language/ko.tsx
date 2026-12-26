@@ -190,8 +190,9 @@ export const ko: Language = {
     button: '이 습관으로 연습하기',
     about: (n, minutes) => `친구 다섯 명과 휴대폰으로 ${n}라운드, 약 ${minutes}분`,
     elsewhere: '공개 데모에는 다음 연습만 들어 있습니다.',
-    one: (team, map, side) => `${team}, ${mapOf(map)} ${SIDES[side]}`,
+    one: (team, map) => `${teamOf(team)}의 ${mapOf(map)}`,
     tooFew: '지금 쓰는 요원들로 치른 기록이 적어서 연습할 라운드를 고를 수 없습니다.',
+    yourself: (link) => <>방송에서 본 라운드가 있다면 {link('직접 쓸 수')} 있습니다.</>,
 
     map: (map) => `위에서 내려다본 밤의 ${mapOf(map)}입니다. 고른 라운드가 그 위에서 움직입니다.`,
     title: (team, map) => `오늘 밤 ${mapOf(map)}에서 ${teamOf(team)}과 붙어 보세요`,
@@ -251,7 +252,6 @@ export const ko: Language = {
     count: '지킨 지시 세기',
     data: (team, n) => `${teamOf(team)}이 이 맵에서 같은 요원 다섯 명으로 치른 ${n}라운드 중에서 골랐습니다. 경기 데이터는 GRID에서 제공했습니다.`,
   },
-  seat: {
   write: {
     map: (map) => `위에서 내려다본 밤의 ${mapOf(map)}입니다. 쓰고 있는 라운드가 그 위에서 움직입니다.`,
     title: '라운드를 직접 써 보세요',
@@ -283,6 +283,7 @@ export const ko: Language = {
     change: '이 라운드 고치기',
     another: '생각해 둔 라운드가 있다면 직접 써 보세요',
   },
+  seat: {
     you: (who, id) => `오늘 밤 당신은 ${who ? player(who) : agentOf(id)}입니다`,
     how: (id, team, side, map, n, uses) =>
       `${team && `${teamOf(team)}이 `}${mapOf(map)}에서 ${SIDES[side]}할 때의 ${agentOf(id)} 자리입니다. ${n}라운드 동안 목소리가 ${uses ? '어디로 가고 무엇을 쓸지' : '어디로 갈지'} 알려 줍니다. 30초가 지나면 마음대로 하세요.`,
@@ -723,7 +724,8 @@ export const ko: Language = {
     },
 
     evenings: {
-      title: (friends, scrim) => `경기 기록으로 계산하면, 친구 다섯과 연습할 때 다음 경기에 나올 것의 ${percent(friends)}를 미리 만납니다. 비슷한 팀과의 연습 경기는 ${percent(scrim)}입니다.`,
+      title: (friends, done, scrim) =>
+        `경기 기록으로 계산하면, 지시의 ${percent(done)}를 지킨 친구 다섯은 다음 경기에 나올 것의 ${percent(friends)}를 미리 보여 줍니다. 비슷한 팀과의 연습 경기는 ${percent(scrim)}입니다.`,
       how: (graded, uses, done) =>
         `이 가운데 ${number(graded)}경기로 계산했습니다. 상대가 라운드 첫 30초에 쓴 스킬 중 전날 저녁에 이미 만난 것, 곧 같은 자리에서 나온 같은 스킬이 얼마나 되는지 셌습니다. 스킬은 모두 ${number(uses)}번입니다. 사람은 놓치는 것이 있으므로 친구들은 지시의 ${percent(done)}만 지킨다고 보았습니다. 연습 경기는 기록이 남지 않으므로, 다른 팀의 실제 경기에서 같은 수의 라운드를 무작위로 뽑아 대신했습니다.`,
       can: (l) =>
@@ -746,8 +748,8 @@ export const ko: Language = {
       title: (miss, of) => `Cloud9 상대 팀 리포트: 예상한 횟수는 평균 ${of}회, 실제와의 차이는 평균 ${miss}회입니다`,
       all: (n, said, did) =>
         `Cloud9, Cloud9 GC 팀이 만난 상대 팀의 리포트 중 습관이 나올 기회가 있었던 ${n}개입니다. 잘 맞은 날도, 빗나간 날도 모두 보여 줍니다. 예상보다 많이 나온 경기와 적게 나온 경기가 서로 상쇄되어, 모두 합하면 예상은 ${number(said)}회, 실제는 ${number(did)}회입니다. 하나를 열어 라운드마다 실제 경기와 비교해 보세요.`,
-      others: (n) =>
-        `나머지 ${n}개 리포트에는 번호를 붙일 만한 습관이 없었거나, 있어도 그 요원이 나오지 않았습니다. 한 팀이 하는 행동은 대개 다른 팀도 모두 하는 행동이고, 그럴 때는 리포트에 그렇게 적습니다.`,
+      others: (n, unseen) =>
+        `나머지 ${n}개 리포트에는 셀 것이 없습니다. 그중 ${unseen}개는 그 팀이 그 맵들에서 치른 지난 경기가 자료에 없었습니다. 나머지는 번호를 붙일 만한 습관이 없었거나, 있어도 그 요원이 나오지 않았습니다. 한 팀이 하는 행동은 대개 다른 팀도 모두 하는 행동이고, 그럴 때는 리포트에 그렇게 적습니다.`,
       opponent: '상대 팀',
     },
 

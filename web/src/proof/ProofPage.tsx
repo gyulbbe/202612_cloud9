@@ -29,6 +29,7 @@ export function ProofPage({ index }: { index: Index }) {
   const best = r.answers.find((a) => a.proven)!
   const briefs = index.scores.filter((s) => !index.home.includes(s.team))
   const opponents = briefs.filter((s) => s.expected > 0)
+  const others = briefs.filter((s) => !s.expected)
   const sum = (key: 'expected' | 'actual') => Math.round(opponents.reduce((n, s) => n + s[key], 0))
   const miss = opponents.reduce((n, s) => n + Math.abs(s.expected - s.actual), 0) / opponents.length
   const kind = (money: string) => r.money.find((m) => m.money === money)!
@@ -75,7 +76,7 @@ export function ProofPage({ index }: { index: Index }) {
         <Terms />
       </Claim>
 
-      <Claim title={t.evenings.title(shownBy(r.practice, evening.rounds, USUAL), evening.similar.met)} chart={<Evenings practice={r.practice} />}>
+      <Claim title={t.evenings.title(shownBy(r.practice, evening.rounds, USUAL), USUAL, evening.similar.met)} chart={<Evenings practice={r.practice} />}>
         <p>{t.evenings.how(r.practice.matches, r.practice.uses, USUAL)}</p>
         <p>{t.evenings.can(r.practice.listeners)}</p>
         <p className="text-base">{t.evenings.learned}</p>
@@ -83,7 +84,7 @@ export function ProofPage({ index }: { index: Index }) {
 
       <Claim title={t.briefs.title(Math.round(miss), Math.round(sum('expected') / opponents.length))} chart={<Briefs scores={opponents} index={index} />}>
         <p>{t.briefs.all(opponents.length, sum('expected'), sum('actual'))}</p>
-        <p className="text-base">{t.briefs.others(briefs.length - opponents.length)}</p>
+        <p className="text-base">{t.briefs.others(others.length, others.filter((s) => !s.film).length)}</p>
       </Claim>
 
       <Claim title={t.repeats.title(worse, r.families.length)} chart={<Repeats families={r.families} />}>
