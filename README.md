@@ -2,7 +2,7 @@
 
 **You found their habits. Now play against them.**
 
-[Take a seat](https://gyulbbe.github.io/202612_cloud9/) · [Tonight: NRG on Haven](https://gyulbbe.github.io/202612_cloud9/#/rehearse/2843069-97-haven-defense) · [The coach's board](https://gyulbbe.github.io/202612_cloud9/#/brief) · [Does it work?](https://gyulbbe.github.io/202612_cloud9/#/proof) · [Methodology](docs/METHODOLOGY.md) · [Built with JetBrains tools](AI_SHOWCASE.md)
+[Take a seat](https://gyulbbe.github.io/202612_cloud9/) · [Film, three minutes](https://youtu.be/fVgbkykZGs0) · [Tonight: NRG on Haven](https://gyulbbe.github.io/202612_cloud9/#/rehearse/2843069-97-haven-defense) · [The coach's board](https://gyulbbe.github.io/202612_cloud9/#/brief) · [Does it work?](https://gyulbbe.github.io/202612_cloud9/#/proof) · [Methodology](docs/METHODOLOGY.md) · [Built with JetBrains tools](AI_SHOWCASE.md)
 
 ![The same second of the same round on two phones and on the coach's map: Viper is told to go to A Link, Sova hears “now” for a dart](docs/images/tonight.webp)
 
