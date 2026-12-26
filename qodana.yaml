@@ -11,4 +11,8 @@ exclude:
       - pipeline/src/main/resources/maps.json
       - docs/results
       - web/package-lock.json
+  - name: XmlHighlighting
+    paths:
+      # The plugin is a build of its own, so its platform is unknown here. JetBrains' plugin verifier reads this file.
+      - plugin/src/main/resources/META-INF/plugin.xml
 failThreshold: 0
