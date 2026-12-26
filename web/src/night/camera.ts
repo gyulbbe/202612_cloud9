@@ -44,7 +44,8 @@ export class Camera {
 
   /** Moves on to another shot. The higher the quickness, the sooner it is there. Infinity jumps. */
   follow(shot: Shot, frame: Frame, seconds: number, quickness: number) {
-    const k = 1 - Math.exp(-seconds * quickness)
+    // The first picture comes before any time has passed, and zero times infinity is no number.
+    const k = quickness === Infinity ? 1 : 1 - Math.exp(-seconds * quickness)
     const [x, y] = middleOf(frame)
     const s = this.shot
     this.shot = { x: s.x + (shot.x - s.x) * k, y: s.y + (shot.y - s.y) * k, scale: s.scale * (shot.scale / s.scale) ** k }

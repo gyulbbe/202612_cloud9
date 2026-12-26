@@ -93,6 +93,13 @@ await Promise.all(Array.from({ length: 5 }, async () => {
         const [words, pill] = [tag, tag.previousElementSibling].map((e) => e.getBoundingClientRect().width)
         if (words > pill * 0.9) out.push(`"${tag.textContent}" does not fit on its tag`)
       }
+      for (const map of document.querySelectorAll('canvas[role=img]')) {
+        const small = Object.assign(document.createElement('canvas'), { width: 60, height: 60 }).getContext('2d')
+        small.drawImage(map, 0, 0, 60, 60)
+        const count = {}
+        for (const color of new Uint32Array(small.getImageData(0, 0, 60, 60).data.buffer)) count[color] = (count[color] ?? 0) + 1
+        if (Math.max(...Object.values(count)) > 3600 * 0.95) out.push('the map is empty')
+      }
       const marks = [...document.querySelectorAll('main [data-mark]')]
       for (const m of marks) {
         // Not the ripple of what just happened: it grows over the edge while it fades.

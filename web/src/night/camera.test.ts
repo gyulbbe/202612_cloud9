@@ -30,6 +30,13 @@ describe('the camera', () => {
     expect(slow.toScreen(to)).toEqual([700, 250])
   })
 
+  it('jumps without waiting for the clock', () => {
+    const to = close({ x: 4000, y: 0 }, 25, screen)
+    const camera = new Camera(close({ x: 0, y: 0 }, 100, screen), screen)
+    camera.follow(to, screen, 0, Infinity)
+    expect(camera.shot).toEqual(to)
+  })
+
   it('finds the box around some points', () => {
     expect(around([{ x: 10, y: 20 }, { x: -10, y: 40 }], 5)).toEqual([-15, 15, 30, 30])
   })

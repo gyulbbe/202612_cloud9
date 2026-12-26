@@ -55,7 +55,8 @@ export function Night({ sheet, scene, opening, label }: Props) {
     }
     const draw = (at: number) => {
       request = requestAnimationFrame(draw)
-      const seconds = Math.min((at - last) / 1000, LONGEST)
+      // A picture is as old as its frame, and the first frame can have begun before this did.
+      const seconds = Math.min(Math.max(at - last, 0) / 1000, LONGEST)
       last = at
       const [width, height] = [canvas.clientWidth, canvas.clientHeight]
       if (!width || !height || !opening.current) return
