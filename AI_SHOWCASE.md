@@ -2,7 +2,7 @@
 
 Déjà Vu was built by one person directing AI agents. Most of the code was written by Claude Code, an agent that works in a terminal. That makes one question more important than any other: *how do you know that what the agent wrote is right?*
 
-For the forecast, the answer is the backtest and the tests: it is graded on matches it has not seen. For the code, the answer is JetBrains tools. One language carries the forecast from the backtest to the coach's screen, and an order from the film to a friend's ear. A second agent tries to prove it wrong, an IDE reads everything either of them writes, and a coverage tool shows what no test runs. Almost every step below has a commit or a file you can open.
+For the forecast, the answer is the backtest and the tests: it is graded on matches it has not seen. For the code, the answer is JetBrains tools. One language carries the forecast from the backtest to the coach's screen, and an order from the film to a friend's ear. A second agent tries to prove it wrong, an IDE reads everything either of them writes, and a coverage tool shows what no test runs. Almost every step below has a commit or a file you can open. The first commit is from December 25, 2026: at the speed at which agents write, nobody can check the code by reading alone.
 
 ```mermaid
 flowchart LR
@@ -36,7 +36,7 @@ The second module is [`rehearsal`](rehearsal/src/commonMain/kotlin/dejavu/rehear
 
 | Where | What it does there |
 |---|---|
-| JVM | makes orders for five people out of a round from film, and checks every one: 120,615 seats, and none that a person could not play |
+| JVM | makes orders for five people out of a round from film, and checks every one: 120,615 seats, and no order during a round that a person could not follow |
 | JavaScript | speaks them on five phones, each at its second |
 | IntelliJ IDEA | underlines what nobody could do, while somebody writes a round |
 | [A test](pipeline/src/test/kotlin/dejavu/rehearse/ByHandTest.kt) | keeps a round that nobody could play off the website |
@@ -49,13 +49,13 @@ Sova would have to run from C Link to A Long in two seconds, so the line is red.
 
 Our [plugin](plugin) does not have a single rule of its own. It reads the round out of Kotlin's syntax tree, hands it to `rehearsal`, and [shows the answer](plugin/src/main/kotlin/dejavu/plugin/Remarks.kt). So the editor, the tests and the phones cannot disagree.
 
-Junie built it, in [three sessions that knew nothing of each other](docs/junie/6-a-plugin-for-rounds.md). The first version worked, but was hard to follow. For the second we allowed 250 lines and got 247, some with three statements in them. That was our mistake. The third brief had no limit, but said who would open the code: "people who have never written a plugin and want to see how little it takes when the rules live in a library". They find eight short files. JetBrains' plugin verifier has no remark about them, in IntelliJ IDEA 2026.1 or in 2026.3.
+Junie built it, in [three sessions that knew nothing of each other](docs/junie/6-a-plugin-for-rounds.md). The first version worked, but was hard to follow. For the second we allowed 250 lines and got them, some with several statements in one. That was our mistake. The third brief had no limit, but said who would open the code: "people who have never written a plugin and want to see how little it takes when the rules live in a library". They find eight short files. JetBrains' plugin verifier has no remark about them, in IntelliJ IDEA 2026.1 or in 2026.3.
 
 ## Junie: the same numbers from an agent that never saw the code
 
 One engine has one weakness: there is nothing to compare it with. And whoever wrote it is a poor judge of it. So we brought in a second agent, by another maker and on another model: [Junie](https://junie.jetbrains.com/), JetBrains' coding agent, running on OpenAI's GPT-6 Luna. It got a folder with [our methodology](docs/METHODOLOGY.md), a made-up league of 160 matches, and one order: write the forecast again, without looking for our code.
 
-Three minutes later there was a Python program. It learned from the first 64 matches and forecast the rest. All 2,295 forecasts were the same as ours, to 14 digits.
+Three minutes later there was a Python program. It learned from the first 64 matches and forecast the rest. All 2,295 forecasts were the same as ours, to 12 digits.
 
 That was too good to stop there. One league can be lucky, and so can one session. So [our test](pipeline/src/test/kotlin/dejavu/habit/RebuildTest.kt) got 40 more leagues that Junie never saw, with other players, more maps and rarer abilities. And [`tools/rebuild.mjs`](tools/rebuild.mjs) gives the same brief to several sessions that know nothing of each other.
 
@@ -94,7 +94,7 @@ Besides that and the plugin, Junie had four more jobs, each in a clone without m
 
 It goes both ways. When we played a match with Junie's overtime, round 13 had no button for "none of these" ([repaired](https://github.com/gyulbbe/202612_cloud9/commit/729f3fb)). Neither agent has the last word on its own work.
 
-[Every brief and every answer, word for word](docs/junie/README.md).
+[Every brief and every answer we got, word for word](docs/junie/README.md).
 
 ## IntelliJ IDEA: a reviewer that reads everything
 

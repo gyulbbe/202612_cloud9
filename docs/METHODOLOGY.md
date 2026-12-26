@@ -54,7 +54,7 @@ independent rounds. Rounds of one match resemble each other, so twelve of them s
 
 $$p = \frac{s\,q + \sum_m w_m r_m}{s + \sum_m w_m}$$
 
-The number of times it shows up in the next match then follows a Beta-binomial distribution around $p$. It is wider the less film there is and the more the habit switches on and off between matches. That gives the "6–11 of 11 rounds" on the brief.
+The number of times it shows up in the next match then follows a Beta-binomial distribution around $p$. It is wider the less film there is and the more the habit switches on and off between matches. That gives the "6–12 of 12 rounds" on the brief: before a match nobody knows how many rounds a side will have, so it counts with the twelve of a half.
 
 **Example.** s0m's Viper wall, NRG defending on Haven, before the match on August 29, 2025. The league walls from there in 10% of rounds. For this wall the model had learned $s = 1$, $\kappa = 8$, $h = 30$ days.
 
@@ -86,7 +86,7 @@ $$v = \frac{1}{\kappa+1} + \frac{\kappa}{\kappa+1} \cdot \frac{1}{s + \sum_m w_m
   4. The first search is for all abilities together. It begins with 16, 32 and 60.
   5. Then every common ability gets a search of its own. It begins where the first search ended. The rare abilities keep the values of the first search. An ability is common if there are at least 150 pairs of a player and a match with it among the matches that are forecast. For this count, and only for it, too little film does not matter.
 
-**Is that enough?** We gave this page to [Junie](junie/5-from-the-text-alone.md), JetBrains' coding agent, with a made-up league and without our code, in 31 sessions that knew nothing of each other. Where a program came to other numbers, we looked for the sentence it had stumbled over and wrote it again. With the page as it is now, four programs out of five make the same 88,735 forecasts as ours in 41 leagues, to 14 digits, with the same ranges. (The fifth broke the first rule above.) [One of them](../pipeline/src/test/resources/rebuild/forecast.py) stays, and [a test](../pipeline/src/test/kotlin/dejavu/habit/RebuildTest.kt) compares it with the engine on every push to `main`. When this page changes, [`tools/rebuild.mjs`](../tools/rebuild.mjs) asks again.
+**Is that enough?** We gave this page to [Junie](junie/5-from-the-text-alone.md), JetBrains' coding agent, with a made-up league and without our code, in 31 sessions that knew nothing of each other. Where a program came to other numbers, we looked for the sentence it had stumbled over and wrote it again. With the page as it is now, four programs out of five make the same 88,735 forecasts as ours in 41 leagues, to 12 digits, with the same ranges. (The fifth broke the first rule above.) [One of them](../pipeline/src/test/resources/rebuild/forecast.py) stays, and [a test](../pipeline/src/test/kotlin/dejavu/habit/RebuildTest.kt) compares it with the engine on every push to `main`. When this page changes, [`tools/rebuild.mjs`](../tools/rebuild.mjs) asks again.
 
 Code: [`HabitModel`](../engine/src/commonMain/kotlin/dejavu/engine/Habit.kt), without dependencies.
 
@@ -131,7 +131,7 @@ Two tests guard this. Forecasts are handed out by one class, [`Walk`](../pipelin
 | Likely | 67% | 58% | **59%** | 628 |
 | Lean | 49% | 38% | **41%** | 1,580 |
 
-The range printed next to a habit ("6–11 of 11 rounds") is meant to hold at least four times out of five. It held for 90%, 83% and 81% of them. Among all 37 kinds of tendencies, the largest calibration error is 1.2 points.
+The range next to a habit is meant to hold at least four times out of five. Taken for as many rounds as were then played, it held for 90%, 83% and 81% of them. Among all 37 kinds of tendencies, the largest calibration error is 1.2 points.
 
 **Is it worth reading?** Only for some questions. The score is the Brier score: the squared distance between the percentage and what happened, round by round. We report the share of the **league average's** error that goes away. 0% means you might as well have prepared for an average team; negative means the report made you worse. The intervals treat whole matches as the unit, because rounds of one match resemble each other.
 
@@ -147,7 +147,7 @@ The range printed next to a habit ("6–11 of 11 rounds") is meant to hold at le
 | Which site a defender guards at the start | 5.1% ± 0.6 | 0.7% ± 1.0 |
 | … 45 seconds in | 0.5% ± 0.2 | −4.2% ± 0.6 |
 | Who holds the Operator on defense | 4.8% ± 1.2 | 0.2% ± 2.2 |
-| Where their Operator holds 20 seconds in | 0.2% ± 0.1 | −5.9% ± 1.0 |
+| Where their Operator holds 20 seconds in | 0.2% ± 0.2 | −5.9% ± 1.1 |
 | How fast they attack | 0.2% ± 0.2 | −4.0% ± 0.7 |
 | Which site they attack | 0.1% ± 0.1 | −2.9% ± 0.6 |
 
@@ -240,14 +240,16 @@ A brief says what will come. To play against it, a team needs an opponent who do
 The feed says where a player was, second by second, and what they used, when and where. Nobody can do all of that by ear. So a round is cut down to what a person can do:
 
 - **The first half minute.** By then the teams have met, and no round is like another. After 30 seconds the voice says "Now play freely".
-- **Before the round** up to four abilities, one after the other. Nobody is in a hurry.
+- **Before the round** up to four abilities, one after the other. The voice names the next one when there was time for the last: a second to react, the way there from the spawn or from the ability before, around the walls, and three seconds to put it down.
 - **During the round** up to three walks and three abilities, and two seconds between any two abilities.
 
-Which walks? The program looks at all sets of up to three that can be spoken in time and walked in time. It takes the one whose listener does the most abilities at the right place, within 3 m of where the player stood, and then stays closest to the player, second by second. It counts on somebody who needs a second to react and then runs at 5.4 m/s, the speed with a [Vandal](https://wiki.playvalorant.com/en-us/Vandal) or [Phantom](https://wiki.playvalorant.com/en-us/Phantom) in hand. It knows to a hundredth of a second how long each recording takes: an order for a walk ends when the walk has to begin, and "now" falls on the moment the ability was used. No two things are said at once. A walk that brings a listener hardly any closer is left out.
+Which walks? A walk leads from one place where the player stopped, turned, set off or used something to another, and begins at a full or a half second. Among plans of up to three such walks that can be spoken in time and walked in time, the program looks for the one whose listener does the most abilities at the right place, within 3 m of where the player stood, and then stays closest to the player, second by second. It counts on somebody who needs a second to react and then runs at 5.4 m/s, the speed with a [Vandal](https://wiki.playvalorant.com/en-us/Vandal) or [Phantom](https://wiki.playvalorant.com/en-us/Phantom) in hand. It knows to a hundredth of a second how long each recording takes: an order for a walk ends when the walk has to begin, and "now" falls on the moment the ability was used. No two things are said at once. A walk that brings a listener hardly any closer is left out.
 
 The way of a walk is the one the player took, without the loops, and around the walls. The feed can be silent about a player for seconds. If the straight line between two sightings leads through a wall, the walk goes around it, unless nobody could have been that fast (8 m/s). A place gets the name of the callout that is closest on foot. Between two rooms it is the one that can be seen from there.
 
-The program that makes the orders does not judge them. [`Check`](../rehearsal/src/commonMain/kotlin/dejavu/rehearsal/Check.kt) looks for what a person could not do: too far for the time, two things said at once, too many orders. For the rehearsals before the graded matches, 120,615 players were put into orders. Somebody who does everything they are told takes 1.9 walks, is 3.2 m away from where the player was, on average over the half minute, and uses 83% of what the player used. The check found nothing that a person could not do.
+The orders are not taken at their word. [`Check`](../rehearsal/src/commonMain/kotlin/dejavu/rehearsal/Check.kt) goes over each of them once more and looks for what a person could not do: too far for the time, two things said at once, too many orders. It counts on the same pace, so it finds mistakes in the plan, not in our idea of a person. The rehearsals before the graded matches have 120,615 seats, and a seat is one player in one round. Somebody who does everything they are told takes 1.9 walks, is 3.2 m away from where the player was, on average over the half minute, and uses 83% of what the player used. The check found no order during a round that a person could not do.
+
+**Before the round the time can run out.** A buy phase has 30 seconds, and at 0:05 everybody has to be in place. Before 57% of the rounds, at least one of the five needs longer than that. So the page of the coach asks for a pause: somebody stops the match timer until all five are ready.
 
 **What the orders cannot say** is where an ability lands. The feed knows where a player stood and which way they looked, not where the dart went. So the map marks the place and the direction and nothing else. For smokes that are set on a map (Omen, Brimstone, Clove, Astra) that is only the place where the player stood.
 
@@ -255,16 +257,18 @@ The program that makes the orders does not judge them. [`Check`](../rehearsal/sr
 
 The rounds come from the last three matches of that team on this side of the map, none older than 180 days, and only from rounds with the five agents they brought last: a lobby keeps its agents. With fewer than 12 such rounds there is no rehearsal.
 
-Six of them are played. Every numbered habit shows up about as often as we expect it in the match: one with 70% in four rounds of six. So it also stays away now and then, as it will. Of all hands of six that do this, [`Dealer`](../rehearsal/src/commonMain/kotlin/dejavu/rehearsal/Dealer.kt) takes the one with the most different things to meet, and then shuffles it.
+Six of them are played. Every numbered habit shows up about as often as we expect it in the match: one with 70% in four rounds of six. So it also stays away now and then, as it will. [`Dealer`](../rehearsal/src/commonMain/kotlin/dejavu/rehearsal/Dealer.kt) begins with a few hands of six and swaps rounds for as long as that makes a hand better: first the habits have to come up as often as they should, then as much as possible of everything on film should happen in one of the six. Then it shuffles them.
 
 ### What it is worth
 
-Somebody practices the evening before. How much of what the opponent then uses in the first half minute have they met: the same ability, from within 5 m of the same place? We counted that for 2,442 halves in 465 of the graded matches, 230,061 abilities. As everywhere on this page, the evening before knows nothing of the match.
+Somebody practices the evening before. How much of what the opponent then uses in the first half minute have they met: the same ability, from within 5 m of the same place? We counted that for 2,442 halves in 465 of the graded matches, 230,061 abilities. In the other 26 there was too little film, of the team itself or of others to compare it with. As everywhere on this page, the evening before knows nothing of the match.
+
+Nobody has film of scrims. A scrim here is six or twelve rounds from the last matches of another team on this side of the map, picked at random, and the number is the average over all ways to pick them.
 
 | The evening before | 6 rounds | 12 rounds |
 |---|---:|---:|
 | A scrim against any other team | 19.7% ± 0.4 | 26.1% ± 0.5 |
-| A scrim against one of the five teams with the most equal agents | 26.9% ± 0.6 | 35.3% ± 0.7 |
+| A scrim against one of the five teams with the most similar agents | 26.9% ± 0.6 | 35.3% ± 0.7 |
 | The best rounds of such a team, played without a mistake | 31.8% ± 0.7 | 38.2% ± 0.8 |
 | **Five friends who do 70% of their orders** | **35.5%** | **44.0%** |
 | Five friends who do all of them | 42.4% | 49.8% |
@@ -310,7 +314,7 @@ Most numbers in the model are learned from earlier matches. These are not. We pi
 
 ## 12. Data and credits
 
-- Match data by [GRID](https://grid.gg), provided for this hackathon. © GRID eSports GmbH and Riot Games. Ability supplements © 2026 Cloud9 Esports, Inc. The match data is not in this repository. The published demo, on the `gh-pages` branch, holds what its pages show: counts per square meter, shares, and marks per round for matches of Cloud9, Cloud9 GC and their opponents.
+- Match data by [GRID](https://grid.gg), provided for this hackathon. © GRID eSports GmbH and Riot Games. Ability supplements © 2026 Cloud9 Esports, Inc. The match data is not in this repository. The published demo, on the `gh-pages` branch, holds what its pages show: counts per square meter, shares, and marks per round for matches of Cloud9, Cloud9 GC and their opponents, and the orders for 30 rounds to play. For the one round on the first page, it also has where all ten players were in the first half minute.
 - Callout names and their coordinates come from the community project [valorant-api.com](https://valorant-api.com), retrieved on December 25, 2026. They are the in-game region names.
 - The floor plans are ours. Nobody handed us a picture of the maps: where ten players walked for forty thousand rounds is floor, and where nobody ever stood is wall ([`Footprint`](../pipeline/src/main/kotlin/dejavu/maps/Footprint.kt)). Only places where the feed shows somebody count. A straight line between two of them often cuts a corner through a wall.
 - The English voice is [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), an open model under the Apache License 2.0. [`tools/voice`](../tools/voice) had it say each of the 674 phrases once, and the app plays the recordings. In Korean, the voice of the visitor's own device speaks.

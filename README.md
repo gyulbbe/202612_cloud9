@@ -8,39 +8,47 @@
 
 American football teams have a scout team. It spends the week playing the next opponent, so that nobody meets that opponent for the first time on Sunday. A VALORANT team has a report about tomorrow's opponent, and then it practices against somebody else.
 
-Déjà Vu turns five friends into tomorrow's opponent. Each of them opens a page on their phone and puts in one earbud. A voice tells them where to go and what to use, as it happened in a round that this opponent really played: *"Go to C Garage. Snake bite. Three, two, one, now."* For half a minute they are NRG. Then everybody plays as they like. The team that practices does not know what is coming.
+Déjà Vu turns five friends into tomorrow's opponent. Each of them opens a page on their phone and puts in one earbud. A voice tells them where to go and what to use, as it happened in a round that this opponent really played: *"Go to C Garage. Molly. Three, two, one, now."* For half a minute they are NRG. Then everybody plays as they like. The team that practices does not know what is coming.
 
-Six rounds take about eleven minutes. There is no app, no account and nothing to study. The phones do not have to know of each other, because the clock of the game keeps them together.
+Six rounds take about thirteen minutes. There is no app, no account and nothing to study. The phones do not have to know of each other, because the clock of the game keeps them together.
 
-It is made for VALORANT and Game Changers teams with a coach, but without an analyst or a second team. It is our entry for the Cloud9 x JetBrains hackathon *Sky's the Limit* (category 1), and its examples are matches of Cloud9 and Cloud9 GC.
+This is our entry for the Cloud9 x JetBrains hackathon *Sky's the Limit* (category 1). Its examples are matches of Cloud9 and Cloud9 GC.
+
+## Who it is for
+
+- **A VALORANT or Game Changers team with a coach, but without an analyst or a second team.** "Five friends" are whoever has time tonight: substitutes, academy players, staff, or friends. They only have to know how to play the game.
+- **A team that wants to learn a play of its own.** [Write it down](#a-round-of-your-own), and all five hear their part at the right second.
+- **Fans.** Five of them can play a round that NRG really played, without having seen the match.
 
 ## An evening with it
 
 1. **Find.** [The board](https://gyulbbe.github.io/202612_cloud9/#/brief) shows what tomorrow's opponent will do again on each map, and how likely it is.
-2. **Choose.** Pick a map and a side. The app deals six rounds from their last three matches there, with the same five agents. A habit comes up in them about as often as we expect it tomorrow. If s0m's wall came every time, your team would learn something that is not true.
+2. **Choose.** Pick a map and a side. The app deals six rounds from their last three matches there, with the same five agents. A habit comes up in them about as often as we expect it tomorrow. If s0m's wall came every time, your team would learn something that is not true. (The public demo has five of these evenings, all on Haven.)
 3. **Sit.** Five friends scan a code each. A made-up round gets them used to the voice.
-4. **Face it.** Your team plays against them in a private custom game that everybody in it has agreed to. The voice tells each friend what to put down in the buy phase. At 0:05 on its clock they tap, and it counts them in.
+4. **Face it.** Your team plays against them in a private custom game that everybody in it has agreed to. The voice tells each friend what to put down in the buy phase, and the host pauses the match timer until all five are ready. At 0:05 on its clock they tap, and the voice counts them in.
 5. **Count.** The game has recorded a replay. Go through the orders in it with two keys, and you know how much of the opponent your team has met.
 
 **Alone, right now:** [the first page](https://gyulbbe.github.io/202612_cloud9/) gives you the seat of s0m, Viper for NRG, for one round. It takes a minute.
 
 ## What an evening is worth
 
-Before each of 465 matches we asked: how much of what the opponent then used in the first half minute could a team have met the evening before, the same ability from the same place?
+The forecast below was graded on 491 matches. For 465 of them there was enough film to ask one more thing: how much of what a team used in the first half minute could its opponent have met the evening before, the same ability from the same place?
 
 | The evening before | 6 rounds | 12 rounds |
 |---|---:|---:|
 | Scrim against any other team | 20% | 26% |
-| Scrim against a team with almost the same agents | 27% | 35% |
+| Scrim against one of the five teams with the most similar agents | 27% | 35% |
 | **Five friends who do 70% of what they are told** | **36%** | **44%** |
 
-Can a person do what the voice says? We turned the rounds of 120,615 players into orders. Whoever does them all is 3.2 m away from where the player was, on average, and uses 83% of what the player used. Our check found no order that asks for more than a person can do.
+All of this is counted on film. Nobody has film of scrims, so a scrim here is as many rounds from the matches of such a team, picked at random.
 
-What we do not know: whether it wins rounds. To meet something is not to learn it, and nobody has measured that yet.
+Can a person do what the voice says? We turned 120,615 seats into orders, and a seat is one player in one round. Whoever does everything they are told is 3.2 m away from where the player was, on average, and uses 83% of what the player used. Once a round has started, our check finds no order that comes too fast: everybody gets a second to react, and then runs as fast as one does with a rifle in hand. Before it, putting everything down can take longer than the buy phase. That is what the pause is for.
+
+What we do not know: how many orders five people get right, and whether such an evening wins rounds. To meet something is not to learn it.
 
 ## Why a forecast picks the rounds
 
-A scouting report says "they do this 74% of the time". Next match, it is 60%. We replayed 491 professional matches to see how much of a report survives. On 25 of the 37 questions we asked about every team, percentages counted from film predicted the next match *worse* than assuming the opponent is an average team, by more than luck explains.
+A scouting report says "they do this 74% of the time". Next match, it is 60%. We replayed those 491 matches in the order of the calendar to see how much of a report survives. On 25 of the 37 questions we asked about every team, percentages counted from film predicted the next match *worse* than assuming the opponent is an average team, by more than luck explains.
 
 So Déjà Vu looks for habits: one player using the same ability from the same place, round after round, far more often than others do. It says how likely each one is in the next match and puts the rest aside. For the habits it calls a lock, film said 88%, Déjà Vu said 83%, and they happened in 82% of rounds.
 
@@ -65,14 +73,14 @@ Everything is in English and in Korean. The country of the visitor's IP address 
 | **Who holds the Operator repeats, where does not** | The Operator heatmap says next to nothing about the next match. |
 | **Money matters, losing does not** | The same habits show up in 56% of full buys and 35% of ecos. After a lost round teams repeat them about as often as after a won one. |
 | **Early attacks into Cypher win less often** | Attacks that reach a site in the first 35 seconds win 16 percentage points less often with Cypher set up on it (95% range: 11 to 21). For Killjoy, Vyse, Chamber and Deadlock we could not prove a difference. |
-| **Openings give the site away** | Which site they attack does not repeat, but their opening utility tells you while it happens. A Sova dart from Mid Courtyard on Haven: the round goes to B 75% of the time, not the usual 18%. |
+| **Openings give the site away** | Which site they attack does not repeat, but their opening utility tells you while it happens. A Killjoy turret in Mid Shops on Pearl: the round goes to B 68% of the time, not the usual 49% ([on the board](https://gyulbbe.github.io/202612_cloud9/#/brief/2972883/52324/pearl/attack)). |
 | **Where to go instead, the data does not say** | We tested two ways to pick the site to attack: where they should stand thin, and where the same setup fell before. Neither passed. So a brief shows the rounds they lost with a setup and leaves the plan to the coach. |
 
 How each of these was measured, and what we do not claim: [Methodology](docs/METHODOLOGY.md). The main tables: [Results](docs/results/README.md).
 
 ## A round of your own
 
-You saw something on a VOD that no feed has? Write it down by the clock of the game, one short Kotlin file for each round:
+You saw something on a VOD that no feed has, or your team has a play of its own? Whoever can open an IDE writes it down by the clock of the game, one short Kotlin file for each round:
 
 ```kotlin
 val havenDefense = defense("haven") {
@@ -146,12 +154,14 @@ flowchart LR
 | [`tools/voice`](tools/voice) | Records the 674 things the voice can say. |
 | [`docs`](docs) | Methodology, generated results, and every brief that Junie got. |
 
+All of it was made for this hackathon. The first commit is from December 25, 2026. One person directed AI agents, and [the tools of JetBrains](AI_SHOWCASE.md) checked what the agents wrote.
+
 ## How it is checked
 
 | | |
 |---|---|
 | Kotlin tests | Those of the forecast and of the orders run on the JVM and again in JavaScript. The pipeline's use a made-up league, because match data never enters this repository. Two of them turn the future upside down and check that no forecast moves. Others plant habits and prices, and check that we find those and nothing else. Eight properties have to hold for 2,000 random cases each. |
-| [A second forecast](docs/junie/5-from-the-text-alone.md) | Junie, JetBrains' coding agent, wrote the forecast again from [the methodology](docs/METHODOLOGY.md#to-build-it-again) alone. [A test](pipeline/src/test/kotlin/dejavu/habit/RebuildTest.kt) compares its program with the engine: 88,735 forecasts in 41 made-up leagues, all the same. |
+| [A second forecast](docs/junie/5-from-the-text-alone.md) | Junie, JetBrains' coding agent, wrote the forecast again from [the methodology](docs/METHODOLOGY.md#to-build-it-again) alone. [A test](pipeline/src/test/kotlin/dejavu/habit/RebuildTest.kt) compares one of its programs with the engine: 88,735 forecasts in 41 made-up leagues, all the same. |
 | `./gradlew :koverLog :koverVerify` | [Kover](https://github.com/Kotlin/kotlinx-kover) counts what these tests run: 96% of the lines of Kotlin. Below 90% [the check on GitHub](.github/workflows/check.yml) fails. |
 | Web tests | What goes on a brief, how it is graded, when the voice speaks, and which language a visitor gets. |
 | `./gradlew -p plugin test` | Opens rounds in IntelliJ IDEA without a window and looks at what is red, where the icons are and what completion offers. [On GitHub](.github/workflows/plugin.yml), JetBrains' plugin verifier reads the result, too. |

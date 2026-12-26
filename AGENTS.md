@@ -40,7 +40,7 @@ Without match data, `npm run demo-data` in `web` fetches the aggregates of the p
 
 - **No forecast sees the future.** `Walk` is the only place that hands out forecasts, and `WalkTest` guards it. All a brief knows about its own match is who plays and on which maps, and `BriefsTest` guards that. Anything learned (spots, temperaments, tells, prices) takes a `learnUntil`.
 - **One engine.** Do not rewrite a formula in TypeScript. Add it to `engine` or `rehearsal` with a test and export it in `jsMain`.
-- **Nobody is told to do what a person cannot do.** `Director` makes the orders, `Check` finds what is wrong with them, and `DirectorTest` makes sure that rounds from film never have a problem.
+- **Nobody is told to do what a person cannot do.** `Director` makes the orders, `Check` finds what is wrong with them, and `DirectorTest` compares the two on made-up rounds. On film, `pipeline export` counts: `practice.listeners.problems` in `record.json` has to be 0.
 - **Practice, not cheating.** The voice is for private games in which everybody has agreed to it. Nothing here reads from the game client or writes to it.
 - **The text says what the code does.** `RebuildTest` compares the engine with a program that Junie wrote from `docs/METHODOLOGY.md` alone. If you change the forecast, change the text too. Then `node tools/rebuild.mjs 5` has five sessions of an agent that has not seen the code write the program again.
 - **Say only what the data shows.** If a number has no proof behind it, the screen says so. No invented tactical advice.
