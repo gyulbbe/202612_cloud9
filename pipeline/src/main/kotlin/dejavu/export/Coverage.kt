@@ -10,6 +10,7 @@ import dejavu.habit.Walk
 import dejavu.model.Side
 import dejavu.rehearsal.Act
 import dejavu.rehearsal.Check
+import dejavu.rehearsal.Voice
 import dejavu.rehearsal.isAlike
 import dejavu.rehearse.Deck
 import dejavu.rehearse.Decks
@@ -91,15 +92,18 @@ class Coverage(private val film: Film, private val rosters: Rosters, private val
     /** What becomes of the rounds that we dealt when everybody does what they are told. */
     fun listeners(): ListenersDto {
         val check = Check()
-        val all = film.clips.parMap { clip ->
-            Side.entries.flatMap { side -> side.slots.filter { Part(clip, side, clip.round.players[it].agent) in dealt }.map { checkNotNull(decks.take(clip, it)) to decks.seat(clip, side, clip.round.players[it].agent) } }
-        }.flatten()
+        val voice = Voice()
+        val rounds = film.clips.parMap { clip ->
+            Side.entries.map { side -> side.slots.filter { Part(clip, side, clip.round.players[it].agent) in dealt }.map { checkNotNull(decks.take(clip, it)) to decks.seat(clip, side, clip.round.players[it].agent) } }
+        }.flatten().filter { it.isNotEmpty() }
+        val all = rounds.flatten()
         return ListenersDto(
             all.size,
             r3(all.sumOf { (player, seat) -> player.steps.indices.sumOf { seat.whereAt(it.toDouble()).metersTo(player.steps[it]) } / player.steps.size } / all.size),
             r3(all.sumOf { (_, seat) -> seat.moves.size }.toDouble() / all.size),
             r3(all.sumOf { (_, seat) -> seat.setUp.size + seat.uses.size }.toDouble() / all.sumOf { (player, _) -> player.acts.size }),
             all.sumOf { (_, seat) -> check.problems(seat).size },
+            r3(rounds.count { five -> five.any { (_, seat) -> voice.settled(seat) > Voice.BUY_PHASE - Voice.LEAD } }.toDouble() / rounds.size),
         )
     }
 

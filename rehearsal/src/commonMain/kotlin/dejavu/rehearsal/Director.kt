@@ -27,13 +27,15 @@ public class Director(private val callouts: Callouts, private val voice: Voice =
      */
     public class Limits(public val setUps: Int = Seat.MOST_SET_UPS, public val moves: Int = Seat.MOST_MOVES, public val uses: Int = Seat.MOST_USES)
 
-    public fun seat(take: Take): Seat {
+    /** @param spawn where the team comes in before the round */
+    public fun seat(take: Take, spawn: Spot? = null): Seat {
         require(take.steps.isNotEmpty()) { "nobody can stand in for somebody who was not there" }
         val steps = take.steps.take(Seat.ENDS.toInt() + 1)
         val possible = take.acts.filter { it.at <= steps.lastIndex }.sortedBy { it.at }
-        val before = possible.filter { it.at < 0 }.take(limits.setUps)
+        val setUp = possible.filter { it.at < 0 }.take(limits.setUps).map { use(it, 0.0) }
+        val start = callouts.at(steps.first())
         val orders = Plan(steps, apart(possible.filter { it.at >= 0 }).take(limits.uses)).best()
-        return Seat(take.agent, before.map { use(it, 0.0) }, callouts.at(steps.first()), orders, possible.size - before.size - orders.count { it is Use })
+        return Seat(take.agent, setUp, start, orders, possible.size - setUp.size - orders.count { it is Use }, Seat.waysBefore(setUp, start, spawn, callouts.floor))
     }
 
     private fun use(act: Act, at: Double = act.at) = Use(at, callouts.at(act.spot), act.ability, act.facing)

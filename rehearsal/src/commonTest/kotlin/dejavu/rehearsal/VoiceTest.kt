@@ -3,6 +3,7 @@ package dejavu.rehearsal
 import dejavu.rehearsal.Square.A
 import dejavu.rehearsal.Square.B
 import dejavu.rehearsal.Square.C
+import dejavu.rehearsal.Square.D
 import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -72,6 +73,25 @@ class VoiceTest {
         assertTrue(cues[2].from - first.until >= Stride.seconds(0.0) + Voice.HANDS)
         assertTrue(cues[4].from - second.until >= Stride.seconds(30.0) + Voice.HANDS, "30 meters have to be walked")
         assertEquals("wait/a-site", cues.last().phrase)
+    }
+
+    @Test
+    fun itWaitsUntilTheyHaveWalkedAroundTheWalls() {
+        val things = listOf(use(0.0, "poison-cloud", A), use(0.0, "snake-bite", B))
+        val ways = listOf(Way(listOf(D, A)), Way(listOf(A, D, C, B)), Way(listOf(B, A)))
+        val (straight, around) = listOf(seat(A, setUp = things), Seat("viper", things, Square.place(A), emptyList(), before = ways))
+        val (soon, late) = listOf(straight, around).map { voice.setUp(it).map(Cue::from) }
+        assertEquals(soon[2] + 30.0 / Stride.metersPerSecond, late[2], 1e-9, "from where the team comes in, it is 30 meters to the first thing")
+        assertEquals(soon[4] + 90.0 / Stride.metersPerSecond, late[4], 1e-9, "and around the wall it is 60 meters more to the second one")
+        // At last they are sent to their start, 30 meters away.
+        assertEquals(voice.setUp(around).last().until + Stride.seconds(30.0), voice.settled(around), 1e-9)
+    }
+
+    @Test
+    fun whoeverIsThereAlreadyListensToTheEnd() {
+        val seat = seat(A, move(0.0, A, B))
+        assertEquals(voice.setUp(seat).last().until, voice.settled(seat))
+        assertTrue(voice.settled(seat) < Voice.BUY_PHASE - Voice.LEAD)
     }
 
     @Test

@@ -1,14 +1,21 @@
 import type { Practice, Rehearsal } from '../data/types'
 import { href } from '../data/view'
+import { RULES, standInFor } from '../rehearsal'
 
 /** Where a coach reads why these rounds were picked. */
 export const briefOf = ({ match, team, map, side }: Rehearsal) => href({ page: 'brief', match: match?.id ?? 'next', team, map, side, mode: 'again', round: 0 })
 
 /** So many rounds the pipeline picks for a rehearsal. */
 export const DEALT = 6
-/** Seconds from one buy phase to the next, when most of a round is played. */
-const ROUND = 110
+/** Seconds from one buy phase to the next, when most of a round is played and the clock is paused until everybody is ready. */
+const ROUND = 130
 export const minutesOf = (rounds: number) => Math.round((rounds * ROUND) / 60)
+
+/** Seconds, in steps of five, that the slowest of all seats needs before a round. Nothing when a buy phase is long enough. */
+export function longestSetUp({ rounds }: Rehearsal): number | undefined {
+  const longest = Math.max(...rounds.flatMap((r) => r.seats.map((seat) => standInFor(seat).settled())))
+  return longest > RULES.buyPhase ? Math.ceil(longest / 5) * 5 : undefined
+}
 
 /** What was counted for as many rounds as this rehearsal has. */
 export const sizeOf = (practice: Practice, rounds: number) => practice.sizes.find((s) => s.rounds === rounds)

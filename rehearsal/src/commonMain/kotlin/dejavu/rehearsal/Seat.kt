@@ -37,6 +37,7 @@ public data class Use(override val at: Double, override val place: Place, val ab
  * @property start where they stand when it starts
  * @property orders what they do during the round, in this order
  * @property leftOut how many abilities the player really used that a stand-in is not asked for
+ * @property before the ways before the round: to each thing in [setUp], one after the other, and then to [start]
  */
 public class Seat(
     public val agent: String,
@@ -44,6 +45,7 @@ public class Seat(
     public val start: Place,
     public val orders: List<Order>,
     public val leftOut: Int = 0,
+    public val before: List<Way> = waysBefore(setUp, start),
 ) {
     public val moves: List<Move> get() = orders.filterIsInstance<Move>()
     public val uses: List<Use> get() = orders.filterIsInstance<Use>()
@@ -73,8 +75,22 @@ public class Seat(
 
         /** After this many seconds everybody plays as they like. By then two teams have met, and no round is like another. */
         public const val ENDS: Double = 30.0
+
+        /**
+         * The ways of [Seat.before]. The first one begins where the team comes in.
+         *
+         * @param spawn without it, they are at their first place already
+         * @param floor leads them around the walls. Without it, they walk straight.
+         */
+        public fun waysBefore(setUp: List<Use>, start: Place, spawn: Spot? = null, floor: Floor? = null): List<Way> {
+            val stops = setUp.map { it.place.spot } + start.spot
+            return (listOf(spawn ?: stops.first()) + stops).zipWithNext { a, b -> floor?.walk(a, b) ?: Way(listOf(a, b)) }
+        }
     }
 }
+
+/** Where the side "attack" or "defense" comes in before every round. Null on a map without a name for it. */
+public fun List<Place>.spawn(side: String): Spot? = firstOrNull { it.name == if (side == "attack") "Attacker Spawn" else "Defender Spawn" }?.spot
 
 /** The pace of somebody who has to listen first. */
 public open class Stride(

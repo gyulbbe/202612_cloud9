@@ -20,7 +20,7 @@ class Report(private val r: RecordDto, private val scores: List<ScoreDto>, priva
         appendLine()
         appendLine("## Did our words come true?")
         appendLine()
-        appendLine("The numbered habits on the briefs: what a player does clearly more often than others in the same place, on an agent they were at least 20% likely to pick. Graded in the rounds in which they did pick it.")
+        appendLine("The numbered habits on the briefs: what a player does clearly more often than others in the same place, on an agent they were at least 20% likely to pick. Graded in the rounds in which they did pick it. Before a match, a brief prints the range for 12 rounds, because nobody knows how many there will be. The last column has the range for as many as were played.")
         appendLine()
         words("Our word", r.words) { it.lowercase().replaceFirstChar(Char::uppercase) }
         appendLine()
@@ -111,12 +111,12 @@ class Report(private val r: RecordDto, private val scores: List<ScoreDto>, priva
     }
 
     private fun StringBuilder.practice(p: PracticeDto) {
-        appendLine("Somebody practices the evening before. How much of what the opponent then uses in the first half minute of the rounds have they met: the same ability, from within 5 meters of the same place? Counted on ${count(p.sides)} halves in ${count(p.matches)} of the graded matches, ${count(p.uses)} abilities. ± is the 95% interval, with whole matches as the unit. To meet something is not to learn it: nobody has measured whether it wins rounds.")
+        appendLine("Somebody practices the evening before. How much of what the opponent then uses in the first half minute of the rounds have they met: the same ability, from within 5 meters of the same place? Counted on ${count(p.sides)} halves in ${count(p.matches)} of the graded matches, ${count(p.uses)} abilities. ± is the 95% interval, with whole matches as the unit. Nobody has film of scrims, so a scrim here is as many rounds from the matches of such a team, picked at random. To meet something is not to learn it: nobody has measured whether it wins rounds.")
         appendLine()
         table("The evening before", *p.sizes.map { "${it.rounds} rounds" }.toTypedArray())
         fun line(what: String, of: (PracticeSizeDto) -> String) = row(what, *p.sizes.map(of).toTypedArray())
         line("Scrim against any other team") { within(it.any) }
-        line("Scrim against one of the five teams with the most equal agents") { within(it.similar) }
+        line("Scrim against one of the five teams with the most similar agents") { within(it.similar) }
         line("The best rounds of such a team, played without a mistake") { within(it.best) }
         for (partners in listOf(5, 4, 3)) for (done in listOf(1.0, 0.8, 0.7, 0.6, 0.5)) {
             line("${NUMBERS.getValue(partners)} stand-ins who do ${if (done == 1.0) "all" else percent(done)} of their orders") { size -> tenth(size.standIns.first { it.partners == partners }.met[p.done.indexOf(done)]) }
@@ -131,13 +131,15 @@ class Report(private val r: RecordDto, private val scores: List<ScoreDto>, priva
         for (partners in listOf(5, 4, 3, 2)) line(NUMBERS.getValue(partners)) { size -> size.standIns.first { it.partners == partners }.pass?.let(::percent) ?: "never enough" }
         appendLine()
         val l = p.listeners
-        appendLine("The rounds behind these tables put ${count(l.seats)} players into orders. Somebody who does all they are told takes ${"%.1f".format(Locale.ROOT, l.walks)} walks, is ${"%.1f".format(Locale.ROOT, l.metersOff)} m away from where the player was, on average over the half minute, and uses ${percent(l.asked)} of what the player used. Orders that a person could not do: ${count(l.problems)}.")
+        appendLine("The rounds behind these tables have ${count(l.seats)} seats. A seat is one player in one round. Somebody who does all they are told there takes ${"%.1f".format(Locale.ROOT, l.walks)} walks, is ${"%.1f".format(Locale.ROOT, l.metersOff)} m away from where the player was, on average over the half minute, and uses ${percent(l.asked)} of what the player used. Orders during the round that a person could not do: ${count(l.problems)}.")
+        appendLine()
+        appendLine("Before ${percent(l.pauses)} of these rounds, at least one of the five needs longer than a buy phase to put everything down and to get to their place. Then somebody has to pause the match timer.")
     }
 
     private fun within(s: ShareDto) = "${tenth(s.met)} ± ${"%.1f".format(Locale.ROOT, 100 * s.within)}"
 
     private fun StringBuilder.words(first: String, words: List<WordDto>, name: (String) -> String) {
-        table(first, "Film said", "We said", "It happened", "Habits", "Rounds", "Count inside the range we printed (should be at least 80%)")
+        table(first, "Film said", "We said", "It happened", "Habits", "Rounds", "Count inside the range (should be at least 80%)")
         for (w in words) row(name(w.word), percent(w.film), percent(w.said), percent(w.was), count(w.habits), count(w.rounds), percent(w.inRange))
     }
 

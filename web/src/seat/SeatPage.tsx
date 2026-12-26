@@ -187,6 +187,7 @@ interface RuleProps {
 /** What somebody has to know who has just scanned the code. */
 function Rule({ deck, agent, player, missing, warmUp, onTest, onReady }: RuleProps) {
   const t = useLanguage()
+  const uses = deck.rounds.some((r) => r.seats.some((s) => s.agent === agent && (s.setUp.length > 0 || s.orders.some((o) => o.what))))
   const [tested, setTested] = useState(false)
   const test = () => {
     onTest()
@@ -197,7 +198,7 @@ function Rule({ deck, agent, player, missing, warmUp, onTest, onReady }: RulePro
       <Header />
       <div className="flex w-full max-w-xl grow flex-col justify-center-safe px-5 pb-8 md:mx-auto md:px-8">
         <h1 className="animate-rise text-[clamp(38px,11vw,64px)] leading-[1.02] font-black tracking-tight text-balance font-stretch-expanded ko:text-[clamp(32px,9.4vw,56px)] ko:leading-[1.2]">{t.seat.you(player, agent)}</h1>
-        <p className="text-mist mt-4 text-[17px] leading-relaxed">{t.seat.how(agent, deck.name, deck.side, deck.map, deck.rounds.length)}</p>
+        <p className="text-mist mt-4 text-[17px] leading-relaxed">{t.seat.how(agent, deck.name, deck.side, deck.map, deck.rounds.length, uses)}</p>
         <ol className="mt-6 space-y-3 text-[17px] leading-snug">
           {t.seat.rules(agent).map((rule, i) => (
             <li key={i} className="flex gap-3">
@@ -260,7 +261,7 @@ function Before({ part, speaker, onAgain }: { part: Part; speaker: Speaker; onAg
       big={order ? t.order.put(order.what!, t.place(order.place)) : t.order.wait(t.place(seat.start.label))}
       small={
         <>
-          {order ? t.solo.before(which, seat.setUp.length) : then ? `${t.order.start}: ${then}` : t.seat.later}
+          {order ? t.solo.before(which, seat.setUp.length) : `${t.seat.say} ${then ? `${t.order.start}: ${then}` : t.seat.later}`}
           {' · '}
           <button type="button" className={SMALL} onClick={onAgain}>
             {t.seat.repeat}

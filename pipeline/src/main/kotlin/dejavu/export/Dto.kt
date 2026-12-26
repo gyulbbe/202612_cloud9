@@ -252,6 +252,8 @@ class SeatDto(
     val player: String,
     val start: PlaceDto,
     val setUp: List<OrderDto>,
+    /** x and y of every corner of the ways before the round: from where the team comes in to each thing to set up, and then to the start. */
+    val before: List<List<Int>>,
     val orders: List<OrderDto>,
     /** How many abilities of the player nobody could have been told in time. */
     val leftOut: Int,
@@ -444,15 +446,17 @@ class PracticeSizeDto(
 /** What becomes of a round when people do exactly what they are told. */
 @Serializable
 class ListenersDto(
-    /** So many players were put into orders. */
+    /** One player in one round is one seat. */
     val seats: Int,
     /** How far somebody who listens is from where the player was, on average over the half minute. */
     val metersOff: Double,
     val walks: Double,
     /** Share of the player's abilities that they are asked for. */
     val asked: Double,
-    /** Orders that a person could not do. See [dejavu.rehearsal.Check]. */
+    /** Orders during the round that a person could not do. See [dejavu.rehearsal.Check]. */
     val problems: Int,
+    /** Share of the rounds before which at least one of the five needs more time than a buy phase has. */
+    val pauses: Double,
 )
 
 /**

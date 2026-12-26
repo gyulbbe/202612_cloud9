@@ -42,6 +42,9 @@ class ScriptTest {
         assertIs<Move>(walk)
         assertEquals(7.5, walk.at)
         assertEquals(30.0, walk.way.meters)
+        assertEquals(listOf(0.0, 42.4), seat.before.map { (it.meters * 10).toInt() / 10.0 })
+        val home = Casting(Square.places + Place("Attacker Spawn", Square.D) + Place("Defender Spawn", Square.B))
+        assertEquals(listOf(Square.B, Square.D), listOf("defense", "attack").map { home.seat(viper, it)?.before?.first()?.corners?.first() })
         // They use it wherever the last order has led them.
         assertEquals(Use(20.0, Place("B Site", Square.B), "snake-bite"), molly)
         assertEquals(emptyList(), casting.flaws(viper))

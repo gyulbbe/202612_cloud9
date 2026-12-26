@@ -200,6 +200,7 @@ export const ko: Language = {
     why: '왜 이 라운드들인가요?',
 
     seats: '친구 다섯 명이 한 자리씩 앉습니다',
+    who: '친구, 후보 선수, 아카데미 선수, 스태프 누구든 발로란트를 할 줄 알면 됩니다.',
     scan: '저마다 휴대폰으로 코드를 하나씩 찍으면 됩니다.',
     tap: '여기서 자리를 하나 고르세요. 컴퓨터로 열면 휴대폰으로 찍을 코드가 나옵니다.',
     apart: '앱도 계정도 필요 없습니다. 휴대폰끼리 연결하지 않아도 게임 시계에 맞춰 함께 움직입니다.',
@@ -208,10 +209,11 @@ export const ko: Language = {
     local: '이 페이지는 지금 이 컴퓨터에서만 열리므로 휴대폰으로는 접속할 수 없습니다. 여기서 자리를 열거나, 인터넷에 올린 페이지를 쓰세요.',
 
     game: '비공개 게임을 엽니다',
-    settings: (map, side) => [
+    settings: (map, side, longest) => [
       `사용자 설정 게임을 ${mapOf(map)}, 일반전으로 만듭니다. 친구들은 ${side === 'defense' ? '수비팀' : '공격팀'}에서 시작합니다.`,
-      '대기실에서 치트를 허용하고 리플레이를 켭니다. 나중에 무엇이 잘됐는지 리플레이로 볼 수 있습니다.',
-      '게임 안에서 Esc를 누르고 치트를 엽니다. 크레드 무제한을 켜면 모두가 모든 스킬을 살 수 있습니다. 구매 시간이 모자란 사람이 있으면 시간을 잠시 멈추세요.',
+      '대기실에서 리플레이와 치트 허용을 켭니다. 나중에 무엇이 잘됐는지 리플레이로 볼 수 있습니다. 치트는 발로란트가 연습용 설정에 붙인 이름입니다.',
+      '게임 안에서 Esc를 누르고 치트를 엽니다. 크레드 무제한을 켜면 모두가 모든 스킬을 살 수 있습니다.',
+      ...(longest ? [`구매 시간은 30초인데, 여기서 가장 긴 준비는 ${longest}초쯤 걸립니다. 구매 시간이 시작되면 치트에서 경기 타이머를 멈추고, 다섯 명이 모두 준비됐다고 하면 다시 돌리세요.`] : []),
       '참가자 모두가 동의한 게임에서만 하세요. 실제 경기에서는 절대 쓰지 마세요.',
     ],
 
@@ -251,8 +253,8 @@ export const ko: Language = {
   },
   seat: {
     you: (who, id) => `오늘 밤 당신은 ${who ? player(who) : agentOf(id)}입니다`,
-    how: (id, team, side, map, n) =>
-      `${team && `${teamOf(team)}이 `}${mapOf(map)}에서 ${SIDES[side]}할 때의 ${agentOf(id)} 자리입니다. ${n}라운드 동안 목소리가 어디로 가고 무엇을 쓸지 알려 줍니다. 30초가 지나면 마음대로 하세요.`,
+    how: (id, team, side, map, n, uses) =>
+      `${team && `${teamOf(team)}이 `}${mapOf(map)}에서 ${SIDES[side]}할 때의 ${agentOf(id)} 자리입니다. ${n}라운드 동안 목소리가 ${uses ? '어디로 가고 무엇을 쓸지' : '어디로 갈지'} 알려 줍니다. 30초가 지나면 마음대로 하세요.`,
     rules: (id) => [
       '이 휴대폰의 이어폰 한쪽만 끼세요. 다른 쪽 귀로는 게임 소리를 들으세요.',
       `${object(agentOf(id))} 고르고, 라운드마다 스킬을 모두 사세요.`,
@@ -274,6 +276,7 @@ export const ko: Language = {
     ready: '구매 시간을 기다리세요',
     readyWhy: '시작하면 버튼을 누르세요. 무엇을 놓을지 목소리가 하나씩 알려 줍니다.',
     setUp: '구매 시간 시작',
+    say: '준비됐다고 말하세요.',
     later: '다음 지시는 라운드 중에 나옵니다',
     repeat: '다시 듣기',
     go: '0:05에 누르기',
@@ -293,10 +296,10 @@ export const ko: Language = {
     title: '지시를 얼마나 지켰나요?',
     intro: '이 페이지 옆에 리플레이를 열어 두세요. 지시마다 원 안에서, 정해진 시간에 썼는지 보면 됩니다. 확인할 수 없으면 못한 것으로 셉니다.',
     who: '누가 자리에 앉았나요?',
+    walks: (ids) => `${ids.map(agentOf).join(', ')} 자리는 이 라운드들에서 걷기만 하므로 셀 것이 없습니다.`,
     which: (round, of, who, id) => `${of}라운드 중 ${round}번째, ${who && `${player(who)}의 `}${agentOf(id)}`,
     before: '라운드가 시작되기 전',
     between: (from, to) => `게임 시계로 ${from}에서 ${to} 사이`,
-    walks: (ids) => `${ids.map(agentOf).join(', ')} 자리는 이 라운드들에서 걷기만 하므로 셀 것이 없습니다.`,
     yes: '했음',
     no: '못함',
     order: (n, of) => `지시 ${of}개 중 ${n}번째`,
@@ -648,13 +651,13 @@ export const ko: Language = {
     play: '라운드 재생',
     pause: '일시정지',
     cell: (round, team, won, n) => `라운드 ${round}, ${team} ${won ? '승리' : '패배'}, 습관 ${n}개 나옴`,
+    ahead: (round) => `라운드 ${round}, 아직 하지 않음`,
     round: (r, team, attacking) =>
       `라운드 ${r.number}, ${r.money === undefined ? ROUNDS[0] : `${teamOf(team)} ${MONEY[r.money]}`}: ${attacking ? teamOf(team) : '공격팀'}이 ${
         r.site ? `${r.clock ? `${r.clock} 남았을 때 ` : ''}${site(r.site)}로 갔습니다` : '사이트에 들어가지 않았습니다'
       }. ${teamOf(team)}이 ${r.won ? '이겼' : '졌'}습니다.`,
     score: (said, did, strong) => (
       <>
-    ahead: (round) => `라운드 ${round}, 아직 하지 않음`,
         습관: 예상 {strong(`${said}회`)}, 실제 {strong(`${did}회`)}
       </>
     ),
@@ -689,18 +692,18 @@ export const ko: Language = {
     },
 
     evenings: {
-      title: (friends, scrim) => `친구 다섯과 연습하면 다음 경기에 나올 것의 ${percent(friends)}를 미리 만납니다. 비슷한 팀과의 연습 경기는 ${percent(scrim)}입니다.`,
+      title: (friends, scrim) => `경기 기록으로 계산하면, 친구 다섯과 연습할 때 다음 경기에 나올 것의 ${percent(friends)}를 미리 만납니다. 비슷한 팀과의 연습 경기는 ${percent(scrim)}입니다.`,
       how: (graded, uses, done) =>
-        `이 가운데 ${number(graded)}경기로 계산했습니다. 상대가 라운드 첫 30초에 쓴 스킬 중 전날 저녁에 이미 만난 것, 곧 같은 자리에서 나온 같은 스킬이 얼마나 되는지 셌습니다. 스킬은 모두 ${number(uses)}번입니다. 사람은 놓치는 것이 있으므로 친구들은 지시의 ${percent(done)}만 지킨다고 보았습니다.`,
+        `이 가운데 ${number(graded)}경기로 계산했습니다. 상대가 라운드 첫 30초에 쓴 스킬 중 전날 저녁에 이미 만난 것, 곧 같은 자리에서 나온 같은 스킬이 얼마나 되는지 셌습니다. 스킬은 모두 ${number(uses)}번입니다. 사람은 놓치는 것이 있으므로 친구들은 지시의 ${percent(done)}만 지킨다고 보았습니다. 연습 경기는 기록이 남지 않으므로, 다른 팀의 실제 경기에서 같은 수의 라운드를 무작위로 뽑아 대신했습니다.`,
       can: (l) =>
-        `사람이 목소리를 따라 할 수 있을까요? 선수 ${number(l.seats)}명의 라운드를 지시로 바꿔 보았습니다. 지시를 모두 지키면 실제 선수가 있던 곳에서 평균 ${l.metersOff.toFixed(1)}m 떨어져 있고, 선수가 쓴 스킬의 ${percent(l.asked)}를 쓰게 됩니다. 사람이 할 수 없는 지시는 ${l.problems ? `${number(l.problems)}개였습니다` : '하나도 없었습니다'}.`,
+        `사람이 목소리를 따라 할 수 있을까요? 선수 한 명의 한 라운드를 한 자리로 쳐서, ${number(l.seats)}자리를 지시로 바꿔 계산해 보았습니다. 지시를 모두 지키면 실제 선수가 있던 곳에서 평균 ${l.metersOff.toFixed(1)}m 떨어져 있고, 선수가 쓴 스킬의 ${percent(l.asked)}를 쓰게 됩니다. 라운드가 시작된 뒤에 사람이 할 수 없는 지시는 ${l.problems ? `${number(l.problems)}개였습니다` : '하나도 없었습니다'}. 라운드의 ${percent(l.pauses)}는 시작 전에 구매 시간보다 오래 걸리는 사람이 있어서, 그때는 타이머를 멈춥니다.`,
       learned: '미리 만났다고 해서 익힌 것은 아닙니다. 이렇게 해서 라운드를 더 이기는지는 아직 아무도 재 보지 않았습니다.',
       length: '연습하는 라운드 수',
       rounds: (n) => `${n}라운드`,
       evening: '전날 저녁',
       met: '다음 경기에서 나온 것 중 미리 만난 비율',
       any: '아무 팀과 한 연습 경기',
-      similar: '요원 구성이 거의 같은 팀과 한 연습 경기',
+      similar: '요원 구성이 가장 비슷한 다섯 팀 중 한 팀과 한 연습 경기',
       best: '그런 팀의 가장 좋은 라운드를 실수 없이 했을 때',
       friends: (done) => (done === 1 ? '친구 다섯이 지시를 모두 지켰을 때' : `친구 다섯이 지시의 ${percent(done)}를 지켰을 때`),
       film: '라운드를 고르는 영상에 있는 모든 것',

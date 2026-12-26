@@ -28,25 +28,31 @@ export class Guide implements Scene {
     return (this.phase === 'before' ? seat.setUp[this.part.placing(this.clock())] : this.part.current(this.clock())?.order) ?? seat.start
   }
 
+  /** How they get there. */
+  private get way(): Spot[] {
+    const { part } = this
+    return corners((this.phase === 'before' ? part.seat.before?.[part.placing(this.clock())] : part.current(this.clock())?.order.way) ?? [])
+  }
+
   /** Nobody can say where they are before the round. They walk by themselves then. */
   private get me(): Spot | undefined {
     return this.phase === 'round' ? this.part.whereAt(this.clock()) : undefined
   }
 
   direct(_: number, frame: Frame): Look {
-    const points = [this.goal, ...(this.me ? [this.me] : this.part.seat.setUp)]
+    const points = [this.goal, ...(this.me ? [this.me] : [...this.part.seat.setUp, ...this.way])]
     const shot = fit(around(points, MARGIN), frame)
     return { ...shot, scale: Math.min(LARGEST, shot.scale), quickness: 3 }
   }
 
   paint(brush: Brush) {
-    const { part, names, goal, me } = this
+    const { part, names, goal, way, me } = this
     const order = 'place' in goal ? goal : undefined
     brush.clear()
     brush.plan()
     brush.names(names.place, { sites: 0.4, places: 0.7 })
     for (const o of part.seat.setUp) if (o !== goal) mark(brush, { ...o, what: o.what! }, { color: 'you', alpha: 0.45 })
-    if (order?.way) brush.way(corners(order.way), { color: 'you', width: 2.5, alpha: 0.8 })
+    if (way.length) brush.way(way, { color: 'you', width: 2.5, alpha: 0.8 })
     brush.ring(goal, order?.what ? RULES.meters : 1.5, { color: 'you', width: 2.5 }, 0.12)
     if (order?.what) mark(brush, { ...order, what: order.what }, { color: 'you', label: me && metersTo(goal, me) > 3 ? names.ability(order.what) : undefined })
     if (me) brush.dot(me, { color: 'you', size: 9, pulse: breath(brush.time) })

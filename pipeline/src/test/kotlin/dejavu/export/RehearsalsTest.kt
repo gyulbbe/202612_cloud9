@@ -37,6 +37,7 @@ class RehearsalsTest {
 
     private val film = Film(List(100) { day -> World.series(day, List(24) { round(day, it + 1) }) })
     private val match = film.matches.lastIndex
+    private val spawn = Decks(film).grounds[World.MAP].callouts.places.first { it.name == "Defender Spawn" }.spot
     private val dto = { m: Int -> MatchDto("m$m", "day $m", "Test Cup", listOf("red", "blue"), listOf(World.MAP)) }
 
     private val opening = Opening("s$match-blue-${World.MAP}-defense", "s${match - 1}", 3, "trapwire")
@@ -72,6 +73,11 @@ class RehearsalsTest {
         for (r in dealt.rounds) {
             assertEquals(dealt.agents, r.seats.map { it.agent })
             assertEquals(0 in r.habits, r.seats[1].setUp.any { it.what == "trapwire" && it.at == null })
+            for (seat in r.seats) {
+                assertEquals(seat.setUp.size + 1, seat.before.size, "one way to each thing, and one to the start")
+                assertEquals(listOf(spawn.x, spawn.y), seat.before.first().take(2))
+                assertEquals(seat.setUp.map { listOf(it.x, it.y) } + listOf(listOf(seat.start.x, seat.start.y)), seat.before.map { it.takeLast(2) })
+            }
             val (walk, smoke) = r.seats[0].orders
             assertEquals("blue 1", r.seats[0].player)
             assertNull(walk.what)

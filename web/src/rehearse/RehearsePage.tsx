@@ -8,7 +8,7 @@ import { BIG, Header, SMALL } from '../night/controls'
 import { useLive } from '../night/live'
 import { useNames } from '../night/marks'
 import { Night } from '../night/Night'
-import { briefOf, minutesOf, passFor } from './deck'
+import { briefOf, longestSetUp, minutesOf, passFor } from './deck'
 import { Code } from './Code'
 import { Flaws } from './Flaws'
 import { Rehearsing } from './scene'
@@ -22,6 +22,7 @@ export function RehearsePage({ maps, name }: { maps: MapSheet[]; name: string })
   const { practice } = useData<LeagueRecord>('record.json')
   const sheet = maps.find((m) => m.id === deck.map)!
   const names = useNames()
+  const longest = useMemo(() => longestSetUp(deck), [deck])
   const [round, setRound] = useState(0)
   const [seat, setSeat] = useState<string>()
   const [still] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -55,14 +56,14 @@ export function RehearsePage({ maps, name }: { maps: MapSheet[]; name: string })
 
         <Part number={1} title={flaws ? t.rehearse.ownSeats : t.rehearse.seats}>
           <p>
-            <span className="pointer-coarse:hidden">{t.rehearse.scan}</span>
+            {t.rehearse.who} <span className="pointer-coarse:hidden">{t.rehearse.scan}</span>
             <span className="hidden pointer-coarse:inline">{t.rehearse.tap}</span> {t.rehearse.apart}
           </p>
           <Seats deck={deck} name={name} onSeat={setSeat} />
         </Part>
         <Part number={2} title={t.rehearse.game}>
           <ul className="list-disc space-y-1.5 pl-5">
-            {t.rehearse.settings(deck.map, deck.side).map((line, i) => (
+            {t.rehearse.settings(deck.map, deck.side, longest).map((line, i) => (
               <li key={i}>{line}</li>
             ))}
           </ul>

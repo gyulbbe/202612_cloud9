@@ -22,6 +22,11 @@ describe('a round that somebody wrote into an address', () => {
     const [viper] = deck.rounds[0]!.seats
     expect(viper!.start).toEqual({ label: 'A Site', x: 500, y: 500 })
     expect(viper!.setUp).toEqual([{ at: undefined, what: 'toxic-screen', place: 'B Site', x: 3500, y: 500, way: undefined }])
+    // Nobody knows where the team comes in on this map.
+    expect(viper!.before).toEqual([
+      [3500, 500, 3500, 500],
+      [3500, 500, 500, 500],
+    ])
     expect(viper!.orders).toMatchObject([
       { at: 8, place: 'B Site', way: [500, 500, 3500, 500] },
       { at: 20, what: 'snake-bite', place: 'B Site' },

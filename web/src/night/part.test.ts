@@ -34,6 +34,17 @@ describe('what one seat hears in a round', () => {
     expect(new Part({ ...seat, setUp: [] }).again(3)).toBe(0)
   })
 
+  it('leaves more time for a way around the walls', () => {
+    const before = [
+      [0, 0, 0, 1500],
+      [0, 1500, 5400, 1500, 5400, 0, 0, 0],
+      [0, 0, 0, 0],
+    ]
+    const later = new Part({ ...seat, before })
+    expect(later.setUp[2]!.from - wall!.from).toBeCloseTo(15 / RULES.metersPerSecond)
+    expect(later.standIn.settled()).toBeGreaterThan(part.standIn.settled() + 20)
+  })
+
   it('tells them before the round what comes in its first second', () => {
     expect(part.known.map((o) => o.place)).toEqual(['C Garage'])
     expect(part.setUp.at(-1)!.name).toBe('walk/c-garage')

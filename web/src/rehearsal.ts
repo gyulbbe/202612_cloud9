@@ -16,6 +16,7 @@ export interface Spot {
 export function standInFor(seat: Seat): StandIn {
   const it = new StandIn(seat.agent, seat.start.label, seat.start.x, seat.start.y)
   for (const o of seat.setUp) it.setUp(o.what!, o.place, o.x, o.y)
+  for (const way of seat.before ?? []) it.before(way)
   for (const o of seat.orders) {
     if (o.what) it.use(o.at!, o.what, o.place, o.x, o.y)
     else it.walk(o.at!, o.place, o.towards, o.way!)

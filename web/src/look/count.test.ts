@@ -25,7 +25,7 @@ const practice: Practice = {
   sides: 2442,
   uses: 230061,
   film: 0.57,
-  listeners: { seats: 1, metersOff: 0, walks: 0, asked: 1, problems: 0 },
+  listeners: { seats: 1, metersOff: 0, walks: 0, asked: 1, problems: 0, pauses: 0 },
   done: [0.5, 0.7, 1],
   sizes: [{ rounds: 2, any: share, similar: share, best: share, overSimilar: share, overBest: share, standIns: [{ partners: 2, met: [0.2, 0.3, 0.4], pass: 0.6 }, { partners: 1, met: [0.1, 0.15, 0.2] }] }],
 }

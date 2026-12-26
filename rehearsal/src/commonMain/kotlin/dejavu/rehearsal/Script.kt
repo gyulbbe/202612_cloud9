@@ -75,8 +75,12 @@ public class Casting(private val places: List<Place>, private val floor: Floor? 
     /** What is wrong, and the number of the line in [Script.Part.lines]. */
     public data class Flaw(val line: Int, val problem: Problem)
 
-    /** The part as orders for a person. Null as long as there is a name in it that nobody knows. */
-    public fun seat(part: Script.Part): Seat? {
+    /**
+     * The part as orders for a person. Null as long as there is a name in it that nobody knows.
+     *
+     * @param side "attack" or "defense", to know where they come in before the round
+     */
+    public fun seat(part: Script.Part, side: String? = null): Seat? {
         if (unknown(part).isNotEmpty()) return null
         fun find(name: String) = known.getValue(Voice.slug(name)).let { place -> floor?.let { place.copy(spot = it.nearest(place.spot)) } ?: place }
         val before = part.lines.filter { it.at == null }
@@ -90,7 +94,7 @@ public class Casting(private val places: List<Place>, private val floor: Floor? 
             if (line.ability != null) return@map Use(at, there, Voice.slug(line.ability))
             Move(at, there, floor?.way(here.spot, there.spot) ?: Way(listOf(here.spot, there.spot))).also { here = there }
         }
-        return Seat(Voice.slug(part.agent), setUp, start, orders)
+        return Seat(Voice.slug(part.agent), setUp, start, orders, before = Seat.waysBefore(setUp, start, side?.let(places::spawn), floor))
     }
 
     /** What nobody could do, or nobody would understand. Rounds are fine when this is empty. */

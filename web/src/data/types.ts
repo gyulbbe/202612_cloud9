@@ -274,6 +274,8 @@ export interface Seat {
   player: string
   start: Place
   setUp: Order[]
+  /** x and y of every corner of the ways before the round: to each thing to set up, and then to the start. */
+  before?: number[][]
   orders: Order[]
   /** How many abilities of the player nobody could have been told in time. */
   leftOut: number
@@ -438,7 +440,7 @@ export interface Practice {
   /** Share of it that is in the rounds that a rehearsal is picked from. */
   film: number
   /** What becomes of the rounds when people do exactly what they are told. */
-  listeners: { seats: number; metersOff: number; walks: number; asked: number; problems: number }
+  listeners: { seats: number; metersOff: number; walks: number; asked: number; problems: number; pauses: number }
   done: number[]
   sizes: PracticeSize[]
 }

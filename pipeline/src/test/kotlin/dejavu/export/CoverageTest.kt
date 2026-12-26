@@ -58,6 +58,8 @@ class CoverageTest {
         assertEquals(0.0, listeners.walks)
         assertEquals(1.0, listeners.asked)
         assertEquals(0, listeners.problems)
+        // One of the eight teams puts its trap too far away from where it comes in, in three rounds of four. When they attack, nobody has to walk.
+        assertTrue(listeners.pauses in 0.04..0.07, "${listeners.pauses}")
     }
 
     @Test

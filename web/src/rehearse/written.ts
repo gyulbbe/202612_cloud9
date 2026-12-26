@@ -23,8 +23,8 @@ function read(text: string, maps: MapSheet[]): WrittenRound {
   if (!round || !sheet) throw new CutOff()
   const { callouts } = sheet
   const all = round.seats(groundOf(sheet), callouts.map((c) => c.label), callouts.map((c) => c.x), callouts.map((c) => c.y))
-  const seats = all.flatMap(({ agent, start, setUp, orders }): Seat[] =>
-    start ? [{ agent: agentOf(agent), player: '', start: { label: start.place, x: start.x, y: start.y }, setUp: setUp.map((o) => orderOf(o, false)), orders: orders.map((o) => orderOf(o)), leftOut: 0 }] : [],
+  const seats = all.flatMap(({ agent, start, setUp, before, orders }): Seat[] =>
+    start ? [{ agent: agentOf(agent), player: '', start: { label: start.place, x: start.x, y: start.y }, setUp: setUp.map((o) => orderOf(o, false)), before, orders: orders.map((o) => orderOf(o)), leftOut: 0 }] : [],
   )
   return {
     team: '',

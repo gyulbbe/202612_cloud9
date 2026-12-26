@@ -12,6 +12,9 @@ public class Rules internal constructor() {
     /** So many seconds before the round a stand-in starts the voice. */
     public val lead: Double = Voice.LEAD
 
+    /** Until then, a buy phase lasts so many seconds. Whoever needs more has to have the clock of the game paused. */
+    public val buyPhase: Double = Voice.BUY_PHASE - Voice.LEAD
+
     /** An order counts as done when it is done this close to the right place and the right second. */
     public val meters: Double = Score.METERS
     public val seconds: Double = Score.SECONDS
@@ -36,25 +39,34 @@ public class Mark internal constructor(public val result: String, public val met
 @JsExport
 public class StandIn(private val agent: String, start: String, x: Int, y: Int) {
     private val start = Place(start, Spot(x, y))
-    private val before = ArrayList<Use>()
+    private val setUp = ArrayList<Use>()
+    private val before = ArrayList<Way>()
     private val orders = ArrayList<Order>()
-    private val seat get() = Seat(agent, before, start, orders)
+    private val seat get() = if (before.isEmpty()) Seat(agent, setUp, start, orders) else Seat(agent, setUp, start, orders, before = before)
 
-    public fun setUp(ability: String, place: String, x: Int, y: Int): StandIn = apply { before += Use(0.0, Place(place, Spot(x, y)), ability) }
+    public fun setUp(ability: String, place: String, x: Int, y: Int): StandIn = apply { setUp += Use(0.0, Place(place, Spot(x, y)), ability) }
+
+    /** The next way before the round, see [Seat.before]. All of them are needed, or none. */
+    public fun before(corners: Array<Int>): StandIn = apply { before += way(corners) }
 
     public fun use(at: Double, ability: String, place: String, x: Int, y: Int): StandIn = apply { orders += Use(at, Place(place, Spot(x, y)), ability) }
 
     /** @param corners x and y of every corner of the way, one after the other */
     public fun walk(at: Double, place: String, towards: String?, corners: Array<Int>): StandIn = apply {
-        val way = Way(corners.toList().chunked(2) { (x, y) -> Spot(x, y) })
+        val way = way(corners)
         orders += Move(at, Place(place, way.corners.last()), way, towards)
     }
+
+    private fun way(corners: Array<Int>) = Way(corners.toList().chunked(2) { (x, y) -> Spot(x, y) })
 
     /** x and y of somebody who does what they are told. */
     public fun whereAt(second: Double): Array<Int> = seat.whereAt(second).let { arrayOf(it.x, it.y) }
 
     /** What they hear before the round, from the moment they ask for it. */
     public fun setUpPhrases(): Array<Phrase> = Voice().setUp(seat).phrases()
+
+    /** How many seconds after they ask for it they stand where they wait and have heard everything. */
+    public fun settled(): Double = Voice().settled(seat)
 
     /** What they hear during the round, from [lead] seconds before it starts. */
     public fun roundPhrases(lead: Double = 0.0): Array<Phrase> = Voice().round(seat, lead).phrases()
@@ -89,6 +101,8 @@ public class WrittenSeat internal constructor(
     public val agent: String,
     public val start: WrittenOrder?,
     public val setUp: Array<WrittenOrder>,
+    /** x and y of every corner of the ways before the round, see [Seat.before] */
+    public val before: Array<Array<Int>>,
     public val orders: Array<WrittenOrder>,
     public val flaws: Array<WrittenFlaw>,
 )
@@ -106,8 +120,11 @@ public class Written internal constructor(private val script: Script) {
     public fun seats(ground: Ground, names: Array<String>, xs: Array<Int>, ys: Array<Int>): Array<WrittenSeat> {
         val casting = Casting(names.mapIndexed { i, name -> Place(name, Spot(xs[i], ys[i])) }, ground.floor)
         return script.parts.map { part ->
-            val seat = casting.seat(part)
-            WrittenSeat(part.agent, seat?.start?.let { WrittenOrder(null, null, it.name, it.spot.x, it.spot.y, null) }, seat?.setUp.written(), seat?.orders.written(), casting.flaws(part).map(::flaw).toTypedArray())
+            val seat = casting.seat(part, script.side)
+            WrittenSeat(
+                part.agent, seat?.start?.let { WrittenOrder(null, null, it.name, it.spot.x, it.spot.y, null) }, seat?.setUp.written(), seat?.before.orEmpty().map { it.flat() }.toTypedArray(),
+                seat?.orders.written(), casting.flaws(part).map(::flaw).toTypedArray(),
+            )
         }.toTypedArray()
     }
 

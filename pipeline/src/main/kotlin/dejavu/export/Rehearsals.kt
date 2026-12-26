@@ -120,19 +120,21 @@ class Rehearsals(
     private fun player(clip: Clip, side: Side, agent: String): String = side.slots.map { clip.round.players[it] }.first { it.agent == agent }.name
 
     companion object {
-        /** About eleven minutes with buy phases. */
+        /** About thirteen minutes, with buy phases in which nobody has to hurry. */
         const val ROUNDS = 6
 
-        fun seat(seat: Seat, player: String) = SeatDto(seat.agent, player, seat.start.dto(), seat.setUp.map { order(it, timed = false) }, seat.orders.map { order(it, timed = true) }, seat.leftOut)
+        fun seat(seat: Seat, player: String) =
+            SeatDto(seat.agent, player, seat.start.dto(), seat.setUp.map { order(it, timed = false) }, seat.before.map { it.dto() }, seat.orders.map { order(it, timed = true) }, seat.leftOut)
 
         private fun Place.dto() = PlaceDto(name, spot.x, spot.y)
+        private fun Way.dto() = corners.flatMap { listOf(it.x, it.y) }
 
         private fun order(order: Order, timed: Boolean): OrderDto {
             val at = if (timed) (order.at * 100).roundToLong() / 100.0 else null
             val (x, y) = order.place.spot
             return when (order) {
                 is Use -> OrderDto(at, order.ability, order.place.name, x, y, facing = order.facing)
-                is Move -> OrderDto(at, null, order.place.name, x, y, towards = order.towards, way = order.way.corners.flatMap { listOf(it.x, it.y) })
+                is Move -> OrderDto(at, null, order.place.name, x, y, towards = order.towards, way = order.way.dto())
             }
         }
     }

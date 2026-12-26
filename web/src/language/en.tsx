@@ -196,6 +196,7 @@ export const en = {
     why: 'Why these rounds?',
 
     seats: 'Five friends take a seat each',
+    who: 'Friends, substitutes, academy players, staff: anybody who plays VALORANT.',
     scan: 'Everybody scans one code with their phone.',
     tap: 'Open yours here. On a computer, this page shows codes to scan.',
     apart: 'No app, no account. The phones do not have to be connected to each other: the clock of the game keeps them together.',
@@ -204,10 +205,12 @@ export const en = {
     local: 'This page runs on your own computer, so no phone can open these. Open a seat here, or use the page that is online.',
 
     game: 'You open a private game',
-    settings: (map: string, side: Side) => [
+    /** @param longest seconds that somebody needs before a round, when a buy phase has fewer */
+    settings: (map: string, side: Side, longest?: number) => [
       `A custom game, Standard, on ${capital(map)}. The friends start as ${side === 'defense' ? 'defenders' : 'attackers'}.`,
-      'In the lobby, allow cheats and switch on the replay. It shows afterwards what worked.',
-      'In the game, press Esc and open Cheats. “Infinite Creds” lets everybody buy everything. “Pause Match Timer” helps when somebody needs longer in the buy phase.',
+      'In the lobby, switch on the replay, which shows afterwards what worked, and “Allow Cheats”. That is VALORANT’s name for its own practice settings.',
+      'In the game, press Esc and open Cheats. “Infinite Creds” lets everybody buy everything.',
+      ...(longest ? [`A buy phase has 30 seconds, and the longest setup here takes about ${longest}. So press “Pause Match Timer” when a buy phase begins, and again when all five say that they are ready.`] : []),
       'Everybody in it has agreed to this. Never use it in a real match.',
     ],
 
@@ -250,8 +253,9 @@ export const en = {
   seat: {
     /** In a round that somebody wrote by hand, there is only the agent. */
     you: (player: string, id: string) => `Tonight you are ${player || agent(id)}`,
-    how: (id: string, team: string, side: Side, map: string, n: number) =>
-      `${agent(id)}${team && ` for ${team}`}, ${DOING[side]} on ${capital(map)}. For ${rounds(n)}, a voice tells you where to go and what to use. After 30 seconds you play as you like.`,
+    /** @param uses whether there is anything to use in one of the rounds */
+    how: (id: string, team: string, side: Side, map: string, n: number, uses: boolean) =>
+      `${agent(id)}${team && ` for ${team}`}, ${DOING[side]} on ${capital(map)}. For ${rounds(n)}, a voice tells you where to go${uses ? ' and what to use' : ''}. After 30 seconds you play as you like.`,
     rules: (id: string) => [
       'One earbud of this phone goes in one ear. The other ear is for the game.',
       `Pick ${agent(id)}, and buy all abilities in every round.`,
@@ -274,6 +278,7 @@ export const en = {
     ready: 'Wait for the buy phase',
     readyWhy: 'Tap when it begins. The voice tells you what to put down, one thing at a time.',
     setUp: 'It has begun',
+    say: 'Say that you are ready.',
     later: 'The next order comes during the round',
     repeat: 'Say it again',
     go: 'Tap at 0:05',
@@ -295,12 +300,12 @@ export const en = {
     title: 'How many orders worked?',
     intro: 'Open the replay beside this page. For every order: did they use it inside the ring, and in these seconds? What you cannot see counts as not done.',
     who: 'Who had a seat?',
+    walks: (ids: string[]) => `${and.format(ids.map(agent))} only ${ids.length > 1 ? 'walk' : 'walks'} in these rounds, so there is nothing to count.`,
     which: (round: number, of: number, player: string, id: string) => `Round ${round} of ${of}, ${player && `${player} on `}${agent(id)}`,
     before: 'before the round starts',
     between: (from: string, to: string) => `between ${from} and ${to} on the clock`,
     yes: 'Done',
     no: 'Not done',
-    walks: (ids: string[]) => `${and.format(ids.map(agent))} only ${ids.length > 1 ? 'walk' : 'walks'} in these rounds, so there is nothing to count.`,
     order: (n: number, of: number) => `Order ${n} of ${of}`,
     undo: 'One back',
     all: 'You have been through all of them.',
@@ -640,6 +645,7 @@ export const en = {
     play: 'Play the rounds',
     pause: 'Pause',
     cell: (round: number, team: string, won: boolean, n: number) => `Round ${round}, ${team} ${won ? 'won' : 'lost'}, ${habits(n)} seen`,
+    ahead: (round: number) => `Round ${round}, not played yet`,
     /** "Round 5, NRG full buy: The attack went A with 1:05 left. NRG won it." [money] is missing in a pistol round. */
     round: (r: { number: number; money?: number; site?: string; clock?: string; won: boolean }, team: string, attacking: boolean) =>
       `Round ${r.number}, ${r.money === undefined ? MONEY[0] : `${team} ${MONEY[r.money]}`}: ${attacking ? team : 'The attack'} ${
@@ -650,7 +656,6 @@ export const en = {
         We said {strong(said)}, they did it {strong(did)} times
       </>
     ),
-    ahead: (round: number) => `Round ${round}, not played yet`,
     whole: (said: number, did: number) => `· whole match ${said} and ${did}`,
   },
 
@@ -682,18 +687,18 @@ export const en = {
     },
 
     evenings: {
-      title: (friends: number, scrim: number) => `An evening with five friends shows ${percent(friends)} of what comes. A scrim shows ${percent(scrim)}.`,
+      title: (friends: number, scrim: number) => `Counted on film, an evening with five friends shows ${percent(friends)} of what comes. A scrim shows ${percent(scrim)}.`,
       how: (graded: number, uses: number, done: number) =>
-        `Before ${graded} of these matches we asked: how much of what a team then used in the first half minute could its opponent have met the evening before, the same ability from the same place? ${number(uses)} abilities. The friends do ${percent(done)} of what they are told, because people miss things.`,
-      can: (l: { seats: number; metersOff: number; asked: number; problems: number }) =>
-        `Can a person follow the voice? We turned the rounds of ${number(l.seats)} players into orders. Whoever does them all is ${l.metersOff.toFixed(1)} meters away from where the player was, on average, and uses ${percent(l.asked)} of what the player used. ${l.problems ? `${count(l.problems, 'order')} asked for more than a person can do.` : 'No order asks for more than a person can do.'}`,
+        `Before ${graded} of these matches we asked: how much of what a team then used in the first half minute could its opponent have met the evening before, the same ability from the same place? ${number(uses)} abilities. The friends do ${percent(done)} of what they are told, because people miss things. Nobody has film of scrims, so a scrim here is as many rounds from the matches of another team, picked at random.`,
+      can: (l: { seats: number; metersOff: number; asked: number; problems: number; pauses: number }) =>
+        `Can a person follow the voice? We calculated it for ${number(l.seats)} seats, each of them one player in one round. Whoever does every order is ${l.metersOff.toFixed(1)} meters away from where the player was, on average, and uses ${percent(l.asked)} of what the player used. Once a round has started, ${l.problems ? `${count(l.problems, 'order')} asked for more than a person can do` : 'no order asks for more than a person can do'}. Before ${percent(l.pauses)} of the rounds, somebody needs longer than the buy phase, so you pause the clock.`,
       learned: 'To meet something is not to learn it. Nobody has measured yet whether it wins rounds.',
       length: 'How long you practice',
       rounds,
       evening: 'The evening before',
       met: 'Met of the next match',
       any: 'A scrim against any other team',
-      similar: 'A scrim against a team with almost the same agents',
+      similar: 'A scrim against one of the five teams with the most similar agents',
       best: 'The best rounds of such a team, without a mistake',
       friends: (done: number) => (done === 1 ? 'Five friends who do every order' : `Five friends who do ${percent(done)} of their orders`),
       film: 'Everything on the film the rounds are picked from',

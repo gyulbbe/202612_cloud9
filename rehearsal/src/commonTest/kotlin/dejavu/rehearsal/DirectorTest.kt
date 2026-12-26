@@ -85,6 +85,20 @@ class DirectorTest {
     }
 
     @Test
+    fun knowsTheWaysBeforeTheRound() {
+        // From A to D there is a wall across the square. The only way around it is at the far side.
+        val floor = Floor.of("M-200 -200 l3600 0 0 3600 -3600 0 0 -1800 3000 0 0 -200 -3000 0z")
+        val take = Take("viper", Steps(A).until(30), listOf(Act(-20.0, "poison-cloud", D), Act(-9.0, "toxic-screen", C)))
+        val seat = Director(Callouts(Square.places, floor)).seat(take, spawn = B)
+        val (first, second, start) = seat.before
+        assertEquals(listOf(B to D, D to C, C to A), listOf(first, second, start).map { it.corners.first() to it.corners.last() })
+        assertTrue(first.meters in 47.0..48.0 && start.meters in 47.0..60.0, "${first.meters} and ${start.meters}, not 42")
+        assertEquals(30.0, second.meters)
+        for (way in seat.before) way.corners.zipWithNext { a, b -> assertTrue(floor.sees(a, b), "$a to $b") }
+        assertEquals(listOf(0.0, 30.0, 42.4), director.seat(take).before.map { (it.meters * 10).toInt() / 10.0 }, "nobody knows of a wall, or where they come from")
+    }
+
+    @Test
     fun twoThingsAtOnceAreTooMuch() {
         val seat = seat(Steps(A), Act(10.0, "snake-bite", A), Act(10.4, "poison-cloud", A), Act(16.0, "snake-bite", A))
         assertEquals(listOf(10.0, 16.0), seat.uses.map { it.at })

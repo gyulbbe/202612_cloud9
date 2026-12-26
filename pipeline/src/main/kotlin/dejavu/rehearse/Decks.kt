@@ -12,6 +12,7 @@ import dejavu.rehearsal.Hand
 import dejavu.rehearsal.Seat
 import dejavu.rehearsal.Take
 import dejavu.rehearsal.Voice
+import dejavu.rehearsal.spawn
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -92,6 +93,7 @@ class Decks(private val film: Film, val grounds: Grounds = Grounds(film), privat
     /** What the stand-in for [agent] is told in this round. */
     fun seat(clip: Clip, side: Side, agent: String): Seat {
         val slot = side.slots.first { clip.round.players[it].agent == agent }
-        return seats.getOrPut(clip to slot) { Director(grounds[clip.game.map].callouts, voice).seat(checkNotNull(take(clip, slot))) }
+        val callouts = grounds[clip.game.map].callouts
+        return seats.getOrPut(clip to slot) { Director(callouts, voice).seat(checkNotNull(take(clip, slot)), callouts.places.spawn(side.name.lowercase())) }
     }
 }

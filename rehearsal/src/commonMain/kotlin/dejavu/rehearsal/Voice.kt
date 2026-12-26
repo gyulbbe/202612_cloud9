@@ -24,19 +24,24 @@ public class Voice(private val recorded: Map<String, Double> = RECORDINGS) {
     public fun setUp(seat: Seat): List<Cue> {
         val cues = ArrayList<Cue>()
         var free = 0.0
-        var at: Spot? = null
         fun say(phrase: String) { cues += Cue(free, phrase, seconds(phrase)); free = cues.last().until + BREATH }
-        for (use in seat.setUp) {
+        for ((use, way) in seat.setUp.zip(seat.before)) {
             say(from(use.place.name))
             say(use(use.ability))
-            free += Stride.seconds(at?.metersTo(use.place.spot) ?: 0.0) + HANDS
-            at = use.place.spot
+            free += Stride.seconds(way.meters) + HANDS
         }
         say(waitAt(seat.start.name))
         val first = everything(seat.orders).filter { it.from < 0 && it.phrase !in COUNTDOWN }
         if (first.isNotEmpty()) say(AT_THE_START)
         first.forEach { say(it.phrase) }
         return cues
+    }
+
+    /** How many seconds after they ask for it somebody has put down everything, stands where they wait and has heard it all. */
+    public fun settled(seat: Seat): Double {
+        val cues = setUp(seat)
+        val sent = cues.first { it.phrase == waitAt(seat.start.name) }.until
+        return maxOf(cues.last().until, sent + Stride.seconds(seat.before.last().meters))
     }
 
     /**
@@ -91,6 +96,9 @@ public class Voice(private val recorded: Map<String, Double> = RECORDINGS) {
          * their phones run together without being connected, and both hands are back on the keyboard in time.
          */
         public const val LEAD: Double = 5.0
+
+        /** Seconds between the beginning of the buy phase and the round. Only the first one of each half is longer. */
+        public const val BUY_PHASE: Double = 30.0
 
         /** Seconds of silence between two phrases. */
         public const val BREATH: Double = 0.12
