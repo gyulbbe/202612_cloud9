@@ -18,6 +18,11 @@ public class Rules internal constructor() {
     /** An order counts as done when it is done this close to the right place and the right second. */
     public val meters: Double = Score.METERS
     public val seconds: Double = Score.SECONDS
+
+    /** So much one person can do: before the round, and during it. */
+    public val mostSetUps: Int = Seat.MOST_SET_UPS
+    public val mostMoves: Int = Seat.MOST_MOVES
+    public val mostUses: Int = Seat.MOST_USES
 }
 
 @JsExport
@@ -107,11 +112,19 @@ public class WrittenSeat internal constructor(
     public val flaws: Array<WrittenFlaw>,
 )
 
+/** One thing to do, as it was written: by its names, see [Script.Line]. */
+@JsExport
+public class WrittenLine internal constructor(public val at: Double?, public val place: String?, public val what: String?)
+
 /** A round that somebody wrote by hand, from the address of the page. */
 @JsExport
 public class Written internal constructor(private val script: Script) {
     public val map: String get() = script.map
     public val side: String get() = script.side
+    public val agents: Array<String> get() = script.parts.map { it.agent }.toTypedArray()
+
+    /** What was written for seat number [seat], counted from 0. */
+    public fun lines(seat: Int): Array<WrittenLine> = script.parts[seat].lines.map { WrittenLine(it.at, it.place, it.ability) }.toTypedArray()
 
     /** The same address for one seat. It is short enough for a code that a phone can read. */
     public fun only(agent: String): String = script.only(agent).text
@@ -146,6 +159,19 @@ public class Written internal constructor(private val script: Script) {
 /** Null when a part of [text] is missing. */
 @JsExport
 public fun written(text: String): Written? = Script.of(text)?.let(::Written)
+
+/** Somebody writes a round in the browser: one [seat] after the other, and every [line] belongs to the seat above it. */
+@JsExport
+public class Writer(private val map: String, private val side: String) {
+    private val parts = ArrayList<Script.Part>()
+
+    public fun seat(agent: String): Writer = apply { parts += Script.Part(agent, emptyList()) }
+
+    public fun line(at: Double?, place: String?, what: String?): Writer = apply { parts += parts.removeLast().let { it.copy(lines = it.lines + Script.Line(at, place, what)) } }
+
+    /** For an address, see [Script.text]. */
+    public val text: String get() = Script(map, side, parts).text
+}
 
 private fun Way.flat() = corners.flatMap { listOf(it.x, it.y) }.toTypedArray()
 

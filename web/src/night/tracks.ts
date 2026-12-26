@@ -8,6 +8,9 @@ export interface Extra {
   whereAt: (second: number) => Spot
 }
 
+/** A way as it is in the files: x and y of every corner, one after the other. */
+export const corners = (way: number[]): Spot[] => Array.from({ length: way.length / 2 }, (_, i) => ({ x: way[2 * i]!, y: way[2 * i + 1]! }))
+
 /** So many places a second are in the files. In between, everybody walks straight. */
 const STEPS = 2
 

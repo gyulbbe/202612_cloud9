@@ -3,7 +3,7 @@ import type { MapSheet, Order, Rehearsal, Seat, Side } from '../data/types'
 import { groundOf, written, type WrittenOrder } from '../rehearsal'
 
 /** A round that somebody wrote by hand is not in a file. All of it is in the address, behind this sign. */
-const MARK = '~'
+export const MARK = '~'
 
 export interface WrittenRound extends Rehearsal {
   /** Missing for the rounds that come from film. */
@@ -13,7 +13,7 @@ export interface WrittenRound extends Rehearsal {
 }
 
 /** The one name that does not fit into an address. */
-const agentOf = (word: string) => (word === 'kay-o' ? 'kay/o' : word)
+export const agentOf = (word: string) => (word === 'kay-o' ? 'kay/o' : word)
 
 const orderOf = ({ at, what, place, x, y, way }: WrittenOrder, timed = true): Order => ({ at: timed ? (at ?? undefined) : undefined, what: what ?? undefined, place, x, y, way: way ?? undefined })
 

@@ -254,6 +254,46 @@ async function writer() {
   })
 }
 
+/** A coach who has seen something that is on no film. */
+async function byHand() {
+  const page = await visitor()
+  const places = page.getByLabel('Where', { exact: true })
+  const verdict = page.getByRole('status')
+  await step('a coach writes a round line by line, and the page says what nobody could do', async () => {
+    await page.goto(`${site}#/write/haven.defense`)
+    await page.getByRole('button', { name: 'Viper' }).click()
+    await page.getByRole('button', { name: 'Something to put down' }).click()
+    assert.equal(await places.first().inputValue(), 'defender-spawn')
+    // Whatever is closest to the middle of the map.
+    const { x, y, width, height } = await page.locator('canvas').boundingBox()
+    await page.mouse.click(x + width / 2, y + height / 2)
+    await page.waitForFunction(() => /toxic-screen/.test(location.hash) && !/viper_\.defender-spawn/.test(location.hash))
+    await places.nth(1).selectOption('c-link')
+    await page.getByRole('button', { name: 'Next order' }).click()
+    await places.last().selectOption('a-long')
+    await page.getByRole('button', { name: 'Next order' }).click()
+    await page.getByText(/^\d+ meters in 6 seconds is too far\.$/).waitFor()
+    assert.equal(await verdict.innerText(), 'Nobody could do all of this. Look at Viper.')
+    assert.equal(await page.getByRole('link', { name: 'Play it with five friends' }).count(), 0)
+  })
+  await step('one change makes it possible, and five friends can play it', async () => {
+    await places.nth(2).selectOption('c-garage')
+    await page.getByLabel('Clock').last().selectOption({ label: '1:18' })
+    assert.equal(await verdict.innerText(), 'A person can do every line of this.')
+    await page.getByRole('link', { name: 'Play it with five friends' }).click()
+    await page.getByRole('heading', { name: 'Play a round of your own on Haven' }).waitFor()
+    assert.equal(await page.locator('aside ol').first().locator('svg').count(), 5)
+    await page.getByRole('link', { name: /^Viper/ }).click()
+    await page.getByRole('heading', { name: 'Tonight you are Viper' }).waitFor()
+    await page.goBack()
+    await page.getByRole('link', { name: 'Change this round' }).click()
+    assert.equal(await page.getByLabel('Agent').inputValue(), 'killjoy')
+    await page.getByRole('button', { name: 'Viper' }).click()
+    assert.equal(await page.getByLabel('Clock').last().inputValue(), '22')
+  })
+  await page.close()
+}
+
 // The five phones have to be on time, so nothing else runs beside them that could wait.
-await Promise.all([alone(), together().then(() => Promise.all([warmUp(), writer(), mine()]))])
+await Promise.all([alone(), together().then(() => Promise.all([warmUp(), writer(), mine(), byHand()]))])
 await Promise.all([browser.close(), editor.close()])

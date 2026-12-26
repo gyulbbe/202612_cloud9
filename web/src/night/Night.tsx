@@ -11,6 +11,8 @@ export interface Scene {
   paint: (brush: Brush) => void
   /** Somebody points at a place on the map, or holds a finger there. */
   point?: (to: Spot, first: boolean) => void
+  /** Somebody has clicked on a place, or touched it without moving their finger. */
+  tap?: (to: Spot) => void
 }
 
 export interface Look extends Shot {
@@ -29,10 +31,12 @@ interface Props {
   /** The part of the page that the words leave to the map. */
   opening: RefObject<HTMLElement | null>
   label: string
+  /** The page goes on below the map, so whoever moves a finger over the map wants to go there. */
+  scrolls?: boolean
 }
 
 /** A map in the dark, drawn anew for every picture. It fills its box, and the camera keeps what matters in the opening. */
-export function Night({ sheet, scene, opening, label }: Props) {
+export function Night({ sheet, scene, opening, label, scrolls }: Props) {
   const ref = useRef<HTMLCanvasElement>(null)
   const now = useRef(scene)
   useLayoutEffect(() => {
@@ -88,10 +92,12 @@ export function Night({ sheet, scene, opening, label }: Props) {
       if (held?.id === e.pointerId) [held.x, held.y] = [e.clientX, e.clientY]
     }
     const up = () => (held = undefined)
+    const click = (e: MouseEvent) => camera && now.current.tap?.(spotOf(e))
     canvas.addEventListener('pointerdown', down)
     canvas.addEventListener('pointermove', move)
     canvas.addEventListener('pointerup', up)
     canvas.addEventListener('pointercancel', up)
+    canvas.addEventListener('click', click)
     request = requestAnimationFrame(draw)
     return () => {
       cancelAnimationFrame(request)
@@ -99,8 +105,9 @@ export function Night({ sheet, scene, opening, label }: Props) {
       canvas.removeEventListener('pointermove', move)
       canvas.removeEventListener('pointerup', up)
       canvas.removeEventListener('pointercancel', up)
+      canvas.removeEventListener('click', click)
     }
   }, [sheet, opening])
 
-  return <canvas ref={ref} role="img" aria-label={label} className="absolute inset-0 size-full touch-none select-none" />
+  return <canvas ref={ref} role="img" aria-label={label} className={`absolute inset-0 size-full select-none ${scrolls ? '' : 'touch-none'}`} />
 }

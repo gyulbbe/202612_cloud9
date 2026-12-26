@@ -1,7 +1,7 @@
-import { Ground, rules, slug, StandIn, written, type Mark, type Phrase, type WrittenOrder } from 'dejavu-rehearsal'
+import { Ground, rules, slug, StandIn, Writer, written, type Mark, type Phrase, type WrittenOrder } from 'dejavu-rehearsal'
 import type { MapSheet, Seat } from './data/types'
 
-export { Ground, slug, written, type Mark, type Phrase, type StandIn, type WrittenOrder }
+export { Ground, slug, Writer, written, type Mark, type Phrase, type StandIn, type WrittenOrder }
 
 /** How fast people walk, how near an ability has to be, and when everybody plays as they like. */
 export const RULES = rules()

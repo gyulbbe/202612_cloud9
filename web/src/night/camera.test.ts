@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { around, Camera, close, fit } from './camera'
+import { around, Camera, close, fit, reaching } from './camera'
 
 const screen = { left: 0, top: 0, width: 1000, height: 500 }
 
@@ -9,6 +9,12 @@ describe('the camera', () => {
     expect(camera.toScreen({ x: 0, y: 0 })).toEqual([250, 0])
     expect(camera.toScreen({ x: 1000, y: 1000 })).toEqual([750, 500])
     expect(camera.toMap(500, 250)).toEqual({ x: 500, y: 500 })
+  })
+
+  it('makes a box larger for what is outside it, and leaves it alone otherwise', () => {
+    expect(reaching([0, 0, 1000, 500], [{ x: 500, y: 250 }], 50)).toEqual([0, 0, 1000, 500])
+    expect(reaching([0, 0, 1000, 500], [{ x: -200, y: 250 }, { x: 500, y: 600 }], 50)).toEqual([-250, 0, 1250, 650])
+    expect(reaching([0, 0, 1000, 500], [], 50)).toEqual([0, 0, 1000, 500])
   })
 
   it('shows so many meters', () => {

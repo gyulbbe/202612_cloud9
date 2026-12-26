@@ -28,8 +28,17 @@ export interface SeatView {
   now?: string
 }
 
+/** A round that a coach is writing. */
+export interface WriteView {
+  page: 'write'
+  /** The round itself, or only a map and a side to begin with: "lotus.attack". Empty for an example. */
+  deck: string
+  /** Whose lines are open. */
+  agent?: string
+}
+
 /** What an address asks for. A brief may leave everything open. The coach has a rehearsal on one page, and looks back at it on another. */
-export type Asked = ({ page: 'brief' } & Partial<Omit<View, 'page'>>) | { page: 'solo' } | { page: 'proof' } | { page: 'rehearse' | 'look'; deck: string } | SeatView
+export type Asked = ({ page: 'brief' } & Partial<Omit<View, 'page'>>) | { page: 'solo' } | { page: 'proof' } | { page: 'rehearse' | 'look'; deck: string } | SeatView | WriteView
 
 /** Chat programs like to cut links. A part that no longer makes sense is as good as none. */
 function decoded(part: string): string {
@@ -46,6 +55,7 @@ export function parse(hash: string): Asked {
   const q = new URLSearchParams(query)
   if (page === 'proof') return { page }
   if ((page === 'rehearse' || page === 'look') && match) return { page, deck: match }
+  if (page === 'write') return { page, deck: match ?? '', agent: q.get('seat') ?? undefined }
   if (page === 'seat' && match) {
     const round = Math.floor(Number(q.get('round')))
     return { page, deck: match, agent: team ?? '', round: round >= 1 ? round : undefined, then: q.get('then') || undefined, now: q.get('now') ?? undefined }
@@ -64,7 +74,8 @@ export function parse(hash: string): Asked {
 }
 
 export const deckHref = (page: 'rehearse' | 'look', deck: string) => `#/${page}/${encodeURIComponent(deck)}`
-export const seatHref = (deck: string, agent: string, more: { round?: number; then?: string } = {}) => {
+export const writeHref = (deck = '', agent?: string) => `#/write${deck && `/${encodeURIComponent(deck)}`}${agent ? `?seat=${encodeURIComponent(agent)}` : ''}`
+export const seatHref = (deck: string, agent: string, more: { round?: number; then?: string; now?: string } = {}) => {
   const q = new URLSearchParams(Object.entries(more).map(([name, value]) => [name, String(value)]))
   return `#/seat/${encodeURIComponent(deck)}/${encodeURIComponent(agent)}${q.size ? `?${q}` : ''}`
 }

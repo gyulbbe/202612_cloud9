@@ -2,15 +2,15 @@
 
 ![A round in the editor: a walk is underlined in red, "Too far: 71 meters in 2 seconds. A person needs about 15." Beside it the page on which a friend hears "Go to C Garage"](../docs/images/plugin.webp)
 
-Somebody saw a round on a VOD, and tonight friends should play it. They write it down in [`rounds/`](../rounds), by the clock of the game. This plugin helps while they type:
+Somebody saw a round on a stream, and tonight friends should play it. [The website has a page](https://gyulbbe.github.io/202612_cloud9/#/write) for writing it down without any code. Whoever writes code does it in [`rounds/`](../rounds), by the clock of the game, and gets a file that can be reviewed, tested and kept. This plugin helps while they type:
 
 - **What nobody could do is red:** a walk that is too long for its time, more orders than a person can follow, an order while the voice is still busy with the one before. So is a map, a place or an ability that nobody knows. If it looks like a typo, there is a quick fix.
 - **An icon beside every seat** opens the page on which that friend will hear their orders, and the voice starts to speak. The icon beside the round shows a code for every friend to scan.
 - **Completion** between the quotes offers the maps, the places on this map, and every ability that the voice has words for.
 
-The plugin has no rule of its own. It reads the round out of the file, hands it to [`rehearsal`](../rehearsal), and shows the answer. The same module checks rounds from film and runs on the phones.
+The plugin has no rule of its own. It reads the round out of the file, hands it to [`rehearsal`](../rehearsal), and shows the answer. The same module checks rounds from film, runs on the phones, and stands behind the page on the website.
 
-When it is not sure, it says nothing: a seat with a variable, a loop or a function of your own in it gets no underline and no icon. And it knows no walls. Those come in when the pipeline puts the rounds on the website, where a walk is measured around them.
+When it is not sure, it says nothing: a seat with a variable, a loop or a function of your own in it gets no underline and no icon. And it knows no walls. Those come in on the website, where every walk is measured around them.
 
 The voice is for private games in which everybody has agreed to it.
 

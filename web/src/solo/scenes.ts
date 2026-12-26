@@ -1,5 +1,5 @@
 import type { MapSheet, Order, Place, Solo } from '../data/types'
-import { around, close, fit, type Frame } from '../night/camera'
+import { around, close, fit, type Box, type Frame } from '../night/camera'
 import { Drill } from '../night/drill'
 import { breath, mark, type Names } from '../night/marks'
 import type { Look, Scene } from '../night/Night'
@@ -242,7 +242,7 @@ export class Playing implements Scene {
 /** The same round twice: what the player did, and what somebody did who heard it from a voice. */
 export class Comparing implements Scene {
   private shown = 0
-  private readonly box: [number, number, number, number]
+  private readonly box: Box
   private readonly real: Spot[]
   constructor(
     private readonly stage: Stage,

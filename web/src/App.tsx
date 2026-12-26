@@ -11,9 +11,12 @@ const ProofPage = lazy(async () => ({ default: (await import('./proof/ProofPage'
 const RehearsePage = lazy(async () => ({ default: (await import('./rehearse/RehearsePage')).RehearsePage }))
 const SeatPage = lazy(async () => ({ default: (await import('./seat/SeatPage')).SeatPage }))
 const SoloPage = lazy(async () => ({ default: (await import('./solo/SoloPage')).SoloPage }))
+const WritePage = lazy(async () => ({ default: (await import('./write/WritePage')).WritePage }))
 
 /** Cloud9 v NRG, the last match of the 2025 season. */
 const OPENING = '2843069'
+/** The made-up round that shows how to write one. */
+const EXAMPLE = 'haven-defense'
 
 // Every view needs these two, so they are on their way while we still ask for the language. Whoever uses them reports what goes wrong.
 for (const file of ['index.json', 'maps.json']) load(file).catch(() => {})
@@ -34,6 +37,9 @@ export function App() {
       return <SeatPage key={[asked.deck, asked.agent, asked.now].join('/')} maps={maps} warmUps={index.warmUps} asked={asked} />
     case 'look':
       return <LookPage key={asked.deck} maps={maps} name={asked.deck} />
+    // Whoever writes changes the address with every line, and must not lose their place on the page.
+    case 'write':
+      return <WritePage maps={maps} example={index.warmUps[EXAMPLE]!} asked={asked} />
     case 'brief':
       return <Briefs index={index} maps={maps} asked={asked} setHash={setHash} />
   }

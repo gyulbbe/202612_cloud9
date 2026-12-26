@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { deckHref, href, parse, seatHref } from './view'
+import { deckHref, href, parse, seatHref, writeHref } from './view'
 
 describe('links to a moment', () => {
   const view = { page: 'brief', match: '2843069', team: '97', map: 'haven', side: 'defense', mode: 'again', round: 5 } as const
@@ -34,6 +34,12 @@ describe('links to a moment', () => {
     expect(parse(seatHref('~haven.defense~viper_.c-link', 'viper', { then: '1-97-haven-defense' }))).toMatchObject({ deck: '~haven.defense~viper_.c-link', then: '1-97-haven-defense' })
     for (const odd of ['0', '-2', 'x', '']) expect(parse(`#/seat/1/viper?round=${odd}`)).toMatchObject({ round: undefined })
     for (const cut of ['#/rehearse', '#/look/', '#/seat']) expect(parse(cut)).toEqual({ page: 'solo' })
+  })
+
+  it('lead to a round that somebody writes, whole or not begun', () => {
+    expect(parse(writeHref())).toEqual({ page: 'write', deck: '', agent: undefined })
+    expect(parse(writeHref('lotus.attack'))).toMatchObject({ page: 'write', deck: 'lotus.attack' })
+    expect(parse(writeHref('~haven.defense~kay-o_.c-link', 'kay/o'))).toEqual({ page: 'write', deck: '~haven.defense~kay-o_.c-link', agent: 'kay/o' })
   })
 
   it('open the first brief when somebody has cut them', () => {

@@ -13,16 +13,25 @@ export interface Shot extends Spot {
   scale: number
 }
 
-/** Shows all of a box, given as left, top, width and height on the map. */
-export function fit([x, y, w, h]: readonly [number, number, number, number], frame: Frame): Shot {
+/** Left, top, width and height on the map. */
+export type Box = readonly [number, number, number, number]
+
+/** Shows all of a box. */
+export function fit([x, y, w, h]: Box, frame: Frame): Shot {
   return { x: x + w / 2, y: y + h / 2, scale: Math.max(1e-4, Math.min(frame.width / w, frame.height / h)) }
 }
 
 /** The smallest box around some points, with [margin] centimeters on every side. */
-export function around(points: Spot[], margin: number): [number, number, number, number] {
+export function around(points: Spot[], margin: number): Box {
   const [xs, ys] = [points.map((p) => p.x), points.map((p) => p.y)]
   const [left, top] = [Math.min(...xs) - margin, Math.min(...ys) - margin]
   return [left, top, Math.max(...xs) + margin - left, Math.max(...ys) + margin - top]
+}
+
+/** [box], made larger until all of these points are in it, with [margin] centimeters around them. */
+export function reaching([x, y, w, h]: Box, points: Spot[], margin: number): Box {
+  const [left, top] = [Math.min(x, ...points.map((p) => p.x - margin)), Math.min(y, ...points.map((p) => p.y - margin))]
+  return [left, top, Math.max(x + w, ...points.map((p) => p.x + margin)) - left, Math.max(y + h, ...points.map((p) => p.y + margin)) - top]
 }
 
 /** So many meters of map across the shorter side of the frame. */

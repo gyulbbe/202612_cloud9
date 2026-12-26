@@ -1,5 +1,5 @@
 import type { MapSheet, Order, Rehearsal, RehearsedRound } from '../data/types'
-import { fit, type Frame } from '../night/camera'
+import { fit, reaching, type Box, type Frame } from '../night/camera'
 import { breath, mark, type Names } from '../night/marks'
 import type { Look, Scene } from '../night/Night'
 import type { Brush } from '../night/paint'
@@ -16,6 +16,8 @@ const SPEED = 2
 const READ = 4
 /** On a map narrower than this, in pixels, there is only room for the names of the habits. */
 const NARROW = 520
+/** Some stand in a corner of their spawn where hardly anybody has walked, outside the plan. Centimeters around them, for their name. */
+const CORNER = 700
 /** Two names closer than this, in pixels, cover each other. */
 const TIGHT = { x: 44, y: 14 }
 
@@ -35,15 +37,19 @@ export class Rehearsing implements Scene {
   private second = -BEFORE * SPEED
   private readonly cast: Extra[]
   private readonly uses: Used[]
+  /** What the camera shows. It is the same for every round. */
+  private readonly box: Box
 
   constructor(
-    private readonly sheet: MapSheet,
-    { habits }: Rehearsal,
+    sheet: MapSheet,
+    { habits, rounds }: Rehearsal,
     round: RehearsedRound,
     private readonly names: Names,
     private readonly still: boolean,
   ) {
     this.cast = round.seats.map(told)
+    const everything = rounds.flatMap((r) => r.seats.flatMap(({ setUp, orders }) => [...setUp, ...orders]))
+    this.box = reaching(sheet.box, [...habits, ...everything], CORNER)
     const shown = round.habits.map((i) => habits[i]!)
     this.uses = round.seats.flatMap(({ agent, setUp, orders }) => {
       const use = (o: Order, from: number): Used => ({
@@ -66,7 +72,7 @@ export class Rehearsing implements Scene {
   direct(seconds: number, frame: Frame): Look {
     this.second += seconds * SPEED
     if (this.second > RULES.ends + AFTER * SPEED) this.second = -BEFORE * SPEED
-    return fit(this.sheet.box, frame)
+    return fit(this.box, frame)
   }
 
   paint(brush: Brush) {

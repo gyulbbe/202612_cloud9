@@ -37,17 +37,17 @@ The second module is [`rehearsal`](rehearsal/src/commonMain/kotlin/dejavu/rehear
 | Where | What it does there |
 |---|---|
 | JVM | makes orders for five people out of a round from film, and checks every one: 120,615 seats, and no order during a round that a person could not follow |
-| JavaScript | speaks them on five phones, each at its second |
-| IntelliJ IDEA | underlines what nobody could do, while somebody writes a round |
+| JavaScript | speaks them on five phones, each at its second, and tells a coach who writes a round in the browser what nobody could do |
+| IntelliJ IDEA | underlines the same, while somebody writes a round in Kotlin |
 | [A test](pipeline/src/test/kotlin/dejavu/rehearse/ByHandTest.kt) | keeps a round that nobody could play off the website |
 
-For film does not have everything. Somebody sees a round on a stream and wants friends to play it tonight. So a round can also be [a few lines of Kotlin](rounds/src/main/kotlin/dejavu/rounds/HavenDefense.kt), by the clock of the game:
+For film does not have everything. Somebody sees a round on a stream and wants friends to play it tonight. So a coach can [write a round in the browser](https://gyulbbe.github.io/202612_cloud9/#/write), and whoever writes code can write it as [a few lines of Kotlin](rounds/src/main/kotlin/dejavu/rounds/HavenDefense.kt), by the clock of the game:
 
 ![IntelliJ IDEA with a round in it. A walk is underlined in red: "Too far: 71 meters in 2 seconds. A person needs about 15." On the right, the page on which a friend hears "Go to C Garage"](docs/images/plugin.webp)
 
 Sova would have to run from C Link to A Long in two seconds, so the line is red. Viper's seat is fine. A click on the icon beside it, and the voice says what the friend will hear.
 
-Our [plugin](plugin) does not have a single rule of its own. It reads the round out of Kotlin's syntax tree, hands it to `rehearsal`, and [shows the answer](plugin/src/main/kotlin/dejavu/plugin/Remarks.kt). So the editor, the tests and the phones cannot disagree.
+Our [plugin](plugin) does not have a single rule of its own. It reads the round out of Kotlin's syntax tree, hands it to `rehearsal`, and [shows the answer](plugin/src/main/kotlin/dejavu/plugin/Remarks.kt). So there is one set of rules, in the editor, in the browser and in the tests. Only walls make a difference: the editor does not know them, and the website measures every walk around them.
 
 Junie built it, in [three sessions that knew nothing of each other](docs/junie/6-a-plugin-for-rounds.md). The first version worked, but was hard to follow. For the second we allowed 250 lines and got them, some with several statements in one. That was our mistake. The third brief had no limit, but said who would open the code: "people who have never written a plugin and want to see how little it takes when the rules live in a library". They find eight short files. JetBrains' plugin verifier has no remark about them, in IntelliJ IDEA 2026.1 or in 2026.3.
 

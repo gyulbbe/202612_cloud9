@@ -29,7 +29,7 @@ Inside `pipeline`, packages build on each other in this order: `model`, `feed`, 
 cd web && npm run typecheck && npm test && npm run build
 npm run dev                                                 # then, in a second terminal:
 npm run tour && npm run match-day                           # opens and prints every view; plays a match day
-npm run evening                                             # five phones play a round, on time and in the right words
+npm run evening                                             # five phones play a round, on time and in the right words; a coach writes one
 npm run tour -- http://localhost:5177/ 1440 900 ko          # every view in Korean; also finds what nobody translated
 ./gradlew -p plugin test -PideaHome="<IntelliJ IDEA>"       # the plugin; without ideaHome it loads an IDE of 1.5 GB
 ```

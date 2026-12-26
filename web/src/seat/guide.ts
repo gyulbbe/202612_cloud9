@@ -4,6 +4,7 @@ import { breath, mark, type Names } from '../night/marks'
 import type { Look, Scene } from '../night/Night'
 import type { Brush } from '../night/paint'
 import type { Part } from '../night/part'
+import { corners } from '../night/tracks'
 import { metersTo } from '../night/walker'
 import { RULES, type Spot } from '../rehearsal'
 
@@ -59,6 +60,3 @@ export class Guide implements Scene {
     else if (!order?.what) brush.dot(goal, { color: 'you', size: 9, pulse: breath(brush.time) })
   }
 }
-
-/** A way as it is in the files: x and y of every corner, one after the other. */
-const corners = (way: number[]): Spot[] => Array.from({ length: way.length / 2 }, (_, i) => ({ x: way[2 * i]!, y: way[2 * i + 1]! }))

@@ -16,16 +16,16 @@ const index = await read('index.json')
 
 /** Names of players, teams, products and companies stay in Latin letters in every language. Any other word that does was forgotten in the translation. */
 const wordsOf = (text) => text.match(/\p{Script=Latin}[\p{Script=Latin}\d]+/gu) ?? []
-const names = new Set([...index.teams.map((t) => t.name), ...Object.values(index.names), 'Déjà Vu English GC JetBrains Riot Games GRID eSports GmbH Kotlin JavaScript IP country.is Esc'].flatMap(wordsOf))
+const names = new Set([...index.teams.map((t) => t.name), ...Object.values(index.names), 'Déjà Vu English GC JetBrains IntelliJ IDEA Riot Games GRID eSports GmbH Kotlin JavaScript IP country.is Esc'].flatMap(wordsOf))
 if (language !== 'en') {
   const files = await Promise.all((await read('files.json')).map(read))
   const people = files.flatMap(({ briefs, players }) => briefs ?? [{ players }]).flatMap(({ players = [] }) => players)
   for (const { name } of people) wordsOf(name).forEach((w) => names.add(w))
 }
 
-const stops = ['#/', '#/proof']
+const stops = ['#/', '#/proof', '#/write', '#/write/abyss.attack']
 // Rounds written by hand. Nobody could play the last two.
-for (const round of [...Object.values(index.warmUps), 'haven.defense~viper_.c-link_50.c-garage_60..snake-bite~sova_.c-x', 'haven.defense~viper_.c-x']) stops.push(`#/rehearse/~${round}`, `#/seat/~${round}/viper`)
+for (const round of [...Object.values(index.warmUps), 'haven.defense~viper_.c-link_50.c-garage_60..snake-bite~sova_.c-x', 'haven.defense~viper_.c-x']) stops.push(`#/rehearse/~${round}`, `#/seat/~${round}/viper`, `#/write/~${round}?seat=viper`)
 await Promise.all([
   ...index.rehearsals.map(async (deck) => {
     const { agents, rounds } = await read(`rehearsal/${deck}.json`)
@@ -52,7 +52,7 @@ function add(match, brief, fixture) {
 
 const problems = []
 /** Accessibility rules are slow to check, and the same components are on every page: one of each kind will do, and every fiftieth brief. */
-const audited = new Set([...['#/proof', '#/rehearse/~', '#/rehearse/2', '#/look', '#/seat/2'].map((kind) => stops.find((s) => s.startsWith(kind))), ...stops.filter((_, i) => i % 50 === 0)])
+const audited = new Set([...['#/proof', '#/write', '#/rehearse/~', '#/rehearse/2', '#/look', '#/seat/2'].map((kind) => stops.find((s) => s.startsWith(kind))), ...stops.filter((_, i) => i % 50 === 0)])
 const seen = { marks: 0, sheets: 0, allSheets: 0 }
 /** Every map and side is meant to be handed out on one sheet of paper. It is the same sheet at every size, so one tour prints them. */
 const isPrinted = (stop) => +width >= 1400 && /^#\/brief(\/[^/?]+){4}$/.test(stop)

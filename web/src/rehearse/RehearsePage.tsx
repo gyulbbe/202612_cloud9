@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useData } from '../data/load'
 import type { LeagueRecord, MapSheet, Practice, Rehearsal } from '../data/types'
-import { deckHref, seatHref } from '../data/view'
+import { deckHref, seatHref, writeHref } from '../data/view'
 import { onClock, percent } from '../data/words'
 import { useLanguage } from '../language/Languages'
 import { BIG, Header, SMALL } from '../night/controls'
@@ -35,7 +35,7 @@ export function RehearsePage({ maps, name }: { maps: MapSheet[]; name: string })
   return (
     <main className="bg-night text-cloud min-h-dvh lg:flex lg:h-dvh lg:overflow-hidden">
       <section className="relative flex h-[62dvh] min-h-[360px] flex-col lg:h-auto lg:min-w-0 lg:flex-1">
-        <Night sheet={sheet} scene={scene} opening={map} label={t.rehearse.map(sheet.id)} />
+        <Night sheet={sheet} scene={scene} opening={map} label={t.rehearse.map(sheet.id)} scrolls />
         <div className="from-night pointer-events-none absolute inset-x-0 top-0 h-24 bg-linear-to-b to-transparent" />
         <Header className="pointer-events-none relative z-10 *:pointer-events-auto" />
         <div ref={map} className="pointer-events-none mx-4 min-h-0 grow md:mx-8" />
@@ -44,15 +44,12 @@ export function RehearsePage({ maps, name }: { maps: MapSheet[]; name: string })
       <aside className="bg-night-2 px-5 py-7 lg:w-[clamp(440px,39vw,640px)] lg:overflow-y-auto lg:px-9 lg:py-9">
         <h1 className="text-[clamp(30px,2.9vw,46px)] leading-[1.03] font-black tracking-tight text-balance font-stretch-expanded ko:leading-[1.2]">{flaws ? t.rehearse.own(deck.map) : t.rehearse.title(deck.name, deck.map)}</h1>
         <p className="text-mist mt-3 text-[16px] leading-relaxed">{flaws ? t.rehearse.ownIntro : t.rehearse.intro(deck.name, deck.rounds.length, minutesOf(deck.rounds.length))}</p>
-        {flaws ? (
-          flaws.length > 0 && <Flaws flaws={flaws} />
-        ) : (
-          <p className="mt-3">
-            <a className={SMALL} href={briefOf(deck)}>
-              {t.rehearse.why}
-            </a>
-          </p>
-        )}
+        {flaws && flaws.length > 0 && <Flaws flaws={flaws} />}
+        <p className="mt-3">
+          <a className={SMALL} href={flaws ? writeHref(name) : briefOf(deck)}>
+            {flaws ? t.write.change : t.rehearse.why}
+          </a>
+        </p>
 
         <Part number={1} title={flaws ? t.rehearse.ownSeats : t.rehearse.seats}>
           <p>
@@ -110,6 +107,11 @@ function Picked({ deck, name, round, onRound, practice }: { deck: Rehearsal; nam
             )
           })}
         </ol>
+        <p className="mt-3">
+          <a className={SMALL} href={writeHref(`${deck.map}.${deck.side}`)}>
+            {t.write.another}
+          </a>
+        </p>
         {deck.habits.length > 0 && <Dealt deck={deck} />}
       </Part>
       <Part number={4} title={t.rehearse.after}>

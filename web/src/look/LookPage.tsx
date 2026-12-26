@@ -58,7 +58,7 @@ export function LookPage({ maps, name }: { maps: MapSheet[]; name: string }) {
   return (
     <main className="bg-night text-cloud min-h-dvh lg:flex lg:h-dvh lg:overflow-hidden">
       <section className="relative flex h-[44dvh] min-h-[300px] flex-col lg:h-auto lg:min-w-0 lg:flex-1">
-        <Night sheet={sheet} scene={scene} opening={map} label={t.look.map(sheet.id)} />
+        <Night sheet={sheet} scene={scene} opening={map} label={t.look.map(sheet.id)} scrolls />
         <div className="from-night pointer-events-none absolute inset-x-0 top-0 h-24 bg-linear-to-b to-transparent" />
         <Header className="pointer-events-none relative z-10 *:pointer-events-auto" />
         <div ref={map} className="pointer-events-none mx-4 mb-4 min-h-0 grow" />

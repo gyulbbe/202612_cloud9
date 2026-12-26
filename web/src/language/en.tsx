@@ -251,6 +251,42 @@ export const en = {
 
   /** One of the five seats, on the phone of whoever sits in it. */
   seat: {
+  /** A round that a coach writes line by line, because it is on no film. */
+  write: {
+    map: (map: string) => `${capital(map)} from above, at night, with the round you are writing on it`,
+    title: 'Write a round yourself',
+    intro: 'No film of a team? Something new on a stream? Write down what the five of them did. Where a person could not do that, this page says so.',
+    example: 'This one is made up, to show how it works.',
+    empty: 'Start with an empty one',
+    point: 'Point at the map, and the line you are working on goes there.',
+    five: 'What each of the five does',
+    plays: 'Agent',
+    before: 'Before the round',
+    during: 'When the round is on',
+    clock: 'Clock',
+    what: 'What',
+    where: 'Where',
+    walk: 'Walk',
+    wait: 'Wait',
+    /** The voice has no words for some agents. */
+    walker: (id: string) => `The voice has no words yet for what ${agent(id)} carries, so they only walk.`,
+    /** For a walk that leads nowhere yet. */
+    nowhere: 'Choose a place',
+    /** For something that is used on the way. */
+    here: 'Where they are',
+    remove: 'Remove this line',
+    putDown: 'Something to put down',
+    order: 'Next order',
+    fine: 'A person can do every line of this.',
+    flawed: (ids: string[]) => `Nobody could do all of this. Look at ${and.format(ids.map(agent))}.`,
+    hear: (id: string) => `Hear it as ${agent(id)}`,
+    codes: 'Play it with five friends',
+    keep: 'The whole round is in the address of this page. Copy it to keep the round or to send it.',
+    code: (link: Strong): ReactNode => <>Whoever writes code can do the same in IntelliJ IDEA, {link('in Kotlin')}.</>,
+    change: 'Change this round',
+    another: 'Something else in mind? Write a round yourself',
+  },
+
     /** In a round that somebody wrote by hand, there is only the agent. */
     you: (player: string, id: string) => `Tonight you are ${player || agent(id)}`,
     /** [uses] says whether there is anything to use in one of the rounds. */

@@ -17,13 +17,13 @@ This is our entry for the Cloud9 x JetBrains hackathon *Sky's the Limit* (catego
 ## Who it is for
 
 - **A VALORANT or Game Changers team with a coach, but without an analyst or a second team.** "Five friends" are whoever has time tonight: substitutes, academy players, staff, or friends. They only have to know how to play the game.
-- **A team that wants to learn a play of its own.** [Write it down](#a-round-of-your-own), and all five hear their part at the right second.
+- **A team whose opponent is on no film.** For five of the nine opponents of Cloud9 GC, the data had no earlier match on these maps. Then a coach [writes down](#a-round-of-your-own) what they saw on a stream, and five friends play that. It works for a play of your own, too.
 - **Fans.** Five of them can play a round that NRG really played, without having seen the match.
 
 ## An evening with it
 
 1. **Find.** [The board](https://gyulbbe.github.io/202612_cloud9/#/brief) shows what tomorrow's opponent will do again on each map, and how likely it is.
-2. **Choose.** Pick a map and a side. The app deals six rounds from their last three matches there, with the same five agents. A habit comes up in them about as often as we expect it tomorrow. If s0m's wall came every time, your team would learn something that is not true. (The public demo has five of these evenings, all on Haven.)
+2. **Choose.** Pick a map and a side. The app deals six rounds from their last three matches there, with the same five agents. A habit comes up in them about as often as we expect it tomorrow. If s0m's wall came every time, your team would learn something that is not true. (The public demo has seven of these evenings, on Haven, Corrode and Split.)
 3. **Sit.** Five friends scan a code each. A made-up round gets them used to the voice.
 4. **Face it.** Your team plays against them in a private custom game that everybody in it has agreed to. The voice tells each friend what to put down in the buy phase, and the host pauses the match timer until all five are ready. At 0:05 on its clock they tap, and the voice counts them in.
 5. **Count.** The game has recorded a replay. Go through the orders in it with two keys, and you know how much of the opponent your team has met.
@@ -58,7 +58,7 @@ The board is there for the whole match day:
 
 - **The evening before.** Who puts what where, how likely it is tomorrow if they pick that agent, how often everybody else does it, and how attacks did against it: "With it, attacks won 4 of 10 on A, 0 of 5 on B, 4 of 7 on C." It picks the film to watch as well: "6 of their 65 rounds: 7 of 84 minutes." Ask for a pistol round, an eco or a full buy and the percentages follow. One button prints everything.
 - **During the match.** Say who is on which agent, and the habits of an agent that stayed home step aside. After a round, tap its number and say which habits you saw. The forecast follows.
-- **Afterward.** Replay the match round by round and see what we said against what they did. Nine briefs on opponents of Cloud9 and Cloud9 GC had a habit that got its chance. They expected 25 sightings each and were off by 2 on average. [All nine are listed](https://gyulbbe.github.io/202612_cloud9/#/proof), the good days and the bad.
+- **Afterward.** Replay the match round by round and see what we said against what they did. Nine briefs on opponents of Cloud9 and Cloud9 GC had a habit that got its chance. They expected 25 sightings each and were off by 2 on average. [All nine are listed](https://gyulbbe.github.io/202612_cloud9/#/proof), the good days and the bad. Nine more had nothing to count, and the page says why.
 - **Us.** Read what your own team gives away.
 
 Often there is nothing to say. Most of what a team does is what every team does, and then the brief says so instead of filling the page.
@@ -80,7 +80,13 @@ How each of these was measured, and what we do not claim: [Methodology](docs/MET
 
 ## A round of your own
 
-You saw something on a VOD that no feed has, or your team has a play of its own? Whoever can open an IDE writes it down by the clock of the game, one short Kotlin file for each round:
+You saw something on a stream that is on no film, or your team has a play of its own? [Write it down in the browser](https://gyulbbe.github.io/202612_cloud9/#/write), line by line, by the clock of the game. Point at the map for a place. The page marks at once what nobody could do, and says why:
+
+![A round that a coach is writing for Viper on Haven. Below the walk to A Site it says "74 meters in 3 seconds is too far", and on the map a dotted line shows the way around the walls](docs/images/write.webp)
+
+When every line is possible, there is a code for each of the five friends. It works on all 13 maps, against any team. (The voice has no words yet for the abilities of Hush, Iso, Miks, Veto and Waylay, so those five only walk.)
+
+Whoever writes code does the same in Kotlin, one short file for each round:
 
 ```kotlin
 val havenDefense = defense("haven") {
@@ -95,7 +101,9 @@ val havenDefense = defense("haven") {
 
 ![The round in IntelliJ IDEA. In the seat below, a walk is underlined in red: "Too far: 71 meters in 2 seconds. A person needs about 15." On the right, the page on which a friend hears "Go to C Garage"](docs/images/plugin.webp)
 
-[Our plugin for IntelliJ IDEA](plugin) reads it while you type. It underlines what nobody could do, knows the names of the places on all 13 maps, and puts a run icon next to every seat. Click it, and you hear what your friend will hear. The whole round fits into the address of a page, so a link or a code is enough to hand it on. No server ever sees it.
+[Our plugin for IntelliJ IDEA](plugin) reads it while you type. It underlines what nobody could do, knows the names of the places on all 13 maps, and puts a run icon next to every seat. Click it, and you hear what your friend will hear.
+
+Either way, the whole round fits into the address of a page, so a link or a code is enough to hand it on. No server ever sees it.
 
 ## Run it
 
@@ -146,7 +154,7 @@ flowchart LR
 | | |
 |---|---|
 | [`engine`](engine/src/commonMain/kotlin/dejavu/engine) | The forecast. Kotlin Multiplatform without dependencies: graded on the JVM, used in the browser. |
-| [`rehearsal`](rehearsal/src/commonMain/kotlin/dejavu/rehearsal) | What a person can hear in time and walk in time, and which rounds to play. The same code makes the orders on the JVM, speaks them on the phone, and underlines them in the editor. No dependencies either. |
+| [`rehearsal`](rehearsal/src/commonMain/kotlin/dejavu/rehearsal) | What a person can hear in time and walk in time, and which rounds to play. The same code makes the orders on the JVM, speaks them on the phone, and marks what nobody could do in the browser and in the editor. No dependencies either. |
 | [`rounds`](rounds/src/main/kotlin/dejavu/rounds) | Rounds that somebody wrote by hand. |
 | [`plugin`](plugin) | Those rounds in IntelliJ IDEA: red underlines, a run icon, completion. Built by Junie. |
 | [`pipeline`](pipeline/src/main/kotlin/dejavu) | Feed to rounds, rounds to habits, the walk-forward backtest, what a setup costs, the export. |
@@ -165,7 +173,7 @@ All of it was made for this hackathon. The first commit is from December 25, 202
 | `./gradlew :koverLog :koverVerify` | [Kover](https://github.com/Kotlin/kotlinx-kover) counts what these tests run: 96% of the lines of Kotlin. Below 90% [the check on GitHub](.github/workflows/check.yml) fails. |
 | Web tests | What goes on a brief, how it is graded, when the voice speaks, and which language a visitor gets. |
 | `./gradlew -p plugin test` | Opens rounds in IntelliJ IDEA without a window and looks at what is red, where the icons are and what completion offers. [On GitHub](.github/workflows/plugin.yml), JetBrains' plugin verifier reads the result, too. |
-| `npm run evening` | Five browsers that pretend to be phones play a round: they sit down, tap at 0:05, hear the right words at the right second, and count what worked. |
+| `npm run evening` | Five browsers that pretend to be phones play a round: they sit down, tap at 0:05, hear the right words at the right second, and count what worked. Then a coach writes a round, and the page has to say what nobody could do. |
 | `npm run match-day` | Does what a coach does on a match day and checks that the screen answers. Also [on GitHub](.github/workflows/check.yml), for every push to `main` and every pull request, against the published data. |
 | `npm run tour` | Opens every view of the app, in English or in Korean, and looks for errors, odd text, forgotten translations, marks off the map and briefs that do not fit on one sheet of paper. Every fiftieth view also gets an accessibility audit. |
 | `node tools/inspect.mjs <IDEA>` | IntelliJ IDEA reads the whole project without opening a window. |
