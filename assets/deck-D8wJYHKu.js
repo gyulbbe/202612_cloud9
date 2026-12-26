@@ -1,1 +1,0 @@
-import{d as e}from"./index-dyJazf-O.js";var t=({match:t,team:n,map:r,side:i})=>e({page:`brief`,match:t?.id??`next`,team:n,map:r,side:i,mode:`again`,round:0}),n=110,r=e=>Math.round(e*n/60),i=(e,t)=>e.sizes.find(e=>e.rounds===t),a=(e,t,n)=>i(e,t)?.standIns.find(e=>e.partners===n)?.pass;export{i,r as n,a as r,t};
