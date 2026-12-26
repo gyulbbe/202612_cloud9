@@ -22,7 +22,7 @@ The voice is for private games in which everybody has agreed to it.
 ./gradlew -p plugin test verifyPlugin -PideaHome="<IntelliJ IDEA>"  # the tests, and JetBrains' own check of the plugin
 ```
 
-`ideaHome` is the folder of an IntelliJ IDEA 2026.1. Without it, Gradle loads one of 1.5 GB. The finished plugin runs in later versions, too, and needs no subscription.
+`ideaHome` is the folder of an IntelliJ IDEA 2026.1 or 2026.3 installation. Without it, Gradle downloads IntelliJ IDEA 2026.1.3, which is about 1.5 GB. The finished plugin runs in later versions, too, and needs no subscription.
 
 The pages come from [the website](https://gyulbbe.github.io/202612_cloud9/). For your own, change `dejavu.site` in the registry (Help | Find Action | Registry), for example to `http://localhost:5177/`.
 

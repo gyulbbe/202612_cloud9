@@ -1,5 +1,5 @@
 // Puts dist, with the aggregates in it, on the gh-pages branch: npm run build && node tools/publish.mjs <repository address>
-// This cannot be a GitHub action: the aggregates come from match data, which GitHub never gets to see.
+// This cannot be a GitHub Action: the aggregates come from match data, which GitHub never gets to see.
 import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

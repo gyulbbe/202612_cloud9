@@ -143,10 +143,11 @@ class Study(private val film: Film, private val editions: List<Edition> = Editio
         }
     }
 
-    private fun neighbors(t: Temperament): List<Temperament> =
-        STRENGTHS.around(t.strength).map { t.copy(strength = it) } +
-            SPREADS.around(t.spread).map { t.copy(spread = it) } +
-            HALF_LIVES.around(t.halfLifeDays).map { t.copy(halfLifeDays = it) }
+    private fun neighbors(t: Temperament): List<Temperament> = buildList {
+        STRENGTHS.around(t.strength).forEach { add(t.copy(strength = it)) }
+        SPREADS.around(t.spread).forEach { add(t.copy(spread = it)) }
+        HALF_LIVES.around(t.halfLifeDays).forEach { add(t.copy(halfLifeDays = it)) }
+    }
 
     private fun List<Double>.around(v: Double): List<Double> = indexOf(v).let { i -> listOfNotNull(getOrNull(i - 1), getOrNull(i + 1)) }
 

@@ -9,6 +9,9 @@ plugins {
 group = "dejavu"
 version = "1.0.0"
 
+val ideaHome = providers.gradleProperty("ideaHome").orNull
+val localIdeaBuild = ideaHome?.let { file("$it/build.txt").readText().substringAfter('-').substringBefore('.').toInt() }
+
 kotlin {
     jvmToolchain(21)
     compilerOptions {
@@ -29,8 +32,12 @@ dependencies {
     implementation("dejavu:rehearsal")
     testImplementation("junit:junit:4.13.2")
     intellijPlatform {
-        providers.gradleProperty("ideaHome").orNull?.let { local(it) } ?: intellijIdea("2026.1.3")
+        ideaHome?.let { local(it) } ?: intellijIdea("2026.1.3")
         bundledPlugin("org.jetbrains.kotlin")
+        if (localIdeaBuild != null && localIdeaBuild >= 262) {
+            // JCEF became a separate bundled plugin in 2026.2, so newer local IDEs need it on the compile classpath.
+            bundledPlugin("com.intellij.modules.jcef")
+        }
         bundledModule("intellij.libraries.gson")
         testFramework(TestFrameworkType.Platform)
     }
